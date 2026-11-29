@@ -174,7 +174,7 @@ const onNextSubspecies = (event) => {
     <div class="ring-info">
       <span class="ring-name">{{ ring }}</span>
       <span v-if="unavailable" class="ring-count unavailable-text">Not in filter</span>
-      <span v-else class="ring-count">{{ recordCount }} records</span>
+      <span v-else class="ring-count">{{ recordCount.toLocaleString() }} {{ recordCount === 1 ? 'record' : 'records' }}</span>
     </div>
 
     <!-- Selection indicator -->

@@ -168,6 +168,8 @@ const recordSelectorLabel = computed(() => {
   return one ? 'Species record' : 'Species records'
 })
 const plural = (count, one, many) => (count === 1 ? one : many)
+// Counts read 4,232 like the record total in the sidebar and the legend, not 4232.
+const num = (count) => (typeof count === 'number' ? count.toLocaleString() : count)
 
 // Open gallery with current selection
 const openGallery = (fromPhoto = false) => {
@@ -302,40 +304,40 @@ const bioprojects = computed(() => {
 
       <div class="location-stats summary-stats">
         <div class="stat">
-          <span class="stat-value">{{ totalIndividuals }}</span>
+          <span class="stat-value">{{ num(totalIndividuals) }}</span>
           <span class="stat-label">{{ plural(totalIndividuals, 'individual', 'individuals') }}</span>
         </div>
         <div class="stat">
-          <span class="stat-value">{{ totalSpecies }}</span>
+          <span class="stat-value">{{ num(totalSpecies) }}</span>
           <span class="stat-label">species</span>
         </div>
         <div v-if="hasDuplicateRecords" class="stat">
-          <span class="stat-value">{{ totalRecords }}</span>
+          <span class="stat-value">{{ num(totalRecords) }}</span>
           <span class="stat-label">records</span>
         </div>
         <div v-if="!isCluster && (maleCount > 0 || femaleCount > 0)" class="sex-stats">
-          <span v-if="maleCount > 0" class="sex-count male">♂ {{ maleCount }}</span>
-          <span v-if="femaleCount > 0" class="sex-count female">♀ {{ femaleCount }}</span>
+          <span v-if="maleCount > 0" class="sex-count male">♂ {{ num(maleCount) }}</span>
+          <span v-if="femaleCount > 0" class="sex-count female">♀ {{ num(femaleCount) }}</span>
         </div>
       </div>
 
       <div v-if="isCluster && clusterSites.length" class="cluster-sites summary-block">
         <div class="section-header">
-          <span class="count-badge">{{ clusterSites.length }}</span>
+          <span class="count-badge">{{ num(clusterSites.length) }}</span>
           <span class="section-label">Sites</span>
         </div>
         <div v-for="site in visibleClusterSites" :key="site.id" class="cluster-site">
-          <span class="cluster-site-label"><button type="button" :title="site.name" :aria-label="`Focus ${site.name} on map`" @click="emit('focus-site', site)">{{ site.name }}</button><small>{{ site.recordCount }}</small></span>
+          <span class="cluster-site-label"><button type="button" :title="site.name" :aria-label="`Focus ${site.name} on map`" @click="emit('focus-site', site)">{{ site.name }}</button><small>{{ num(site.recordCount) }}</small></span>
           <LocalityMapLink :site="site" />
         </div>
         <button v-if="clusterSites.length > 4" type="button" class="cluster-sites-toggle" :aria-expanded="showAllClusterSites" @click="showAllClusterSites = !showAllClusterSites">
-          {{ showAllClusterSites ? 'Show fewer sites' : `Show ${clusterSites.length - 4} more sites` }}
+          {{ showAllClusterSites ? 'Show fewer sites' : `Show ${num(clusterSites.length - 4)} more sites` }}
         </button>
       </div>
 
       <div class="summary-block">
         <div class="section-header">
-          <span class="count-badge">{{ totalSpecies }}</span>
+          <span class="count-badge">{{ num(totalSpecies) }}</span>
           <span class="section-label">Species</span>
         </div>
         <ul class="species-summary" :class="{ 'no-dots': !speciesRows.some(row => row.colors.length) }" :style="{ '--dot-col': `${Math.max(1, ...speciesRows.map(row => row.colors.length)) * 9 - 2}px` }">
@@ -346,7 +348,7 @@ const bioprojects = computed(() => {
               </span>
               <span class="species-row-name">{{ row.species }}</span>
               <span class="species-row-bar" aria-hidden="true"><span :style="{ width: `${100 * row.count / maxSpeciesCount}%` }" /></span>
-              <span class="species-row-count">{{ row.count }}</span>
+              <span class="species-row-count">{{ num(row.count) }}</span>
               <ChevronRight :size="14" aria-hidden="true" class="species-row-chevron" />
             </button>
           </li>
@@ -555,7 +557,7 @@ const bioprojects = computed(() => {
               class="detail-label"
               title="Named collection sites in this cluster"
             >Sites:</span>
-            <span class="detail-value">{{ clusterSites.length }}</span>
+            <span class="detail-value">{{ num(clusterSites.length) }}</span>
           </div>
 
           <div v-if="isCluster && clusterStats?.individualCount" class="detail-row">
@@ -563,7 +565,7 @@ const bioprojects = computed(() => {
               class="detail-label"
               title="Unique specimen identifiers where record IDs are available"
             >Individuals:</span>
-            <span class="detail-value">{{ clusterStats.individualCount }}</span>
+            <span class="detail-value">{{ num(clusterStats.individualCount) }}</span>
           </div>
 
           <!-- Regular location: Location name -->
@@ -575,11 +577,11 @@ const bioprojects = computed(() => {
 
           <div v-if="isCluster && clusterSites.length" class="cluster-sites">
             <div v-for="site in visibleClusterSites" :key="site.id" class="cluster-site">
-              <span class="cluster-site-label"><button type="button" :title="site.name" :aria-label="`Focus ${site.name} on map`" @click="emit('focus-site', site)">{{ site.name }}</button><small>{{ site.recordCount }}</small></span>
+              <span class="cluster-site-label"><button type="button" :title="site.name" :aria-label="`Focus ${site.name} on map`" @click="emit('focus-site', site)">{{ site.name }}</button><small>{{ num(site.recordCount) }}</small></span>
               <LocalityMapLink :site="site" />
             </div>
             <button v-if="clusterSites.length > 4" type="button" class="cluster-sites-toggle" :aria-expanded="showAllClusterSites" @click="showAllClusterSites = !showAllClusterSites">
-              {{ showAllClusterSites ? 'Show fewer sites' : `Show ${clusterSites.length - 4} more sites` }}
+              {{ showAllClusterSites ? 'Show fewer sites' : `Show ${num(clusterSites.length - 4)} more sites` }}
             </button>
           </div>
           <!-- Cluster: Countries with codes -->
@@ -611,25 +613,25 @@ const bioprojects = computed(() => {
           <!-- One record: no row of ones; its sex is a detail row beside Date and Source. -->
           <div v-if="!singleRecord" class="location-stats">
             <div class="stat">
-              <span class="stat-value">{{ totalSpecies }}</span>
+              <span class="stat-value">{{ num(totalSpecies) }}</span>
               <span class="stat-label">species</span>
             </div>
             <div class="stat">
-              <span class="stat-value">{{ totalIndividuals }}</span>
+              <span class="stat-value">{{ num(totalIndividuals) }}</span>
               <span class="stat-label">{{ plural(totalIndividuals, 'individual', 'individuals') }}</span>
             </div>
             <div v-if="hasDuplicateRecords" class="stat">
-              <span class="stat-value">{{ totalRecords }}</span>
+              <span class="stat-value">{{ num(totalRecords) }}</span>
               <span class="stat-label">{{ isCluster ? 'cluster records' : 'records' }}</span>
             </div>
           </div>
 
           <!-- Sex counts (only show if we have sex data) -->
           <div v-if="!singleRecord && !isCluster && (maleCount > 0 || femaleCount > 0)" class="sex-stats">
-            <span v-if="maleCount > 0" class="sex-count male">♂ {{ maleCount }}</span>
-            <span v-if="femaleCount > 0" class="sex-count female">♀ {{ femaleCount }}</span>
+            <span v-if="maleCount > 0" class="sex-count male">♂ {{ num(maleCount) }}</span>
+            <span v-if="femaleCount > 0" class="sex-count female">♀ {{ num(femaleCount) }}</span>
             <span v-if="totalRecords - maleCount - femaleCount > 0" class="sex-count unknown">
-              ? {{ totalRecords - maleCount - femaleCount }}
+              ? {{ num(totalRecords - maleCount - femaleCount) }}
             </span>
           </div>
         </div>
