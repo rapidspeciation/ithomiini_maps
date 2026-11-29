@@ -52,6 +52,8 @@ const emit = defineEmits([
 ])
 
 const subspeciesCount = computed(() => props.subspeciesList?.length || 0)
+// Counts read 4,341 like the record total in the sidebar and the legend, not 4341.
+const num = (count) => (typeof count === 'number' ? count.toLocaleString() : count)
 const isHostPlants = computed(() => props.mode === 'host-plants')
 const primaryLabel = computed(() => isHostPlants.value ? 'Host Taxa' : 'Species')
 const secondaryLabel = computed(() => isHostPlants.value ? 'Occurrence Sets' : 'Subspecies')
@@ -173,7 +175,7 @@ function statusClass(tier) {
     <!-- Species Section -->
     <div class="sidebar-section">
       <div class="section-header">
-        <span v-if="!singleSpecies" class="count-badge">{{ totalSpecies }}</span>
+        <span v-if="!singleSpecies" class="count-badge">{{ num(totalSpecies) }}</span>
         <span class="section-label">{{ primaryLabel }}</span>
       </div>
       <GallerySearchSelect
@@ -190,7 +192,7 @@ function statusClass(tier) {
     <!-- Subspecies Section -->
     <div v-if="subspeciesList?.length > 0" class="sidebar-section">
       <div class="section-header">
-        <span v-if="subspeciesCount > 1" class="count-badge">{{ subspeciesCount }}</span>
+        <span v-if="subspeciesCount > 1" class="count-badge">{{ num(subspeciesCount) }}</span>
         <span class="section-label">{{ secondaryLabel }}</span>
       </div>
       <GallerySearchSelect
@@ -206,7 +208,7 @@ function statusClass(tier) {
     <!-- Individuals Section -->
     <div class="sidebar-section">
       <div class="section-header">
-        <span v-if="individualsList?.length > 1" class="count-badge">{{ individualsList.length }}</span>
+        <span v-if="individualsList?.length > 1" class="count-badge">{{ num(individualsList.length) }}</span>
         <span class="section-label">{{ individualLabel }}</span>
       </div>
       <GallerySearchSelect
@@ -380,23 +382,23 @@ function statusClass(tier) {
       <div class="summary-stats-grid">
         <div class="stat-row">
           <span class="stat-label">{{ isHostPlants ? 'Host taxa:' : 'Species:' }}</span>
-          <span class="stat-value">{{ totalSpecies }}</span>
+          <span class="stat-value">{{ num(totalSpecies) }}</span>
         </div>
         <div class="stat-row">
           <span class="stat-label">{{ isHostPlants ? 'Occurrence sets:' : 'Subspecies:' }}</span>
-          <span class="stat-value">{{ totalSubspeciesCount }}</span>
+          <span class="stat-value">{{ num(totalSubspeciesCount) }}</span>
         </div>
         <div class="stat-row">
           <span class="stat-label">With images:</span>
-          <span class="stat-value">{{ totalIndividuals }}</span>
+          <span class="stat-value">{{ num(totalIndividuals) }}</span>
         </div>
         <div class="stat-row">
           <span class="stat-label">Without images:</span>
-          <span class="stat-value">{{ allFilteredWithoutImages }}</span>
+          <span class="stat-value">{{ num(allFilteredWithoutImages) }}</span>
         </div>
         <div class="stat-row total-row">
           <span class="stat-label">{{ isHostPlants ? 'Total records:' : 'Total individuals:' }}</span>
-          <span class="stat-value">{{ allFilteredTotal }}</span>
+          <span class="stat-value">{{ num(allFilteredTotal) }}</span>
         </div>
       </div>
     </div>

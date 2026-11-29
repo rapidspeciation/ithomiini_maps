@@ -220,10 +220,13 @@ const onNextSubspecies = (event) => {
   opacity: 0.9;
 }
 
-/* Photo Container */
+/* Photo Container: square whatever the photo's shape (a portrait GBIF photo stretched the card and pushed the
+   ring name out of view). overflow: hidden drops the content-based minimum height of aspect-ratio. */
 .ring-photo-container {
   width: 100%;
   aspect-ratio: 1;
+  flex-shrink: 0;
+  overflow: hidden;
   margin-bottom: 8px;
   position: relative;
 }

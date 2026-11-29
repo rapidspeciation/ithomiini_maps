@@ -274,7 +274,7 @@ const clearSelection = () => {
               </svg>
             </span>
             <span class="option-name">{{ ring }}</span>
-            <span class="option-count">{{ ringCounts[ring] || 0 }}</span>
+            <span class="option-count">{{ (ringCounts[ring] || 0).toLocaleString() }}</span>
           </button>
           <div v-if="filteredDropdownRings.length === 0" class="dropdown-empty">
             No rings match "{{ searchQuery }}"

@@ -150,7 +150,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     ensureSource(HIGHLIGHT_SOURCE, [], false)
     const before = markerBeforeId()
     const textLayout = {
-      'text-field': ['get', 'label'], 'text-font': ['Open Sans Semibold', 'Arial Unicode MS Regular'],
+      'text-field': ['get', 'label'], 'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
       'text-size': 12, 'text-anchor': 'center', 'text-justify': 'center',
       'text-offset': ['get', 'textOffset'], 'text-max-width': 30, 'text-padding': 4,
       'text-allow-overlap': true, 'text-ignore-placement': false, 'text-optional': false,

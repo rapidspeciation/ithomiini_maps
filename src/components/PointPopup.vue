@@ -331,7 +331,7 @@ const bioprojects = computed(() => {
           <LocalityMapLink :site="site" />
         </div>
         <button v-if="clusterSites.length > 4" type="button" class="cluster-sites-toggle" :aria-expanded="showAllClusterSites" @click="showAllClusterSites = !showAllClusterSites">
-          {{ showAllClusterSites ? 'Show fewer sites' : `Show ${num(clusterSites.length - 4)} more sites` }}
+          {{ showAllClusterSites ? 'Show fewer sites' : `Show ${num(clusterSites.length - 4)} more ${plural(clusterSites.length - 4, 'site', 'sites')}` }}
         </button>
       </div>
 
@@ -416,7 +416,7 @@ const bioprojects = computed(() => {
         <!-- Individuals Dropdown -->
         <div class="individuals-section">
           <div class="section-header">
-            <span v-if="individualsCount > 1" class="count-badge">{{ individualsCount }}</span>
+            <span v-if="individualsCount > 1" class="count-badge">{{ num(individualsCount) }}</span>
             <span class="section-label">{{ recordSelectorLabel }}</span>
           </div>
           <select
@@ -500,7 +500,7 @@ const bioprojects = computed(() => {
         <!-- Species Section -->
         <div class="taxonomy-section">
           <div class="section-header">
-            <span v-if="speciesList.length > 1" class="count-badge">{{ totalSpecies }}</span>
+            <span v-if="speciesList.length > 1" class="count-badge">{{ num(totalSpecies) }}</span>
             <span class="section-label">Species</span>
           </div>
           <select
@@ -514,7 +514,7 @@ const bioprojects = computed(() => {
               :key="sp.species"
               :value="sp.species"
             >
-              {{ sp.species }} ({{ sp.count }})
+              {{ sp.species }} ({{ num(sp.count) }})
             </option>
           </select>
           <!-- One species here: plain text, like a single individual -->
@@ -524,7 +524,7 @@ const bioprojects = computed(() => {
         <!-- Subspecies Section -->
         <div v-if="subspeciesList.length > 0" class="taxonomy-section">
           <div class="section-header">
-            <span v-if="subspeciesList.length > 1" class="count-badge">{{ subspeciesCount }}</span>
+            <span v-if="subspeciesList.length > 1" class="count-badge">{{ num(subspeciesCount) }}</span>
             <span class="section-label">Subspecies</span>
           </div>
           <select
@@ -538,7 +538,7 @@ const bioprojects = computed(() => {
               :key="ssp.name"
               :value="ssp.name"
             >
-              {{ ssp.name }} ({{ ssp.count }})
+              {{ ssp.name }} ({{ num(ssp.count) }})
             </option>
           </select>
           <div v-else class="single-taxon">{{ selectedSubspecies || subspeciesList[0]?.name }}</div>
@@ -581,7 +581,7 @@ const bioprojects = computed(() => {
               <LocalityMapLink :site="site" />
             </div>
             <button v-if="clusterSites.length > 4" type="button" class="cluster-sites-toggle" :aria-expanded="showAllClusterSites" @click="showAllClusterSites = !showAllClusterSites">
-              {{ showAllClusterSites ? 'Show fewer sites' : `Show ${num(clusterSites.length - 4)} more sites` }}
+              {{ showAllClusterSites ? 'Show fewer sites' : `Show ${num(clusterSites.length - 4)} more ${plural(clusterSites.length - 4, 'site', 'sites')}` }}
             </button>
           </div>
           <!-- Cluster: Countries with codes -->

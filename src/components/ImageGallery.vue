@@ -958,7 +958,7 @@ watch(currentIndex, () => {
             <div class="image-counter" :class="{ 'image-counter--single': specimensWithImages.length <= 1 }">
               <!-- Phones have no sidebar beside the photo: name what it shows. -->
               <em v-if="currentSpecimen?.scientific_name" class="image-counter-name">{{ currentSpecimen.scientific_name }}</em>
-              <template v-if="specimensWithImages.length > 1">{{ currentIndex + 1 }} / {{ specimensWithImages.length }}</template>
+              <template v-if="specimensWithImages.length > 1">{{ (currentIndex + 1).toLocaleString() }} / {{ specimensWithImages.length.toLocaleString() }}</template>
             </div>
             <button
               v-if="specimensWithImages.length > 1"
