@@ -49,7 +49,7 @@ const colorByGroups = [
   {
     label: 'Other',
     options: [
-      { value: 'status', label: 'Sequencing Status' },
+      { value: 'status', label: 'Sequencing / Record type' },
       { value: 'mimicry', label: 'Mimicry Ring' },
       { value: 'source', label: 'Data Source' }
     ]

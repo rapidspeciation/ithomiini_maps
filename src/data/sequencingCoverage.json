@@ -1,0 +1,2948 @@
+{
+  "date": "2026-12-11",
+  "taxa": {
+    "Actinote alcione": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote anteas": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote brylla": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote dicaeus": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Actinote_dicaeus/"
+    },
+    "Actinote hilaris": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote neleus": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote ozomene": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote pellenea": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote sp.": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote stratonice": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote tenebrosa": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Actinote thalia": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Adelpha alala": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Adelpha iphicleola": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Aeria eurimedia": {
+      "manifest": 10,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Aeria_eurimedia/"
+    },
+    "Aeria olena": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Aeria_olena/"
+    },
+    "Altinote stratonice": {
+      "manifest": 1,
+      "missing": 1,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Anartia amathea": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Anartia_amathea/"
+    },
+    "Athesis acrisione": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Athesis_acrisione/"
+    },
+    "Athesis clearista": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Athesis_clearista/"
+    },
+    "Brevioleria aelia": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_aelia/"
+    },
+    "Brevioleria arzalia": {
+      "manifest": 18,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_arzalia/"
+    },
+    "Brevioleria seba": {
+      "manifest": 15,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_seba/"
+    },
+    "Callithomia alexirrhoe": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Callithomia_alexirrhoe/"
+    },
+    "Callithomia hezia": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Callithomia_hezia/"
+    },
+    "Callithomia lenea": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Callithomia_lenea/"
+    },
+    "Castilia perilla": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Catonephele antinoe": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Catonephele numilia": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Ceratinia cayana": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Ceratinia neso": {
+      "manifest": 6,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ceratinia_neso/"
+    },
+    "Ceratinia tutia": {
+      "manifest": 26,
+      "missing": 4,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilCerTuti1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ceratinia_tutia/"
+    },
+    "Chetone histrio": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Chetone_histrio/"
+    },
+    "Chetone ithrana": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Cithaerias aurora": {
+      "manifest": 14,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Cithaerias_aurora/"
+    },
+    "Cithaerias aurorina": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Cithaerias pireta": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Colobura annulata": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Consul fabius": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Danaus gilippus": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Danaus plexippus": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [
+        "ilDanPlex10",
+        "ilDanPlex11",
+        "ilDanPlex12",
+        "ilDanPlex13",
+        "ilDanPlex4",
+        "ilDanPlex5",
+        "ilDanPlex6",
+        "ilDanPlex7",
+        "ilDanPlex8",
+        "ilDanPlex9"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Danaus_plexippus/"
+    },
+    "Dione glycera": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Dione juno": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Dione lucina": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Dircenna adina": {
+      "manifest": 3,
+      "missing": 2,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [
+        "ilDirAdin1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_adina/"
+    },
+    "Dircenna dero": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_dero/"
+    },
+    "Dircenna jemina": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_jemina/"
+    },
+    "Dircenna loreta": {
+      "manifest": 3,
+      "missing": 3,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilDirLore1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_loreta/"
+    },
+    "Dircenna olyras": {
+      "manifest": 21,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_olyras/"
+    },
+    "Dismorphia amphione": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Dismorphia praxinoe": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Dismorphia theucharila": {
+      "manifest": 14,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Dismorphia_theucharila/"
+    },
+    "Dryadula phaetusa": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Dryas iulia": {
+      "manifest": 33,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Dryas_iulia/"
+    },
+    "Dulcedo polita": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Episcada pichita": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_pichita/"
+    },
+    "Episcada polita": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_polita/"
+    },
+    "Episcada salvinia": {
+      "manifest": 15,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_salvinia/"
+    },
+    "Episcada striposis": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_striposis/"
+    },
+    "Episcada sulphurea": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_sulphurea/"
+    },
+    "Episcada sylvo": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_sylvo/"
+    },
+    "Episcada vitrea": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_vitrea/"
+    },
+    "Epityches eupompe": {
+      "manifest": 6,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Epityches_eupompe/"
+    },
+    "Eresia ithomioides": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eresia nauplius": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eresia pelonia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Eresia_pelonia/"
+    },
+    "Eresia sticta": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eucyane celadon": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eueides aliphera": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eueides isabella": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eueides pavana": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eueides procula": {
+      "manifest": 5,
+      "missing": 1,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Eueides_procula/"
+    },
+    "Eueides tales": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eueides vibilia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eunica orphise": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Euptychia westwoodi": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Eutresis hypereia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Eutresis_hypereia/"
+    },
+    "Forbestra equicola": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Forbestra_equicola/"
+    },
+    "Forbestra olivencia": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Forbestra_olivencia/"
+    },
+    "Forbestra proceris": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Forbestra_proceris/"
+    },
+    "Fountainea glycerium": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Godyris dircenna": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_dircenna/"
+    },
+    "Godyris duillia": {
+      "manifest": 4,
+      "missing": 4,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilGodDuil1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_duillia/"
+    },
+    "Godyris hewitsoni": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_hewitsoni/"
+    },
+    "Godyris kedema": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_kedema/"
+    },
+    "Godyris nero": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_nero/"
+    },
+    "Godyris panthyale": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_panthyale/"
+    },
+    "Godyris zavaleta": {
+      "manifest": 42,
+      "missing": 3,
+      "matched": 5,
+      "conflicts": 0,
+      "absent": [
+        "ilGodZava1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_zavaleta/"
+    },
+    "Greta andromica": {
+      "manifest": 26,
+      "missing": 1,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [
+        "ilGreAndr1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Greta_andromica/"
+    },
+    "Greta annette": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Greta_annette/"
+    },
+    "Greta morgane": {
+      "manifest": 13,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Greta_morgane/"
+    },
+    "Haematera pyrame": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Haetera macleannania": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Haetera piera": {
+      "manifest": 14,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hamadryas amphichloe": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hamadryas amphinome": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hamadryas arinome": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hamadryas velutina": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius antiochus": {
+      "manifest": 23,
+      "missing": 4,
+      "matched": 5,
+      "conflicts": 0,
+      "absent": [
+        "ilHelAnti1",
+        "ilHelAnti2",
+        "ilHelAnti3",
+        "ilHelAnti4"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_antiochus/"
+    },
+    "Heliconius aoede": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius atthis": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius burneyi": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius clysonymus": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius congener": {
+      "manifest": 47,
+      "missing": 9,
+      "matched": 21,
+      "conflicts": 0,
+      "absent": [
+        "ilHelCong1",
+        "ilHelCong3",
+        "ilHelCong4",
+        "ilHelCong5",
+        "ilHelCong6",
+        "ilHelCong7",
+        "ilHelCong8",
+        "ilHelCong9"
+      ],
+      "aliases": 1,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    },
+    "Heliconius cydno": {
+      "manifest": 9,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius doris": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius eleuchia": {
+      "manifest": 48,
+      "missing": 9,
+      "matched": 19,
+      "conflicts": 0,
+      "absent": [
+        "ilHelEleu1"
+      ],
+      "aliases": 1,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    },
+    "Heliconius elevatus": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius erato": {
+      "manifest": 58,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [
+        "ilHelErat2",
+        "ilHelErat4"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_erato/"
+    },
+    "Heliconius ethilla": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius hecale": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius hecuba": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius hewitsoni": {
+      "manifest": 84,
+      "missing": 84,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilHelHewi48"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_hewitsoni/"
+    },
+    "Heliconius hierax": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius lalitae": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius leucadia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius melpomene": {
+      "manifest": 36,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius numata": {
+      "manifest": 62,
+      "missing": 3,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius pachinus": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius pardalinus": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius sapho": {
+      "manifest": 108,
+      "missing": 88,
+      "matched": 15,
+      "conflicts": 0,
+      "absent": [
+        "ilHelSaph2",
+        "ilHelSaph7",
+        "ilHelSaph8"
+      ],
+      "aliases": 1,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    },
+    "Heliconius sara": {
+      "manifest": 137,
+      "missing": 81,
+      "matched": 9,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 2,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    },
+    "Heliconius telesiphe": {
+      "manifest": 15,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius timareta": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius wallacei": {
+      "manifest": 13,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heliconius xanthocles": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Helicopis cupido": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Heterosais edessa": {
+      "manifest": 6,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heterosais_edessa/"
+    },
+    "Heterosais giulia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heterosais_giulia/"
+    },
+    "Heterosais nephele": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Heterosais_nephele/"
+    },
+    "Historis acheronta": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hyalenna paradoxa": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalenna_paradoxa/"
+    },
+    "Hyalenna pascua": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalenna_pascua/"
+    },
+    "Hyalyris antea": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_antea/"
+    },
+    "Hyalyris coeno": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_coeno/"
+    },
+    "Hyalyris lactea": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_lactea/"
+    },
+    "Hyalyris ocna": {
+      "manifest": 10,
+      "missing": 4,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilHyaOcna1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_ocna/"
+    },
+    "Hyalyris oulita": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_oulita/"
+    },
+    "Hypna clytemnestra": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hypoleria adasa": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_adasa/"
+    },
+    "Hypoleria alema": {
+      "manifest": 9,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_alema/"
+    },
+    "Hypoleria aureliana": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_aureliana/"
+    },
+    "Hypoleria lavinia": {
+      "manifest": 22,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_lavinia/"
+    },
+    "Hypoleria ocalea": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_ocalea/"
+    },
+    "Hypoleria sarepta": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_sarepta/"
+    },
+    "Hypoleria xenophis": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_xenophis/"
+    },
+    "Hypomenitis alphesiboea": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_alphesiboea/"
+    },
+    "Hypomenitis hermana": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_hermana/"
+    },
+    "Hypomenitis libethris": {
+      "manifest": 1,
+      "missing": 1,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilHypLibe1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_libethris/"
+    },
+    "Hypomenitis lydia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_lydia/"
+    },
+    "Hypomenitis oneidodes": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_oneidodes/"
+    },
+    "Hypomenitis ortygia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_ortygia/"
+    },
+    "Hypomenitis polissena": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_polissena/"
+    },
+    "Hyposcada anchiala": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_anchiala/"
+    },
+    "Hyposcada dujardini": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hyposcada illinissa": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_illinissa/"
+    },
+    "Hyposcada kena": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_kena/"
+    },
+    "Hyposcada schausi": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_schausi/"
+    },
+    "Hyposcada virginiana": {
+      "manifest": 13,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_virginiana/"
+    },
+    "Hyposcada zarepha": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hypothyris anastasia": {
+      "manifest": 9,
+      "missing": 1,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_anastasia/"
+    },
+    "Hypothyris cantobrica": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_cantobrica/"
+    },
+    "Hypothyris euclea": {
+      "manifest": 52,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_euclea/"
+    },
+    "Hypothyris fluonia": {
+      "manifest": 10,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [
+        "ilHypFluo14",
+        "ilHypFluo9"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_fluonia/"
+    },
+    "Hypothyris lycaste": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_lycaste/"
+    },
+    "Hypothyris mamercus": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_mamercus/"
+    },
+    "Hypothyris mansuetus": {
+      "manifest": 14,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Hypothyris moebiusi": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_moebiusi/"
+    },
+    "Hypothyris ninonia": {
+      "manifest": 57,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_ninonia/"
+    },
+    "Hypothyris semifulva": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_semifulva/"
+    },
+    "Hypothyris vallonia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Ithomeis eulema": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Ithomia agnosia": {
+      "manifest": 67,
+      "missing": 1,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [
+        "ilIthAgno1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_agnosia/"
+    },
+    "Ithomia amarilla": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_amarilla/"
+    },
+    "Ithomia arduinna": {
+      "manifest": 0,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_arduinna/"
+    },
+    "Ithomia avella": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_avella/"
+    },
+    "Ithomia celemia": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Ithomia cleora": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_cleora/"
+    },
+    "Ithomia diasia": {
+      "manifest": 44,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_diasia/"
+    },
+    "Ithomia drymo": {
+      "manifest": 10,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_drymo/"
+    },
+    "Ithomia heraldica": {
+      "manifest": 13,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_heraldica/"
+    },
+    "Ithomia hyala": {
+      "manifest": 24,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_hyala/"
+    },
+    "Ithomia hymettia": {
+      "manifest": 0,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_hymettia/"
+    },
+    "Ithomia iphianassa": {
+      "manifest": 45,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_iphianassa/"
+    },
+    "Ithomia jucunda": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_jucunda/"
+    },
+    "Ithomia lichyi": {
+      "manifest": 18,
+      "missing": 2,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [
+        "ilIthLich1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_lichyi/"
+    },
+    "Ithomia patilla": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_patilla/"
+    },
+    "Ithomia pseudoagalla": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_pseudoagalla/"
+    },
+    "Ithomia salapia": {
+      "manifest": 183,
+      "missing": 18,
+      "matched": 7,
+      "conflicts": 0,
+      "absent": [
+        "ilIthSala1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_salapia/"
+    },
+    "Ithomia terra": {
+      "manifest": 25,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_terra/"
+    },
+    "Ithomia xenos": {
+      "manifest": 10,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_xenos/"
+    },
+    "Lieinix nemesis": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Lycorea halia": {
+      "manifest": 17,
+      "missing": 1,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Lycorea ilione": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Mcclungia cymo": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Mcclungia_cymo/"
+    },
+    "Mechanitis lysimnia": {
+      "manifest": 430,
+      "missing": 289,
+      "matched": 11,
+      "conflicts": 0,
+      "absent": [
+        "ilMecLysi212",
+        "ilMecLysi51",
+        "ilMecLysi54",
+        "ilMecLysi73",
+        "ilMecLysi83"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/",
+      "platforms": {
+        "https://tolqc.cog.sanger.ac.uk/pacbio/": 1
+      }
+    },
+    "Mechanitis mazaeus": {
+      "manifest": 54,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_mazaeus/"
+    },
+    "Mechanitis menapis": {
+      "manifest": 62,
+      "missing": 4,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_menapis/"
+    },
+    "Mechanitis messenoides": {
+      "manifest": 376,
+      "missing": 280,
+      "matched": 4,
+      "conflicts": 1,
+      "absent": [
+        "ilMecMess105",
+        "ilMecMess110",
+        "ilMecMess118",
+        "ilMecMess36",
+        "ilMecMess39",
+        "ilMecMess40",
+        "ilMecMess41",
+        "ilMecMess42",
+        "ilMecMess43",
+        "ilMecMess45",
+        "ilMecMess46",
+        "ilMecMess47",
+        "ilMecMess52",
+        "ilMecMess58",
+        "ilMecMess60",
+        "ilMecMess62",
+        "ilMecMess65",
+        "ilMecMess67",
+        "ilMecMess69",
+        "ilMecMess70",
+        "ilMecMess71",
+        "ilMecMess73",
+        "ilMecMess74",
+        "ilMecMess76",
+        "ilMecMess77",
+        "ilMecMess78",
+        "ilMecMess80",
+        "ilMecMess81",
+        "ilMecMess85",
+        "ilMecMess86",
+        "ilMecMess91",
+        "ilMecMess92",
+        "ilMecMess93",
+        "ilMecMess94",
+        "ilMecMess96",
+        "ilMecMess97"
+      ],
+      "aliases": 2,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_messenoides/"
+    },
+    "Mechanitis polymnia": {
+      "manifest": 505,
+      "missing": 144,
+      "matched": 15,
+      "conflicts": 0,
+      "absent": [
+        "ilMecPoly1",
+        "ilMecPoly117",
+        "ilMecPoly126",
+        "ilMecPoly166",
+        "ilMecPoly195"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    },
+    "Megoleria orestilla": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Megoleria_orestilla/"
+    },
+    "Megoleria susiana": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Megoleria_susiana/"
+    },
+    "Melinaea ethra": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_ethra/"
+    },
+    "Melinaea idae": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_idae/"
+    },
+    "Melinaea isocomma": {
+      "manifest": 22,
+      "missing": 2,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_isocomma/"
+    },
+    "Melinaea lilis": {
+      "manifest": 6,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_lilis/"
+    },
+    "Melinaea ludovica": {
+      "manifest": 41,
+      "missing": 1,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [
+        "ilMelLudo1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_ludovica/"
+    },
+    "Melinaea marsaeus": {
+      "manifest": 10,
+      "missing": 0,
+      "matched": 4,
+      "conflicts": 0,
+      "absent": [
+        "ilMelMars1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_marsaeus/"
+    },
+    "Melinaea menophilus": {
+      "manifest": 181,
+      "missing": 132,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [
+        "ilMelMeno1",
+        "ilMelMeno2"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_menophilus/"
+    },
+    "Melinaea mnasias": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_mnasias/"
+    },
+    "Melinaea mneme": {
+      "manifest": 60,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Melinaea mothone": {
+      "manifest": 140,
+      "missing": 110,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilMelMoth33",
+        "ilMelMoth38",
+        "ilMelMoth39",
+        "ilMelMoth42",
+        "ilMelMoth44",
+        "ilMelMoth48",
+        "ilMelMoth49",
+        "ilMelMoth55",
+        "ilMelMoth78",
+        "ilMelMoth8"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_mothone/"
+    },
+    "Melinaea satevis": {
+      "manifest": 11,
+      "missing": 2,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_satevis/"
+    },
+    "Memphis acidalia": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Memphis arginussa": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Metamorpha elissa": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Methona confusa": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Methona_confusa/"
+    },
+    "Methona curvifascia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Methona_curvifascia/"
+    },
+    "Methona grandior": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Methona_grandior/"
+    },
+    "Methona megisto": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Methona themisto": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Methona_themisto/"
+    },
+    "Methone cecilia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Napeogenes aethra": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_aethra/"
+    },
+    "Napeogenes cranto": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Napeogenes duessa": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_duessa/"
+    },
+    "Napeogenes glycera": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_glycera/"
+    },
+    "Napeogenes harbona": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_harbona/"
+    },
+    "Napeogenes inachia": {
+      "manifest": 18,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_inachia/"
+    },
+    "Napeogenes larilla": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_larilla/"
+    },
+    "Napeogenes pharo": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_pharo/"
+    },
+    "Napeogenes rhezia": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_rhezia/"
+    },
+    "Napeogenes sylphis": {
+      "manifest": 18,
+      "missing": 0,
+      "matched": 5,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_sylphis/"
+    },
+    "Napeogenes tolosa": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_tolosa/"
+    },
+    "Napeogenes zurippa": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_zurippa/"
+    },
+    "Neruda aoede": {
+      "manifest": 1,
+      "missing": 1,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Neruda_aoede/"
+    },
+    "Nessaea obrinus": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Oleria aegle": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Oleria amalda": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_amalda/"
+    },
+    "Oleria antaxis": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Oleria aquata": {
+      "manifest": 5,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_aquata/"
+    },
+    "Oleria assimilis": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_assimilis/"
+    },
+    "Oleria athalina": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_athalina/"
+    },
+    "Oleria baizana": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_baizana/"
+    },
+    "Oleria cyrene": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_cyrene/"
+    },
+    "Oleria estella": {
+      "manifest": 5,
+      "missing": 3,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [
+        "ilOleEste1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_estella/"
+    },
+    "Oleria fumata": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_fumata/"
+    },
+    "Oleria gunilla": {
+      "manifest": 13,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_gunilla/"
+    },
+    "Oleria ilerdina": {
+      "manifest": 2,
+      "missing": 2,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilOleIler1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_ilerdina/"
+    },
+    "Oleria makrena": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_makrena/"
+    },
+    "Oleria onega": {
+      "manifest": 51,
+      "missing": 0,
+      "matched": 6,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_onega/"
+    },
+    "Oleria padilla": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_padilla/"
+    },
+    "Oleria paula": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_paula/"
+    },
+    "Oleria quadrata": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_quadrata/"
+    },
+    "Oleria rubescens": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_rubescens/"
+    },
+    "Oleria santineza": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_santineza/"
+    },
+    "Oleria sexmaculata": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_sexmaculata/"
+    },
+    "Oleria tigilla": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_tigilla/"
+    },
+    "Oleria tremona": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_tremona/"
+    },
+    "Oleria vicina": {
+      "manifest": 9,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_vicina/"
+    },
+    "Oleria victorine": {
+      "manifest": 6,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_victorine/"
+    },
+    "Oleria zelica": {
+      "manifest": 16,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_zelica/"
+    },
+    "Olyras insignis": {
+      "manifest": 10,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Olyras_insignis/"
+    },
+    "Pagyris cymothoe": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pagyris_cymothoe/"
+    },
+    "Panacea prola": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pareuptychia metaleuca": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Patia cordillera": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Patricia dercyllidas": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Patricia_dercyllidas/"
+    },
+    "Philaethria dido": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Philaethria wernickei": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pierella amalia": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pierella astyoche": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pierella helvina": {
+      "manifest": 6,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pierella hortona": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pierella hyalinus": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pierella lamia": {
+      "manifest": 23,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pierella lena": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pierella lucia": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pierella_lucia/"
+    },
+    "Pierella luna": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Placidina euryanassa": {
+      "manifest": 20,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Placidina_euryanassa/"
+    },
+    "Podotricha telesiphe": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Prepona dexamenus": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Prepona laertes": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pseudohaetera hypaesia": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pseudoscada acilla": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_acilla/"
+    },
+    "Pseudoscada erruca": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_erruca/"
+    },
+    "Pseudoscada florula": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_florula/"
+    },
+    "Pseudoscada pusio": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_pusio/"
+    },
+    "Pseudoscada timna": {
+      "manifest": 16,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_timna/"
+    },
+    "Pseudoscada troetschi": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Pteronymia aletta": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_aletta/"
+    },
+    "Pteronymia alina": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_alina/"
+    },
+    "Pteronymia alissa": {
+      "manifest": 0,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_alissa/"
+    },
+    "Pteronymia andreas": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_andreas/"
+    },
+    "Pteronymia artena": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_artena/"
+    },
+    "Pteronymia carlia": {
+      "manifest": 8,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_carlia/"
+    },
+    "Pteronymia donella": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_donella/"
+    },
+    "Pteronymia euritea": {
+      "manifest": 6,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_euritea/"
+    },
+    "Pteronymia forsteri": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_forsteri/"
+    },
+    "Pteronymia glauca": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_glauca/"
+    },
+    "Pteronymia hara": {
+      "manifest": 0,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_hara/"
+    },
+    "Pteronymia inania": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_inania/"
+    },
+    "Pteronymia latilla": {
+      "manifest": 11,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_latilla/"
+    },
+    "Pteronymia oneida": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_oneida/"
+    },
+    "Pteronymia ozia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_ozia/"
+    },
+    "Pteronymia picta": {
+      "manifest": 7,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_picta/"
+    },
+    "Pteronymia primula": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 1,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_primula/"
+    },
+    "Pteronymia sao": {
+      "manifest": 10,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_sao/"
+    },
+    "Pteronymia simplex": {
+      "manifest": 6,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_simplex/"
+    },
+    "Pteronymia ticida": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_ticida/"
+    },
+    "Pteronymia veia": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_veia/"
+    },
+    "Pteronymia vestilla": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_vestilla/"
+    },
+    "Pteronymia zerlina": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_zerlina/"
+    },
+    "Pyrrhogyra amphiro": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Sais rosalia": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Sais_rosalia/"
+    },
+    "Scada reckia": {
+      "manifest": 9,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Scada_reckia/"
+    },
+    "Scada zemira": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Scada_zemira/"
+    },
+    "Scada zibia": {
+      "manifest": 16,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Scada_zibia/"
+    },
+    "Temenis laothoe": {
+      "manifest": 2,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0
+    },
+    "Thyridia psidii": {
+      "manifest": 4,
+      "missing": 0,
+      "matched": 2,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Thyridia_psidii/"
+    },
+    "Tithorea harmonia": {
+      "manifest": 12,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Tithorea_harmonia/"
+    },
+    "Tithorea tarricina": {
+      "manifest": 12,
+      "missing": 1,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilTitTari1"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Tithorea_tarricina/"
+    },
+    "Urbanus simplicius": {
+      "manifest": 0,
+      "missing": 0,
+      "matched": 0,
+      "conflicts": 0,
+      "absent": [
+        "ilUrbSimp4",
+        "ilUrbSimp8"
+      ],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Urbanus_simplicius/"
+    },
+    "Veladyris pardalis": {
+      "manifest": 3,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Veladyris_pardalis/"
+    },
+    "Velamysta pupilla": {
+      "manifest": 1,
+      "missing": 0,
+      "matched": 1,
+      "conflicts": 0,
+      "absent": [],
+      "aliases": 0,
+      "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Velamysta_pupilla/"
+    }
+  }
+}

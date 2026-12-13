@@ -83,12 +83,12 @@
 }
 
 .view-toggle button {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: 5px;
+  padding: 8px 5px;
   background: transparent;
   border: none;
   border-radius: 6px;
@@ -1567,8 +1567,9 @@
     max-height: 50vh;
   }
 
-  .view-toggle {
-    display: none;
+  .view-toggle button {
+    min-height: 44px;
+    padding-inline: 3px;
   }
 }
 

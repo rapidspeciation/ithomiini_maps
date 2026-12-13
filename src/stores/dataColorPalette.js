@@ -121,7 +121,7 @@ export function useColorMapping(colorBy, displayGeoJSON, colorByAttribute) {
       return 'Species / subspecies'
     }
     const titles = {
-      'status': 'Sequencing Status',
+      'status': 'Sequencing / Record type',
       'subspecies': 'Subspecies',
       'species': 'Species',
       'genus': 'Genus',

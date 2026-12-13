@@ -1,10 +1,15 @@
-// The table view goes into the page address (?view=table) so a shared link opens the view it was copied from.
+// Shared links reopen the selected view.
 // The map is the default and leaves no parameter.
 
-/** The query string `search` with the view parameter set for `view` ('map' or 'table'), other parameters kept. */
+export function linkedView(view) {
+  if (view === 'coverage') return 'sequencing'
+  return ['table', 'sequencing', 'reports'].includes(view) ? view : 'map'
+}
+
 export function searchWithView(search, view) {
   const params = new URLSearchParams(search)
-  if (view === 'table') params.set('view', 'table')
+  const canonical = linkedView(view)
+  if (canonical !== 'map') params.set('view', canonical)
   else params.delete('view')
   const query = params.toString()
   return query ? `?${query}` : ''

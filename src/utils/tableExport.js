@@ -35,3 +35,9 @@ export function downloadCsv(filename, csv) {
   document.body.removeChild(a)
   URL.revokeObjectURL(url)
 }
+
+export function downloadTableCsv(name, columns, rows, valueFor) {
+  const headers = columns.map(({ key, label }) => ({ label, value: row => valueFor(row, key) }))
+  const stamp = new Date().toISOString().slice(0, 10)
+  downloadCsv(`ithomiini_${name}_${stamp}.csv`, rowsToCsv(headers, rows))
+}

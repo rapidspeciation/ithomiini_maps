@@ -65,12 +65,6 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     { key: 'needs_check', label: 'Needs check', description: 'Unresolved or audit-level records.' },
   ]
 
-  const confidenceLevels = [
-    { key: 'high', label: 'Confirmed', description: 'Direct or checked host-use evidence.' },
-    { key: 'medium', label: 'Provisional', description: 'Credible catalogue, literature, or expert record; source trail not fully checked.' },
-    { key: 'low', label: 'Tentative', description: 'Weak, broad, uncertain, captive-only, or audit-level records.' },
-  ]
-
   const galleryPhotoContextOptions = [
     { key: 'field', label: 'Field observation' },
     { key: 'ambiguous', label: 'Ambiguous' },
@@ -154,7 +148,10 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
 
   function confidenceDisplayLabel(confidence) {
     const bucket = confidenceBucket(confidence)
-    return confidenceLevels.find(level => level.key === bucket)?.label || confidenceLabel(confidence)
+    if (bucket === 'high') return evidenceLevels[0].label
+    if (bucket === 'medium') return evidenceLevels[1].label
+    if (bucket === 'low') return evidenceLevels[2].label
+    return confidenceLabel(confidence)
   }
 
   function confidenceCountsForAssociations(sourceAssociations) {
@@ -1024,7 +1021,6 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     galleryVisibleLimitBySlug,
     galleryPhotoContextOrder,
     galleryDateOrder,
-    confidenceLevels,
     hostIdLevels,
     evidenceLevels,
     galleryPhotoContextOptions,

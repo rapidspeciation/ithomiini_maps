@@ -12,6 +12,7 @@ import { useDataStore } from '../stores/data'
 import { getImageUrlCandidates } from '../utils/imageProxy'
 import { dateDisplayParts } from '../utils/dateHelpers'
 import SpecimenStatus from './SpecimenStatus.vue'
+import { SANGER } from '../utils/sequencing'
 import { getGoatUrl, parseBioprojectIds } from '../utils/goatHelpers'
 import { usePopupSelection } from '../composables/usePopupSelection'
 import { computeClusterStats, countUniqueIndividuals } from '../utils/clusterStats'
@@ -470,9 +471,9 @@ const bioprojects = computed(() => {
             <span class="detail-value">{{ currentIndividual?.source || 'Unknown' }}</span>
           </div>
 
-          <!-- Status -->
+          <!-- Sequencing / Record type -->
           <div class="detail-row">
-            <span class="detail-label">Status:</span>
+            <span class="detail-label">{{ currentIndividual?.source === SANGER ? 'Sequencing:' : 'Record type:' }}</span>
             <SpecimenStatus :record="currentIndividual" />
           </div>
 
@@ -548,9 +549,9 @@ const bioprojects = computed(() => {
         <template v-if="!hasSummary">
         <div class="divider"></div>
 
-        <!-- Location/Cluster Summary -->
+        <!-- Locality/Cluster Summary -->
         <div class="location-summary">
-          <div class="summary-title">{{ isCluster ? 'Cluster Summary' : 'Location Summary' }}</div>
+          <div class="summary-title">{{ isCluster ? 'Cluster Summary' : 'Locality Summary' }}</div>
 
           <!-- Cluster-specific: Location count -->
           <div v-if="isCluster && summaryStats" class="detail-row">
@@ -569,9 +570,9 @@ const bioprojects = computed(() => {
             <span class="detail-value">{{ num(clusterStats.individualCount) }}</span>
           </div>
 
-          <!-- Regular location: Location name -->
+          <!-- Regular location: Locality name -->
           <div v-if="!isCluster && locationName" class="detail-row">
-            <span class="detail-label">Location:</span>
+            <span class="detail-label">Locality:</span>
             <span class="detail-value location-name">{{ locationName }}</span>
             <LocalityMapLink :site="locationSite" />
           </div>
@@ -649,7 +650,7 @@ const bioprojects = computed(() => {
     >
       <summary class="goat-header">
         <ChevronRight :size="13" aria-hidden="true" class="goat-chevron" />
-        <span class="goat-title">Genome</span>
+        <span class="goat-title">Species genome (GoaT)</span>
         <span class="goat-brief" :title="genomeBriefTitle">{{ genomeBrief }}</span>
         <a v-if="goatTaxonUrl" :href="goatTaxonUrl" target="_blank" rel="noopener noreferrer" class="goat-header-link" title="View on GoaT" @click.stop>
           GoaT

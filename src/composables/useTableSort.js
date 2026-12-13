@@ -1,5 +1,11 @@
 import { ref, computed } from 'vue'
 
+export function compareValues(a, b, direction) {
+  if (a < b) return direction === 'asc' ? -1 : 1
+  if (a > b) return direction === 'asc' ? 1 : -1
+  return 0
+}
+
 export function useTableSort(data, options = {}) {
   const sortKey = ref(options.defaultSortKey ?? null)
   const sortDirection = ref(options.defaultDirection ?? 'asc')
@@ -7,7 +13,7 @@ export function useTableSort(data, options = {}) {
 
   const sortedData = computed(() => {
     const list = [...data.value]
-    if (!sortKey.value) return list
+    if (sortKey.value == null) return list
 
     if (options.compareRows) {
       list.sort((a, b) => options.compareRows(a, b, sortKey.value, sortDirection.value))
@@ -17,9 +23,7 @@ export function useTableSort(data, options = {}) {
     list.sort((a, b) => {
       const valA = a?.[sortKey.value] ?? ''
       const valB = b?.[sortKey.value] ?? ''
-      if (valA < valB) return sortDirection.value === 'asc' ? -1 : 1
-      if (valA > valB) return sortDirection.value === 'asc' ? 1 : -1
-      return 0
+      return compareValues(valA, valB, sortDirection.value)
     })
     return list
   })

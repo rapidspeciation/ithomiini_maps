@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { selectedStatuses, replaceStatuses, statusFilters } from '../../utils/statusFilters'
 import { useFilterStore, parseSourceParam, SOURCE_URL_KEYS } from '../filterStore'
 
 const ALL = ['Sanger Institute', 'GBIF (UNAM)', 'GBIF (Other Institutions)', 'Dore et al. (2022)', 'iNaturalist']
@@ -33,6 +34,35 @@ describe('source URL parameter', () => {
     store.restoreFiltersFromURL()
     expect(store.filters.species).toEqual(['Tithorea harmonia', 'Oleria onega'])
     expect(store.filters.source).toEqual(['Sanger Institute', 'iNaturalist'])
+  })
+
+  it('restores mixed status links into independent sequencing and record type selections', () => {
+    const stages = ['Sequenced', 'Manifest only', 'Tissue only', 'Unverified']
+    const types = ['Published', 'Museum Specimen', 'Observation', 'GBIF Record']
+    expect(statusFilters.map(filter => filter.options)).toEqual([stages, types])
+    const params = new URLSearchParams({ source: 'dore', mim: 'Sex-dependent', status: [...stages, ...types].join(',') })
+    window.history.replaceState({}, '', '/?' + params)
+    const store = useFilterStore()
+    store.restoreFiltersFromURL()
+    const filters = store.filters
+    expect(selectedStatuses(filters.status, 'sequencing')).toEqual(stages)
+    expect(selectedStatuses(filters.status, 'recordType')).toEqual(types)
+    filters.status = replaceStatuses(filters.status, 'sequencing', ['Sequenced'])
+    expect(selectedStatuses(filters.status, 'recordType')).toEqual(types)
+    filters.status = replaceStatuses(filters.status, 'recordType', [])
+    expect(filters.status).toEqual(['Sequenced'])
+    expect(filters.source).toEqual(['Dore et al. (2022)'])
+    expect(filters.mimicry).toEqual(['Sex-dependent'])
+  })
+
+  it('keeps retired link values visible and removable without offering them as new stages', () => {
+    const retired = ['Tissue at Sanger', 'Tissue Available', 'Preserved Specimen']
+    const mixed = [...retired, 'Living Specimen', 'Published']
+    expect(selectedStatuses(mixed, 'sequencing')).toEqual(retired)
+    expect(replaceStatuses(mixed, 'sequencing', [])).toEqual(['Living Specimen', 'Published'])
+    expect(replaceStatuses(mixed, 'recordType', [])).toEqual(retired)
+    expect(statusFilters.flatMap(filter => filter.options)).not.toContain('Tissue Available')
+    expect(selectedStatuses(['Unknown legacy value'], 'recordType')).toEqual(['Unknown legacy value'])
   })
 
   it('source=all selects every source in the manifest', () => {

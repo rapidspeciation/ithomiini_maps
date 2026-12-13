@@ -194,7 +194,7 @@ const openGallery = (fromPhoto = false) => {
         <div class="divider"></div>
 
         <div class="location-summary">
-          <div class="summary-title">Location Summary</div>
+          <div class="summary-title">Locality Summary</div>
           <div v-if="activeOccurrence.country" class="detail-row">
             <span class="detail-label">Country:</span>
             <span class="detail-value">{{ activeOccurrence.country }}</span>

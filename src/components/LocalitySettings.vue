@@ -18,9 +18,9 @@ function clampMinimum(event) {
 </script>
 
 <template>
-  <section class="locality-settings" aria-label="Location labels">
+  <section class="locality-settings" aria-label="Locality labels">
     <label class="locality-toggle">
-      <span>Show location names</span>
+      <span>Show locality names</span>
       <input v-model="planning.localitySettings.enabled" type="checkbox" role="switch" />
       <span class="switch-track" aria-hidden="true"></span>
     </label>

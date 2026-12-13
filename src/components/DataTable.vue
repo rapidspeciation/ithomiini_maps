@@ -8,9 +8,11 @@ import { dateOverlaps, parseDate, startOfYear } from '../utils/dateHelpers'
 import { getStatusColor } from '../utils/constants'
 import { getTableThumbnailUrl } from '../utils/imageProxy'
 import { getCorrectionInfo, getGoatUrl } from '../utils/goatHelpers'
-import { useTableSort } from '../composables/useTableSort'
+import { useTableSort, compareValues } from '../composables/useTableSort'
 import { useColumnResize } from '../composables/useColumnResize'
-import { rowsToCsv, downloadCsv } from '../utils/tableExport'
+import { downloadTableCsv } from '../utils/tableExport'
+import { activeColumnFilters, matchesColumn } from '../utils/tableFilters'
+import SortableHeaderCell from './SortableHeaderCell.vue'
 import { useThemeStore } from '../stores/theme'
 import { displayRecordId, recordIdTitle } from '../utils/recordId'
 import { getThemeOptions } from '../themes/presets'
@@ -77,13 +79,13 @@ const columns = [
   { key: 'scientific_name', label: 'Species', width: '200px' },
   { key: 'subspecies', label: 'Subspecies', width: '130px' },
   { key: 'goat_chromosome', label: '2n', width: '100px' },
-  { key: 'goat_genome', label: 'Genome', width: '120px' },
+  { key: 'goat_genome', label: 'GoaT', width: '100px', title: 'Species genome (GoaT) — species-level genomic data, not this individual' },
   { key: 'sex', label: 'Sex', width: '70px' },
   { key: 'mimicry_ring', label: 'Mimicry Ring', width: '120px' },
-  { key: 'sequencing_status', label: 'Status', width: '130px' },
+  { key: 'sequencing_status', label: 'Sequencing / Record type', width: '170px', title: 'Sanger sequencing stage or non-Sanger record type' },
   { key: 'source', label: 'Source', width: '130px' },
-  { key: 'spatial_check', label: 'Spatial check', width: '145px' },
-  { key: 'curated', label: 'Curated', width: '130px' },
+  { key: 'spatial_check', label: 'Coordinate check', width: '150px', title: 'Automated check flagging coordinates outside the Neotropical study area or over ocean (>5 km from land)' },
+  { key: 'curated', label: 'Name updated', width: '135px', title: 'Automated taxonomic name harmonization (synonym, spelling fix, or rename) — does not imply specialist specimen re-identification' },
   { key: 'observation_date', label: 'Date', width: '130px' },
   { key: 'country', label: 'Country', width: '100px' },
   { key: 'lat', label: 'Latitude', width: '90px' },
@@ -99,20 +101,26 @@ const rawData = computed(() => {
 })
 
 const getSpatialCheck = (row) => row.spatial_check || 'OK'
+const getSpatialCheckTooltip = (row) => {
+  const status = getSpatialCheck(row)
+  return status === 'OK'
+    ? 'Coordinates fall on land within the Neotropical study area'
+    : 'Flagged by automated coordinate check (outside Neotropical study area or >5 km offshore)'
+}
+
+const columnFilters = ref({})
+const rangeFields = ['goat_chromosome_min', 'goat_chromosome_max', 'date_year_min', 'date_year_max']
+const activeFilters = computed(() => activeColumnFilters(columnFilters.value, rangeFields))
+const activeFilterCount = computed(() => activeFilters.value.length)
 
 const columnFilteredData = computed(() => {
   const data = rawData.value
-  const filters = columnFilters.value
-  const skipFilters = new Set(['goat_chromosome_min', 'goat_chromosome_max', 'date_year_min', 'date_year_max'])
-  const activeFilters = Object.entries(filters).filter(([k, v]) => !skipFilters.has(k) && v && String(v).trim())
+  const active = activeFilters.value
+  if (!active.length) return data
 
-  if (activeFilters.length === 0) return data
-
-  return data.filter(row => {
-    return activeFilters.every(([col, filterVal]) => {
-      const val = String(filterVal).trim().toLowerCase()
-
-      if (col === 'mimicry_ring') return row.mimicry_ring?.toLowerCase() === val
+  return data.filter(row =>
+    active.every(([col, val]) => {
+      if (col === 'mimicry_ring') return matchesColumn(row.mimicry_ring, val, true)
       if (col === 'photo') {
         const hasPhoto = !!store.getPhotoForItem(row)
         return val === 'has' ? hasPhoto : !hasPhoto
@@ -156,17 +164,16 @@ const columnFilteredData = computed(() => {
       }
 
       if (col === 'spatial_check') {
-        return getSpatialCheck(row).toLowerCase() === val
+        return matchesColumn(getSpatialCheck(row), val, true)
       }
 
-      const cellVal = String(row[col] || '').toLowerCase()
-      return cellVal.includes(val)
+      return matchesColumn(row[col], val)
     })
-  })
+  )
 })
 
 const {
-  sortKey,
+  sortKey: sortColumn,
   sortDirection,
   sortedData,
   toggleSort: toggleTableSort
@@ -207,13 +214,9 @@ const {
       valB = String(valB).toLowerCase()
     }
 
-    if (valA < valB) return direction === 'asc' ? -1 : 1
-    if (valA > valB) return direction === 'asc' ? 1 : -1
-    return 0
+    return compareValues(valA, valB, direction)
   }
 })
-
-const sortColumn = sortKey
 
 // Paginated data
 const paginatedData = computed(() => {
@@ -276,16 +279,10 @@ const showColumnSettings = ref(false)
 const showColumnFilters = ref(false)
 // Phones: rows per page, CSV export, columns and the colour theme sit behind one Options button.
 const showTableOptions = ref(false)
-const columnFilters = ref({})
 
 const clearColumnFilters = () => {
   columnFilters.value = {}
 }
-
-const activeFilterCount = computed(() => {
-  const skip = new Set(['goat_chromosome_min', 'goat_chromosome_max', 'date_year_min', 'date_year_max'])
-  return Object.entries(columnFilters.value).filter(([k, v]) => !skip.has(k) && v && String(v).trim()).length
-})
 
 const getFilterPlaceholder = (key) => {
   const placeholders = {
@@ -293,7 +290,7 @@ const getFilterPlaceholder = (key) => {
     scientific_name: 'Filter species...',
     subspecies: 'Filter...',
     goat_chromosome: 'e.g. 30 or 20-40',
-    goat_genome: 'direct/est.',
+    goat_genome: 'measured/est.',
     sex: 'Filter...',
     mimicry_ring: 'Filter...',
     sequencing_status: 'Filter...',
@@ -378,7 +375,7 @@ const speciesData = computed(() => {
       haploid_number: goat?.haploid_number?.value ?? null,
       assembly_level: goat?.assembly_level?.value ?? null,
       bioproject: goat?.bioproject?.value ?? null,
-      goat_status: hasDirect ? 'Direct' : hasData ? 'Estimated' : 'No data',
+      goat_status: hasDirect ? 'Measured' : hasData ? 'Estimated' : 'No data',
       taxon_id: goat?.taxon_id ?? null,
     })
   }
@@ -388,19 +385,14 @@ const speciesData = computed(() => {
 
 const filteredSpeciesData = computed(() => {
   const data = speciesData.value
-  const filters = columnFilters.value
-  const skipKeys = new Set(['goat_chromosome_min', 'goat_chromosome_max', 'date_year_min', 'date_year_max', 'photo'])
-  const active = Object.entries(filters).filter(([k, v]) => !skipKeys.has(k) && v && String(v).trim())
-  if (active.length === 0) return data
+  const active = activeFilters.value.filter(([key]) => key !== 'photo')
+  if (!active.length) return data
 
-  return data.filter(sp => {
-    return active.every(([col, filterVal]) => {
-      const val = String(filterVal).trim().toLowerCase()
-
-      if (col === 'scientific_name') return sp.scientific_name.toLowerCase().includes(val)
+  return data.filter(sp =>
+    active.every(([col, val]) => {
       if (col === 'goat_status') {
         const status = sp.goat_status.toLowerCase()
-        if (val === 'direct') return status === 'direct'
+        if (val === 'direct') return status === 'measured' || status === 'direct'
         if (val === 'estimated') return status === 'estimated'
         if (val === 'none') return status === 'no data'
         return status.includes(val)
@@ -427,9 +419,9 @@ const filteredSpeciesData = computed(() => {
         if (val === 'no' || val === 'none') return !sp.bioproject
         return String(sp.bioproject || '').toLowerCase().includes(val)
       }
-      return String(sp[col] || '').toLowerCase().includes(val)
+      return matchesColumn(sp[col], val)
     })
-  })
+  )
 })
 
 const sortedSpeciesData = computed(() => {
@@ -452,9 +444,7 @@ const sortedSpeciesData = computed(() => {
       valB = String(b[col] || '').toLowerCase()
     }
 
-    if (valA < valB) return sortDirection.value === 'asc' ? -1 : 1
-    if (valA > valB) return sortDirection.value === 'asc' ? 1 : -1
-    return 0
+    return compareValues(valA, valB, sortDirection.value)
   })
   return data
 })
@@ -467,7 +457,7 @@ const paginatedSpeciesData = computed(() => {
 const speciesColumns = [
   { key: 'scientific_name', label: 'Species', width: '200px' },
   { key: 'records', label: 'Records', width: '80px' },
-  { key: 'goat_status', label: 'GoaT Status', width: '100px' },
+  { key: 'goat_status', label: 'GoaT data basis', width: '130px', title: 'Whether species GoaT metrics are measured directly for this species or estimated from relatives' },
   { key: 'chromosome_number', label: '2n', width: '70px' },
   { key: 'haploid_number', label: 'n', width: '60px' },
   { key: 'genome_size', label: 'Genome Size', width: '120px' },
@@ -687,9 +677,7 @@ const sortedHostPlantButterflyRows = computed(() => {
       valA = String(valA || '').toLowerCase()
       valB = String(valB || '').toLowerCase()
     }
-    if (valA < valB) return sortDirection.value === 'asc' ? -1 : 1
-    if (valA > valB) return sortDirection.value === 'asc' ? 1 : -1
-    return 0
+    return compareValues(valA, valB, sortDirection.value)
   })
   return data
 })
@@ -710,9 +698,7 @@ const sortedHostPlantEvidenceRows = computed(() => {
       valA = String(valA || '').toLowerCase()
       valB = String(valB || '').toLowerCase()
     }
-    if (valA < valB) return sortDirection.value === 'asc' ? -1 : 1
-    if (valA > valB) return sortDirection.value === 'asc' ? 1 : -1
-    return 0
+    return compareValues(valA, valB, sortDirection.value)
   })
   return data
 })
@@ -734,7 +720,7 @@ const hostPlantButterflyColumns = [
   { key: 'genus', label: 'Genus', width: '95px' },
   { key: 'family', label: 'Family', width: '95px' },
   { key: 'families', label: 'Families', width: '180px' },
-  { key: 'occurrence_backed_count', label: 'Mapped taxa', width: '105px' },
+  { key: 'occurrence_backed_count', label: 'Plants on map', width: '115px', title: 'Host plant taxa with GBIF map points' },
   { key: 'sources', label: 'Sources', width: '260px' },
 ]
 
@@ -742,13 +728,13 @@ const hostPlantEvidenceColumns = [
   { key: 'butterfly', label: 'Butterfly species', width: '210px' },
   { key: 'host', label: 'Host plant', width: '220px' },
   { key: 'reported_as', label: 'Reported as', width: '220px' },
-  { key: 'host_rank', label: 'Host rank / ID level', width: '120px' },
+  { key: 'host_rank', label: 'Plant rank', width: '120px' },
   { key: 'family', label: 'Family', width: '130px' },
   { key: 'evidence_level', label: 'Evidence', width: '110px' },
   { key: 'evidence', label: 'Evidence basis', width: '280px' },
   { key: 'source', label: 'Source', width: '280px' },
   { key: 'gbif_records', label: 'GBIF records', width: '110px' },
-  { key: 'mapped', label: 'Mapped', width: '80px' },
+  { key: 'mapped', label: 'On map', width: '80px', title: 'Whether GBIF map points exist for this host plant taxon' },
   { key: 'notes', label: 'Notes', width: '320px' },
 ]
 
@@ -887,7 +873,7 @@ const getGenomeSummary = (scientificName) => {
     parts.push(goat.assembly_level.value)
   return {
     hasDirect,
-    label: hasDirect ? 'Direct' : 'Est.',
+    label: hasDirect ? 'Measured' : 'Est.',
     detail: parts.join(' · '),
   }
 }
@@ -991,10 +977,7 @@ const exportTableCsv = () => {
     valueFn = recordCsvValue
     name = 'records'
   }
-  const headers = cols.map(c => ({ label: c.label, value: r => valueFn(r, c.key) }))
-  const csv = rowsToCsv(headers, rows)
-  const stamp = new Date().toISOString().slice(0, 10)
-  downloadCsv(`ithomiini_${name}_${stamp}.csv`, csv)
+  downloadTableCsv(name, cols, rows, valueFn)
 }
 </script>
 
@@ -1198,30 +1181,14 @@ const exportTableCsv = () => {
       <table v-if="tableView === 'records'" class="data-table">
         <thead>
           <tr>
-            <th
-              v-for="col in activeColumns"
-              :key="col.key"
-              :style="colStyle('records', col)"
-              @click="toggleSort(col.key)"
-              class="sortable"
-              :class="{ sorted: sortColumn === col.key, 'no-sort': col.key === 'photo' }"
+            <SortableHeaderCell
+              v-for="col in activeColumns" :key="col.key"
+              :column="col" :style="colStyle('records', col)"
+              :disabled="col.key === 'photo'"
+              :sort-key="sortColumn" :direction="sortDirection" @sort="toggleSort"
             >
-              <div class="th-content">
-                <span>{{ col.label }}</span>
-                <svg
-                  v-if="sortColumn === col.key && col.key !== 'photo'"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  class="sort-icon"
-                  :class="{ desc: sortDirection === 'desc' }"
-                >
-                  <path d="m18 15-6-6-6 6"/>
-                </svg>
-              </div>
               <span class="col-resize-handle" @mousedown.stop.prevent="startColResize($event, 'records', col.key)" @click.stop></span>
-            </th>
+            </SortableHeaderCell>
           </tr>
           <tr v-if="showColumnFilters" class="filter-row">
             <th v-for="col in activeColumns" :key="'filter-' + col.key" class="filter-cell">
@@ -1265,8 +1232,8 @@ const exportTableCsv = () => {
                 v-model="columnFilters[col.key]"
               >
                 <option value="">All</option>
-                <option value="direct">Direct</option>
-                <option value="estimated">Estimated</option>
+                <option value="direct">Measured (this species)</option>
+                <option value="estimated">Estimated (from relatives)</option>
                 <option value="none">No data</option>
               </select>
 
@@ -1426,7 +1393,7 @@ const exportTableCsv = () => {
             <td v-if="visibleColumns.source" class="cell-source">
               {{ row.source }}
             </td>
-            <td v-if="visibleColumns.spatial_check" class="cell-spatial-check">
+            <td v-if="visibleColumns.spatial_check" class="cell-spatial-check" :title="getSpatialCheckTooltip(row)">
               {{ getSpatialCheck(row) }}
             </td>
             <td v-if="visibleColumns.curated" class="cell-curated">
@@ -1478,26 +1445,13 @@ const exportTableCsv = () => {
       <table v-if="tableView === 'species'" class="data-table species-table">
         <thead>
           <tr>
-            <th
-              v-for="col in speciesColumns"
-              :key="col.key"
-              :style="colStyle('species', col)"
-              class="sortable"
-              :class="{ sorted: sortColumn === col.key }"
-              @click="toggleSort(col.key)"
+            <SortableHeaderCell
+              v-for="col in speciesColumns" :key="col.key"
+              :column="col" :style="colStyle('species', col)"
+              :sort-key="sortColumn" :direction="sortDirection" @sort="toggleSort"
             >
-              <div class="th-content">
-                <span>{{ col.label }}</span>
-                <svg
-                  v-if="sortColumn === col.key"
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  class="sort-icon" :class="{ desc: sortDirection === 'desc' }"
-                >
-                  <path d="m18 15-6-6-6 6"/>
-                </svg>
-              </div>
               <span class="col-resize-handle" @mousedown.stop.prevent="startColResize($event, 'species', col.key)" @click.stop></span>
-            </th>
+            </SortableHeaderCell>
           </tr>
           <tr v-if="showColumnFilters" class="filter-row">
             <th class="filter-cell">
@@ -1505,10 +1459,10 @@ const exportTableCsv = () => {
             </th>
             <th class="filter-cell"></th>
             <th class="filter-cell">
-              <select class="column-filter-select" aria-label="Filter genome status" v-model="columnFilters.goat_status">
+              <select class="column-filter-select" aria-label="Filter GoaT data basis" v-model="columnFilters.goat_status">
                 <option value="">All</option>
-                <option value="direct">Direct</option>
-                <option value="estimated">Estimated</option>
+                <option value="direct">Measured (this species)</option>
+                <option value="estimated">Estimated (from relatives)</option>
                 <option value="none">No data</option>
               </select>
             </th>
@@ -1548,9 +1502,9 @@ const exportTableCsv = () => {
             <td class="cell-records">{{ sp.records }}</td>
             <td class="cell-genome">
               <a v-if="sp.taxon_id && sp.goat_status !== 'No data'" :href="`https://goat.genomehubs.org/record?recordId=${sp.taxon_id}&result=taxon&taxonomy=ncbi`" target="_blank" rel="noopener noreferrer"
-                class="genome-link" :class="{ direct: sp.goat_status === 'Direct' }"
-                :title="sp.goat_status === 'Direct' ? 'Direct genomic data — view on GoaT' : 'Estimated from phylogenetic relatives — view on GoaT'">
-                {{ sp.goat_status === 'Direct' ? 'Direct' : 'Est.' }}
+                class="genome-link" :class="{ direct: sp.goat_status === 'Measured' }"
+                :title="sp.goat_status === 'Measured' ? 'Measured for this species — view on GoaT' : 'Estimated from relatives — view on GoaT'">
+                {{ sp.goat_status === 'Measured' ? 'Measured' : 'Est.' }}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               </a>
               <span v-else class="text-muted">—</span>
@@ -1600,26 +1554,13 @@ const exportTableCsv = () => {
       <table v-if="tableView === 'hostplants' && hostPlantTableMode === 'butterflies'" class="data-table host-plant-table">
         <thead>
           <tr>
-            <th
-              v-for="col in activeHostButterflyColumns"
-              :key="col.key"
-              :style="colStyle('hostButterfly', col)"
-              class="sortable"
-              :class="{ sorted: sortColumn === col.key }"
-              @click="toggleSort(col.key)"
+            <SortableHeaderCell
+              v-for="col in activeHostButterflyColumns" :key="col.key"
+              :column="col" :style="colStyle('hostButterfly', col)"
+              :sort-key="sortColumn" :direction="sortDirection" @sort="toggleSort"
             >
-              <div class="th-content">
-                <span>{{ col.label }}</span>
-                <svg
-                  v-if="sortColumn === col.key"
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  class="sort-icon" :class="{ desc: sortDirection === 'desc' }"
-                >
-                  <path d="m18 15-6-6-6 6"/>
-                </svg>
-              </div>
               <span class="col-resize-handle" @mousedown.stop.prevent="startColResize($event, 'hostButterfly', col.key)" @click.stop></span>
-            </th>
+            </SortableHeaderCell>
           </tr>
           <tr v-if="showColumnFilters" class="filter-row">
             <th v-for="col in activeHostButterflyColumns" :key="'f-' + col.key" class="filter-cell">
@@ -1749,26 +1690,13 @@ const exportTableCsv = () => {
       <table v-if="tableView === 'hostplants' && hostPlantTableMode === 'evidence'" class="data-table host-plant-table evidence-table">
         <thead>
           <tr>
-            <th
-              v-for="col in activeHostEvidenceColumns"
-              :key="col.key"
-              :style="colStyle('hostEvidence', col)"
-              class="sortable"
-              :class="{ sorted: sortColumn === col.key }"
-              @click="toggleSort(col.key)"
+            <SortableHeaderCell
+              v-for="col in activeHostEvidenceColumns" :key="col.key"
+              :column="col" :style="colStyle('hostEvidence', col)"
+              :sort-key="sortColumn" :direction="sortDirection" @sort="toggleSort"
             >
-              <div class="th-content">
-                <span>{{ col.label }}</span>
-                <svg
-                  v-if="sortColumn === col.key"
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  class="sort-icon" :class="{ desc: sortDirection === 'desc' }"
-                >
-                  <path d="m18 15-6-6-6 6"/>
-                </svg>
-              </div>
               <span class="col-resize-handle" @mousedown.stop.prevent="startColResize($event, 'hostEvidence', col.key)" @click.stop></span>
-            </th>
+            </SortableHeaderCell>
           </tr>
           <tr v-if="showColumnFilters" class="filter-row">
             <th v-for="col in activeHostEvidenceColumns" :key="'f-' + col.key" class="filter-cell">
@@ -2341,23 +2269,6 @@ const exportTableCsv = () => {
   z-index: 10;
 }
 
-.data-table th.sortable {
-  cursor: pointer;
-  user-select: none;
-}
-
-.data-table th.sortable:hover {
-  color: var(--color-text-primary);
-}
-
-.data-table th.no-sort {
-  cursor: default;
-}
-
-.data-table th.sorted {
-  color: var(--color-accent-text);
-}
-
 /* Drag-to-resize handle on the trailing edge of each header cell. */
 .col-resize-handle {
   position: absolute;
@@ -2373,27 +2284,6 @@ const exportTableCsv = () => {
 .col-resize-handle:hover {
   background: var(--color-accent);
   opacity: 0.5;
-}
-
-.th-content {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.sort-icon {
-  width: 14px;
-  height: 14px;
-  transition: transform 0.2s;
-}
-
-.sort-icon.desc {
-  transform: rotate(180deg);
-}
-
-.sort-indicator {
-  margin-left: 6px;
-  color: var(--color-accent-text);
 }
 
 /* Filter Row */

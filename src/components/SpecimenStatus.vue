@@ -6,9 +6,12 @@ defineProps({ record: Object })
 
 <template>
   <span class="detail-value">
-    <span class="status-badge">
+    <span
+      class="status-badge"
+      :title="record?.sequencing_status === 'Unverified' ? 'No ToLQC yield, manifest, or tissue record matched' : undefined"
+    >
       <span class="status-dot" :style="{ background: getStatusColor(record?.sequencing_status) }"></span>
-      {{ record?.sequencing_status === 'Unverified' ? 'No sequencing evidence' : record?.sequencing_status || 'Unknown' }}
+      {{ record?.sequencing_status || 'Unknown' }}
     </span>
     <a
       v-if="record?.sequencing_status === 'Sequenced' && record.sequencing_url && record.sequencing_tolid"
@@ -18,7 +21,7 @@ defineProps({ record: Object })
       title="Open the Sanger ToLQC report with positive sequencing yield"
     >ToLQC · {{ record.sequencing_tolid }} ↗</a>
     <span v-else-if="['Manifest only', 'Tissue only'].includes(record?.sequencing_status)">
-      Sequencing unverified
+      No ToLQC yield yet
     </span>
   </span>
 </template>

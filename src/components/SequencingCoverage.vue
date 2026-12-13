@@ -1,0 +1,407 @@
+<script setup>
+import { computed, nextTick, ref, watch } from 'vue'
+import { ChevronRight, Dna, Download, ExternalLink, MapPin, Search } from 'lucide-vue-next'
+import { useDataStore } from '../stores/data'
+import { getStatusColor } from '../utils/constants'
+import { SANGER, NO_GENUS, mapTaxa, sourceTaxa, summarize, referenceSelection } from '../utils/sequencing'
+import { evidenceTypes } from '../utils/statusFilters'
+import reference from '../data/sequencingCoverage.json'
+import { useTableSort, compareValues } from '../composables/useTableSort'
+import { downloadTableCsv } from '../utils/tableExport'
+import SortableHeaderCell from './SortableHeaderCell.vue'
+import ThemeToggleButton from './ThemeToggleButton.vue'
+
+const props = defineProps({ reports: Boolean })
+const emit = defineEmits(['set-view'])
+const store = useDataStore()
+const query = ref('')
+const genusScope = ref('')
+const stage = ref('')
+const genus = ref(false)
+const hasFilters = computed(() => Boolean(query.value.trim() || genusScope.value || stage.value))
+const clearFilters = () => {
+  query.value = genusScope.value = stage.value = ''
+}
+const expanded = ref(null)
+const list = ref(null)
+const table = ref(null)
+const format = n => n.toLocaleString('en-US')
+const sum = counts => counts.reduce((a, b) => a + b, 0)
+const features = computed(() => store.filteredGeoJSON?.features ?? [])
+const mapped = computed(() => mapTaxa(features.value))
+const allSanger = computed(() => store.allFeatures.filter(row => row.source === SANGER).length)
+const selection = computed(() => referenceSelection(features.value, allSanger.value))
+const referenceTaxa = computed(() => sourceTaxa(reference.taxa, selection.value))
+const taxa = computed(() => props.reports ? referenceTaxa.value : mapped.value)
+const genera = computed(() => [...new Set(taxa.value.map(item => item.genus))].sort())
+const headings = computed(() => props.reports
+  ? ['On manifest', 'Unmatched manifest', 'With ToLQC yield', 'Unmatched yield']
+  : evidenceTypes)
+const columns = computed(() => [
+  { key: 'label', label: genus.value ? 'Genus' : 'Species' },
+  ...headings.value.map((label, key) => ({ key, label })),
+])
+const summary = computed(() => {
+  const items = genusScope.value ? taxa.value.filter(item => item.genus === genusScope.value) : taxa.value
+  const index = stage.value === 'Conflicts' ? 'conflicts' : headings.value.indexOf(stage.value)
+  return summarize(items, query.value, genus.value, index === -1 ? null : index)
+})
+const cellValue = (row, key) => key === 'label' ? row.label : row.counts[key]
+const { sortKey, sortDirection, sortedData, toggleSort } = useTableSort(computed(() => summary.value.groups), {
+  defaultSortKey: 0,
+  defaultDirection: 'desc',
+  compareRows: (a, b, key, direction) => compareValues(cellValue(a, key), cellValue(b, key), direction),
+})
+// When the header is pinned, bring the new first row into view without hiding the table.
+const sortRows = key => {
+  toggleSort(key)
+  if (list.value.scrollTop > table.value.offsetTop) list.value.scrollTop = table.value.offsetTop
+}
+const exportCsv = () => {
+  const name = (props.reports ? 'reports_' : 'sequencing_') + (genus.value ? 'genus' : 'species')
+  downloadTableCsv(name, columns.value, sortedData.value, cellValue)
+}
+watch(() => props.reports, () => {
+  stage.value = ''
+  sortKey.value = 0
+  sortDirection.value = 'desc'
+})
+watch(genera, options => {
+  if (!options.includes(genusScope.value)) genusScope.value = ''
+})
+const taxonCount = computed(() => {
+  const groups = summary.value.groups
+  if (!genus.value) return groups.length + (groups.length === 1 ? ' taxon' : ' taxa')
+  const count = groups.filter(group => group.label !== NO_GENUS).length
+  return count + (count === 1 ? ' genus' : ' genera')
+})
+const recordLimit = ref(40)
+watch(expanded, () => { recordLimit.value = 40 })
+const referenceInfo = computed(() => summary.value.visible.reduce((counts, row) => {
+  counts.aliases += row.evidence.aliases
+  counts.conflicts += row.evidence.conflicts
+  return counts
+}, { aliases: 0, conflicts: 0 }))
+const percent = (value, total) => total ? (value * 100 / total).toFixed(1) + '%' : '—'
+const total = computed(() => sum(summary.value.totals))
+const showSpecimen = async record => {
+  emit('set-view', 'map')
+  await nextTick()
+  store.focusPoint = { lat: record.lat, lng: record.lng, properties: record }
+}
+const drillDown = label => {
+  if (genus.value) {
+    genusScope.value = label
+    genus.value = false
+  } else expanded.value = expanded.value === label ? null : label
+}
+watch([features, genus, genusScope, query, stage, () => props.reports], () => {
+  expanded.value = null
+  if (list.value) list.value.scrollTop = 0
+})
+</script>
+
+<template>
+  <section class="coverage" aria-labelledby="coverage-title">
+    <header class="toolbar">
+      <h1 id="coverage-title"><Dna aria-hidden="true" />Sequencing</h1>
+      <ThemeToggleButton />
+      <button class="export" :disabled="!sortedData.length" @click="exportCsv">
+        <Download :size="16" aria-hidden="true" />Export CSV
+      </button>
+      <div class="switch" aria-label="Sequencing data" role="group">
+        <button :aria-pressed="!reports" @click="emit('set-view','sequencing')">Map specimens</button>
+        <button :aria-pressed="reports" @click="emit('set-view','reports')">ToLQC &amp; manifest</button>
+      </div>
+    </header>
+
+    <div ref="list" class="scroll">
+      <div class="overview">
+        <div class="scope" aria-live="polite">
+          <strong v-if="reports">{{ selection ? 'Taxa in the map selection' : hasFilters ? 'Matching reference taxa' : 'All reference taxa' }}</strong>
+          <strong v-else>{{ format(total) }} Sanger {{ total === 1 ? 'specimen' : 'specimens' }}</strong>
+          <span>{{ taxonCount }}</span>
+        </div>
+        <div class="figures">
+          <div v-for="(n, i) in summary.totals" :key="i" class="figure">
+            <span><i v-if="!reports" :style="{ background: getStatusColor(evidenceTypes[i]) }"></i>{{ headings[i] }}</span>
+            <div><strong>{{ format(n) }}</strong>
+              <small v-if="!reports">{{ percent(n, total) }}</small>
+              <small v-else-if="i % 2">{{ percent(n, summary.totals[i - 1]) }}</small>
+            </div>
+          </div>
+        </div>
+        <div class="bar" v-if="!reports && total" aria-hidden="true">
+          <span v-for="(n, i) in summary.totals" :key="i"
+            :style="{ flex: n, background: getStatusColor(evidenceTypes[i]) }"></span>
+        </div>
+        <p v-if="reports" class="hint">Counts cover entire taxa, independent of individual map records. Unmatched counts are ToLIDs without a collection match. The lists can overlap.</p>
+        <p v-else class="hint">Counts follow map filters. Only positive ToLQC yield confirms sequencing.</p>
+      </div>
+
+      <div class="tools">
+        <label class="find"><Search aria-hidden="true" />
+          <input v-model="query" type="search" aria-label="Find a genus or species" placeholder="Genus or species">
+        </label>
+        <select v-model="genusScope" aria-label="Filter genus">
+          <option value="">All genera</option>
+          <option v-for="name in genera" :key="name" :value="name">{{ name }}</option>
+        </select>
+        <select v-model="stage" aria-label="Filter stage">
+          <option value="">{{ reports ? 'All reports' : 'All stages' }}</option>
+          <option v-for="label in headings" :key="label" :value="label">{{ label }} &gt; 0</option>
+          <option v-if="reports" value="Conflicts">Conflicts &gt; 0</option>
+        </select>
+        <button v-if="hasFilters" class="clear" @click="clearFilters">Clear filters</button>
+        <div class="switch" role="group" aria-label="Group by">
+          <button :aria-pressed="genus" @click="genus = true">Genus</button>
+          <button :aria-pressed="!genus" @click="genus = false">Species</button>
+        </div>
+      </div>
+      <div v-if="!sortedData.length" class="empty">
+        <template v-if="hasFilters">No rows match these filters.</template>
+        <template v-else-if="reports">No reference taxa match this map selection.</template>
+        <template v-else>
+          <strong>No Sanger specimens match these filters.</strong>
+          <p>Include Sanger Institute in Sources or check the selected filters. You can also compare the selected taxa with the public reports.</p>
+          <button @click="emit('set-view','reports')">Compare ToLQC &amp; manifest</button>
+        </template>
+      </div>
+      <table v-else ref="table" :aria-label="reports ? 'ToLQC &amp; manifest' : 'Map specimens'">
+        <thead>
+          <tr class="grid columns">
+            <SortableHeaderCell v-for="col in columns" :key="col.key" :column="col"
+              :sort-key="sortKey" :direction="sortDirection" @sort="sortRows" />
+          </tr>
+        </thead>
+        <tbody>
+          <template v-for="group in sortedData" :key="group.label">
+            <tr class="grid taxon" :class="{ expanded: expanded === group.label }" @click="drillDown(group.label)">
+              <td>
+                <button class="name" :aria-expanded="genus ? undefined : expanded === group.label">
+                  <ChevronRight aria-hidden="true" :class="{ rotated: expanded === group.label }" />
+                  <em>{{ group.label }}</em>
+                </button>
+              </td>
+              <td v-for="(n, i) in group.counts" :key="i" :class="{ zero: !n, highlight: n && i === (reports ? 3 : 0) }">
+                {{ format(n) }}
+              </td>
+            </tr>
+            <tr v-if="expanded === group.label" class="detail-row">
+              <td colspan="5" class="detail">
+                <template v-if="reports">
+                  <template v-for="item in group.items" :key="item.name">
+                    <a v-if="item.evidence.report" :href="item.evidence.report" target="_blank" rel="noopener noreferrer">
+                      {{ item.name }} · ToLQC <ExternalLink aria-hidden="true" />
+                    </a>
+                    <span v-else>No public species report available in this review.</span>
+                    <a v-for="(n, url) in item.evidence.platforms" :key="url" :href="url" target="_blank" rel="noopener noreferrer">
+                      Platform report ({{ n }}) <ExternalLink aria-hidden="true" />
+                    </a>
+                    <p v-if="item.evidence.conflicts">{{ item.evidence.conflicts }} collection {{ item.evidence.conflicts === 1 ? 'ID has' : 'IDs have' }} a different species name.</p>
+                    <p v-if="item.evidence.aliases">{{ item.evidence.aliases }} additional {{ item.evidence.aliases === 1 ? 'ToLID' : 'ToLIDs' }} excluded pending identification.</p>
+                    <p v-if="item.evidence.absent.length"><strong>Positive yield without a collection match</strong><br>{{ item.evidence.absent.join(', ') }}</p>
+                  </template>
+                </template>
+                <template v-else>
+                  <div v-for="record in group.items[0].records.slice(0, recordLimit)" :key="record.id" class="specimen">
+                    <button @click="showSpecimen(record)"><MapPin aria-hidden="true" /> {{ record.id }}</button>
+                    <a v-if="record.sequencing_url" :href="record.sequencing_url" target="_blank" rel="noopener noreferrer">
+                      {{ record.sequencing_tolid }} <ExternalLink aria-hidden="true" />
+                    </a>
+                    <span v-else>{{ record.sequencing_status }}</span>
+                  </div>
+                  <button v-if="group.items[0].records.length > recordLimit" @click="recordLimit += 40">
+                    Show more specimens ({{ group.items[0].records.length - recordLimit }} left)
+                  </button>
+                </template>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      <p v-if="reports" class="foot">Manifest review {{ reference.date }} · {{ referenceInfo.aliases }} {{ referenceInfo.aliases === 1 ? 'alias' : 'aliases' }} excluded. {{ referenceInfo.conflicts }} matched {{ referenceInfo.conflicts === 1 ? 'ID has a conflicting species name' : 'IDs have conflicting species names' }}. Positive yield alone does not establish sequencing depth.</p>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.coverage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+button, input, select { color: inherit; font: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button, a { transition: background .15s; }
+.toolbar, .scope, .tools, .name, .find, h1, .figure span, .specimen { display: flex; align-items: center; }
+.toolbar, .tools, .scope { gap: 12px; justify-content: space-between; }
+.toolbar, .tools {
+  padding: 12px 18px;
+  background: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-border);
+}
+.toolbar { flex-wrap: wrap; }
+.toolbar :deep(.theme-toggle) { margin-left: auto; }
+h1 { font-size: 1.1rem; font-weight: 600; margin: 0; gap: 8px; }
+h1 svg { color: var(--color-accent-text); width: 22px; }
+.switch { display: flex; border: 1px solid var(--color-border-control); border-radius: 7px; overflow: hidden; }
+.switch button {
+  flex: auto;
+  font-size: .825rem;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+.switch button + button { border-left: 1px solid var(--color-border-control); }
+.switch button:hover, .taxon:hover { background: var(--color-bg-hover); }
+.switch button[aria-pressed=true], .taxon.expanded {
+  background: rgb(var(--color-accent-rgb) / .13);
+  color: var(--color-accent-text);
+}
+.switch button[aria-pressed=true] { font-weight: 600; }
+.scroll { position: relative; overflow-y: auto; flex: 1; }
+.overview {
+  margin: 16px 18px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--color-bg-primary);
+}
+.scope { padding: 10px 14px; border-bottom: 1px solid var(--color-border); }
+.scope span, small, .hint, .foot, .empty, .zero { color: var(--color-text-secondary); }
+.scope span { white-space: nowrap; }
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.figure { padding: 10px 14px; }
+.figure + .figure { border-left: 1px solid var(--color-border); }
+.figure span { gap: 6px; font-size: .83rem; }
+.figure i { border-radius: 50%; width: 9px; height: 9px; flex: none; }
+.figure strong { margin-right: 9px; font-size: 1.35rem; font-weight: 600; }
+small, .hint, .foot { font-size: .8rem; }
+.hint, .foot { padding: 9px 14px; margin: 0; }
+.hint { border-top: 1px solid var(--color-border); }
+.bar { display: flex; height: 7px; }
+.tools { border-top: 1px solid var(--color-border); justify-content: start; gap: 8px; }
+.tools .switch { margin-left: auto; flex: none; }
+.tools select, .export { font-size: .825rem; padding: 7px 10px; }
+.tools select { max-width: 28%; min-height: 36px; }
+.clear { color: var(--color-accent-text); text-decoration: underline; white-space: nowrap; font-size: .825rem; }
+.export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-control);
+  border-radius: 7px;
+}
+.export:hover { background: var(--color-bg-hover); }
+.export:disabled { opacity: .55; cursor: default; }
+.find { min-width: 0; position: relative; color: var(--color-text-secondary); }
+.find svg { position: absolute; left: 10px; width: 16px; pointer-events: none; }
+input, select {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-control);
+  border-radius: 7px;
+  min-width: 0;
+  color: var(--color-text-primary);
+}
+input { width: 100%; padding: 7px 8px 7px 34px; }
+input::placeholder { color: var(--color-text-secondary); }
+table, thead, tbody { display: block; width: 100%; }
+/* Keep the browser from following a reordered row past the sticky header. */
+tbody { overflow-anchor: none; }
+thead { position: sticky; top: 0; z-index: 1; }
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 18px;
+  align-items: center;
+  text-align: center;
+  border-bottom: 1px solid var(--color-border);
+}
+.grid > :first-child { text-align: left; }
+.columns { background: var(--color-bg-tertiary); font-size: .8rem; padding-block: 0; }
+.columns th { font-weight: 600; text-align: inherit; }
+.columns :deep(.th-content) { min-height: 44px; }
+.columns th:not(:first-child) :deep(.th-content) { justify-content: center; }
+.taxon { min-height: 44px; cursor: pointer; }
+.name { gap: 8px; overflow-wrap: anywhere; text-align: left; padding: 0; }
+.name svg, .detail svg { width: 16px; height: 16px; flex: none; }
+.rotated { transform: rotate(90deg); }
+.highlight { color: var(--color-accent-text); font-weight: 600; }
+.detail {
+  width: 100%;
+  display: block;
+  padding: 8px 18px 8px 42px;
+  background: var(--color-bg-primary);
+  overflow-wrap: anywhere;
+  border-left: 3px solid var(--color-accent);
+}
+.detail p { margin: 5px 0; }
+.detail button, .detail a, .empty button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  color: var(--color-accent-text);
+  padding: 0 12px 0 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.specimen { justify-content: space-between; flex-wrap: wrap; }
+.specimen + .specimen { border-top: 1px solid var(--color-border); }
+.detail-row { display: block; }
+.empty { padding: 28px 20px; text-align: center; }
+.empty p { margin: 8px auto; max-width: 52ch; }
+@media (max-width: 1080px) {
+  .figures { grid-template-columns: 1fr 1fr; }
+  .figure:nth-child(odd) { border-left: 0; }
+  .figure:nth-child(n+3) { border-top: 1px solid var(--color-border); }
+  .grid { padding-inline: 12px; }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .tools { flex-wrap: wrap; }
+  .find { flex: 1 1 150px; }
+}
+@media (max-width: 950px) and (min-width: 769px), (max-width: 620px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid > :first-child { grid-column: 1 / -1; }
+  .name { font-size: .95rem; }
+  .columns { gap: 0 4px; font-size: .75rem; align-items: end; }
+  .columns :deep(.th-content:focus-visible) { outline-offset: -2px; }
+  .columns th:not(:first-child) :deep(.th-content) {
+    position: relative;
+    align-items: end;
+    padding-bottom: 15px;
+    overflow-wrap: anywhere;
+  }
+  .columns th:not(:first-child) :deep(.sort-icon) { position: absolute; bottom: 0; }
+}
+@media (max-width: 768px) {
+  .coverage { margin-top: 106px; }
+  .toolbar { gap: 4px; padding: 4px 12px 10px; }
+  .toolbar :deep(.theme-toggle) { min-height: 44px; min-width: 44px; }
+  .toolbar .switch { width: 100%; }
+  .switch button, .detail button, .detail a, .empty button { min-height: 44px; }
+  .switch button { padding: 6px 9px; }
+  .overview { margin: 10px; }
+  .scope, .figure, .hint { padding: 7px 10px; }
+  .figure strong { font-size: 1.2rem; }
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 9px 10px; }
+  .tools select { min-height: 44px; max-width: 100%; width: 100%; padding: 6px; }
+  .tools .switch { grid-area: 1 / 2; width: 100%; }
+  .clear { justify-self: start; min-height: 44px; }
+  .export { min-height: 44px; }
+  input { font-size: 1rem; min-height: 44px; }
+  input::placeholder { font-size: .8rem; }
+  .detail { padding: 6px 12px; }
+  .taxon { gap: 5px 4px; padding: 8px 12px; }
+}
+</style>

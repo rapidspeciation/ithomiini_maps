@@ -37,12 +37,17 @@ describe('PointPopup', () => {
     const host = mount({ coordinates, points: [point] })
     expect(host.querySelector('a[href*="tolqc"]').href).toBe(report)
     expect(host.textContent).toContain('ilMecPoly75')
+    expect(host.textContent).toContain('Sequencing:')
     const other = mount({ coordinates, points: [{ ...point, sequencing_status: 'Manifest only' }] })
     expect(other.querySelector('a[href*="tolqc"]')).toBeNull()
-    expect(other.textContent).toContain('Sequencing unverified')
+    expect(other.textContent).toContain('No ToLQC yield yet')
     const missing = mount({ coordinates, points: [{ ...point, sequencing_status: 'Unverified' }] })
-    expect(missing.textContent).toContain('No sequencing evidence')
+    expect(missing.textContent).toContain('Unverified')
+    expect(missing.querySelector('.status-badge').getAttribute('title')).toBe('No ToLQC yield, manifest, or tissue record matched')
     expect(missing.querySelector('a[href*="tolqc"]')).toBeNull()
+    const published = mount({ coordinates, points: [{ ...point, source: 'Dore et al. (2022)', sequencing_status: 'Published' }] })
+    expect(published.textContent).toContain('Record type:')
+    expect(published.textContent).not.toContain('Sequencing:')
   })
 
   it('shows both possible rings when the sex is unknown', () => {
@@ -108,10 +113,11 @@ describe('PointPopup', () => {
     expect(direct.querySelector('.location-summary')).toBeNull()
   })
 
-  it('preserves the ordinary location summary and specimen layout', () => {
+  it('preserves the ordinary locality summary and specimen layout', () => {
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[0]] })
     expect(host.querySelector('.photo-container')).not.toBeNull()
-    expect(host.textContent).toContain('Location Summary')
+    expect(host.textContent).toContain('Locality Summary')
+    expect(host.textContent).toContain('Locality:')
     expect(host.textContent).toContain('Suchipakari')
     expect(new URL(host.querySelector('.location-summary .locality-map-link').href).searchParams.get('query')).toBe('-1,-77.6')
     expect(host.querySelector('.cluster-sites')).toBeNull()

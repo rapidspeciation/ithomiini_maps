@@ -2,6 +2,7 @@
 import { mimicryLabel } from '../utils/mimicry'
 import { computed, ref } from 'vue'
 import SpecimenStatus from './SpecimenStatus.vue'
+import { SANGER } from '../utils/sequencing'
 import { getProxyState, setProxyMode } from '../utils/imageProxy'
 import GallerySearchSelect from './GallerySearchSelect.vue'
 import { displayRecordId } from '../utils/recordId'
@@ -58,7 +59,7 @@ const subspeciesCount = computed(() => props.subspeciesList?.length || 0)
 const num = (count) => (typeof count === 'number' ? count.toLocaleString() : count)
 const isHostPlants = computed(() => props.mode === 'host-plants')
 const primaryLabel = computed(() => isHostPlants.value ? 'Host Taxa' : 'Species')
-const secondaryLabel = computed(() => isHostPlants.value ? 'Occurrence Sets' : 'Subspecies')
+const secondaryLabel = computed(() => isHostPlants.value ? 'GBIF plant taxa' : 'Subspecies')
 const singleIndividual = computed(() => (props.individualsList?.length || 0) <= 1)
 const individualLabel = computed(() => isHostPlants.value
   ? (singleIndividual.value ? 'Occurrence' : 'Occurrences')
@@ -99,11 +100,11 @@ const hostButterflySummary = computed(() => {
 const showImageCache = ref(false)
 const proxyState = getProxyState()
 const proxyOptions = [
-  { value: 'auto', label: 'Auto', desc: 'wsrv.nl \u2192 lh3 \u2192 thumbnail' },
-  { value: 'wsrv', label: 'wsrv.nl', desc: 'Cached, fastest' },
-  { value: 'lh3', label: 'Google CDN', desc: 'Direct, highest quality' },
-  { value: 'thumbnail', label: 'Thumbnail', desc: 'Direct, lower quality' },
-  { value: 'off', label: 'Off', desc: 'Original image URLs, no cache service' },
+  { value: 'auto', label: 'Automatic (recommended)', desc: 'Picks the fastest working photo source' },
+  { value: 'wsrv', label: 'Fast preview', desc: 'Compressed & cached for quick browsing' },
+  { value: 'lh3', label: 'Full resolution (Google Drive)', desc: 'Direct full-size image' },
+  { value: 'thumbnail', label: 'Low bandwidth', desc: 'Smaller preview for slow connections' },
+  { value: 'off', label: 'Original URL', desc: 'Direct original link, no image proxy' },
 ]
 function statusClass(tier) {
   const s = proxyState.tierStatus.value[tier]
@@ -141,8 +142,8 @@ function statusClass(tier) {
         type="button"
         class="image-cache-btn"
         :class="{ active: showImageCache }"
-        title="Image cache: where photos load from"
-        aria-label="Image cache settings"
+        title="Photo source: choose how photos load"
+        aria-label="Photo source settings"
         aria-controls="gallery-image-cache"
         :aria-expanded="showImageCache"
         @click="showImageCache = !showImageCache"
@@ -151,13 +152,13 @@ function statusClass(tier) {
           <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
           <circle cx="12" cy="12" r="3"/>
         </svg>
-        <span class="image-cache-label">Image cache</span>
+        <span class="image-cache-label">Photo source</span>
       </button>
     </div>
 
-    <!-- Image cache: same choices and behaviour as before, opened from the top row -->
-    <div v-show="showImageCache" id="gallery-image-cache" class="image-cache-panel" role="group" aria-label="Image cache">
-      <div class="image-cache-title">Image cache</div>
+    <!-- Photo source: same choices and behaviour as before, opened from the top row -->
+    <div v-show="showImageCache" id="gallery-image-cache" class="image-cache-panel" role="group" aria-label="Photo source">
+      <div class="image-cache-title">Photo source</div>
       <label class="proxy-option" v-for="opt in proxyOptions" :key="opt.value">
         <input type="radio" name="gallery-proxy-mode"
           :value="opt.value"
@@ -201,7 +202,7 @@ function statusClass(tier) {
         v-if="subspeciesCount > 1"
         :model-value="selectedSubspecies || ''"
         :options="subspeciesOptions"
-        :placeholder="isHostPlants ? 'Search sets...' : 'Search subspecies...'"
+        :placeholder="isHostPlants ? 'Search plant taxa...' : 'Search subspecies...'"
         @update:model-value="emit('select-subspecies', $event || null)"
       />
       <div v-else class="single-taxon">{{ selectedSubspecies || subspeciesList[0]?.name }}</div>
@@ -301,7 +302,7 @@ function statusClass(tier) {
       </div>
 
       <div v-if="isHostPlants && hostButterflySummary" class="detail-row">
-        <span class="detail-label">Hosts:</span>
+        <span class="detail-label">Butterflies:</span>
         <span class="detail-value">{{ hostButterflySummary }}</span>
       </div>
 
@@ -317,9 +318,9 @@ function statusClass(tier) {
         <span class="detail-value">{{ currentSpecimen?.source || 'Unknown' }}</span>
       </div>
 
-      <!-- Status -->
+      <!-- Sequencing / Record type -->
       <div v-if="!isHostPlants" class="detail-row">
-        <span class="detail-label">Status:</span>
+        <span class="detail-label">{{ currentSpecimen?.source === SANGER ? 'Sequencing:' : 'Record type:' }}</span>
         <SpecimenStatus :record="currentSpecimen" />
       </div>
 
@@ -329,9 +330,9 @@ function statusClass(tier) {
         <span class="detail-value">{{ currentSpecimen.country }}</span>
       </div>
 
-      <!-- Location -->
+      <!-- Locality -->
       <div v-if="locationName" class="detail-row">
-        <span class="detail-label">Location:</span>
+        <span class="detail-label">Locality:</span>
         <span class="detail-value location-name">{{ locationName }}</span>
       </div>
 
@@ -383,7 +384,7 @@ function statusClass(tier) {
           <span class="stat-value">{{ num(totalSpecies) }}</span>
         </div>
         <div class="stat-row">
-          <span class="stat-label">{{ isHostPlants ? 'Occurrence sets:' : 'Subspecies:' }}</span>
+          <span class="stat-label">{{ isHostPlants ? 'GBIF plant taxa:' : 'Subspecies:' }}</span>
           <span class="stat-value">{{ num(totalSubspeciesCount) }}</span>
         </div>
         <div class="stat-row">
@@ -395,7 +396,7 @@ function statusClass(tier) {
           <span class="stat-value">{{ num(allFilteredWithoutImages) }}</span>
         </div>
         <div class="stat-row total-row">
-          <span class="stat-label">{{ isHostPlants ? 'Total records:' : 'Total individuals:' }}</span>
+          <span class="stat-label">Total records:</span>
           <span class="stat-value">{{ num(allFilteredTotal) }}</span>
         </div>
       </div>

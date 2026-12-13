@@ -1,5 +1,6 @@
 <script setup>
 import { computed, inject, nextTick, ref, watch } from 'vue'
+import { statusFilterFor } from '../../utils/statusFilters'
 import { MAP_MODES } from '../../utils/mapModes'
 import { useMagicKeys, onClickOutside } from '@vueuse/core'
 import { useDataStore } from '@/stores/data'
@@ -275,10 +276,11 @@ const commandItems = computed(() => {
     }))
   }
   for (const status of uniqueStatuses.value) {
+    const label = statusFilterFor(status).label
     const isActive = store.filters.status.includes(status)
-    cmds.push(make(`filter:status:${status}`, 'filter', `${isActive ? 'Remove' : 'Add'} status: ${status}`, {
-      group: 'filters', typeLabel: 'Status',
-      searchText: `status ${status.toLowerCase()} sequencing`,
+    cmds.push(make(`filter:status:${status}`, 'filter', `${isActive ? 'Remove' : 'Add'} ${label.toLowerCase()}: ${status}`, {
+      group: 'filters', typeLabel: label,
+      searchText: `status ${status.toLowerCase()} ${label.toLowerCase()}`,
       active: isActive,
       run: () => {
         store.filters.status = isActive
@@ -665,9 +667,9 @@ const activeFilters = computed(() => {
 
   for (const v of f.mimicry) other.push({ key: `mim:${v}`, label: v, type: 'Mimicry', remove: removeFromArray('mimicry', v) })
   for (const v of f.country) other.push({ key: `country:${v}`, label: v, type: 'Country', remove: removeFromArray('country', v) })
-  for (const v of f.status) other.push({ key: `status:${v}`, label: v, type: 'Status', remove: removeFromArray('status', v) })
+  for (const v of f.status) other.push({ key: `status:${v}`, label: v, type: statusFilterFor(v).label, remove: removeFromArray('status', v) })
   if (f.sex !== 'all') other.push({ key: `sex:${f.sex}`, label: f.sex, type: 'Sex', remove: () => { store.filters.sex = 'all' } })
-  if (f.camidSearch) other.push({ key: 'camid', label: 'CAMIDs', type: 'Search', remove: () => { store.filters.camidSearch = '' } })
+  if (f.camidSearch) other.push({ key: 'camid', label: 'CAM IDs', type: 'Search', remove: () => { store.filters.camidSearch = '' } })
   if (f.dateStart || f.dateEnd) other.push({ key: 'date', label: 'Date range', type: 'Time', remove: () => { store.filters.dateStart = null; store.filters.dateEnd = null } })
 
   return { taxonomy, other, total: taxonomy.length + other.length }

@@ -207,7 +207,7 @@ export const useLegendStore = defineStore('legend', () => {
 
     // Non-taxonomy options
     const otherOptions = [
-      { value: 'status', label: 'Sequencing Status' },
+      { value: 'status', label: 'Sequencing / Record type' },
       { value: 'mimicry', label: 'Mimicry Ring' },
       { value: 'source', label: 'Data Source' }
     ]

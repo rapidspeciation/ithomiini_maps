@@ -217,7 +217,7 @@ const { legendItems, groupedLegendData, moreCount, morePointCount } = display
 const colorPlan = computed(() => dataStore.colorPlan)
 const GROUP_NOUNS = {
   subspecies: 'subspecies', species: 'species', genus: 'genera',
-  mimicry: 'mimicry rings', status: 'statuses', source: 'sources',
+  mimicry: 'mimicry rings', status: 'sequencing / record types', source: 'sources',
 }
 const groupNoun = computed(() => legendStore.collapsedSpecies.length && dataStore.colorBy === 'subspecies'
   ? 'taxa' : GROUP_NOUNS[dataStore.colorBy] || 'groups')

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, shallowRef, computed, onMounted, provide, watch } from 'vue'
+import { defineAsyncComponent, ref, shallowRef, computed, onMounted, provide, watch } from 'vue'
 import { useDataStore } from './stores/data'
 import { usePlanningStore } from './stores/planning'
 import { useMobileLayout } from './composables/useMobileLayout'
@@ -18,8 +18,9 @@ import { MAP_STYLES } from './utils/mapStyles'
 import { useLegendStore } from './stores/legend'
 import { checkAllTiers, extractGoogleDriveFileId } from './utils/imageProxy'
 import { log } from './utils/logger'
-import { searchWithView } from './utils/viewParam'
+import { linkedView, searchWithView } from './utils/viewParam'
 
+const SequencingCoverage = defineAsyncComponent(() => import('./components/SequencingCoverage.vue'))
 const store = useDataStore()
 const mobileLayout = useMobileLayout()
 provide('mobileLayout', mobileLayout)
@@ -33,7 +34,7 @@ watch(() => planning.showComparison, visible => {
 const commandPaletteRef = ref(null)
 
 // View state
-const currentView = ref('map') // 'map' or 'table'
+const currentView = ref('map')
 
 // «7,850 of 7,850 records» for the phone map, as in the sidebar's banner.
 const phoneRecordCount = computed(() => {
@@ -211,9 +212,8 @@ onMounted(async () => {
 
   // Check URL for view param
   const params = new URLSearchParams(window.location.search)
-  if (params.get('view') === 'table') {
-    currentView.value = 'table'
-  }
+  const view = linkedView(params.get('view'))
+  if (view !== 'map') setView(view)
 })
 </script>
 
@@ -298,6 +298,13 @@ onMounted(async () => {
         class="view-container"
         @map-ready="onMapReady"
         @open-gallery="openImageGallery"
+      />
+
+      <SequencingCoverage
+        v-if="!store.loading && ['sequencing', 'reports'].includes(currentView)"
+        :reports="currentView === 'reports'"
+        class="view-container"
+        @set-view="setView"
       />
 
       <!-- Table View -->

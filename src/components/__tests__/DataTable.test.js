@@ -20,11 +20,17 @@ it('keeps higher ranks in records but leaves them out of the species table and c
     expect(host.querySelector('.record-count strong').textContent).toBe('3')
     expect(host.querySelector('tbody').textContent).toContain('dromica')
     expect(host.querySelector('tbody').textContent).not.toContain('was:')
+    const recordHeaders = [...host.querySelectorAll('thead th')].map(th => th.textContent.trim())
+    expect(recordHeaders).toContain('Sequencing / Record type')
+    expect(recordHeaders).toContain('Coordinate check')
+    expect(recordHeaders).toContain('Name updated')
     host.querySelectorAll('.view-mode-toggle button')[1].click()
     await nextTick()
     expect(host.querySelector('.record-count strong').textContent).toBe('1')
     expect(host.querySelector('tbody').textContent).toContain('Epityches eupompe')
     expect(host.querySelector('tbody').textContent).not.toContain('Epityches sp.')
+    const speciesHeaders = [...host.querySelectorAll('thead th')].map(th => th.textContent.trim())
+    expect(speciesHeaders).toContain('GoaT data basis')
   } finally {
     app.unmount()
   }

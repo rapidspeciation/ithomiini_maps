@@ -6,11 +6,13 @@ import { useLegendStore } from '../stores/legend'
 import { useSDMStore } from '../stores/sdm'
 import { useHostPlantStore } from '../stores/hostPlants'
 import FilterSelect from './FilterSelect.vue'
+import { Dna } from 'lucide-vue-next'
 import DateFilter from './DateFilter.vue'
 import TimeSlider from './TimeSlider.vue'
 import SidebarMapSettings from './SidebarMapSettings.vue'
 import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
+import { statusFilters, statusFilterFor, selectedStatuses, replaceStatuses } from '../utils/statusFilters'
 import { ASPECT_RATIOS } from '../utils/constants'
 import config from '../config'
 
@@ -197,10 +199,10 @@ const toggleTaxonomyLevel = (key) => {
 }
 
 const OTHER_FILTERS = [
-  { key: 'camid', label: 'CAMID' },
-  { key: 'status', label: 'Status' },
+  { key: 'camid', label: 'CAM ID' },
+  ...statusFilters,
   { key: 'country', label: 'Country' },
-  { key: 'collectionLocation', label: 'Collection location' },
+  { key: 'collectionLocation', label: 'Locality' },
   { key: 'timerange', label: 'Time Range' },
   { key: 'goat', label: 'GoaT' },
 ]
@@ -215,10 +217,16 @@ const availableOtherFilters = computed(() =>
   })
 )
 
-const enabledOtherFilters = ref(new Set(['camid', 'status', 'sdm', 'hostplants']))
+const enabledOtherFilters = ref(new Set(['camid', 'sequencing', 'recordType', 'sdm', 'hostplants']))
+const enabledStatusFilters = computed(() => statusFilters.filter(filter => enabledOtherFilters.value.has(filter.key)))
+const updateStatuses = (key, selected) => {
+  store.filters.status = replaceStatuses(store.filters.status, key, selected)
+}
 watch(() => store.filters.status, statuses => {
-  if (statuses.length) enabledOtherFilters.value.add('status')
-}, { deep: true })
+  for (const value of statuses) {
+    enabledOtherFilters.value.add(statusFilterFor(value).key)
+  }
+}, { immediate: true, deep: true })
 watch(() => store.filters.collectionLocation, locations => {
   if (locations.length > 0) {
     enabledOtherFilters.value = new Set([...enabledOtherFilters.value, 'collectionLocation'])
@@ -250,7 +258,7 @@ const toggleOtherFilter = (key) => {
   else next.add(key)
   enabledOtherFilters.value = next
 
-  if (key === 'status' && !next.has(key)) store.filters.status = []
+  if (!next.has(key) && statusFilters.some(filter => filter.key === key)) updateStatuses(key, [])
   if (key === 'collectionLocation' && !next.has(key)) {
     store.filters.collectionLocation = []
   }
@@ -287,7 +295,7 @@ const selectedSpeciesFilterOptions = computed({
 
 const otherFilterActiveCount = (key) => {
   if (key === 'camid') return (camidInput.value || '').split(/[,\s]+/).filter(Boolean).length
-  if (key === 'status') return store.filters.status.length
+  if (statusFilters.some(filter => filter.key === key)) return selectedStatuses(store.filters.status, key).length
   if (key === 'country') return store.filters.country.length
   if (key === 'collectionLocation') return store.filters.collectionLocation.length
   if (key === 'timerange') {
@@ -562,12 +570,21 @@ const updateExportHeight = (value) => {
           </svg>
           Table
         </button>
+        <button
+          :class="{ active: ['sequencing', 'reports'].includes(currentView) }"
+          :aria-pressed="['sequencing', 'reports'].includes(currentView)"
+          title="Sequencing"
+          @click="emit('set-view', 'sequencing')"
+        >
+          <Dna aria-hidden="true" />
+          Sequencing
+        </button>
       </div>
 
       <!-- Record Count Banner -->
       <div class="record-count">
         <span class="count">{{ filteredRecords.toLocaleString() }}</span>
-        <span class="label">of {{ totalRecords.toLocaleString() }} records</span>
+        <span class="label">of {{ totalRecords.toLocaleString() }} {{ ['sequencing', 'reports'].includes(currentView) ? 'map records' : 'records' }}</span>
       </div>
 
       <!-- Bounding Box Active Indicator -->
@@ -835,7 +852,8 @@ const updateExportHeight = (value) => {
               class="filter-tile"
               :class="{ active: enabledOtherFilters.has(other.key) }"
               @click="toggleOtherFilter(other.key)"
-              :title="`Toggle ${other.label} filter`"
+              :aria-pressed="enabledOtherFilters.has(other.key)"
+              :title="other.hint || `Toggle ${other.label} filter`"
             >
               {{ other.label }}
               <span v-if="otherFilterActiveCount(other.key) > 0" class="filter-tile-count">
@@ -847,12 +865,12 @@ const updateExportHeight = (value) => {
 
         <!-- Active other filters -->
         <div class="active-filters-stack">
-          <!-- CAMID -->
+          <!-- CAM ID -->
           <div v-if="enabledOtherFilters.has('camid')" class="filter-stack-item">
             <button
               type="button"
               class="filter-section-toggle filter-tile active"
-              title="Disable CAMID filter"
+              title="Disable CAM ID filter"
               @click="toggleOtherFilter('camid')"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
@@ -867,7 +885,7 @@ const updateExportHeight = (value) => {
                 ref="camidTextarea"
                 class="camid-textarea"
                 placeholder="e.g. CAM012345, CAM012346..."
-                aria-label="CAMIDs to show"
+                aria-label="CAM IDs to show"
                 :value="camidInput"
                 @input="handleCamidInput"
                 @keydown="handleCamidKeydown"
@@ -895,24 +913,25 @@ const updateExportHeight = (value) => {
             </div>
           </div>
 
-          <!-- Sequencing Status -->
-          <div v-if="enabledOtherFilters.has('status')" class="filter-stack-item">
+          <div v-for="filter in enabledStatusFilters" :key="filter.key" class="filter-stack-item">
             <button
               type="button"
               class="filter-section-toggle filter-tile active"
-              title="Disable status filter"
-              @click="toggleOtherFilter('status')"
+              :title="`Disable ${filter.label} filter`"
+              @click="toggleOtherFilter(filter.key)"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
-              <span>{{ otherFilterLabel('status') }}</span>
-              <span v-if="otherFilterActiveCount('status') > 0" class="filter-tile-count">
-                {{ otherFilterActiveCount('status') }}
+              <span>{{ filter.label }}</span>
+              <span v-if="otherFilterActiveCount(filter.key) > 0" class="filter-tile-count">
+                {{ otherFilterActiveCount(filter.key) }}
               </span>
             </button>
             <FilterSelect
-              v-model="store.filters.status"
-              :options="store.uniqueStatuses"
-              placeholder="All Statuses"
+              :model-value="selectedStatuses(store.filters.status, filter.key)"
+              @update:model-value="updateStatuses(filter.key, $event)"
+              :options="filter.options"
+              :placeholder="filter.placeholder"
+              :title="filter.hint"
               :multiple="true"
             />
           </div>
@@ -940,12 +959,12 @@ const updateExportHeight = (value) => {
             />
           </div>
 
-          <!-- Collection location -->
+          <!-- Locality -->
           <div v-if="enabledOtherFilters.has('collectionLocation')" class="filter-stack-item">
             <button
               type="button"
               class="filter-section-toggle filter-tile active"
-              title="Disable collection location filter"
+              title="Disable locality filter"
               @click="toggleOtherFilter('collectionLocation')"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -957,7 +976,7 @@ const updateExportHeight = (value) => {
             <FilterSelect
               v-model="store.filters.collectionLocation"
               :options="store.uniqueCollectionLocations"
-              placeholder="Search collection locations"
+              placeholder="Search localities"
               :multiple="true"
               :show-count="false"
             />
@@ -1019,7 +1038,7 @@ const updateExportHeight = (value) => {
             </button>
 
             <div class="goat-filter-group">
-              <label class="goat-filter-label">GoaT Coverage</label>
+              <label class="goat-filter-label">In GoaT</label>
               <div class="goat-toggle-group">
                 <button
                   :class="{ active: store.filters.goatCoverage === 'all' }"
@@ -1028,16 +1047,16 @@ const updateExportHeight = (value) => {
                 <button
                   :class="{ active: store.filters.goatCoverage === 'in_goat' }"
                   @click="store.filters.goatCoverage = 'in_goat'"
-                >In GoaT</button>
+                >Listed</button>
                 <button
                   :class="{ active: store.filters.goatCoverage === 'not_in_goat' }"
                   @click="store.filters.goatCoverage = 'not_in_goat'"
-                >Not in GoaT</button>
+                >Not listed</button>
               </div>
             </div>
 
             <div class="goat-filter-group">
-              <label class="goat-filter-label">Genome Data Source</label>
+              <label class="goat-filter-label">GoaT data basis</label>
               <div class="goat-checkboxes">
                 <label class="source-checkbox">
                   <input
@@ -1045,7 +1064,7 @@ const updateExportHeight = (value) => {
                     :checked="store.filters.goatDataSource.includes('direct')"
                     @change="toggleGoatSource('direct')"
                   />
-                  <span>Direct (measured)</span>
+                  <span>Measured (this species)</span>
                 </label>
                 <label class="source-checkbox">
                   <input
@@ -1053,7 +1072,7 @@ const updateExportHeight = (value) => {
                     :checked="store.filters.goatDataSource.includes('estimated')"
                     @change="toggleGoatSource('estimated')"
                   />
-                  <span>Estimated (phylogenetic)</span>
+                  <span>Estimated (from relatives)</span>
                 </label>
               </div>
             </div>
@@ -1135,15 +1154,15 @@ const updateExportHeight = (value) => {
                 </div>
                 <div v-if="sdmStore.getSDMInfo(sp)" class="sdm-model-info">
                   <div class="sdm-info-grid">
-                    <span class="sdm-info-label">Records</span>
+                    <span class="sdm-info-label" title="Occurrence records used to fit this species model">Records</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).n_records }}</span>
-                    <span class="sdm-info-label">AUC</span>
+                    <span class="sdm-info-label" title="Area Under the ROC Curve (0.5 = random, 1.0 = perfect fit on held-out points)">AUC (fit)</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).auc }}</span>
-                    <span class="sdm-info-label">Boyce</span>
+                    <span class="sdm-info-label" title="Continuous Boyce index (−1 to +1; higher values mean predicted suitability tracks observed presence)">Boyce index</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).boyce || '—' }}</span>
-                    <span class="sdm-info-label">Tier</span>
+                    <span class="sdm-info-label" title="Sample-size tier used to choose model complexity and algorithms">Model tier</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).tier }}</span>
-                    <span class="sdm-info-label">Algorithms</span>
+                    <span class="sdm-info-label" title="Modelling algorithms combined in the ensemble">Algorithms</span>
                     <span class="sdm-info-value">{{ (sdmStore.getSDMInfo(sp).algorithms_used || []).join(', ') || '—' }}</span>
                   </div>
                 </div>
@@ -1228,7 +1247,7 @@ const updateExportHeight = (value) => {
             </label>
 
             <p class="filter-hint">
-              {{ sdmStore.nSpecies }} species modelled · Tiered ensemble
+              {{ sdmStore.nSpecies }} species modelled · Ensemble model
             </p>
           </div>
         </div>
@@ -1246,7 +1265,7 @@ const updateExportHeight = (value) => {
             class="filter-stack-item"
           >
             <div class="host-confidence-group">
-              <label class="filter-stack-label">Host ID level</label>
+              <label class="filter-stack-label">Plant rank</label>
               <div class="host-confidence-toggle">
                 <button
                   v-for="level in hostPlantStore.hostIdLevels"
@@ -1278,7 +1297,7 @@ const updateExportHeight = (value) => {
 
             <p v-if="hostPlantStore.loading" class="filter-hint">Loading host plant metadata...</p>
             <p v-else-if="hostPlantTaxaForSelection.length === 0" class="filter-hint">
-              No occurrence-backed host plant associations at this evidence level.
+              No host plant associations with GBIF map points at this evidence level.
             </p>
 
             <FilterSelect
