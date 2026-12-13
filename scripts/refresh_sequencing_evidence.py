@@ -53,39 +53,6 @@ def fetch_reports(names, cache):
         path.write_text(json.dumps(runs, sort_keys=True))
 
 
-def coverage_summary(review, cache):
-    """Publish counts and public run labels only. Collection and alias keys stay private."""
-    keys = json.loads((review / 'keycheck.json').read_text())
-    manifest, collection = set(keys['manifest']), set(keys['collection'])
-    with (review / 'manifest-review.csv').open() as f:
-        rows = list(csv.DictReader(f))
-    unmatched = manifest - collection
-    if len(rows) != len(unmatched) or {row['ToLID'] for row in rows} != unmatched:
-        raise ValueError('Manifest review and keycheck belong to different snapshots')
-    likely = [r for r in rows if r['Genus in Ithomiini reference'] == 'Yes']
-    species = {}
-    for path in sorted(cache.glob('Mechanitis_*.json')):
-        if not re.fullmatch('Mechanitis_[a-z]+', path.stem):
-            continue
-        runs = json.loads(path.read_text())
-        if runs is None:
-            continue
-        ids = {k for k in runs if re.fullmatch(r'il[A-Za-z]+[0-9]+', k)}
-        species[path.stem.replace('_', ' ')] = {
-            'matched': len(ids & collection),
-            'missing': sorted(ids - collection),
-            'aliases': len(runs) - len(ids),
-        }
-    return {
-        'date': keys['timestamp'][:10],
-        'manifest': len(manifest),
-        'unmatched': len(unmatched),
-        'likelyIthomiini': len(likely),
-        'noOtherKey': sum(r['Other matching fields'] == 'None' for r in likely),
-        'mechanitis': species,
-    }
-
-
 def build_snapshot(review, collection, cache):
     keys = json.loads((review / 'keycheck.json').read_text())
     manifest = set(keys['manifest'])
@@ -160,8 +127,5 @@ if __name__ == '__main__':
     parser.add_argument('cache', type=Path)
     args = parser.parse_args()
     snapshot = build_snapshot(args.review, args.collection, args.cache)
-    summary = coverage_summary(args.review, args.cache)
-    tracker = Path(__file__).resolve().parents[1] / 'src/data/sequencingCoverage.json'
-    tracker.write_text(json.dumps(summary, indent=2) + '\n')
     output = Path(__file__).with_name('sequencing_evidence.json')
     output.write_text(json.dumps(snapshot, sort_keys=True, indent=2) + '\n')

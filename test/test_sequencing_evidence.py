@@ -64,24 +64,3 @@ class SequencingEvidenceTests(unittest.TestCase):
         with patch.dict(pipeline._SEQUENCING, manifest_records=['CAM000001']):
             self.assertEqual(pipeline.determine_sequencing_status(
                 {'CAM_ID': 'NA', 'CAM_ID_insectary': 'CAM000001'}), 'Manifest only')
-
-    def test_tracker_counts_unmatched_manifest_ids_and_excludes_aliases(self):
-        import json
-        import tempfile
-        from scripts.refresh_sequencing_evidence import coverage_summary
-        with tempfile.TemporaryDirectory() as temp:
-            base = Path(temp)
-            (base / 'keycheck.json').write_text(json.dumps({
-                'timestamp': '2026-12-11', 'manifest': ['private', 'ilMec1'], 'collection': ['ilMec1'],
-            }))
-            (base / 'manifest-review.csv').write_text(
-                'ToLID,Genus in Ithomiini reference,Other matching fields\nprivate,Yes,None\n')
-            (base / 'Mechanitis_lysimnia.json').write_text(json.dumps(
-                {'ilMec1': ['pacbio'], 'ilMec2': ['illumina'], 'alias': ['ont']}))
-            summary = coverage_summary(base, base)
-            self.assertEqual(summary['unmatched'], 1)
-            self.assertEqual(summary['noOtherKey'], 1)
-            self.assertEqual(summary['mechanitis']['Mechanitis lysimnia'], {
-                'matched': 1, 'missing': ['ilMec2'], 'aliases': 1,
-            })
-            self.assertNotIn('private', json.dumps(summary))

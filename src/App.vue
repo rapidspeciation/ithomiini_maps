@@ -6,7 +6,6 @@ import { useMobileLayout } from './composables/useMobileLayout'
 import Sidebar from './components/Sidebar.vue'
 import MapEngine from './components/MapEngine.vue'
 import DataTable from './components/DataTable.vue'
-import SequencingTracker from './components/SequencingTracker.vue'
 import ExportPanel from './components/ExportPanel.vue'
 import MimicrySelector from './components/MimicrySelector.vue'
 import ImageGallery from './components/ImageGallery.vue'
@@ -34,7 +33,7 @@ watch(() => planning.showComparison, visible => {
 const commandPaletteRef = ref(null)
 
 // View state
-const currentView = ref('map')
+const currentView = ref('map') // 'map' or 'table'
 
 // «7,850 of 7,850 records» for the phone map, as in the sidebar's banner.
 const phoneRecordCount = computed(() => {
@@ -212,8 +211,8 @@ onMounted(async () => {
 
   // Check URL for view param
   const params = new URLSearchParams(window.location.search)
-  if (['table', 'sequencing'].includes(params.get('view'))) {
-    currentView.value = params.get('view')
+  if (params.get('view') === 'table') {
+    currentView.value = 'table'
   }
 })
 </script>
@@ -300,8 +299,6 @@ onMounted(async () => {
         @map-ready="onMapReady"
         @open-gallery="openImageGallery"
       />
-
-      <SequencingTracker v-if="!store.loading && currentView === 'sequencing'" class="view-container" />
 
       <!-- Table View -->
       <DataTable 
