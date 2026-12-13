@@ -11,8 +11,9 @@ export const ASPECT_RATIOS = {
 // Colorblind-safe status colors (Okabe-Ito derived)
 export const STATUS_COLORS = {
   'Sequenced': '#0072B2',
-  'Tissue Available': '#009E73',
-  'Preserved Specimen': '#E69F00',
+  'Manifest only': '#A84C00',
+  'Tissue only': '#009E73',
+  'Unverified': '#757575',
   'Published': '#CC79A7',
   'GBIF Record': '#999999',
   'Observation': '#56B4E9',

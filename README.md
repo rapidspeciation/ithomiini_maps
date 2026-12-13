@@ -30,7 +30,7 @@ Interactive mapping tool for Ithomiini butterfly research. Visualize specimen di
 ### 🔬 Filter System
 - **Taxonomic Cascade**: Family → Tribe → Genus → Species → Subspecies
 - **Multi-Select Filters**: Select multiple species/subspecies at once (fuzzy search)
-- **Sequencing Status**: Filter by Sequenced, Tissue Available, Preserved, Published, Observation, Museum Specimen
+- **Sequencing Status**: Filter Sanger specimens by Sequenced, Manifest only, Tissue only or Unverified. Other sources retain their record types.
 - **Mimicry Rings**: 44 unique mimicry patterns from Dore et al. (2022)
 - **Mimicry Ring Propagation**: Automatically applied to Sanger and GBIF records based on species/subspecies matching
 - **Date Range Filter**: Filter by collection/preservation date
@@ -56,7 +56,7 @@ Interactive mapping tool for Ithomiini butterfly research. Visualize specimen di
 
 ### 📊 Data Sources
 1. **Dore et al. (2022)**: 28,927 published occurrence records with mimicry data
-2. **Sanger Institute**: Live collection/sequencing data with specimen photos
+2. **Sanger Institute**: Collection records and photos, with sequencing evidence from a ToLQC snapshot
 3. **GBIF**: External occurrence enrichment (includes iNaturalist data)
 
 ### 🌍 Species Distribution Models
@@ -198,6 +198,26 @@ Each record in `map_points.json` contains:
   "date": "2023-05-15"
 }
 ```
+
+### Mimicry evidence
+
+When the male and female patterns differ and the sex is unknown, select **Sex-dependent** to see these observations separately. Neither individual ring filter includes them. The record shows both possibilities. An unknown alternative means that the reference did not establish a single ring for that sex. Doré grid records retain their own patterns. For other sources, conflicting assignments for the same taxon and sex are left unknown.
+
+Seven named *Greta* subspecies have exact matches under Doré’s *Genus2*. The original reference label remains in `mimicry_source_taxon`. The pipeline also checks reviewed names after spelling and synonym corrections. See `scripts/curation/config.py` and `scripts/process_data.py` for the accepted names and source checks.
+
+### Sequencing tracker
+
+[Open the tracker](https://rapidspeciation.github.io/ithomiini_maps/?view=sequencing) or choose **Tracker** beside **Sanger sequencing** in the sidebar (Menu on a phone). The tracker counts all Sanger specimens in Maps. Select a count to open its records, or search confirmed specimens by species, CAM ID or ToLID. On a different source, selecting a Sanger status clears the other filters so a Doré-only pattern cannot hide every result. **No confirmed sequencing** combines the three groups without a verified run.
+
+The manifest comparison counts distinct labels across taxa. The *Mechanitis* summary compares public positive-yield labels with collection ToLIDs in five species reports. It shows only public run identifiers and keeps aliases separate. Missing matches can overlap the manifest gaps. Neither figure is a count of additional mapped specimens.
+
+### Sanger sequencing evidence
+
+**Sequenced** means a Sanger ToLQC run reports positive yield for the collection row’s exact ToLID and species. The specimen links to the species or platform report via `sequencing_url`. Look up `sequencing_tolid` in that report. Positive yield does not establish that a run passed quality control or that a genome was assembled.
+
+**Manifest only** and **Tissue only** record the strongest available evidence when sequencing is unverified. **Unverified** means none of these sources provided a match. A missing report cannot establish that a specimen was never sequenced. The sheet’s rack field is not used.
+
+The pipeline reads `scripts/sequencing_evidence.json` offline. To refresh it, run `python scripts/refresh_sequencing_evidence.py REVIEW_DIR Collection_data.csv NEW_CACHE_DIR` with the Meier review files (`keycheck.json`, `manifest-review.csv`, `meier-runs.json`, `tolqc-mechanitis.csv`) and a fresh cache directory. The script checks the unmatched manifest subset against the reference lists, then combines platform reports with positive yields from individual Meier insect reports. The same command writes aggregate counts and public *Mechanitis* labels to `src/data/sequencingCoverage.json`. Keep raw inputs and the cache outside the published directory. The public evidence file includes only ToLIDs with public yield reports. Other manifest evidence comes from collection tube references or previously mapped specimen IDs. For a full local refresh set `SANGER_KEYCHECK` to the corresponding private `keycheck.json` path so new records without tube references can also match the complete manifest.
 
 ## Taxonomic Curation
 

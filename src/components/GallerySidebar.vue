@@ -1,6 +1,7 @@
 <script setup>
+import { mimicryLabel } from '../utils/mimicry'
 import { computed, ref } from 'vue'
-import { STATUS_COLORS } from '../utils/constants'
+import SpecimenStatus from './SpecimenStatus.vue'
 import { getProxyState, setProxyMode } from '../utils/imageProxy'
 import GallerySearchSelect from './GallerySearchSelect.vue'
 import { displayRecordId } from '../utils/recordId'
@@ -8,6 +9,7 @@ import RecordIdCopy from './RecordIdCopy.vue'
 
 const props = defineProps({
   currentSpecimen: Object,
+  outsideFilters: Boolean,
   currentSpecimenKey: String,
   selectedSpecies: String,
   selectedSubspecies: String,
@@ -190,7 +192,7 @@ function statusClass(tier) {
     </div>
 
     <!-- Subspecies Section -->
-    <div v-if="subspeciesList?.length > 0" class="sidebar-section">
+    <div v-if="subspeciesList?.length && (isHostPlants || subspeciesList.length > 1 || subspeciesList[0].name !== selectedSpecies)" class="sidebar-section">
       <div class="section-header">
         <span v-if="subspeciesCount > 1" class="count-badge">{{ num(subspeciesCount) }}</span>
         <span class="section-label">{{ secondaryLabel }}</span>
@@ -222,6 +224,7 @@ function statusClass(tier) {
       <RecordIdCopy v-else class="single-individual-id" :id="currentSpecimen?.id" />
     </div>
 
+    <p v-if="outsideFilters && !isHostPlants" class="detail-row">Photo from outside the map filters</p>
     <div class="sidebar-divider"></div>
 
     <div v-if="isHostPlants" class="sidebar-section photo-order-section">
@@ -305,7 +308,7 @@ function statusClass(tier) {
       <!-- Mimicry Ring -->
       <div v-if="!isHostPlants && currentSpecimen?.mimicry_ring && currentSpecimen.mimicry_ring !== 'Unknown'" class="detail-row">
         <span class="detail-label">Mimicry:</span>
-        <span class="detail-value">{{ currentSpecimen.mimicry_ring }}</span>
+        <span class="detail-value">{{ mimicryLabel(currentSpecimen) }}</span>
       </div>
 
       <!-- Source -->
@@ -317,12 +320,7 @@ function statusClass(tier) {
       <!-- Status -->
       <div v-if="!isHostPlants" class="detail-row">
         <span class="detail-label">Status:</span>
-        <span
-          class="detail-value status-badge"
-        >
-          <span class="status-dot" :style="{ background: STATUS_COLORS[currentSpecimen?.sequencing_status] || '#6b7280' }"></span>
-          {{ currentSpecimen?.sequencing_status || 'Unknown' }}
-        </span>
+        <SpecimenStatus :record="currentSpecimen" />
       </div>
 
       <!-- Country -->
@@ -638,19 +636,6 @@ function statusClass(tier) {
 .detail-value {
   color: var(--color-text-primary);
   word-break: break-word;
-}
-
-.status-badge {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
 }
 
 .observation-link {

@@ -1,3 +1,4 @@
+import { isSpeciesLevelRecord } from '../taxonRank'
 import { DYNAMIC_COLORS } from '../constants'
 import { generateHexBins, generateRangePolygons } from '../rangePolygons'
 import { foldMinorSegments } from '../sites'
@@ -56,7 +57,7 @@ export function resolveSiteFeatures(sites, { project, shapeFor = () => 'circle',
     const { x, y } = project(site.coordinates)
     // Minor slices join "Other", as on the browser markers.
     const segments = foldMinorSegments(site.segments)
-    const species = [...new Set(site.records.map(record => record.properties.scientific_name).filter(Boolean))].sort()
+    const species = [...new Set(site.records.filter(isSpeciesLevelRecord).map(record => record.properties.scientific_name))].sort()
     return {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: site.coordinates },

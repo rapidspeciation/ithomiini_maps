@@ -5,15 +5,17 @@ const genomeExpandedPreference = moduleRef(false)
 </script>
 
 <script setup>
+import { mimicryLabel } from '../utils/mimicry'
 import { computed, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { useDataStore } from '../stores/data'
 import { getImageUrlCandidates } from '../utils/imageProxy'
 import { dateDisplayParts } from '../utils/dateHelpers'
-import { STATUS_COLORS } from '../utils/constants'
+import SpecimenStatus from './SpecimenStatus.vue'
 import { getGoatUrl, parseBioprojectIds } from '../utils/goatHelpers'
 import { usePopupSelection } from '../composables/usePopupSelection'
 import { computeClusterStats, countUniqueIndividuals } from '../utils/clusterStats'
+import { countDistinctSpecies } from '../utils/taxonRank'
 import { groupCollectionSites, recordedPointsForFeatures } from '../utils/collectionSites'
 import LocalityMapLink from './LocalityMapLink.vue'
 import FallbackImage from './FallbackImage.vue'
@@ -111,8 +113,10 @@ const selectIndividual = (index) => {
   selectedIndividualIndex.value = index
 }
 
-// Total counts
-const totalSpecies = computed(() => Object.keys(groupedBySpecies.value).length)
+// Total counts (species count excludes genus/higher-rank/placeholder rows;
+// taxonGroupCount keeps all observations browsable in the popup overview)
+const taxonGroupCount = computed(() => Object.keys(groupedBySpecies.value).length)
+const totalSpecies = computed(() => props.clusterStats?.speciesCount ?? countDistinctSpecies(props.points))
 const totalRecords = computed(() => props.isCluster ? summaryStats.value?.recordCount ?? props.points.length : props.points.length)
 const totalIndividuals = computed(() => props.clusterStats?.individualCount ?? countUniqueIndividuals(props.points))
 const hasDuplicateRecords = computed(() => totalRecords.value !== totalIndividuals.value)
@@ -180,7 +184,8 @@ const openGallery = (fromPhoto = false) => {
   store.gallerySelection = {
     species: selectedSpecies.value,
     subspecies: selectedSubspecies.value,
-    individualId: currentIndividual.value?.id
+    individualId: currentPhoto.value?.fromId ?? currentIndividual.value?.id,
+    photoUrl: currentPhoto.value?.url
   }
   // Emit to open gallery
   emit('open-gallery')
@@ -207,7 +212,7 @@ const goatTaxonUrl = computed(() => {
 // choosing a species shows the specimen view below.
 const view = ref(null)
 watch(() => props.points, () => { view.value = null })
-const hasSummary = computed(() => props.isCluster || totalSpecies.value > 1)
+const hasSummary = computed(() => props.isCluster || taxonGroupCount.value > 1)
 const showSummary = computed(() =>
   hasSummary.value && (view.value ?? (props.initialSpecies ? 'detail' : 'summary')) === 'summary')
 const openSpecies = (species) => {
@@ -374,7 +379,7 @@ const bioprojects = computed(() => {
         <FallbackImage
           v-if="hasPhoto"
           :candidates="photoCandidates"
-          :alt="currentIndividual?.id || 'Specimen'"
+          :alt="String(currentPhoto?.fromId ?? currentIndividual?.id ?? 'Specimen')"
           loading="lazy"
           @error="photoFailed = true"
         />
@@ -389,7 +394,7 @@ const bioprojects = computed(() => {
 
         <!-- Photo indicator -->
         <div v-if="hasPhoto && !currentPhoto?.sameIndividual" class="photo-indicator">
-          Same species
+          Another specimen of this species
         </div>
 
         <!-- Expand button -->
@@ -444,7 +449,7 @@ const bioprojects = computed(() => {
           <div v-if="currentIndividual?.observation_date" class="detail-row">
             <span class="detail-label">Date:</span>
             <!-- Each date of a range stays whole; a line may break only after the slash. -->
-            <span class="detail-value"><template v-for="(part, i) in dateDisplayParts(currentIndividual.observation_date)" :key="i"><template v-if="i">/<wbr></template><span class="date-part">{{ part }}</span></template></span>
+            <span class="detail-value"><template v-for="(part, i) in dateDisplayParts(currentIndividual.observation_date)" :key="i"><template v-if="i">/<wbr></template><span class="date-part" :class="{ timestamp: part.includes('T') }">{{ part }}</span></template></span>
           </div>
 
           <div v-if="singleRecordSex" class="detail-row">
@@ -453,9 +458,10 @@ const bioprojects = computed(() => {
           </div>
 
           <!-- Mimicry Ring -->
-          <div v-if="currentIndividual?.mimicry_ring && currentIndividual.mimicry_ring !== 'Unknown'" class="detail-row">
+          <div v-if="currentIndividual?.mimicry_ring && currentIndividual.mimicry_ring !== 'Unknown'" class="detail-row"
+               :class="{ 'ring-options': currentIndividual.mimicry_ring === 'Sex-dependent' }">
             <span class="detail-label">Mimicry Ring:</span>
-            <span class="detail-value">{{ currentIndividual.mimicry_ring }}</span>
+            <span class="detail-value">{{ mimicryLabel(currentIndividual) }}</span>
           </div>
 
           <!-- Source -->
@@ -467,12 +473,7 @@ const bioprojects = computed(() => {
           <!-- Status -->
           <div class="detail-row">
             <span class="detail-label">Status:</span>
-            <span
-              class="detail-value status-badge"
-            >
-              <span class="status-dot" :style="{ background: STATUS_COLORS[currentIndividual?.sequencing_status] || '#6b7280' }"></span>
-              {{ currentIndividual?.sequencing_status || 'Unknown' }}
-            </span>
+            <SpecimenStatus :record="currentIndividual" />
           </div>
 
           <!-- Observation URL Link -->
@@ -522,7 +523,7 @@ const bioprojects = computed(() => {
         </div>
 
         <!-- Subspecies Section -->
-        <div v-if="subspeciesList.length > 0" class="taxonomy-section">
+        <div v-if="subspeciesList.length > 1 || (subspeciesList.length && subspeciesList[0].name !== selectedSpecies)" class="taxonomy-section">
           <div class="section-header">
             <span v-if="subspeciesList.length > 1" class="count-badge">{{ num(subspeciesCount) }}</span>
             <span class="section-label">Subspecies</span>
@@ -876,14 +877,29 @@ const bioprojects = computed(() => {
   font-size: 0.75rem;
 }
 
+@media (max-width: 1023px) {
+  .popup-layout:has(.photo-indicator) {
+    grid-template-areas: "photo photo" "left right";
+    grid-template-rows: auto auto;
+  }
+  .photo-container:has(.photo-indicator) {
+    width: 100%;
+    height: 180px;
+  }
+  .photo-container:has(.photo-indicator) img { object-fit: contain; }
+  .popup-layout--no-crumbs:has(.photo-indicator) { padding-top: 24px; }
+}
+
 .photo-indicator {
+  white-space: nowrap;
   position: absolute;
   bottom: 6px;
   left: 6px;
   right: 6px;
   background: rgba(0, 0, 0, 0.7);
-  color: var(--color-text-muted);
-  font-size: 0.65rem;
+  color: white;
+  line-height: 1.2;
+  font-size: 0.75rem;
   padding: 3px 6px;
   border-radius: 3px;
   text-align: center;
@@ -918,7 +934,8 @@ const bioprojects = computed(() => {
 }
 
 .photo-container:has(.photo-indicator) .expand-btn {
-  bottom: 28px;
+  top: 6px;
+  bottom: auto;
 }
 
 /* Section Header with count badge */
@@ -1002,6 +1019,8 @@ const bioprojects = computed(() => {
   font-size: 0.75rem;
 }
 
+.ring-options { flex-direction: column; gap: 2px; }
+
 .detail-label {
   color: var(--color-text-muted);
   flex-shrink: 0;
@@ -1013,22 +1032,8 @@ const bioprojects = computed(() => {
   word-break: break-word;
 }
 
-.date-part {
-  white-space: nowrap;
-}
-
-.status-badge {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
+.date-part { white-space: nowrap; }
+.date-part.timestamp { white-space: normal; overflow-wrap: anywhere; }
 
 /* Right Column: Species, Subspecies & Location */
 .popup-right-section {
@@ -1387,6 +1392,17 @@ const bioprojects = computed(() => {
 }
 
 @media (max-width: 600px) {
+  .detail-row:has(.location-name) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0;
+  }
+  .detail-row:has(.location-name) > .detail-value {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-bottom: 4px;
+  }
   .point-popup { box-sizing: border-box; min-width: 0; width: min(480px, calc(100vw - 24px)); }
 }
 </style>

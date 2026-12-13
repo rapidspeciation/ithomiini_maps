@@ -45,6 +45,17 @@ RETRY_BACKOFF = 2.0  # seconds, multiplied by attempt number
 PLACEHOLDER_GENERA = {"Unknown", "MISSING", "Genus1", "Genus2"}
 PLACEHOLDER_SPECIES = {"species", "sp.", "(family)", "(tribe)"}
 
+# Chazot et al. (2016), pp. 41 and 55, use Genus2 for the andromica/annette
+# clade. Keep Doré's labels and match only the named subspecies listed under
+# Greta by Butterflies of America. In particular, dromica is distinct from
+# andromica. The workbook's "dania" and "n. ssp. [1]" remain unlinked.
+# https://www.repository.cam.ac.uk/handle/1810/290743
+# https://www.butterfliesofamerica.com/L/Nymphalidae.htm
+DORE_GENUS2_SUBSPECIES = {
+    "greta andromica": {"andromica", "andania", "dromica", "lyra"},
+    "greta annette": {"annette", "moschion", "championi"},
+}
+
 UNDESCRIBED_PATTERNS = re.compile(
     r"^(n\.\s*ssp|ssp\.?\s*n|ssp\.?\s*nov|ssp\.?\??|cf\.|or\s)",
     re.IGNORECASE,

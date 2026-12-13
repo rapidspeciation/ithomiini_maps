@@ -5,12 +5,35 @@ import { generateRScript } from './rExport/rScriptGenerator'
 import { generateReadme } from './rExport/htmlReadmeGenerators'
 import { resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, snapshotLegend, snapshotControls } from './rExport/snapshot'
 import { groupRecordsBySite, mergeSiteSummaries, summarizeSites } from './sites'
+import { getSingleSpeciesName } from './taxonRank'
 import { readClusterLeaves } from './clusterLeaves'
 import { POINT_CIRCLE_SCALE_STOPS } from '../composables/useDataLayer'
 import { withMapExport } from './mapExportQueue'
 import { generateSpeciesBorderColors } from './colors'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { useSDMStore } from '../stores/sdm'
+
+/** Resolve shapeFor / strokeFor callbacks for exported site markers using rank-aware single-species selection. */
+export function resolveExportSiteStyling({
+  shapesEnabled = false,
+  getGroupShape = () => 'circle',
+  speciesBorderColors = {},
+  shapeBorderColors = {},
+  defaultBorderColor = '#ffffff',
+} = {}) {
+  return {
+    shapeFor: site => {
+      const species = getSingleSpeciesName(site?.records)
+      return shapesEnabled && species ? getGroupShape(species) || 'circle' : 'circle'
+    },
+    strokeFor: site => {
+      const species = getSingleSpeciesName(site?.records)
+      if (!species) return defaultBorderColor
+      if (shapesEnabled) return shapeBorderColors[species] || defaultBorderColor
+      return speciesBorderColors[species] || defaultBorderColor
+    },
+  }
+}
 
 const commitHash = typeof __COMMIT_HASH__ !== 'undefined' ? __COMMIT_HASH__ : 'dev'
 const shortHash = commitHash.substring(0, 7)
@@ -242,7 +265,13 @@ async function exportForRLocked(map) {
       assertStable()
     }
   }
-  const singleSpecies = site => site.speciesCount === 1 ? site.records[0].properties.scientific_name : null
+  const { shapeFor, strokeFor } = resolveExportSiteStyling({
+    shapesEnabled,
+    getGroupShape: sp => legendStore.getGroupShape(sp),
+    speciesBorderColors,
+    shapeBorderColors: legendStore.speciesBorderColors,
+    defaultBorderColor: store.mapStyle.borderColor,
+  })
   const features = mode === 'ranges'
     // Range mode draws small record points beneath the polygons.
     ? resolvePointFeatures(visibleRecords, {
@@ -253,14 +282,8 @@ async function exportForRLocked(map) {
       }).map(feature => ({ ...feature, properties: { ...feature.properties, display_shape: 'circle' } }))
     : resolveSiteFeatures(siteMarkers, {
         project,
-        shapeFor: site => shapesEnabled && singleSpecies(site)
-          ? legendStore.getGroupShape(singleSpecies(site)) || 'circle' : 'circle',
-        strokeFor: site => {
-          const species = singleSpecies(site)
-          if (!species) return store.mapStyle.borderColor
-          if (shapesEnabled) return legendStore.speciesBorderColors[species] || store.mapStyle.borderColor
-          return speciesBorderColors[species] || store.mapStyle.borderColor
-        }
+        shapeFor,
+        strokeFor,
       })
 
   const drawPoints = mode === 'points' || (mode === 'ranges' && store.rangeSettings.showPoints)

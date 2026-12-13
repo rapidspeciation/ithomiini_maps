@@ -1,5 +1,6 @@
 import { countUniqueIndividuals } from './clusterStats'
 import { OTHER_COLOR } from './colorPlan'
+import { countDistinctSpecies } from './taxonRank'
 
 /** Records within ~11 m share a marker; this matches popup coordinate lookup. */
 export const siteKeyFor = ([lng, lat]) => `${lat.toFixed(4)},${lng.toFixed(4)}`
@@ -69,7 +70,7 @@ export function summarizeSites(siteIndex, { plan, sizeByIndividuals = true }) {
       records: site.records,
       individuals,
       recordCount: properties.length,
-      speciesCount: new Set(properties.map(record => record.scientific_name).filter(Boolean)).size,
+      speciesCount: countDistinctSpecies(properties),
       locality: mostCommon(properties.map(record => record.collection_location)),
       country: mostCommon(properties.map(record => record.country)),
       segments,
@@ -126,7 +127,7 @@ export function mergeSiteSummaries(members, coordinates, { order = new Map(), si
     records,
     individuals,
     recordCount,
-    speciesCount: new Set(records.map(record => record.properties.scientific_name).filter(Boolean)).size,
+    speciesCount: countDistinctSpecies(records),
     locality: busiest.locality,
     country: busiest.country,
     segments,

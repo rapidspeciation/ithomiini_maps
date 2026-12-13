@@ -720,11 +720,10 @@ watch(
     })
 
     map.value.once('moveend', () => {
-      const pointsAtLocation = store.getPointsAtCoordinates(point.lat, point.lng)
-
+      // The gallery targets one specimen, even when filters hide it at a shared site.
       enhancedPopupData.value = {
         coordinates: { lat: point.lat, lng: point.lng },
-        points: pointsAtLocation.length > 0 ? pointsAtLocation : [point.properties],
+        points: [point.properties],
         initialSpecies: point.properties?.scientific_name,
         initialSubspecies: point.properties?.subspecies
       }

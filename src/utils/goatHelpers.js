@@ -13,7 +13,7 @@ const CORRECTION_COLORS = {
  */
 export function getCorrectionInfo(item) {
   const hasNameChange = !!item?.scientific_name_original
-  const hasSubspeciesChange = !!item?.subspecies_original
+  const hasSubspeciesChange = !!item?.subspecies_original && item.subspecies_original !== item.subspecies
 
   if (!hasNameChange && !hasSubspeciesChange) return null
 
@@ -43,7 +43,7 @@ export function getCorrectionInfo(item) {
     type,
     color: CORRECTION_COLORS[type] || '#f59e0b',
     originalName: item.scientific_name_original || null,
-    originalSubspecies: item.subspecies_original || null,
+    originalSubspecies: hasSubspeciesChange ? item.subspecies_original : null,
     recordedAs: item.name_correction?.recorded_as || null,
     reference: item.name_correction?.reference || null
   }

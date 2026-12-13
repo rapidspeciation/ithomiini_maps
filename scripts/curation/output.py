@@ -41,8 +41,14 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
     """Write split-by-source outputs for the app's lazy-loading pipeline."""
     sanitize_for_json(curated_records)
 
-    # Standardize country names
+    # The first lookup ran before spelling and synonym corrections. Recheck
+    # audited transitions against the original workbook, never a curated alias.
+    import pandas as pd
+    from process_data import LOCAL_EXCEL_PATH, build_mimicry_lookup, reconcile_map_record
+
+    build_mimicry_lookup(pd.read_excel(PROJECT_ROOT / LOCAL_EXCEL_PATH))
     for rec in curated_records:
+        reconcile_map_record(rec)
         if 'country' in rec:
             rec['country'] = standardize_country(rec['country'])
 

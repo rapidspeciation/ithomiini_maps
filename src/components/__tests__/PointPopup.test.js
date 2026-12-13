@@ -2,6 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import { createPinia } from 'pinia'
+import { useDatasetStore } from '../../stores/datasetStore'
+import { useDataStore } from '../../stores/data'
 import PointPopup from '../PointPopup.vue'
 
 const mounted = []
@@ -28,6 +30,27 @@ const points = ['Suchipakari', 'Rio Pusuno', 'San Pedro de Arajuno', 'Y de Misah
   }))
 
 describe('PointPopup', () => {
+  it('links positive yield to the exact specimen and labels manifest evidence separately', () => {
+    const report = 'https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/'
+    const point = { ...points[0], sequencing_status: 'Sequenced', sequencing_tolid: 'ilMecPoly75', sequencing_url: report }
+    const coordinates = { lat: point.lat, lng: point.lng }
+    const host = mount({ coordinates, points: [point] })
+    expect(host.querySelector('a[href*="tolqc"]').href).toBe(report)
+    expect(host.textContent).toContain('ilMecPoly75')
+    const other = mount({ coordinates, points: [{ ...point, sequencing_status: 'Manifest only' }] })
+    expect(other.querySelector('a[href*="tolqc"]')).toBeNull()
+    expect(other.textContent).toContain('Sequencing unverified')
+    const missing = mount({ coordinates, points: [{ ...point, sequencing_status: 'Unverified' }] })
+    expect(missing.textContent).toContain('No sequencing evidence')
+    expect(missing.querySelector('a[href*="tolqc"]')).toBeNull()
+  })
+
+  it('shows both possible rings when the sex is unknown', () => {
+    const point = { ...points[0], mimicry_ring: 'Sex-dependent', mimicry_ring_male: 'Agnosia', mimicry_ring_female: 'Doto' }
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [point] })
+    expect(host.textContent).toContain('Sex unknown · Male Agnosia · Female Doto')
+  })
+
   it('opens clusters on a species overview with sites, then drills into specimens', async () => {
     let focused = null
     const host = mount({
@@ -95,12 +118,22 @@ describe('PointPopup', () => {
     expect(host.querySelector('.cluster-sites-toggle')).toBeNull()
   })
 
+  it('labels a borrowed photo and opens the pictured specimen', async () => {
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[0]] })
+    useDatasetStore().photoLookup['mechanitis polymnia'] = { url: 'https://example.org/other.jpg', id: 'CAM99999' }
+    await nextTick()
+    expect(host.querySelector('.photo-indicator').textContent.trim()).toBe('Another specimen of this species')
+    host.querySelector('.expand-btn').click()
+    expect(useDataStore().gallerySelection.individualId).toBe('CAM99999')
+  })
+
   it('opens the gallery from a click on the record photo, once per click', async () => {
     let opened = 0
     const withPhoto = { ...points[0], image_url: 'https://example.org/photo.jpg' }
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [withPhoto], onOpenGallery: () => { opened++ } })
     await nextTick()
     const photo = host.querySelector('.photo-container')
+    expect(photo.querySelector('.photo-indicator')).toBeNull()
     expect(photo.classList.contains('photo-openable')).toBe(true)
     photo.querySelector('img').click()
     expect(opened).toBe(1)
@@ -257,5 +290,63 @@ describe('PointPopup', () => {
     await nextTick()
     host.querySelector('.photo-container img').click()
     expect(focusedAtOpen).toBe(host.querySelector('.expand-btn'))
+  })
+
+  it('excludes higher-rank and legacy higher_rank_only records from species count while keeping all rows browsable', async () => {
+    const mixedSite = [
+      {
+        ...points[0],
+        id: 'SP-1',
+        scientific_name: 'Epityches eupompe',
+        genus: 'Epityches',
+        species: 'eupompe',
+        subspecies: 'eupompe',
+        taxon_rank: 'SPECIES',
+      },
+      {
+        ...points[0],
+        id: 'GEN-1',
+        scientific_name: 'Epityches sp.',
+        genus: 'Epityches',
+        species: 'sp.',
+        subspecies: 'Epityches sp.',
+        taxon_rank: 'GENUS',
+      },
+      {
+        ...points[0],
+        id: 'FAM-1',
+        scientific_name: 'Nymphalidae',
+        genus: 'Unknown',
+        species: '(family)',
+        subspecies: 'Nymphalidae',
+        taxon_rank: 'FAMILY',
+        tribe: null,
+      },
+    ]
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: mixedSite })
+    expect(host.querySelector('.site-summary')).not.toBeNull()
+    expect(host.textContent).toContain('3individuals')
+    expect(host.textContent).toContain('1species')
+    // All 3 taxon rows stay selectable so no observation is hidden.
+    const rowNames = [...host.querySelectorAll('.species-row-name')].map(el => el.textContent.trim())
+    expect(rowNames).toEqual(['Epityches eupompe', 'Epityches sp.', 'Nymphalidae'])
+
+    // Higher-rank-only site (explicit GENUS + legacy unranked higher_rank_only) reports 0 species and 2 individuals.
+    const higherOnly = [
+      mixedSite[1],
+      {
+        ...points[0],
+        id: 'LEG-1',
+        scientific_name: "Epityches d'Almeida, 1938",
+        genus: 'Epityches',
+        species: "d'Almeida,",
+        subspecies: "Epityches d'Almeida, 1938",
+        curation_status: 'higher_rank_only',
+      },
+    ]
+    const higherHost = mount({ coordinates: { lat: -1, lng: -77.6 }, points: higherOnly })
+    expect(higherHost.textContent).toContain('2individuals')
+    expect(higherHost.textContent).toContain('0species')
+    expect(higherHost.querySelectorAll('.species-row')).toHaveLength(2)
   })
 })

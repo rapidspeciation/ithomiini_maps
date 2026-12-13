@@ -12,7 +12,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from .config import (
-    CORRECTIONS_FILE, SANGER_TAXONOMY_FILE, PLACEHOLDER_GENERA,
+    CORRECTIONS_FILE, SANGER_TAXONOMY_FILE, PLACEHOLDER_GENERA, DORE_GENUS2_SUBSPECIES,
     PLACEHOLDER_SPECIES, SSP_MAX_RARE_COUNT, SSP_MIN_RATIO,
     SSP_MIN_SIMILARITY, SSP_MAX_EDIT_DISTANCE,
 )
@@ -172,6 +172,8 @@ def detect_subspecies_typos(records):
             continue
 
         for rare_name, rare_cnt in rare:
+            if rare_name in DORE_GENUS2_SUBSPECIES.get(species, ()):
+                continue
             best_match = None
             best_sim = 0
             for abund_name, abund_cnt in abundant:

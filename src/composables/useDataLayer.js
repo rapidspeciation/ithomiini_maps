@@ -8,6 +8,7 @@ import { readClusterLeaves } from '../utils/clusterLeaves'
 import { computeClusterStats } from '../utils/clusterStats'
 import { OTHER_COLOR } from '../utils/colorPlan'
 import { drawSitePie, foldMinorSegments, groupRecordsBySite, MERGED_SIZE_CAP, pieSignature, summarizeSites } from '../utils/sites'
+import { getSingleSpeciesName } from '../utils/taxonRank'
 import {
   generateColoredShapeImage,
   getColoredShapeImageName
@@ -21,6 +22,22 @@ import {
 import { generateRangePolygons, generateHexBins, invalidateRangeCache } from '../utils/rangePolygons'
 import { DYNAMIC_COLORS } from '../utils/constants'
 import { log } from '../utils/logger'
+
+/** Resolve single-species stroke and shape for a site marker regardless of record order. */
+export function resolveSiteMarkerStyle(site, {
+  shapesEnabled = false,
+  speciesBordersEnabled = false,
+  speciesBorderColors = {},
+  getGroupShape = () => 'circle',
+  defaultBorderColor = '#ffffff',
+} = {}) {
+  const species = getSingleSpeciesName(site?.records)
+  const stroke = species && (speciesBordersEnabled || shapesEnabled)
+    ? speciesBorderColors[species] || defaultBorderColor
+    : defaultBorderColor
+  const shape = shapesEnabled && species ? getGroupShape(species) || 'circle' : 'circle'
+  return { species, stroke, shape }
+}
 
 /** Category colours for range-mode record points (not aggregated into sites). */
 export function buildPointColorExpression({ colorMap, colorAttribute, speciesColorMap, collapsedSpecies }) {
@@ -488,11 +505,13 @@ export function useDataLayer(map, options = {}) {
       })
       sitesByKey = new Map(sites.map(site => [site.key, site]))
       const iconFor = site => {
-        const species = site.speciesCount === 1 ? site.records[0].properties.scientific_name : null
-        const stroke = species && (speciesBordersEnabled || shapesEnabled)
-          ? speciesBorderColors[species] || style.borderColor
-          : style.borderColor
-        const shape = shapesEnabled && species ? legendStore.getGroupShape(species) || 'circle' : 'circle'
+        const { stroke, shape } = resolveSiteMarkerStyle(site, {
+          shapesEnabled,
+          speciesBordersEnabled,
+          speciesBorderColors,
+          getGroupShape: sp => legendStore.getGroupShape(sp),
+          defaultBorderColor: style.borderColor,
+        })
         const segments = foldMinorSegments(site.segments)
         const name = shape !== 'circle' && segments.length === 1
           ? addShapeImage({ shape, fill: segments[0].color, stroke, width: style.borderWidth,

@@ -1,0 +1,1655 @@
+{
+  "manifest": [
+    "ilActDica1",
+    "ilAerEuri1",
+    "ilAerOlen1",
+    "ilAnaAmat1",
+    "ilAthAcri1",
+    "ilAthClea1",
+    "ilBreAeli3",
+    "ilBreAeli7",
+    "ilBreArza1",
+    "ilBreArza3",
+    "ilBreSeba1",
+    "ilBreSeba2",
+    "ilCalAlex1",
+    "ilCalHezi1",
+    "ilCalLene1",
+    "ilCerNeso1",
+    "ilCheHist5",
+    "ilCitAuro14",
+    "ilDanPlex1",
+    "ilDanPlex2",
+    "ilDirAdin3",
+    "ilDirDero1",
+    "ilDirJemi1",
+    "ilDirJemi2",
+    "ilDirOlyr21",
+    "ilDisTheu1",
+    "ilDryIuli6",
+    "ilEpiEupo1",
+    "ilEpiPich1",
+    "ilEpiPoli1",
+    "ilEpiSalv15",
+    "ilEpiStri1",
+    "ilEpiSulp1",
+    "ilEpiSylv1",
+    "ilEpiVitr1",
+    "ilErePelo1",
+    "ilEueProc1",
+    "ilEutHype1",
+    "ilForEqui1",
+    "ilForOliv1",
+    "ilForProc1",
+    "ilGodDirc2",
+    "ilGodHewi1",
+    "ilGodKede1",
+    "ilGodNero1",
+    "ilGodPant1",
+    "ilGodZava4",
+    "ilGodZava5",
+    "ilGodZava6",
+    "ilGodZava7",
+    "ilGodZava8",
+    "ilGreAndr2",
+    "ilGreAnne12",
+    "ilGreMorg13",
+    "ilHelAnti10",
+    "ilHelAnti12",
+    "ilHelAnti13",
+    "ilHelAnti6",
+    "ilHelAnti8",
+    "ilHelCong10",
+    "ilHelCong11",
+    "ilHelCong12",
+    "ilHelCong13",
+    "ilHelCong14",
+    "ilHelCong15",
+    "ilHelCong16",
+    "ilHelCong17",
+    "ilHelCong18",
+    "ilHelCong32",
+    "ilHelCong33",
+    "ilHelCong35",
+    "ilHelCong38",
+    "ilHelCong39",
+    "ilHelCong40",
+    "ilHelCong41",
+    "ilHelCong42",
+    "ilHelCong43",
+    "ilHelCong44",
+    "ilHelCong45",
+    "ilHelCong46",
+    "ilHelEleu10",
+    "ilHelEleu11",
+    "ilHelEleu12",
+    "ilHelEleu16",
+    "ilHelEleu19",
+    "ilHelEleu23",
+    "ilHelEleu28",
+    "ilHelEleu29",
+    "ilHelEleu31",
+    "ilHelEleu32",
+    "ilHelEleu34",
+    "ilHelEleu43",
+    "ilHelEleu44",
+    "ilHelEleu46",
+    "ilHelEleu5",
+    "ilHelEleu6",
+    "ilHelEleu7",
+    "ilHelEleu8",
+    "ilHelEleu9",
+    "ilHelErat10",
+    "ilHelSaph10",
+    "ilHelSaph11",
+    "ilHelSaph12",
+    "ilHelSaph13",
+    "ilHelSaph14",
+    "ilHelSaph15",
+    "ilHelSaph16",
+    "ilHelSaph19",
+    "ilHelSaph20",
+    "ilHelSaph22",
+    "ilHelSaph23",
+    "ilHelSaph4",
+    "ilHelSaph5",
+    "ilHelSaph6",
+    "ilHelSaph9",
+    "ilHelSara1",
+    "ilHelSara10",
+    "ilHelSara11",
+    "ilHelSara2",
+    "ilHelSara4",
+    "ilHelSara5",
+    "ilHelSara6",
+    "ilHelSara8",
+    "ilHelSara9",
+    "ilHetEdes1",
+    "ilHetGiul1",
+    "ilHetNeph1",
+    "ilHyaAnte1",
+    "ilHyaCoen1",
+    "ilHyaLact1",
+    "ilHyaOuli1",
+    "ilHyaPara1",
+    "ilHyaPasc1",
+    "ilHypAdas1",
+    "ilHypAlem1",
+    "ilHypAlph1",
+    "ilHypAnas2",
+    "ilHypAnch1",
+    "ilHypAure1",
+    "ilHypCant1",
+    "ilHypEucl1",
+    "ilHypFluo3",
+    "ilHypHerm1",
+    "ilHypIlli1",
+    "ilHypKena1",
+    "ilHypKena2",
+    "ilHypLavn1",
+    "ilHypLycs1",
+    "ilHypLydi1",
+    "ilHypMame5",
+    "ilHypMoeb3",
+    "ilHypNino1",
+    "ilHypOcal8",
+    "ilHypOnei1",
+    "ilHypOrty1",
+    "ilHypPoli1",
+    "ilHypSare1",
+    "ilHypScha1",
+    "ilHypSemi1",
+    "ilHypVirg1",
+    "ilHypXenp1",
+    "ilIthAgno3",
+    "ilIthAmar1",
+    "ilIthArdu1",
+    "ilIthAvel1",
+    "ilIthCleo1",
+    "ilIthDias4",
+    "ilIthDrym1",
+    "ilIthHera15",
+    "ilIthHyal4",
+    "ilIthHyme1",
+    "ilIthIphi2",
+    "ilIthJucu1",
+    "ilIthLich3",
+    "ilIthPati2",
+    "ilIthPseu1",
+    "ilIthSala12",
+    "ilIthSala13",
+    "ilIthSala14",
+    "ilIthSala15",
+    "ilIthSala191",
+    "ilIthSala42",
+    "ilIthSala61",
+    "ilIthTerr1",
+    "ilIthXeno10",
+    "ilMccCymo1",
+    "ilMccCymo2",
+    "ilMecLysi1",
+    "ilMecLysi293",
+    "ilMecLysi296",
+    "ilMecLysi317",
+    "ilMecLysi318",
+    "ilMecLysi322",
+    "ilMecLysi326",
+    "ilMecLysi327",
+    "ilMecLysi328",
+    "ilMecLysi329",
+    "ilMecLysi381",
+    "ilMecMaza1",
+    "ilMecMena1",
+    "ilMecMess1",
+    "ilMecMess2",
+    "ilMecMess275",
+    "ilMecMess276",
+    "ilMecPoly114",
+    "ilMecPoly227",
+    "ilMecPoly251",
+    "ilMecPoly254",
+    "ilMecPoly257",
+    "ilMecPoly258",
+    "ilMecPoly271",
+    "ilMecPoly277",
+    "ilMecPoly321",
+    "ilMecPoly322",
+    "ilMecPoly323",
+    "ilMecPoly324",
+    "ilMecPoly398",
+    "ilMecPoly73",
+    "ilMecPoly75",
+    "ilMegOres1",
+    "ilMegSusi1",
+    "ilMelEthr1",
+    "ilMelIdae9",
+    "ilMelIsoc1",
+    "ilMelLili6",
+    "ilMelLudo2",
+    "ilMelLudo3",
+    "ilMelMars3",
+    "ilMelMars4",
+    "ilMelMars5",
+    "ilMelMars6",
+    "ilMelMeno136",
+    "ilMelMnas3",
+    "ilMelSate4",
+    "ilMelSate5",
+    "ilMetConf1",
+    "ilMetCurv1",
+    "ilMetGran1",
+    "ilMetThem1",
+    "ilNapAeth1",
+    "ilNapDues1",
+    "ilNapGlyc1",
+    "ilNapHarb1",
+    "ilNapInac1",
+    "ilNapLari1",
+    "ilNapPhar1",
+    "ilNapRhez1",
+    "ilNapSylp1",
+    "ilNapSylp4",
+    "ilNapSylp5",
+    "ilNapSylp6",
+    "ilNapSylp7",
+    "ilNapTolo6",
+    "ilNapZuri1",
+    "ilOleAmal1",
+    "ilOleAqua1",
+    "ilOleAssi1",
+    "ilOleAtha1",
+    "ilOleBaiz1",
+    "ilOleCyre1",
+    "ilOleEste6",
+    "ilOleFuma1",
+    "ilOleGuni1",
+    "ilOleGuni3",
+    "ilOleMakr1",
+    "ilOleOneg11",
+    "ilOleOneg12",
+    "ilOleOneg13",
+    "ilOleOneg14",
+    "ilOleOneg3",
+    "ilOleOneg6",
+    "ilOlePadi1",
+    "ilOlePaul11",
+    "ilOleQuad1",
+    "ilOleRube7",
+    "ilOleSant1",
+    "ilOleSexm1",
+    "ilOleSexm2",
+    "ilOleTigi1",
+    "ilOleTrem1",
+    "ilOleVici9",
+    "ilOleVict1",
+    "ilOleVict2",
+    "ilOleZeli1",
+    "ilOlyInsi1",
+    "ilPagCymo1",
+    "ilPatDerc1",
+    "ilPieLuci6",
+    "ilPlaEury1",
+    "ilPseAcil1",
+    "ilPseErru1",
+    "ilPseFlor1",
+    "ilPsePusi12",
+    "ilPseTimn1",
+    "ilPseTimn2",
+    "ilPteAlet1",
+    "ilPteAlin1",
+    "ilPteAlis1",
+    "ilPteAndr1",
+    "ilPteArte1",
+    "ilPteArte2",
+    "ilPteCarl1",
+    "ilPteDone2",
+    "ilPteEuri1",
+    "ilPteFors1",
+    "ilPteGlau1",
+    "ilPteHara1",
+    "ilPteInan1",
+    "ilPteLati1",
+    "ilPteOnei1",
+    "ilPteOzia1",
+    "ilPtePict7",
+    "ilPtePrim1",
+    "ilPtePrim2",
+    "ilPteSaox10",
+    "ilPteSimp6",
+    "ilPteTici1",
+    "ilPteVeia1",
+    "ilPteVest1",
+    "ilPteZerl1",
+    "ilSaiRosa1",
+    "ilScaReck1",
+    "ilScaZemi1",
+    "ilScaZibi1",
+    "ilThyPsid1",
+    "ilThyPsid2",
+    "ilTitHarm1",
+    "ilVelPard1",
+    "ilVelPupi1"
+  ],
+  "manifest_records": [
+    "CAM073829"
+  ],
+  "manifest_snapshot": "2026-12-11T21:29:01.016Z",
+  "positive_yield": {
+    "ilActDica1": [
+      "Actinote dicaeus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Actinote_dicaeus/"
+    ],
+    "ilAerEuri1": [
+      "Aeria eurimedia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Aeria_eurimedia/"
+    ],
+    "ilAerOlen1": [
+      "Aeria olena",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Aeria_olena/"
+    ],
+    "ilAnaAmat1": [
+      "Anartia amathea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Anartia_amathea/"
+    ],
+    "ilAthAcri1": [
+      "Athesis acrisione",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Athesis_acrisione/"
+    ],
+    "ilAthClea1": [
+      "Athesis clearista",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Athesis_clearista/"
+    ],
+    "ilBreAeli3": [
+      "Brevioleria aelia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_aelia/"
+    ],
+    "ilBreAeli7": [
+      "Brevioleria aelia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_aelia/"
+    ],
+    "ilBreArza1": [
+      "Brevioleria arzalia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_arzalia/"
+    ],
+    "ilBreArza3": [
+      "Brevioleria arzalia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_arzalia/"
+    ],
+    "ilBreSeba1": [
+      "Brevioleria seba",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_seba/"
+    ],
+    "ilBreSeba2": [
+      "Brevioleria seba",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Brevioleria_seba/"
+    ],
+    "ilCalAlex1": [
+      "Callithomia alexirrhoe",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Callithomia_alexirrhoe/"
+    ],
+    "ilCalHezi1": [
+      "Callithomia hezia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Callithomia_hezia/"
+    ],
+    "ilCalLene1": [
+      "Callithomia lenea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Callithomia_lenea/"
+    ],
+    "ilCerNeso1": [
+      "Ceratinia neso",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ceratinia_neso/"
+    ],
+    "ilCheHist5": [
+      "Chetone histrio",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Chetone_histrio/"
+    ],
+    "ilCitAuro14": [
+      "Cithaerias aurora",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Cithaerias_aurora/"
+    ],
+    "ilDanPlex1": [
+      "Danaus plexippus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Danaus_plexippus/"
+    ],
+    "ilDanPlex2": [
+      "Danaus plexippus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Danaus_plexippus/"
+    ],
+    "ilDirAdin3": [
+      "Dircenna adina",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_adina/"
+    ],
+    "ilDirDero1": [
+      "Dircenna dero",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_dero/"
+    ],
+    "ilDirJemi1": [
+      "Dircenna jemina",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_jemina/"
+    ],
+    "ilDirJemi2": [
+      "Dircenna jemina",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_jemina/"
+    ],
+    "ilDirOlyr21": [
+      "Dircenna olyras",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Dircenna_olyras/"
+    ],
+    "ilDisTheu1": [
+      "Dismorphia theucharila",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Dismorphia_theucharila/"
+    ],
+    "ilDryIuli6": [
+      "Dryas iulia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Dryas_iulia/"
+    ],
+    "ilEpiEupo1": [
+      "Epityches eupompe",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Epityches_eupompe/"
+    ],
+    "ilEpiPich1": [
+      "Episcada pichita",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_pichita/"
+    ],
+    "ilEpiPoli1": [
+      "Episcada polita",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_polita/"
+    ],
+    "ilEpiSalv15": [
+      "Episcada salvinia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_salvinia/"
+    ],
+    "ilEpiStri1": [
+      "Episcada striposis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_striposis/"
+    ],
+    "ilEpiSulp1": [
+      "Episcada sulphurea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_sulphurea/"
+    ],
+    "ilEpiSylv1": [
+      "Episcada sylvo",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_sylvo/"
+    ],
+    "ilEpiVitr1": [
+      "Episcada vitrea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Episcada_vitrea/"
+    ],
+    "ilErePelo1": [
+      "Eresia pelonia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Eresia_pelonia/"
+    ],
+    "ilEueProc1": [
+      "Eueides procula",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Eueides_procula/"
+    ],
+    "ilEutHype1": [
+      "Eutresis hypereia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Eutresis_hypereia/"
+    ],
+    "ilForEqui1": [
+      "Forbestra equicola",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Forbestra_equicola/"
+    ],
+    "ilForOliv1": [
+      "Forbestra olivencia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Forbestra_olivencia/"
+    ],
+    "ilForProc1": [
+      "Forbestra proceris",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Forbestra_proceris/"
+    ],
+    "ilGodDirc2": [
+      "Godyris dircenna",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_dircenna/"
+    ],
+    "ilGodHewi1": [
+      "Godyris hewitsoni",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_hewitsoni/"
+    ],
+    "ilGodKede1": [
+      "Godyris kedema",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_kedema/"
+    ],
+    "ilGodNero1": [
+      "Godyris nero",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_nero/"
+    ],
+    "ilGodPant1": [
+      "Godyris panthyale",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_panthyale/"
+    ],
+    "ilGodZava4": [
+      "Godyris zavaleta",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_zavaleta/"
+    ],
+    "ilGodZava5": [
+      "Godyris zavaleta",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_zavaleta/"
+    ],
+    "ilGodZava6": [
+      "Godyris zavaleta",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_zavaleta/"
+    ],
+    "ilGodZava7": [
+      "Godyris zavaleta",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_zavaleta/"
+    ],
+    "ilGodZava8": [
+      "Godyris zavaleta",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Godyris_zavaleta/"
+    ],
+    "ilGreAndr2": [
+      "Greta andromica",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Greta_andromica/"
+    ],
+    "ilGreAnne12": [
+      "Greta annette",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Greta_annette/"
+    ],
+    "ilGreMorg13": [
+      "Greta morgane",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Greta_morgane/"
+    ],
+    "ilHelAnti10": [
+      "Heliconius antiochus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_antiochus/"
+    ],
+    "ilHelAnti12": [
+      "Heliconius antiochus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_antiochus/"
+    ],
+    "ilHelAnti13": [
+      "Heliconius antiochus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_antiochus/"
+    ],
+    "ilHelAnti6": [
+      "Heliconius antiochus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_antiochus/"
+    ],
+    "ilHelAnti8": [
+      "Heliconius antiochus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_antiochus/"
+    ],
+    "ilHelCong10": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong11": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong12": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong13": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong14": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong15": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong16": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong17": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong18": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong32": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong33": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong35": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong38": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong39": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong40": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong41": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong42": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong43": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong44": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong45": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelCong46": [
+      "Heliconius congener",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_congener/"
+    ],
+    "ilHelEleu10": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu11": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu12": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu16": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu19": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu23": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu28": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu29": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu31": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu32": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu34": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu43": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu44": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu46": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu5": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu6": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu7": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu8": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelEleu9": [
+      "Heliconius eleuchia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_eleuchia/"
+    ],
+    "ilHelErat10": [
+      "Heliconius erato",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_erato/"
+    ],
+    "ilHelSaph10": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph11": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph12": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph13": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph14": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph15": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph16": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph19": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph20": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph22": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph23": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph4": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph5": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph6": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSaph9": [
+      "Heliconius sapho",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sapho/"
+    ],
+    "ilHelSara1": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHelSara10": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHelSara11": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHelSara2": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHelSara4": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHelSara5": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHelSara6": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHelSara8": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHelSara9": [
+      "Heliconius sara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heliconius_sara/"
+    ],
+    "ilHetEdes1": [
+      "Heterosais edessa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heterosais_edessa/"
+    ],
+    "ilHetGiul1": [
+      "Heterosais giulia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heterosais_giulia/"
+    ],
+    "ilHetNeph1": [
+      "Heterosais nephele",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Heterosais_nephele/"
+    ],
+    "ilHyaAnte1": [
+      "Hyalyris antea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_antea/"
+    ],
+    "ilHyaCoen1": [
+      "Hyalyris coeno",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_coeno/"
+    ],
+    "ilHyaLact1": [
+      "Hyalyris lactea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_lactea/"
+    ],
+    "ilHyaOuli1": [
+      "Hyalyris oulita",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalyris_oulita/"
+    ],
+    "ilHyaPara1": [
+      "Hyalenna paradoxa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalenna_paradoxa/"
+    ],
+    "ilHyaPasc1": [
+      "Hyalenna pascua",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyalenna_pascua/"
+    ],
+    "ilHypAdas1": [
+      "Hypoleria adasa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_adasa/"
+    ],
+    "ilHypAlem1": [
+      "Hypoleria alema",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_alema/"
+    ],
+    "ilHypAlph1": [
+      "Hypomenitis alphesiboea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_alphesiboea/"
+    ],
+    "ilHypAnas2": [
+      "Hypothyris anastasia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_anastasia/"
+    ],
+    "ilHypAnch1": [
+      "Hyposcada anchiala",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_anchiala/"
+    ],
+    "ilHypAure1": [
+      "Hypoleria aureliana",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_aureliana/"
+    ],
+    "ilHypCant1": [
+      "Hypothyris cantobrica",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_cantobrica/"
+    ],
+    "ilHypEucl1": [
+      "Hypothyris euclea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_euclea/"
+    ],
+    "ilHypFluo3": [
+      "Hypothyris fluonia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_fluonia/"
+    ],
+    "ilHypHerm1": [
+      "Hypomenitis hermana",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_hermana/"
+    ],
+    "ilHypIlli1": [
+      "Hyposcada illinissa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_illinissa/"
+    ],
+    "ilHypKena1": [
+      "Hyposcada kena",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_kena/"
+    ],
+    "ilHypKena2": [
+      "Hyposcada kena",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_kena/"
+    ],
+    "ilHypLavn1": [
+      "Hypoleria lavinia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_lavinia/"
+    ],
+    "ilHypLycs1": [
+      "Hypothyris lycaste",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_lycaste/"
+    ],
+    "ilHypLydi1": [
+      "Hypomenitis lydia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_lydia/"
+    ],
+    "ilHypMame5": [
+      "Hypothyris mamercus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_mamercus/"
+    ],
+    "ilHypMoeb3": [
+      "Hypothyris moebiusi",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_moebiusi/"
+    ],
+    "ilHypNino1": [
+      "Hypothyris ninonia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_ninonia/"
+    ],
+    "ilHypOcal8": [
+      "Hypoleria ocalea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_ocalea/"
+    ],
+    "ilHypOnei1": [
+      "Hypomenitis oneidodes",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_oneidodes/"
+    ],
+    "ilHypOrty1": [
+      "Hypomenitis ortygia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_ortygia/"
+    ],
+    "ilHypPoli1": [
+      "Hypomenitis polissena",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypomenitis_polissena/"
+    ],
+    "ilHypSare1": [
+      "Hypoleria sarepta",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_sarepta/"
+    ],
+    "ilHypScha1": [
+      "Hyposcada schausi",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_schausi/"
+    ],
+    "ilHypSemi1": [
+      "Hypothyris semifulva",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypothyris_semifulva/"
+    ],
+    "ilHypVirg1": [
+      "Hyposcada virginiana",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hyposcada_virginiana/"
+    ],
+    "ilHypXenp1": [
+      "Hypoleria xenophis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Hypoleria_xenophis/"
+    ],
+    "ilIthAgno3": [
+      "Ithomia agnosia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_agnosia/"
+    ],
+    "ilIthAmar1": [
+      "Ithomia amarilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_amarilla/"
+    ],
+    "ilIthArdu1": [
+      "Ithomia arduinna",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_arduinna/"
+    ],
+    "ilIthAvel1": [
+      "Ithomia avella",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_avella/"
+    ],
+    "ilIthCleo1": [
+      "Ithomia cleora",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_cleora/"
+    ],
+    "ilIthDias4": [
+      "Ithomia diasia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_diasia/"
+    ],
+    "ilIthDrym1": [
+      "Ithomia drymo",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_drymo/"
+    ],
+    "ilIthHera15": [
+      "Ithomia heraldica",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_heraldica/"
+    ],
+    "ilIthHyal4": [
+      "Ithomia hyala",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_hyala/"
+    ],
+    "ilIthHyme1": [
+      "Ithomia hymettia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_hymettia/"
+    ],
+    "ilIthIphi2": [
+      "Ithomia iphianassa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_iphianassa/"
+    ],
+    "ilIthJucu1": [
+      "Ithomia jucunda",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_jucunda/"
+    ],
+    "ilIthLich3": [
+      "Ithomia lichyi",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_lichyi/"
+    ],
+    "ilIthPati2": [
+      "Ithomia patilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_patilla/"
+    ],
+    "ilIthPseu1": [
+      "Ithomia pseudoagalla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_pseudoagalla/"
+    ],
+    "ilIthSala12": [
+      "Ithomia salapia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_salapia/"
+    ],
+    "ilIthSala13": [
+      "Ithomia salapia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_salapia/"
+    ],
+    "ilIthSala14": [
+      "Ithomia salapia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_salapia/"
+    ],
+    "ilIthSala15": [
+      "Ithomia salapia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_salapia/"
+    ],
+    "ilIthSala191": [
+      "Ithomia salapia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_salapia/"
+    ],
+    "ilIthSala42": [
+      "Ithomia salapia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_salapia/"
+    ],
+    "ilIthSala61": [
+      "Ithomia salapia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_salapia/"
+    ],
+    "ilIthTerr1": [
+      "Ithomia terra",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_terra/"
+    ],
+    "ilIthXeno10": [
+      "Ithomia xenos",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Ithomia_xenos/"
+    ],
+    "ilMccCymo1": [
+      "Mcclungia cymo",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mcclungia_cymo/"
+    ],
+    "ilMccCymo2": [
+      "Mcclungia cymo",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mcclungia_cymo/"
+    ],
+    "ilMecLysi1": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/pacbio/"
+    ],
+    "ilMecLysi293": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi296": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi317": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi318": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi322": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi326": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi327": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi328": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi329": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecLysi381": [
+      "Mechanitis lysimnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_lysimnia/"
+    ],
+    "ilMecMaza1": [
+      "Mechanitis mazaeus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_mazaeus/"
+    ],
+    "ilMecMena1": [
+      "Mechanitis menapis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_menapis/"
+    ],
+    "ilMecMess1": [
+      "Mechanitis messenoides",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_messenoides/"
+    ],
+    "ilMecMess2": [
+      "Mechanitis messenoides",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_messenoides/"
+    ],
+    "ilMecMess275": [
+      "Mechanitis messenoides",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_messenoides/"
+    ],
+    "ilMecMess276": [
+      "Mechanitis messenoides",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_messenoides/"
+    ],
+    "ilMecPoly114": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly227": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly251": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly254": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly257": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly258": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly271": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly277": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly321": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly322": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly323": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly324": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly398": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly73": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMecPoly75": [
+      "Mechanitis polymnia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Mechanitis_polymnia/"
+    ],
+    "ilMegOres1": [
+      "Megoleria orestilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Megoleria_orestilla/"
+    ],
+    "ilMegSusi1": [
+      "Megoleria susiana",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Megoleria_susiana/"
+    ],
+    "ilMelEthr1": [
+      "Melinaea ethra",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_ethra/"
+    ],
+    "ilMelIdae9": [
+      "Melinaea idae",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_idae/"
+    ],
+    "ilMelIsoc1": [
+      "Melinaea isocomma",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_isocomma/"
+    ],
+    "ilMelLili6": [
+      "Melinaea lilis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_lilis/"
+    ],
+    "ilMelLudo2": [
+      "Melinaea ludovica",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_ludovica/"
+    ],
+    "ilMelLudo3": [
+      "Melinaea ludovica",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_ludovica/"
+    ],
+    "ilMelMars3": [
+      "Melinaea marsaeus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_marsaeus/"
+    ],
+    "ilMelMars4": [
+      "Melinaea marsaeus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_marsaeus/"
+    ],
+    "ilMelMars5": [
+      "Melinaea marsaeus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_marsaeus/"
+    ],
+    "ilMelMars6": [
+      "Melinaea marsaeus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_marsaeus/"
+    ],
+    "ilMelMeno136": [
+      "Melinaea menophilus",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_menophilus/"
+    ],
+    "ilMelMnas3": [
+      "Melinaea mnasias",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_mnasias/"
+    ],
+    "ilMelSate4": [
+      "Melinaea satevis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_satevis/"
+    ],
+    "ilMelSate5": [
+      "Melinaea satevis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Melinaea_satevis/"
+    ],
+    "ilMetConf1": [
+      "Methona confusa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Methona_confusa/"
+    ],
+    "ilMetCurv1": [
+      "Methona curvifascia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Methona_curvifascia/"
+    ],
+    "ilMetGran1": [
+      "Methona grandior",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Methona_grandior/"
+    ],
+    "ilMetThem1": [
+      "Methona themisto",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Methona_themisto/"
+    ],
+    "ilNapAeth1": [
+      "Napeogenes aethra",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_aethra/"
+    ],
+    "ilNapDues1": [
+      "Napeogenes duessa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_duessa/"
+    ],
+    "ilNapGlyc1": [
+      "Napeogenes glycera",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_glycera/"
+    ],
+    "ilNapHarb1": [
+      "Napeogenes harbona",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_harbona/"
+    ],
+    "ilNapInac1": [
+      "Napeogenes inachia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_inachia/"
+    ],
+    "ilNapLari1": [
+      "Napeogenes larilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_larilla/"
+    ],
+    "ilNapPhar1": [
+      "Napeogenes pharo",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_pharo/"
+    ],
+    "ilNapRhez1": [
+      "Napeogenes rhezia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_rhezia/"
+    ],
+    "ilNapSylp1": [
+      "Napeogenes sylphis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_sylphis/"
+    ],
+    "ilNapSylp4": [
+      "Napeogenes sylphis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_sylphis/"
+    ],
+    "ilNapSylp5": [
+      "Napeogenes sylphis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_sylphis/"
+    ],
+    "ilNapSylp6": [
+      "Napeogenes sylphis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_sylphis/"
+    ],
+    "ilNapSylp7": [
+      "Napeogenes sylphis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_sylphis/"
+    ],
+    "ilNapTolo6": [
+      "Napeogenes tolosa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_tolosa/"
+    ],
+    "ilNapZuri1": [
+      "Napeogenes zurippa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_zurippa/"
+    ],
+    "ilOleAmal1": [
+      "Oleria amalda",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_amalda/"
+    ],
+    "ilOleAqua1": [
+      "Oleria aquata",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_aquata/"
+    ],
+    "ilOleAssi1": [
+      "Oleria assimilis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_assimilis/"
+    ],
+    "ilOleAtha1": [
+      "Oleria athalina",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_athalina/"
+    ],
+    "ilOleBaiz1": [
+      "Oleria baizana",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_baizana/"
+    ],
+    "ilOleCyre1": [
+      "Oleria cyrene",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_cyrene/"
+    ],
+    "ilOleEste6": [
+      "Oleria estella",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_estella/"
+    ],
+    "ilOleFuma1": [
+      "Oleria fumata",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_fumata/"
+    ],
+    "ilOleGuni1": [
+      "Oleria gunilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_gunilla/"
+    ],
+    "ilOleGuni3": [
+      "Oleria gunilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_gunilla/"
+    ],
+    "ilOleMakr1": [
+      "Oleria makrena",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_makrena/"
+    ],
+    "ilOleOneg11": [
+      "Oleria onega",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_onega/"
+    ],
+    "ilOleOneg12": [
+      "Oleria onega",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_onega/"
+    ],
+    "ilOleOneg13": [
+      "Oleria onega",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_onega/"
+    ],
+    "ilOleOneg14": [
+      "Oleria onega",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_onega/"
+    ],
+    "ilOleOneg3": [
+      "Oleria onega",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_onega/"
+    ],
+    "ilOleOneg6": [
+      "Oleria onega",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_onega/"
+    ],
+    "ilOlePadi1": [
+      "Oleria padilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_padilla/"
+    ],
+    "ilOlePaul11": [
+      "Oleria paula",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_paula/"
+    ],
+    "ilOleQuad1": [
+      "Oleria quadrata",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_quadrata/"
+    ],
+    "ilOleRube7": [
+      "Oleria rubescens",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_rubescens/"
+    ],
+    "ilOleSant1": [
+      "Oleria santineza",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_santineza/"
+    ],
+    "ilOleSexm1": [
+      "Oleria sexmaculata",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_sexmaculata/"
+    ],
+    "ilOleSexm2": [
+      "Oleria sexmaculata",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_sexmaculata/"
+    ],
+    "ilOleTigi1": [
+      "Oleria tigilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_tigilla/"
+    ],
+    "ilOleTrem1": [
+      "Oleria tremona",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_tremona/"
+    ],
+    "ilOleVici9": [
+      "Oleria vicina",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_vicina/"
+    ],
+    "ilOleVict1": [
+      "Oleria victorine",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_victorine/"
+    ],
+    "ilOleVict2": [
+      "Oleria victorine",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_victorine/"
+    ],
+    "ilOleZeli1": [
+      "Oleria zelica",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Oleria_zelica/"
+    ],
+    "ilOlyInsi1": [
+      "Olyras insignis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Olyras_insignis/"
+    ],
+    "ilPagCymo1": [
+      "Pagyris cymothoe",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pagyris_cymothoe/"
+    ],
+    "ilPatDerc1": [
+      "Patricia dercyllidas",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Patricia_dercyllidas/"
+    ],
+    "ilPieLuci6": [
+      "Pierella lucia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pierella_lucia/"
+    ],
+    "ilPlaEury1": [
+      "Placidina euryanassa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Placidina_euryanassa/"
+    ],
+    "ilPseAcil1": [
+      "Pseudoscada acilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_acilla/"
+    ],
+    "ilPseErru1": [
+      "Pseudoscada erruca",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_erruca/"
+    ],
+    "ilPseFlor1": [
+      "Pseudoscada florula",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_florula/"
+    ],
+    "ilPsePusi12": [
+      "Pseudoscada pusio",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_pusio/"
+    ],
+    "ilPseTimn1": [
+      "Pseudoscada timna",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_timna/"
+    ],
+    "ilPseTimn2": [
+      "Pseudoscada timna",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pseudoscada_timna/"
+    ],
+    "ilPteAlet1": [
+      "Pteronymia aletta",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_aletta/"
+    ],
+    "ilPteAlin1": [
+      "Pteronymia alina",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_alina/"
+    ],
+    "ilPteAlis1": [
+      "Pteronymia alissa",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_alissa/"
+    ],
+    "ilPteAndr1": [
+      "Pteronymia andreas",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_andreas/"
+    ],
+    "ilPteArte1": [
+      "Pteronymia artena",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_artena/"
+    ],
+    "ilPteArte2": [
+      "Pteronymia artena",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_artena/"
+    ],
+    "ilPteCarl1": [
+      "Pteronymia carlia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_carlia/"
+    ],
+    "ilPteDone2": [
+      "Pteronymia donella",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_donella/"
+    ],
+    "ilPteEuri1": [
+      "Pteronymia euritea",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_euritea/"
+    ],
+    "ilPteFors1": [
+      "Pteronymia forsteri",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_forsteri/"
+    ],
+    "ilPteGlau1": [
+      "Pteronymia glauca",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_glauca/"
+    ],
+    "ilPteHara1": [
+      "Pteronymia hara",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_hara/"
+    ],
+    "ilPteInan1": [
+      "Pteronymia inania",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_inania/"
+    ],
+    "ilPteLati1": [
+      "Pteronymia latilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_latilla/"
+    ],
+    "ilPteOnei1": [
+      "Pteronymia oneida",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_oneida/"
+    ],
+    "ilPteOzia1": [
+      "Pteronymia ozia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_ozia/"
+    ],
+    "ilPtePict7": [
+      "Pteronymia picta",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_picta/"
+    ],
+    "ilPtePrim1": [
+      "Pteronymia primula",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_primula/"
+    ],
+    "ilPtePrim2": [
+      "Pteronymia primula",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_primula/"
+    ],
+    "ilPteSaox10": [
+      "Pteronymia sao",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_sao/"
+    ],
+    "ilPteSimp6": [
+      "Pteronymia simplex",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_simplex/"
+    ],
+    "ilPteTici1": [
+      "Pteronymia ticida",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_ticida/"
+    ],
+    "ilPteVeia1": [
+      "Pteronymia veia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_veia/"
+    ],
+    "ilPteVest1": [
+      "Pteronymia vestilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_vestilla/"
+    ],
+    "ilPteZerl1": [
+      "Pteronymia zerlina",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Pteronymia_zerlina/"
+    ],
+    "ilSaiRosa1": [
+      "Sais rosalia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Sais_rosalia/"
+    ],
+    "ilScaReck1": [
+      "Scada reckia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Scada_reckia/"
+    ],
+    "ilScaZemi1": [
+      "Scada zemira",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Scada_zemira/"
+    ],
+    "ilScaZibi1": [
+      "Scada zibia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Scada_zibia/"
+    ],
+    "ilThyPsid1": [
+      "Thyridia psidii",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Thyridia_psidii/"
+    ],
+    "ilThyPsid2": [
+      "Thyridia psidii",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Thyridia_psidii/"
+    ],
+    "ilTitHarm1": [
+      "Tithorea harmonia",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Tithorea_harmonia/"
+    ],
+    "ilVelPard1": [
+      "Veladyris pardalis",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Veladyris_pardalis/"
+    ],
+    "ilVelPupi1": [
+      "Velamysta pupilla",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Velamysta_pupilla/"
+    ]
+  }
+}

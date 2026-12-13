@@ -22,7 +22,7 @@ const records = [
   ...Array.from({ length: 3 }, (_, i) => record(10 + i, 'Hypothyris euclea', 'intermedia')),
 ]
 
-async function mountGallery({ selection, features = records } = {}) {
+async function mountGallery({ selection, features = records, supplement = [] } = {}) {
   const outside = document.createElement('button')
   outside.textContent = 'Expand photo'
   document.body.append(outside)
@@ -33,6 +33,7 @@ async function mountGallery({ selection, features = records } = {}) {
   const app = createApp(ImageGallery, { initialMode: 'butterflies' })
   app.use(pinia)
   useDatasetStore(pinia).allFeatures = features
+  useDatasetStore(pinia).imageSupplement = supplement
   if (selection) useDataStore(pinia).gallerySelection = selection
   app.mount(host)
   mounted.push({ app, host })
@@ -41,6 +42,20 @@ async function mountGallery({ selection, features = records } = {}) {
 }
 
 describe('ImageGallery', () => {
+  it('shows the actual borrowed specimen even outside map filters, including a different subspecies', async () => {
+    const source = record(42, 'Mechanitis messenoides', 'different')
+    const { host } = await mountGallery({
+      selection: { species: source.scientific_name, subspecies: 'deceptus', individualId: source.id, photoUrl: source.image_url },
+      supplement: [source],
+    })
+    await nextTick()
+    const sidebar = host.querySelector('.gallery-sidebar')
+    expect(sidebar.querySelector('.single-individual-id').textContent.trim()).toBe(source.id)
+    expect(sidebar.textContent).toContain('different')
+    expect(sidebar.textContent).toContain('outside the map filters')
+    expect(host.querySelector('.nav-next')).toBeNull()
+  })
+
   it('opens with the group of the shown photo unfolded in the strip', async () => {
     const { host } = await mountGallery({ selection: { species: 'Mechanitis messenoides', subspecies: 'deceptus', individualId: 'CAM070003' } })
     await nextTick()

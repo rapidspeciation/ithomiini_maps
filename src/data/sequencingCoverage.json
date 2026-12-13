@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-11",
+  "manifest": 4473,
+  "unmatched": 1296,
+  "likelyIthomiini": 1014,
+  "noOtherKey": 569,
+  "mechanitis": {
+    "Mechanitis lysimnia": {
+      "matched": 10,
+      "missing": [
+        "ilMecLysi212",
+        "ilMecLysi51",
+        "ilMecLysi54",
+        "ilMecLysi73",
+        "ilMecLysi83"
+      ],
+      "aliases": 0
+    },
+    "Mechanitis mazaeus": {
+      "matched": 1,
+      "missing": [],
+      "aliases": 0
+    },
+    "Mechanitis menapis": {
+      "matched": 1,
+      "missing": [],
+      "aliases": 0
+    },
+    "Mechanitis messenoides": {
+      "matched": 4,
+      "missing": [
+        "ilMecMess105",
+        "ilMecMess110",
+        "ilMecMess118",
+        "ilMecMess36",
+        "ilMecMess39",
+        "ilMecMess40",
+        "ilMecMess41",
+        "ilMecMess42",
+        "ilMecMess43",
+        "ilMecMess45",
+        "ilMecMess46",
+        "ilMecMess47",
+        "ilMecMess52",
+        "ilMecMess58",
+        "ilMecMess60",
+        "ilMecMess62",
+        "ilMecMess65",
+        "ilMecMess67",
+        "ilMecMess69",
+        "ilMecMess70",
+        "ilMecMess71",
+        "ilMecMess73",
+        "ilMecMess74",
+        "ilMecMess76",
+        "ilMecMess77",
+        "ilMecMess78",
+        "ilMecMess80",
+        "ilMecMess81",
+        "ilMecMess85",
+        "ilMecMess86",
+        "ilMecMess91",
+        "ilMecMess92",
+        "ilMecMess93",
+        "ilMecMess94",
+        "ilMecMess96",
+        "ilMecMess97"
+      ],
+      "aliases": 2
+    },
+    "Mechanitis polymnia": {
+      "matched": 15,
+      "missing": [
+        "ilMecPoly1",
+        "ilMecPoly117",
+        "ilMecPoly126",
+        "ilMecPoly166",
+        "ilMecPoly195"
+      ],
+      "aliases": 0
+    }
+  }
+}

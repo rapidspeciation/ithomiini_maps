@@ -1,4 +1,6 @@
 <script setup>
+import { isSpeciesLevelRecord } from '../utils/taxonRank'
+import { mimicryLabel } from '../utils/mimicry'
 import { ref, computed, watch, inject } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
@@ -110,6 +112,7 @@ const columnFilteredData = computed(() => {
     return activeFilters.every(([col, filterVal]) => {
       const val = String(filterVal).trim().toLowerCase()
 
+      if (col === 'mimicry_ring') return row.mimicry_ring?.toLowerCase() === val
       if (col === 'photo') {
         const hasPhoto = !!store.getPhotoForItem(row)
         return val === 'has' ? hasPhoto : !hasPhoto
@@ -353,7 +356,12 @@ const speciesData = computed(() => {
   const speciesMap = new Map()
   for (const row of rawData.value) {
     const name = row.scientific_name
-    if (!name || speciesMap.has(name)) continue
+    if (!isSpeciesLevelRecord(row)) continue
+    const existing = speciesMap.get(name)
+    if (existing) {
+      existing.records++
+      continue
+    }
 
     const goat = store.getGoatForSpecies(name)
     const chr = store.getChromosomeNumber(name)
@@ -362,7 +370,7 @@ const speciesData = computed(() => {
 
     speciesMap.set(name, {
       scientific_name: name,
-      records: rawData.value.filter(r => r.scientific_name === name).length,
+      records: 1,
       chromosome_number: chr?.value ?? null,
       chr_source: chr?.source ?? null,
       genome_size: goat?.genome_size?.value ?? null,
@@ -468,7 +476,7 @@ const speciesColumns = [
 ]
 
 const activeButterflySpecies = computed(() => new Set(
-  rawData.value.map(row => row.scientific_name).filter(Boolean)
+  rawData.value.filter(isSpeciesLevelRecord).map(row => row.scientific_name)
 ))
 
 const normalizeHostName = (name) => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase()
@@ -785,7 +793,8 @@ const openGalleryForRow = (row) => {
   store.gallerySelection = {
     species: row.scientific_name,
     subspecies: row.subspecies || null,
-    individualId: row.id
+    individualId: getPhotoInfo(row)?.fromId ?? row.id,
+    photoUrl: getPhotoInfo(row)?.url
   }
   openImageGallery()
 }
@@ -803,7 +812,7 @@ const handleImageError = (e, originalUrl) => {
 
 const genusDirectRanges = computed(() => {
   const ranges = {}
-  const datasetSpecies = new Set(rawData.value.map(r => r.scientific_name).filter(Boolean))
+  const datasetSpecies = activeButterflySpecies.value
 
   for (const name of datasetSpecies) {
     const genus = name.split(' ')[0]
@@ -919,6 +928,7 @@ const recordCsvValue = (row, key) => {
   switch (key) {
     case 'goat_chromosome': return store.getChromosomeNumber(row.scientific_name)?.value ?? ''
     case 'goat_genome': return getGenomeSummary(row.scientific_name)?.label ?? ''
+    case 'mimicry_ring': return mimicryLabel(row)
     case 'spatial_check': return getSpatialCheck(row)
     case 'curated': return getCorrectionInfo(row)?.type ?? ''
     case 'lat': return row.lat ?? ''
@@ -1327,14 +1337,10 @@ const exportTableCsv = () => {
                       @error="(e) => handleImageError(e, getPhotoInfo(row).url)"
                       loading="lazy"
                       referrerpolicy="no-referrer"
-                      :title="getPhotoInfo(row).sameIndividual ? 'Photo of this individual' : 'Photo from another individual of same species'"
+                      :title="getPhotoInfo(row).sameIndividual ? 'Photo of this individual' : 'Another specimen of this species'"
                     />
-                    <span 
-                      v-if="!getPhotoInfo(row).sameIndividual" 
-                      class="other-indicator"
-                      title="Photo from another individual"
-                    >
-                      ≠
+                    <span v-if="!getPhotoInfo(row).sameIndividual" class="other-indicator">
+                      Example
                     </span>
                   </div>
                 </template>
@@ -1361,11 +1367,11 @@ const exportTableCsv = () => {
             <td
               v-if="visibleColumns.subspecies"
               class="cell-subspecies"
-              :class="{ 'cell-corrected': row.subspecies_original }"
+              :class="{ 'cell-corrected': getCorrectionInfo(row)?.originalSubspecies }"
             >
               {{ row.subspecies || '—' }}
               <span
-                v-if="row.subspecies_original"
+                v-if="getCorrectionInfo(row)?.originalSubspecies"
                 class="original-value"
                 :title="`Original: ${row.subspecies_original}`"
               >
@@ -1403,9 +1409,9 @@ const exportTableCsv = () => {
             <td v-if="visibleColumns.mimicry_ring" class="cell-mimicry">
               <span 
                 v-if="row.mimicry_ring && row.mimicry_ring !== 'Unknown'"
-                class="mimicry-badge"
+                class="mimicry-badge" :class="{ 'ring-options': row.mimicry_ring === 'Sex-dependent' }"
               >
-                {{ row.mimicry_ring }}
+                {{ mimicryLabel(row) }}
               </span>
               <span v-else class="text-muted">—</span>
             </td>
@@ -2583,18 +2589,11 @@ const exportTableCsv = () => {
 
 .other-indicator {
   position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 16px;
-  height: 16px;
-  background: rgba(0, 0, 0, 0.7);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  color: #fbbf24;
-  font-weight: bold;
+  inset: auto 0 0;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  text-align: center;
+  font: 600 10px/16px system-ui, sans-serif;
 }
 
 .no-photo {
@@ -2602,6 +2601,13 @@ const exportTableCsv = () => {
 }
 
 /* Badges */
+.mimicry-badge.ring-options {
+  white-space: normal;
+  width: 150px;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
 .mimicry-badge {
   display: inline-block;
   padding: 2px 8px;

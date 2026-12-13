@@ -2,6 +2,7 @@
  * Cluster Statistics Utility
  * Computes aggregated statistics for clustered points including geographic radius
  */
+import { isSpeciesLevelRecord } from './taxonRank'
 
 // Country name to ISO 3166-1 alpha-2 code mapping
 const COUNTRY_CODES = {
@@ -173,8 +174,10 @@ export const computeClusterStats = (points, centerLat, centerLng) => {
   let maxDistance = 0
   let farthestPoint = null
 
-  // Species and subspecies counts
-  const speciesMap = new Map() // species -> { count, subspecies: Map }
+  // Species and subspecies counts (speciesSet tracks species-level identifications only;
+  // speciesMap preserves all taxon groups so no observations are lost for display)
+  const speciesMap = new Map() // taxon -> { count, subspecies: Map }
+  const speciesSet = new Set()
 
   // Sex counts
   let maleCount = 0
@@ -219,6 +222,9 @@ export const computeClusterStats = (points, centerLat, centerLng) => {
     const subspecies = props.subspecies || '(No subspecies)'
 
     if (species) {
+      if (isSpeciesLevelRecord(props)) {
+        speciesSet.add(props.scientific_name.trim())
+      }
       if (!speciesMap.has(species)) {
         speciesMap.set(species, { count: 0, subspecies: new Map() })
       }
@@ -281,7 +287,7 @@ export const computeClusterStats = (points, centerLat, centerLng) => {
 
     // Counts
     recordCount: points.length,
-    speciesCount: speciesMap.size,
+    speciesCount: speciesSet.size,
     specimenCount: individualCount,
     // Distinct individuals at the site: unique specimen IDs where available,
     // otherwise the record count. Previously this was always points.length,

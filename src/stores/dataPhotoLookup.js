@@ -2,6 +2,7 @@
 // Extracted from data.js for maintainability (~200 lines)
 
 import { ref } from 'vue'
+import { isSpeciesLevelRecord } from '../utils/taxonRank'
 import { log } from '../utils/logger'
 
 /**
@@ -180,6 +181,7 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
     if (item.image_url) {
       return { url: item.image_url, sameIndividual: true }
     }
+    if (!isSpeciesLevelRecord(item)) return null
 
     const subspeciesKey = `${item.scientific_name || ''} ${item.subspecies || ''}`.toLowerCase().trim()
     if (subspeciesKey && photoLookup.value[subspeciesKey]) {

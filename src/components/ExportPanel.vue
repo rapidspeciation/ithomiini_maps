@@ -80,7 +80,8 @@ const exportCSV = () => {
 
     const columns = [
       'id', 'scientific_name', 'genus', 'species', 'subspecies',
-      'family', 'tribe', 'mimicry_ring', 'sequencing_status',
+      'family', 'tribe', 'mimicry_ring', 'mimicry_ring_male', 'mimicry_ring_female', 'sequencing_status',
+      'sequencing_tolid', 'sequencing_url',
       'source', 'country', 'lat', 'lng', 'sex', 'image_url'
     ]
 

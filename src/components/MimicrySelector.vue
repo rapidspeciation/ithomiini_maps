@@ -378,7 +378,10 @@ const clearSelection = () => {
     <!-- Footer -->
     <div class="selector-footer">
       <p class="footer-note">
-        Mimicry ring data from Dore et al. (2022) • Photos prioritize Sanger Institute
+        <template v-if="allRingsForDropdown.includes('Sex-dependent')">
+          Choose Sex-dependent for records with unknown sex. These are excluded from individual rings.
+        </template>
+        <template v-else>Rings from Doré et al. (2022) · Sanger photos shown first</template>
       </p>
       <div class="footer-actions">
         <button class="btn-clear" @click="clearSelection" :disabled="selectedRings.length === 0">

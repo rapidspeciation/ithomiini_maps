@@ -2,8 +2,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildClusterOutlineExpression, buildPointColorExpression, buildRangePointCirclePaint,
-  buildSiteIconSize, mergedPieNameExpression, mergedSizeFactorExpression, siteFeatureCollection, visibleSiteRadius,
+  buildSiteIconSize, mergedPieNameExpression, mergedSizeFactorExpression,
+  resolveSiteMarkerStyle, siteFeatureCollection, visibleSiteRadius,
 } from '../useDataLayer'
+import { resolveExportSiteStyling } from '../../utils/rExport'
 import { getColoredShapeImageName } from '../../utils/shapes'
 
 const style = { pointSize: 10, borderWidth: 2, borderColor: '#ffffff', fillOpacity: 0.4, borderOpacity: 0.8 }
@@ -106,5 +108,47 @@ describe('site markers', () => {
     expect(evaluate(name, { g0: 99, g1: 1, g2: 0 })).toBe('merged-pie:3:24,1,0')
     expect(mergedSizeFactorExpression(false)).toBe(1)
     expect(mergedSizeFactorExpression(true)[1]).toBe(2.2)
+  })
+
+  it('resolves single-species site styling in useDataLayer and rExport regardless of record order', () => {
+    const genusRec = { properties: { scientific_name: 'Epityches sp.', genus: 'Epityches', species: 'sp.', taxon_rank: 'GENUS' } }
+    const familyRec = { properties: { scientific_name: 'Nymphalidae', genus: 'Unknown', species: '(family)', taxon_rank: 'FAMILY', tribe: null } }
+    const legacyHrRec = { properties: { scientific_name: "Epityches d'Almeida, 1938", genus: 'Epityches', species: "d'Almeida,", curation_status: 'higher_rank_only' } }
+    const spA = { properties: { scientific_name: 'Epityches eupompe', genus: 'Epityches', species: 'eupompe', taxon_rank: 'SPECIES' } }
+    const spB = { properties: { scientific_name: 'Ithomia salapia', genus: 'Ithomia', species: 'salapia', taxon_rank: 'SPECIES' } }
+
+    const borderColors = { 'Epityches eupompe': '#123456', 'Epityches sp.': '#ff0000' }
+    const shapes = { 'Epityches eupompe': 'triangle', 'Epityches sp.': 'square' }
+    const getGroupShape = sp => shapes[sp] || 'circle'
+
+    const mixedSite = { speciesCount: 1, records: [genusRec, familyRec, spA] }
+    const noSpeciesSite = { speciesCount: 0, records: [genusRec, familyRec, legacyHrRec] }
+    const twoSpeciesSite = { speciesCount: 2, records: [spA, spB] }
+
+    // useDataLayer marker style
+    expect(resolveSiteMarkerStyle(mixedSite, {
+      shapesEnabled: true, speciesBordersEnabled: true, speciesBorderColors: borderColors, getGroupShape, defaultBorderColor: '#ffffff',
+    })).toEqual({ species: 'Epityches eupompe', stroke: '#123456', shape: 'triangle' })
+    expect(resolveSiteMarkerStyle(noSpeciesSite, {
+      shapesEnabled: true, speciesBordersEnabled: true, speciesBorderColors: borderColors, getGroupShape, defaultBorderColor: '#ffffff',
+    })).toEqual({ species: null, stroke: '#ffffff', shape: 'circle' })
+    expect(resolveSiteMarkerStyle(twoSpeciesSite, {
+      shapesEnabled: true, speciesBordersEnabled: true, speciesBorderColors: borderColors, getGroupShape, defaultBorderColor: '#ffffff',
+    })).toEqual({ species: null, stroke: '#ffffff', shape: 'circle' })
+
+    // rExport site styling (identical rank-aware single-species behavior)
+    const exportStyle = resolveExportSiteStyling({
+      shapesEnabled: true,
+      getGroupShape,
+      speciesBorderColors: borderColors,
+      shapeBorderColors: borderColors,
+      defaultBorderColor: '#ffffff',
+    })
+    expect(exportStyle.shapeFor(mixedSite)).toBe('triangle')
+    expect(exportStyle.strokeFor(mixedSite)).toBe('#123456')
+    expect(exportStyle.shapeFor(noSpeciesSite)).toBe('circle')
+    expect(exportStyle.strokeFor(noSpeciesSite)).toBe('#ffffff')
+    expect(exportStyle.shapeFor(twoSpeciesSite)).toBe('circle')
+    expect(exportStyle.strokeFor(twoSpeciesSite)).toBe('#ffffff')
   })
 })

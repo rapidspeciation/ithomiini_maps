@@ -87,4 +87,25 @@ describe('sites', () => {
     expect(a).toBe(b)
     expect(pieSignature([{ color: '#111111', fraction: 0.001 }])).toBe('#111111:1')
   })
+
+  it('excludes genus-only, higher-rank and legacy higher_rank_only rows from speciesCount while keeping all observations', () => {
+    const features = [
+      record('sp-1', -78, -1, { scientific_name: 'Epityches eupompe', genus: 'Epityches', species: 'eupompe', taxon_rank: 'SPECIES' }),
+      record('gen-1', -78, -1, { scientific_name: 'Epityches sp.', genus: 'Epityches', species: 'sp.', taxon_rank: 'GENUS', subspecies: null }),
+      record('fam-1', -78, -1, { scientific_name: 'Nymphalidae', genus: 'Unknown', species: '(family)', taxon_rank: 'FAMILY', tribe: null, subspecies: null }),
+      record('leg-1', -78, -1, { scientific_name: "Epityches d'Almeida, 1938", genus: 'Epityches', species: "d'Almeida,", curation_status: 'higher_rank_only', subspecies: null }),
+      record('ord-1', -78.001, -1, { scientific_name: 'Lepidoptera', genus: 'Unknown', species: 'sp.', taxon_rank: 'ORDER', family: null, tribe: null, subspecies: null }),
+    ]
+    const plan = planColors(features, { attribute: 'species' })
+    const { sites } = summarizeSites(groupRecordsBySite(features), { plan })
+    const mixed = sites.find(site => site.recordCount === 4)
+    const orderOnly = sites.find(site => site.recordCount === 1)
+
+    expect(mixed).toMatchObject({ individuals: 4, recordCount: 4, speciesCount: 1 })
+    expect(orderOnly).toMatchObject({ individuals: 1, recordCount: 1, speciesCount: 0 })
+
+    const merged = mergeSiteSummaries(sites, [-78.0005, -1])
+    expect(merged).toMatchObject({ individuals: 5, recordCount: 5, speciesCount: 1, siteCount: 2 })
+    expect(merged.records).toHaveLength(5)
+  })
 })

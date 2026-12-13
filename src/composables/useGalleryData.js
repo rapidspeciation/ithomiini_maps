@@ -1,13 +1,16 @@
 import { computed } from 'vue'
+import { countDistinctSpecies, isSpeciesLevelRecord } from '../utils/taxonRank'
+import { isValidValue } from '../utils/validation'
 
 /**
  * Composable for gallery data computations, grouping, and color generation
  * @param {Object} store - The data store
  * @returns {Object} Computed data and helper functions
  */
-export function useGalleryData(store) {
+export function useGalleryData(store, outsidePhoto = null) {
   // Get all filtered individuals (with or without images)
   const allFilteredIndividuals = computed(() => {
+    if (outsidePhoto) return [outsidePhoto]
     const geo = store.filteredGeoJSON
     if (!geo || !geo.features) return []
     return geo.features.map(f => f.properties)
@@ -15,6 +18,7 @@ export function useGalleryData(store) {
 
   // Get specimens with images
   const specimensWithImages = computed(() => {
+    if (outsidePhoto) return [outsidePhoto]
     const geo = store.filteredGeoJSON
     if (!geo || !geo.features) return []
     return geo.features
@@ -32,19 +36,21 @@ export function useGalleryData(store) {
     return store.getSpeciesWithPhotos(specimensWithImages.value)
   })
 
-  // Total counts for sidebar stats
-  const totalSpecies = computed(() => Object.keys(groupedBySpecies.value).length)
+  // Total counts for sidebar stats (exclude higher-rank/placeholder rows from species totals
+  // while leaving all photos and taxon groups browsable in groupedBySpecies / groupedThumbnails)
+  const totalSpecies = computed(() => countDistinctSpecies(specimensWithImages.value))
   const totalIndividuals = computed(() => specimensWithImages.value.length)
 
   // Search summary stats (from all filtered data, not just with images)
   const allFilteredTotal = computed(() => allFilteredIndividuals.value.length)
   const allFilteredWithoutImages = computed(() => allFilteredTotal.value - totalIndividuals.value)
 
-  // Count total unique subspecies from all filtered data
+  // Count total unique subspecies from species-level filtered data only
   const totalSubspeciesCount = computed(() => {
     const subspeciesSet = new Set()
     allFilteredIndividuals.value.forEach(ind => {
-      if (ind.subspecies) {
+      if (!isSpeciesLevelRecord(ind)) return
+      if (isValidValue(ind.subspecies) && ind.subspecies !== ind.scientific_name) {
         subspeciesSet.add(`${ind.scientific_name}|${ind.subspecies}`)
       }
     })

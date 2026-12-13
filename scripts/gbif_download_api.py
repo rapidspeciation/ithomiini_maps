@@ -552,32 +552,185 @@ def download_and_extract(download_info):
 # DATA PROCESSING
 # ═══════════════════════════════════════════════════════════════════
 
-def clean_scientific_name(name):
-    """Remove author citations from scientific names."""
+_GENUS_TOKEN_RE = re.compile(r"^[A-Z][a-z]+$")
+_SPECIES_EPITHET_RE = re.compile(r"^[a-z][a-z-]{1,}$")
+_AUTHOR_PARTICLES = {
+    "de", "del", "da", "do", "du", "la", "le", "van", "von", "des", "den", "der",
+}
+_NON_SPECIES_QUALIFIERS = {
+    "sp", "spp", "cf", "aff", "nr", "var", "form", "forma", "ssp", "subsp",
+    "indet", "nov", "gen", "fam", "subgen", "tribe", "subfam",
+}
+_HIGHER_RANKS = {
+    "GENUS", "SUBGENUS", "TRIBE", "SUBTRIBE", "SUBFAMILY",
+    "FAMILY", "SUPERFAMILY", "ORDER", "CLASS", "PHYLUM", "KINGDOM",
+}
+_GENUS_RANKS = {"GENUS", "SUBGENUS"}
+_ABOVE_TRIBE_RANKS = {"SUBFAMILY", "FAMILY", "SUPERFAMILY", "ORDER", "CLASS", "PHYLUM", "KINGDOM"}
+_ABOVE_FAMILY_RANKS = {"SUPERFAMILY", "ORDER", "CLASS", "PHYLUM", "KINGDOM"}
+_ITHOMIINI_GENERA_SET = set(ITHOMIINI_GENERA)
+
+
+def _strip_author_citations(name, authorship=None):
+    """Strip parenthesized and trailing author/year citations (Unicode & particle safe)."""
+    cleaned = str(name or "").replace("\xa0", " ").strip()
+    if not cleaned:
+        return ""
+    # Skip BOLD sequence IDs and specimen/barcode codes
+    if cleaned.startswith("BOLD:") or re.match(r"^[A-Z]{2,}\d+", cleaned):
+        return ""
+    # If explicit scientificNameAuthorship is provided, strip exact trailing match first
+    auth = " ".join(str(authorship or "").replace("\xa0", " ").split())
+    if auth:
+        cleaned = re.sub(
+            r"\s*\(?\s*" + re.escape(auth) + r"\s*\)?\.?$",
+            "",
+            cleaned,
+        )
+    # Parenthesized authorship, e.g. "(Hewitson, 1852)" or "(C. & R. Felder, [1865])"
+    cleaned = re.sub(r"\s*\([^)]*\d{4}[^)]*\)", "", cleaned)
+    # Trailing author + year, including lowercase particles ("d'Almeida, 1938", "de la Torre, 1950")
+    # and Unicode uppercase surnames ("Hübner, 1816", "Guérin-Méneville, 1844")
+    cleaned = re.sub(
+        r"\s+(?:(?:d['’]|l['’]|o['’]|de|del|da|do|du|la|le|van|von|der|den|des)\s+)*"
+        r"(?:d['’]|l['’]|o['’])?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ&'’\s\.\-]*,?\s*[\(\[\{]?\d{4}[\)\]\}]?\.?$",
+        "",
+        cleaned,
+    )
+    return " ".join(cleaned.split())
+
+
+def _clean_uninomial(name, authorship=None):
+    """Return a clean capitalized uninomial (genus or higher taxon) from a scientific name, or None."""
+    cleaned = _strip_author_citations(name, authorship=authorship)
+    if not cleaned:
+        return None
+    first = cleaned.split()[0].rstrip(",;.")
+    if _GENUS_TOKEN_RE.match(first):
+        return first
+    return None
+
+
+def _is_valid_species_epithet(token):
+    tok = str(token or "").strip()
+    return bool(_SPECIES_EPITHET_RE.match(tok) and tok not in _NON_SPECIES_QUALIFIERS)
+
+
+def clean_scientific_name(name, authorship=None):
+    """Extract a clean 'Genus species' binomial, never parsing authorship as a species epithet."""
     if not name:
         return None
 
-    name = str(name).strip()
-
-    # Skip BOLD sequence IDs
-    if name.startswith('BOLD:') or re.match(r'^[A-Z]{2,}\d+', name):
+    cleaned = _strip_author_citations(name, authorship=authorship)
+    if not cleaned:
         return None
 
-    # Remove author citations
-    name = re.sub(r'\s*\([A-Z][a-zA-Z&\s\.\-]+,?\s*\d{4}\)', '', name)
-    name = re.sub(r'\s+[A-Z][a-zA-Z&\s\.\-]+,\s*\d{4}$', '', name)
-    name = re.sub(r'\s+[A-Z][a-zA-Z]+\s+\d{4}$', '', name)
+    # Strip an optional ICZN subgenus token in parentheses, e.g. "Epityches (Epityches) eupompe"
+    cleaned = re.sub(r"^([A-Z][a-z]+)\s+\([A-Z][a-z]+\)\s+", r"\1 ", cleaned)
 
-    name = ' '.join(name.split())
-
-    parts = name.split()
+    parts = cleaned.split()
     if len(parts) < 2:
         return None
 
-    if not (parts[0][0].isupper() and parts[1][0].islower()):
+    genus_tok, species_tok = parts[0], parts[1]
+    if not _GENUS_TOKEN_RE.match(genus_tok):
+        return None
+    if not _is_valid_species_epithet(species_tok):
         return None
 
-    return name
+    # Guard against yearless lowercase-particle authors on genus-only names,
+    # e.g. "Epityches de la Torre" or "Epityches van der Heijden".
+    if species_tok in _AUTHOR_PARTICLES:
+        if len(parts) == 2:
+            return None
+        next_tok = parts[2]
+        if next_tok[0].isupper() or next_tok.lower() in _AUTHOR_PARTICLES or re.search(r"\d{4}", " ".join(parts[2:])):
+            return None
+
+    return f"{genus_tok} {species_tok}"
+
+
+def _extract_taxonomy_fields(row):
+    """Extract (scientific_name, genus, species_epithet, taxon_rank, allow_subspecies) cleanly.
+
+    Never parses authorship as a species epithet, never invents a species, and preserves
+    valid genus-only and higher-rank records with explicit rank and placeholder species.
+    """
+    raw_rank = str(row.get('taxonRank') or '').strip().upper()
+    taxon_rank = raw_rank or None
+    authorship = row.get('scientificNameAuthorship')
+
+    raw_genus = str(row.get('genus') or '').strip()
+    genus = raw_genus if _GENUS_TOKEN_RE.match(raw_genus) else ''
+
+    raw_species_ep = str(row.get('specificEpithet') or '').strip()
+    species_epithet = raw_species_ep if _is_valid_species_epithet(raw_species_ep) else ''
+
+    # 1. Explicit genus / higher-than-species ranks: never parse species or subspecies.
+    if taxon_rank in _GENUS_RANKS:
+        resolved_genus = genus or _clean_uninomial(row.get('scientificName'), authorship=authorship) or ''
+        if resolved_genus:
+            return f"{resolved_genus} sp.", resolved_genus, 'sp.', taxon_rank, False
+        return None, '', '', taxon_rank, False
+
+    if taxon_rank in _HIGHER_RANKS:
+        exact_rank_field_map = {
+            'TRIBE': 'tribe',
+            'SUBFAMILY': 'subfamily',
+            'FAMILY': 'family',
+            'ORDER': 'order',
+            'CLASS': 'class',
+            'PHYLUM': 'phylum',
+            'KINGDOM': 'kingdom',
+        }
+        fallback_rank_field_map = {
+            'SUBTRIBE': 'tribe',
+            'SUPERFAMILY': 'family',
+        }
+        exact_col = exact_rank_field_map.get(taxon_rank)
+        fallback_col = fallback_rank_field_map.get(taxon_rank)
+        higher_name = (
+            (_clean_uninomial(row.get(exact_col)) if exact_col else None)
+            or _clean_uninomial(row.get('scientificName'), authorship=authorship)
+            or (_clean_uninomial(row.get(fallback_col)) if fallback_col else None)
+        )
+        if higher_name:
+            if taxon_rank in ('TRIBE', 'SUBTRIBE'):
+                placeholder = '(tribe)'
+            elif taxon_rank in ('FAMILY', 'SUBFAMILY', 'SUPERFAMILY'):
+                placeholder = '(family)'
+            else:
+                placeholder = 'sp.'
+            return higher_name, 'Unknown', placeholder, taxon_rank, False
+        return None, '', '', taxon_rank, False
+
+    # 2. Species or infraspecific rank (or unspecified rank with valid binomial)
+    if genus and species_epithet:
+        return f"{genus} {species_epithet}", genus, species_epithet, taxon_rank, True
+
+    binomial = (
+        clean_scientific_name(row.get('species'))
+        or clean_scientific_name(row.get('scientificName'), authorship=authorship)
+    )
+    if binomial:
+        parts = binomial.split()
+        return binomial, parts[0], parts[1], taxon_rank, True
+
+    # 3. Genus-only fallback (when taxonRank is absent or misleadingly SPECIES, but no valid species exists)
+    if genus:
+        return f"{genus} sp.", genus, 'sp.', 'GENUS', False
+
+    uninomial = _clean_uninomial(row.get('scientificName'), authorship=authorship)
+    if uninomial:
+        if uninomial in _ITHOMIINI_GENERA_SET:
+            return f"{uninomial} sp.", uninomial, 'sp.', 'GENUS', False
+        if uninomial.endswith('ini'):
+            return uninomial, 'Unknown', '(tribe)', 'TRIBE', False
+        if uninomial.endswith(('idae', 'inae')):
+            inferred_rank = 'FAMILY' if uninomial.endswith('idae') else 'SUBFAMILY'
+            return uninomial, 'Unknown', '(family)', inferred_rank, False
+
+    return None, '', '', taxon_rank, False
 
 
 def load_multimedia_lookup(extract_dir):
@@ -704,6 +857,8 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
 
     records = []
     skipped = 0
+    skip_reasons = defaultdict(int)
+    higher_rank_counts = defaultdict(int)
     source_counts = defaultdict(int)
     with_images = 0
 
@@ -718,6 +873,7 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
 
             if not lat or not lng:
                 skipped += 1
+                skip_reasons['missing_coordinates'] += 1
                 continue
 
             try:
@@ -725,28 +881,21 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
                 lng = float(lng)
             except (ValueError, TypeError):
                 skipped += 1
+                skip_reasons['invalid_coordinates'] += 1
                 continue
 
-            # Extract taxonomy
-            genus = row.get('genus', '') or ''
-            species_epithet = row.get('specificEpithet', '') or ''
-            subspecies = row.get('infraspecificEpithet') or None
-
-            # Build scientific name
-            if genus and species_epithet:
-                scientific_name = f"{genus} {species_epithet}"
-            else:
-                scientific_name = clean_scientific_name(row.get('species') or row.get('scientificName'))
-                if scientific_name:
-                    parts = scientific_name.split()
-                    genus = parts[0] if parts else ''
-                    species_epithet = parts[1] if len(parts) > 1 else ''
-
+            # Extract taxonomy (preserving genus-only and higher-rank records without inventing species)
+            scientific_name, genus, species_epithet, taxon_rank, allow_subspecies = _extract_taxonomy_fields(row)
             if not scientific_name:
                 skipped += 1
+                skip_reasons['unparseable_taxonomy'] += 1
                 continue
 
-            # Clean subspecies
+            if not allow_subspecies:
+                higher_rank_counts[taxon_rank or 'HIGHER_RANK'] += 1
+
+            # Clean subspecies (only for species/infraspecific records)
+            subspecies = row.get('infraspecificEpithet') or None if allow_subspecies else None
             if subspecies:
                 subspecies = str(subspecies).strip()
                 if subspecies.upper() in ['ACCEPTED', 'SYNONYM', 'DOUBTFUL', 'UNKNOWN', 'NA', 'NAN', '']:
@@ -756,12 +905,24 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
             # The GBIF backbone lacks many Ithomiini subspecies, so those records
             # are interpreted at species level. Recover the subspecies the
             # publisher reported, anchored to the interpreted genus and species.
-            if not subspecies and genus and species_epithet:
-                for field in ('scientificName', 'verbatimScientificName'):
-                    subspecies = parse_verbatim_subspecies(row.get(field), f"{genus} {species_epithet}")
+            # Prefer verbatimScientificName first so GBIF's species-rank
+            # scientificName authorship never masks or poisons verbatim labels.
+            if allow_subspecies and not subspecies and genus and species_epithet:
+                binomial = f"{genus} {species_epithet}"
+                subspecies = parse_verbatim_subspecies(
+                    row.get('verbatimScientificName'),
+                    binomial,
+                )
+                if subspecies:
+                    subspecies_source = 'verbatim_name'
+                elif (taxon_rank or '') != 'SPECIES':
+                    subspecies = parse_verbatim_subspecies(
+                        row.get('scientificName'),
+                        binomial,
+                        authorship=row.get('scientificNameAuthorship'),
+                    )
                     if subspecies:
                         subspecies_source = 'verbatim_name'
-                        break
 
             # Determine source and build URL
             source = get_source(row)
@@ -784,8 +945,9 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
                 'species': species_epithet or 'sp.',
                 'subspecies': subspecies,
                 'subspecies_source': subspecies_source,
-                'family': row.get('family', 'Nymphalidae'),
-                'tribe': 'Ithomiini',
+                'taxon_rank': taxon_rank,
+                'family': row.get('family') or (None if taxon_rank in _ABOVE_FAMILY_RANKS else 'Nymphalidae'),
+                'tribe': row.get('tribe') or (None if taxon_rank in _ABOVE_TRIBE_RANKS else 'Ithomiini'),
                 'lat': lat,
                 'lng': lng,
                 'country': standardize_country(row.get('country') or row.get('countryCode')),
@@ -808,7 +970,14 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
     print(f"  Processed: {len(records):,} records")
     recovered = sum(1 for record in records if record['subspecies_source'] == 'verbatim_name')
     print(f"  Subspecies recovered from original names: {recovered:,}")
-    print(f"  Skipped: {skipped:,} (missing coordinates or invalid)")
+    if higher_rank_counts:
+        rank_summary = ", ".join(f"{k}={v:,}" for k, v in sorted(higher_rank_counts.items()))
+        print(f"  Genus/higher-rank records preserved: {sum(higher_rank_counts.values()):,} ({rank_summary})")
+    if skip_reasons:
+        reason_summary = ", ".join(f"{k}={v:,}" for k, v in sorted(skip_reasons.items()))
+        print(f"  Skipped: {skipped:,} ({reason_summary})")
+    else:
+        print(f"  Skipped: {skipped:,} (missing coordinates or invalid)")
     print(f"  With images: {with_images:,}")
     print(f"  Sources: iNaturalist={source_counts['iNaturalist']:,}, GBIF={source_counts['GBIF']:,}")
 

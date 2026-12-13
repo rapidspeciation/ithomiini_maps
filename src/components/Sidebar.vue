@@ -13,6 +13,7 @@ import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
 import { ASPECT_RATIOS } from '../utils/constants'
 import config from '../config'
+import { SANGER, statusOptions } from '../utils/sequencing'
 
 const props = defineProps({
   currentView: {
@@ -138,6 +139,17 @@ const sourceRecordCount = (source) => {
 
 const sourceIsLoading = (source) => store.sourceLoading?.has?.(source) ?? false
 const sourceIsActive = (source) => store.filters.source.includes(source)
+const sangerOnly = computed(() => store.filters.source.length === 1 && sourceIsActive(SANGER))
+const statusValue = computed(() => props.currentView === 'sequencing' ? '' : store.filters.status.join(','))
+const customStatus = computed(() => statusValue.value && !statusOptions.some(option => option.value === statusValue.value))
+const chooseSequencing = (value) => {
+  if (value && (!sangerOnly.value || props.currentView === 'sequencing')) {
+    store.resetAllFilters()
+    camidInput.value = ''
+  }
+  store.filters.status = value ? value.split(',') : []
+  emit('set-view', props.currentView === 'table' ? 'table' : 'map')
+}
 const sourceProgressValue = (source) => store.sourceProgress?.[source] ?? null
 
 const toggleSource = (source) => {
@@ -198,7 +210,7 @@ const toggleTaxonomyLevel = (key) => {
 
 const OTHER_FILTERS = [
   { key: 'camid', label: 'CAMID' },
-  { key: 'status', label: 'Sequencing Status' },
+  { key: 'status', label: 'Record status' },
   { key: 'country', label: 'Country' },
   { key: 'collectionLocation', label: 'Collection location' },
   { key: 'timerange', label: 'Time Range' },
@@ -560,10 +572,30 @@ const updateExportHeight = (value) => {
         </button>
       </div>
 
+      <section class="sequencing-control" aria-label="Sanger sequencing">
+        <div class="sequencing-heading">
+          <strong>Sanger sequencing</strong>
+          <button type="button" :aria-pressed="currentView === 'sequencing'"
+            @click="emit('set-view', currentView === 'sequencing' ? 'map' : 'sequencing')">
+            {{ currentView === 'sequencing' ? 'Back to map' : 'Tracker' }}
+          </button>
+        </div>
+        <select aria-label="Sanger sequencing status" :value="statusValue"
+          @change="chooseSequencing($event.target.value)">
+          <option value="">All statuses</option>
+          <option v-if="customStatus" :value="statusValue">{{ store.filters.status.join(', ') }}</option>
+          <option v-for="option in statusOptions" :key="option.value" :value="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+        <p v-if="!sangerOnly || currentView === 'sequencing'">Choosing a status switches to Sanger and clears other filters.</p>
+        <p v-else-if="store.filters.status.length">Missing evidence does not rule out sequencing.</p>
+      </section>
+
       <!-- Record Count Banner -->
       <div class="record-count">
         <span class="count">{{ filteredRecords.toLocaleString() }}</span>
-        <span class="label">of {{ totalRecords.toLocaleString() }} records</span>
+        <span class="label">of {{ totalRecords.toLocaleString() }} {{ currentView === 'sequencing' ? 'map records' : 'records' }}</span>
       </div>
 
       <!-- Bounding Box Active Indicator -->
@@ -891,12 +923,12 @@ const updateExportHeight = (value) => {
             </div>
           </div>
 
-          <!-- Sequencing Status -->
+          <!-- Multi-select across all source-specific record types -->
           <div v-if="enabledOtherFilters.has('status')" class="filter-stack-item">
             <button
               type="button"
               class="filter-section-toggle filter-tile active"
-              title="Disable sequencing status filter"
+              title="Disable record status filter"
               @click="toggleOtherFilter('status')"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>

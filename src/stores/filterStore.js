@@ -189,9 +189,13 @@ export const useFilterStore = defineStore('filters', () => {
 
   const uniqueFamilies = computed(() => uniqueValuesOf(datasetStore.allFeatures, 'family'))
   const uniqueTribes = computed(() => uniqueValuesOf(getFilteredSubset(1), 'tribe'))
-  const uniqueGenera = computed(() => uniqueValuesOf(getFilteredSubset(2), 'genus'))
+  // Search includes recorded names (including Doré lineages) regardless of counting rank.
+  const uniqueGenera = computed(() =>
+    uniqueValuesOf(getFilteredSubset(2), 'genus').filter(genus => !['MISSING', 'NOT_FOUND'].includes(genus))
+  )
   const uniqueSpecies = computed(() => uniqueValuesOf(getFilteredSubset(3), 'scientific_name'))
-  const uniqueSubspecies = computed(() => uniqueValuesOf(getFilteredSubset(4), 'subspecies'))
+  const subspeciesRows = computed(() => getFilteredSubset(4).filter(item => item.subspecies !== item.scientific_name))
+  const uniqueSubspecies = computed(() => uniqueValuesOf(subspeciesRows.value, 'subspecies'))
   const uniqueMimicry = computed(() => uniqueValuesOf(datasetStore.allFeatures, 'mimicry_ring'))
 
   const speciesFilterOptions = computed(() => {
@@ -274,7 +278,7 @@ export const useFilterStore = defineStore('filters', () => {
   /** Subspecies options grouped under their species so the per-species scope is visible. */
   const subspeciesOptionGroups = computed(() => {
     const groups = new Map()
-    for (const item of getFilteredSubset(4)) {
+    for (const item of subspeciesRows.value) {
       if (!isValidValue(item.subspecies) || !isValidValue(item.scientific_name)) continue
       if (!groups.has(item.scientific_name)) groups.set(item.scientific_name, new Set())
       groups.get(item.scientific_name).add(item.subspecies)

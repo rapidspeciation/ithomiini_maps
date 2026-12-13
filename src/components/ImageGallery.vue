@@ -25,7 +25,16 @@ const galleryMode = ref(props.initialMode === 'host-plants' ? 'host-plants' : 'b
 const galleryItemKey = (item) => item?.gallery_id || `${item?.id || ''}|${item?.image_url || ''}`
 
 // Gallery data from composable
-const butterflyGallery = useGalleryData(store)
+// The popup can borrow a photo from a filtered-out record or the lazy
+// image supplement. Open that one source without widening the map filters.
+const requested = store.gallerySelection
+const matchesPhoto = item => String(item.id) === String(requested.individualId) &&
+  item.image_url === requested.photoUrl
+const outsidePhoto = requested?.photoUrl &&
+  !store.filteredGeoJSON?.features.some(f => matchesPhoto(f.properties))
+  ? store.allFeatures.find(matchesPhoto) || store.imageSupplement.find(matchesPhoto)
+  : null
+const butterflyGallery = useGalleryData(store, outsidePhoto)
 const hostPlantGallery = useHostPlantGalleryData(hostPlantStore)
 const activeGallery = computed(() => galleryMode.value === 'host-plants' ? hostPlantGallery : butterflyGallery)
 const allFilteredIndividuals = computed(() => activeGallery.value.allFilteredIndividuals.value)
@@ -685,9 +694,12 @@ const handleGallerySelection = () => {
   // Find and select the individual by ID
   const targetIndividual = selection.occurrenceId || selection.individualId
   if (targetIndividual) {
-    const idx = specimensWithImages.value.findIndex(s => String(s.id) === String(targetIndividual) || galleryItemKey(s) === String(targetIndividual))
+    const idx = specimensWithImages.value.findIndex(s => selection.photoUrl
+      ? matchesPhoto(s)
+      : String(s.id) === String(targetIndividual) || galleryItemKey(s) === String(targetIndividual))
     if (idx >= 0) {
       currentIndex.value = idx
+      initializeSidebarFromCurrent({ expandCurrent: false })
     } else if (targetSpecies) {
       updateCurrentIndexFromSelection()
     }
@@ -697,7 +709,7 @@ const handleGallerySelection = () => {
   }
 
   // Expand only the selected species/subspecies (others stay collapsed)
-  expandOnly(targetSpecies, selection.subspecies)
+  expandOnly(selectedSpecies.value, selectedSubspecies.value)
 
   // Clear the selection after handling
   store.gallerySelection = null
@@ -873,6 +885,7 @@ watch(currentIndex, () => {
         <!-- Sidebar -->
         <GallerySidebar
           :current-specimen="currentSpecimen"
+          :outside-filters="Boolean(outsidePhoto)"
           :current-specimen-key="galleryItemKey(currentSpecimen)"
           :selected-species="selectedSpecies"
           :selected-subspecies="selectedSubspecies"

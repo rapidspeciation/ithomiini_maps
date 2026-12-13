@@ -37,6 +37,20 @@ describe('useFilterStore', () => {
     setActivePinia(createPinia())
   })
 
+  it('keeps sex-dependent observations separate from either possible ring', () => {
+    const dataset = useDatasetStore()
+    const store = useFilterStore()
+    dataset.allFeatures = [
+      makeFeature({ id: '1', sex: null, mimicry_ring: 'Sex-dependent', mimicry_ring_male: 'Tiger', mimicry_ring_female: 'Doto' }),
+      makeFeature({ id: '2' }),
+    ]
+    expect(store.availableMimicryRings).toContain('Sex-dependent')
+    store.filters.mimicry = ['Tiger', 'Doto']
+    expect(store.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['2'])
+    store.filters.mimicry = ['Sex-dependent']
+    expect(store.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['1'])
+  })
+
   it('groups subspecies options under the selected species', () => {
     const dataset = useDatasetStore()
     const store = useFilterStore()
@@ -247,6 +261,18 @@ describe('useFilterStore', () => {
     ])
   })
 
+  it('keeps verified yield separate from manifest, tissue and unverified records', () => {
+    const dataset = useDatasetStore()
+    const store = useFilterStore()
+    const statuses = ['Manifest only', 'Sequenced', 'Tissue only', 'Unverified']
+    dataset.allFeatures = statuses.map((sequencing_status, i) => makeFeature({ id: 'CAM' + i, sequencing_status }))
+    expect(store.uniqueStatuses).toEqual(statuses)
+    for (const status of statuses) {
+      store.filters.status = [status]
+      expect(store.filteredGeoJSON.features.map(f => f.properties.sequencing_status)).toEqual([status])
+    }
+  })
+
   it('filters GeoJSON with the active filter state', () => {
     const datasetStore = useDatasetStore()
     const filterStore = useFilterStore()
@@ -394,5 +420,82 @@ describe('useFilterStore', () => {
     expect(filteredIds(restored)).toEqual(['P1', 'P2', 'I1'])
     window.history.replaceState({}, '', '/')
     expect(dataset).toBeTruthy()
+  })
+
+  it('filters Doré provisional names and lineages without treating them as species counts', () => {
+    const store = useFilterStore()
+    useDatasetStore().allFeatures = [
+      makeFeature({ id: '1', genus: 'Genus2', scientific_name: 'Genus2 annette', subspecies: 'championi' }),
+      makeFeature({ id: '2', genus: 'Ithomia', scientific_name: 'Ithomia terraEAST', curation_status: 'higher_rank_only' }),
+    ]
+    expect(store.uniqueGenera).toContain('Genus2')
+    expect(store.uniqueSpecies).toEqual(['Genus2 annette', 'Ithomia terraEAST'])
+    store.filters.genus = ['Genus2']
+    expect(store.subspeciesOptionGroups).toEqual([{ label: 'Genus2 annette', options: ['championi'] }])
+    expect(store.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['1'])
+  })
+
+  it('keeps recorded names searchable without listing them as their own subspecies', () => {
+    const datasetStore = useDatasetStore()
+    const filterStore = useFilterStore()
+
+    datasetStore.allFeatures = [
+      makeFeature({
+        id: 'SP1', scientific_name: 'Epityches eupompe', genus: 'Epityches', species: 'eupompe',
+        subspecies: 'eupompe', taxon_rank: 'SPECIES',
+      }),
+      makeFeature({
+        id: 'SP_LEGACY', scientific_name: 'Dircenna dero', genus: 'Dircenna', species: 'dero',
+        subspecies: 'dero', taxon_rank: null,
+      }),
+      makeFeature({
+        id: 'GEN1', scientific_name: 'Epityches sp.', genus: 'Epityches', species: 'sp.',
+        subspecies: 'Epityches sp.', taxon_rank: 'GENUS',
+      }),
+      makeFeature({
+        id: 'FAM1', scientific_name: 'Nymphalidae', genus: 'Unknown', species: '(family)',
+        subspecies: 'Nymphalidae', taxon_rank: 'FAMILY', family: 'Nymphalidae', tribe: null,
+      }),
+      makeFeature({
+        id: 'ORD1', scientific_name: 'Lepidoptera', genus: 'Unknown', species: 'sp.',
+        subspecies: 'Lepidoptera', taxon_rank: 'ORDER', family: null, tribe: null,
+      }),
+      makeFeature({
+        id: 'LEG_HR', scientific_name: "Epityches d'Almeida, 1938", genus: 'Epityches', species: "d'Almeida,",
+        subspecies: "Epityches d'Almeida, 1938", curation_status: 'higher_rank_only',
+      }),
+      makeFeature({
+        id: 'PH1', scientific_name: 'Riodinidae', genus: 'NOT_FOUND', species: 'sp.',
+        subspecies: 'Riodinidae', family: 'Riodinidae', tribe: null,
+      }),
+      makeFeature({
+        id: 'UNK1', scientific_name: 'Unknown species', genus: 'Unknown', species: 'species',
+        subspecies: 'Unknown species', family: null, tribe: null,
+      }),
+    ]
+
+    expect(filterStore.uniqueSpecies).toEqual(datasetStore.allFeatures.map(row => row.scientific_name).sort())
+    expect(filterStore.uniqueSubspecies).toEqual(['dero', 'eupompe'])
+    expect(filterStore.subspeciesOptionGroups).toEqual([
+      { label: 'Dircenna dero', options: ['dero'] },
+      { label: 'Epityches eupompe', options: ['eupompe'] },
+    ])
+    expect(filterStore.uniqueGenera).toEqual(['Dircenna', 'Epityches'])
+    // Null family/tribe never leak into filter options
+    expect(filterStore.uniqueFamilies).toEqual(['Nymphalidae', 'Riodinidae'])
+    expect(filterStore.uniqueTribes).toEqual(['Ithomiini'])
+
+    // All 8 observations remain displayed when no taxonomic filter is active
+    expect(filterStore.filteredGeoJSON.features).toHaveLength(8)
+
+    // Filtering by family or tribe handles null family/tribe rows cleanly without throwing
+    filterStore.filters.family = ['Nymphalidae']
+    expect(filterStore.filteredGeoJSON.features.map(f => f.properties.id)).toEqual([
+      'SP1', 'SP_LEGACY', 'GEN1', 'FAM1', 'LEG_HR',
+    ])
+    filterStore.filters.tribe = ['Ithomiini']
+    expect(filterStore.filteredGeoJSON.features.map(f => f.properties.id)).toEqual([
+      'SP1', 'SP_LEGACY', 'GEN1', 'LEG_HR',
+    ])
   })
 })
