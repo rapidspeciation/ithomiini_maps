@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
 import { createPinia } from 'pinia'
+import { useDataStore } from '../../stores/data'
 import { useDatasetStore } from '../../stores/datasetStore'
 import DataTable from '../DataTable.vue'
 import SequencingCoverage from '../SequencingCoverage.vue'
@@ -45,6 +46,7 @@ function mount(component = SequencingCoverage) {
     reports: reports.value, onSetView: view => { reports.value = view === 'reports' },
   })).use(pinia).provide('openImageGallery', () => {})
   app.mount(host)
+  return useDataStore(pinia)
 }
 
 afterEach(() => {
@@ -64,7 +66,7 @@ it('sorts numeric counts, keeps full matching rows and downloads exactly the dis
   await filter('Filter genus', 'Greta')
   await filter('Filter stage', 'Sequenced')
   expect(names()).toEqual(['Greta annette', 'Greta andromica'])
-  expect(find('.scope strong').textContent).toBe('13 Sanger specimens')
+  expect(find('.scope span').textContent).toBe('13 specimens in total')
   const blob = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv')
   const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   await click(find('.export'))
@@ -80,7 +82,7 @@ it('filters grouped rows, drills into a genus and resets stage-specific filters 
   await filter('Filter stage', 'Manifest only')
   expect(names()).toEqual(['Greta'])
   expect(header('Genus')).toBeTruthy()
-  expect(find('.scope strong').textContent).toBe('14 Sanger specimens')
+  expect(find('.scope span').textContent).toBe('14 specimens in total')
   await click(find('.name'))
   expect(names()).toEqual(['Greta annette'])
   await click(find('.name'))
@@ -90,11 +92,11 @@ it('filters grouped rows, drills into a genus and resets stage-specific filters 
   await click(header('Unmatched yield').querySelector('button'))
   await click(header('Unmatched yield').querySelector('button'))
   expect(names()).toEqual(['Greta andromica', 'Greta annette'])
-  await filter('Filter stage', 'Unmatched yield')
+  await filter('Filter reports', 'Unmatched yield')
   expect(names()).toEqual(['Greta andromica'])
   await click(find('.name'))
   expect(find('.detail').textContent).toContain('ilG1')
-  await filter('Filter stage', 'Conflicts')
+  await filter('Filter reports', 'Conflicts')
   expect(names()).toEqual(['Greta annette'])
 })
 
@@ -129,4 +131,59 @@ it('exports genus totals and prevents empty downloads until local filters are cl
   await click(find('.clear'))
   expect(names()).toEqual(['Greta', 'Ithomia'])
   expect(find('.export').disabled).toBe(false)
+})
+
+it('keeps summary buttons, row filters, and complete stage counts in sync', async () => {
+  mount()
+  const buttons = all('.figure')
+  await click(buttons[1])
+  expect(names()).toEqual(['Greta annette'])
+  expect(find('[aria-label="Filter stage"]').value).toBe('Manifest only')
+  expect(buttons[1].getAttribute('aria-pressed')).toBe('true')
+  expect(find('.scope strong').textContent).toBe('1 taxon with manifest-only specimens')
+  expect(find('.scope span').textContent).toBe('3 specimens in total')
+  expect(all('.taxon .bar span')).toHaveLength(4)
+  await click(buttons[1])
+  expect(names()).toHaveLength(4)
+  await filter('Filter stage', 'Tissue only')
+  expect(buttons[2].getAttribute('aria-pressed')).toBe('true')
+  await click(find('.clear'))
+  expect(find('.figure[aria-pressed=true]')).toBeNull()
+})
+
+it('finds conflicting names and opens mapped evidence without changing map filters', async () => {
+  const store = mount()
+  await click(find('[aria-label="Sequencing data"] button:last-child'))
+  expect(find('.bar')).toBeNull()
+  expect(find('.conflicts').textContent).toContain('1 name conflict')
+  expect(find('.warning')).toBeTruthy()
+  await click(find('.conflicts'))
+  expect(names()).toEqual(['Greta annette'])
+  expect(find('.warning')).toBeNull()
+  await click(find('.name'))
+  expect(find('.detail').textContent).toContain('3 unmatched manifest ToLIDs')
+  await click(find('.mapped'))
+  expect(names()).toEqual(['Greta annette'])
+  expect(all('.batch h2').map(el => el.textContent)).toEqual(['Sequenced · 2', 'Manifest only · 1'])
+  expect(store.filters.species).toEqual([])
+  await click(find('.filter-map'))
+  expect(store.filters.species).toEqual(['Greta annette'])
+  expect(store.filters.source).toEqual(['Sanger Institute'])
+})
+
+it('uses the specimen label instead of a synthetic key and respects alternative taxonomy filters', async () => {
+  const store = mount()
+  store.allFeatures = [{
+    ...store.allFeatures[0], id: 'NOID-SANGER-xyz', collection_location: 'Puyo',
+    observation_date: '2006', sequencing_status: 'Unverified',
+  }]
+  store.filters.taxonomyCombinators.species = 'OR'
+  await nextTick()
+  await click(find('.name'))
+  expect(find('.filter-map')).toBeNull()
+  const button = find('.specimen button')
+  expect(button.textContent.replace(/\s+/g, ' ')).toContain('No ID · Puyo 2006')
+  expect(button.textContent).not.toContain('NOID-')
+  await click(button)
+  expect(store.focusPoint.properties.id).toBe('NOID-SANGER-xyz')
 })
