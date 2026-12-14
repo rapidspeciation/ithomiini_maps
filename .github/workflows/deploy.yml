@@ -1,11 +1,15 @@
-# GitHub Actions workflow for deploying to GitHub Pages
+# GitHub Actions workflow for CI checks and GitHub Pages deployment
 name: Deploy to GitHub Pages
 
 on:
-  # Runs on pushes to main branch
+  # Runs checks and deploys on pushes to main branch
   push:
     branches: [main]
-  
+
+  # Runs tests, typecheck, and build on pull requests without deploying
+  pull_request:
+    branches: [main]
+
   # Allows manual trigger from Actions tab
   workflow_dispatch:
 
@@ -16,15 +20,15 @@ permissions:
   id-token: write
 
 # Keep GitHub Pages deployment requests from racing when commits are pushed
-# close together. New pushes should supersede any older in-flight Pages deploy.
+# close together, while keeping PR check runs isolated per PR.
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,39 +54,34 @@ jobs:
           cache: 'pip'
           cache-dependency-path: scripts/requirements.txt
 
-      # The data pipeline's tests (about 1 s, with test/conftest.py's no-AI guard): a failure stops the build.
-      - name: Run Python tests
-        run: |
-          pip install -r scripts/requirements.txt pytest
-          python -m pytest -q test/
+      - name: Install Python test dependencies
+        run: pip install -r scripts/requirements.txt pytest
 
-      - name: Run regression tests
-        run: pnpm test
-
-      - name: Check TypeScript modules
-        run: pnpm typecheck
-
-      - name: Build application
-        run: pnpm build
+      # Unified gate: Python tests (with no-AI guard), Vitest, tsc typecheck, and Vite build.
+      - name: Run unified checks
+        run: pnpm check
         env:
           GITHUB_SHA: ${{ github.sha }}
 
       - name: Setup GitHub Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: './dist'
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    
+
     runs-on: ubuntu-latest
     needs: build
-    
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

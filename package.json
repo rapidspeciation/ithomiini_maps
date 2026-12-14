@@ -8,8 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:py": "node scripts/run-pytest.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
+    "check": "node scripts/run-pytest.mjs && vitest run && tsc --noEmit && vite build",
     "test:e2e": "playwright test"
   },
   "dependencies": {

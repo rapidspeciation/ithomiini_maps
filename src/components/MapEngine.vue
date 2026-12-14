@@ -32,9 +32,7 @@ import { useClusterComposition } from '../composables/useClusterComposition'
 import { HEATMAP_RAMPS, HEX_RAMP, visibleSiteRadius } from '../composables/useDataLayer'
 import SiteComparison from './SiteComparison.vue'
 import { useThemeStore } from '../stores/theme'
-import { getThemeOptions } from '../themes/presets'
-import { Palette } from 'lucide-vue-next'
-import ThemeModeSwitch from './ThemeModeSwitch.vue'
+import ThemeMenu from './ThemeMenu.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
 import MapModeSwitch from './MapModeSwitch.vue'
 import { useMediaQuery } from '@vueuse/core'
@@ -332,11 +330,6 @@ const showMapLayerDropdown = ref(false)
 const stylesByTheme = getStylesByTheme()
 const mapLayerDropdownRef = ref(null)
 
-// Theme dropdown
-const showThemeDropdown = ref(false)
-const themeDropdownRef = ref(null)
-const themeOptions = getThemeOptions()
-
 // The basemap follows light/dark until the visitor picks one in the layers menu.
 const basemapChosen = ref(Boolean(store.basemap))
 
@@ -347,17 +340,6 @@ const selectMapStyle = (styleKey) => {
   switchStyle(styleKey)
   showMapLayerDropdown.value = false
 }
-
-// Select a theme from dropdown
-const selectTheme = (themeKey) => {
-  themeStore.setTheme(themeKey)
-  showThemeDropdown.value = false
-}
-
-// Get current theme name
-const currentThemeName = computed(() => {
-  return themeStore.availableThemes[themeStore.currentTheme]?.name || 'Emerald'
-})
 
 // Toggle light/dark mode; the watcher below swaps the basemap
 
@@ -378,9 +360,6 @@ const currentStyleName = computed(() => {
 const handleMapLayerClickOutside = (event) => {
   if (mapLayerDropdownRef.value && !mapLayerDropdownRef.value.contains(event.target)) {
     showMapLayerDropdown.value = false
-  }
-  if (themeDropdownRef.value && !themeDropdownRef.value.contains(event.target)) {
-    showThemeDropdown.value = false
   }
 }
 
@@ -1364,43 +1343,7 @@ defineExpose({ prepareExport, collectExportState, exportStateVersion })
       </div>
 
       <!-- Theme Dropdown -->
-      <div ref="themeDropdownRef" class="theme-dropdown-container">
-        <button
-          class="dropdown-trigger theme-trigger"
-          :aria-label="`Colour palette and light/dark: ${currentThemeName}`"
-          :aria-expanded="showThemeDropdown"
-          @click.stop="showThemeDropdown = !showThemeDropdown"
-        >
-          <Palette class="layer-icon" />
-          <span>{{ currentThemeName }}</span>
-          <svg class="chevron" :class="{ open: showThemeDropdown }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </button>
-
-        <Transition name="dropdown">
-          <div v-if="showThemeDropdown" class="dropdown-menu theme-menu">
-            <ThemeModeSwitch />
-            <button
-              v-for="option in themeOptions"
-              :key="option.value"
-              :class="{ active: themeStore.currentTheme === option.value }"
-              @click="selectTheme(option.value)"
-            >
-              <div
-                class="theme-swatch"
-                :style="{ backgroundColor: themeStore.isDarkMode ? option.previewBgDark : option.previewBgLight }"
-              >
-                <div
-                  class="theme-swatch-accent"
-                  :style="{ backgroundColor: option.accentColor }"
-                />
-              </div>
-              <span>{{ option.label }}</span>
-            </button>
-          </div>
-        </Transition>
-      </div>
+      <ThemeMenu variant="map" />
 
       <!-- Light/Dark Mode Toggle -->
       <ThemeToggleButton class="mode-toggle-btn" />

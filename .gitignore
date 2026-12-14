@@ -29,6 +29,8 @@ test-results/
 
 # Python
 __pycache__/
+.venv
+venv/
 
 # Credentials
 *.env
@@ -62,6 +64,7 @@ public/data/map_points.json
 public/data/host_plants/host_plant_occurrences.json
 
 # Agent artifacts
+.work/
 .worktrees/
 temp_gbif_download/
 .playwright-cli/

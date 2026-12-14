@@ -860,67 +860,6 @@
   text-decoration: underline;
 }
 
-/* Theme Dropdown */
-.theme-dropdown-container {
-  position: relative;
-}
-
-.theme-trigger {
-  gap: 6px !important;
-}
-
-.theme-trigger .layer-icon {
-  width: 14px;
-  height: 14px;
-}
-
-.theme-menu {
-  min-width: 160px;
-}
-
-.theme-menu button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 12px;
-  background: transparent;
-  border: none;
-  color: var(--color-text-secondary);
-  font-size: 0.8rem;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.theme-menu button:hover {
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-}
-
-.theme-menu button.active {
-  background: var(--color-accent-subtle);
-  color: var(--color-accent-text);
-}
-
-.theme-swatch {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  border: 1px solid var(--color-border);
-  position: relative;
-  flex-shrink: 0;
-}
-
-.theme-swatch-accent {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
 /* Docked detail panel */
 .detail-panel-dock {
   position: absolute;

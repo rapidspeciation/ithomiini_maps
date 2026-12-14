@@ -13,16 +13,12 @@ import { useColumnResize } from '../composables/useColumnResize'
 import { downloadTableCsv } from '../utils/tableExport'
 import { activeColumnFilters, matchesColumn } from '../utils/tableFilters'
 import SortableHeaderCell from './SortableHeaderCell.vue'
-import { useThemeStore } from '../stores/theme'
 import { displayRecordId, recordIdTitle } from '../utils/recordId'
-import { getThemeOptions } from '../themes/presets'
-import { Palette } from 'lucide-vue-next'
-import ThemeModeSwitch from './ThemeModeSwitch.vue'
+import ThemeMenu from './ThemeMenu.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
 
 const store = useDataStore()
 const hostPlantStore = useHostPlantStore()
-const themeStore = useThemeStore()
 const openImageGallery = inject('openImageGallery')
 
 // Pagination
@@ -31,17 +27,6 @@ const currentPage = ref(1)
 const tableView = ref('records')
 const hostPlantTableMode = ref('butterflies')
 const expandedHostButterflies = ref(new Set())
-const showThemeDropdown = ref(false)
-const themeOptions = getThemeOptions()
-
-const selectTheme = (themeKey) => {
-  themeStore.setTheme(themeKey)
-  showThemeDropdown.value = false
-}
-
-const currentThemeName = computed(() => {
-  return themeStore.availableThemes[themeStore.currentTheme]?.name || 'Emerald'
-})
 
 // Drag-to-resize column widths (shared across all table views, namespaced).
 const { getWidth: getColWidth, startResize: startColResize } = useColumnResize()
@@ -1004,44 +989,7 @@ const exportTableCsv = () => {
       
       <div class="header-right">
         <div class="table-theme-controls table-secondary">
-          <div class="table-theme-dropdown">
-            <button
-              type="button"
-              class="table-theme-trigger"
-              @click.stop="showThemeDropdown = !showThemeDropdown"
-            >
-              <Palette class="layer-icon" />
-              <span>{{ currentThemeName }}</span>
-              <svg class="chevron" :class="{ open: showThemeDropdown }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </button>
-
-            <Transition name="fade">
-              <div v-if="showThemeDropdown" class="table-theme-menu">
-                <ThemeModeSwitch />
-                <button
-                  v-for="option in themeOptions"
-                  :key="option.value"
-                  type="button"
-                  :class="{ active: themeStore.currentTheme === option.value }"
-                  @click="selectTheme(option.value)"
-                >
-                  <div
-                    class="theme-swatch"
-                    :style="{ backgroundColor: themeStore.isDarkMode ? option.previewBgDark : option.previewBgLight }"
-                  >
-                    <div
-                      class="theme-swatch-accent"
-                      :style="{ backgroundColor: option.accentColor }"
-                    />
-                  </div>
-                  <span>{{ option.label }}</span>
-                </button>
-              </div>
-            </Transition>
-          </div>
-
+          <ThemeMenu variant="table" />
           <ThemeToggleButton class="table-mode-toggle" />
         </div>
 
@@ -1893,118 +1841,29 @@ const exportTableCsv = () => {
   gap: 8px;
 }
 
-.table-theme-trigger,
 .table-mode-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  width: 34px;
   min-height: 32px;
-  padding: 6px 10px;
+  padding: 0;
   background: var(--color-bg-tertiary);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   color: var(--color-text-primary);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.table-theme-trigger,
-.table-mode-toggle {
   cursor: pointer;
   transition: all 0.2s;
+  --theme-toggle-icon-size: 16px;
 }
 
-.table-theme-trigger:hover,
 .table-mode-toggle:hover {
   background: var(--color-bg-secondary);
   border-color: var(--color-border-light);
 }
 
-.table-theme-trigger .layer-icon {
-  width: 16px;
-  height: 16px;
-  color: var(--color-accent-text);
-}
-
-.table-mode-toggle {
-  width: 34px;
-  justify-content: center;
-  padding: 0;
-}
-
-.table-mode-toggle {
-  --theme-toggle-icon-size: 16px;
-}
-
 .table-mode-toggle.is-light {
   --theme-toggle-icon: var(--color-warning-text);
-}
-
-.table-theme-trigger .chevron {
-  width: 13px;
-  height: 13px;
-  color: var(--color-text-muted);
-  transition: transform 0.2s;
-}
-
-.table-theme-trigger .chevron.open {
-  transform: rotate(180deg);
-}
-
-.table-theme-dropdown {
-  position: relative;
-}
-
-.table-theme-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 160px;
-  padding: 4px;
-  background: var(--color-bg-overlay);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px var(--color-shadow-color);
-  z-index: 20;
-}
-
-.table-theme-menu button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 10px;
-  background: transparent;
-  border: none;
-  border-radius: 5px;
-  color: var(--color-text-secondary);
-  font-size: 0.8rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.table-theme-menu button:hover,
-.table-theme-menu button.active {
-  background: var(--color-accent-subtle);
-  color: var(--color-accent-text);
-}
-
-.theme-swatch {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  border: 1px solid var(--color-border);
-  position: relative;
-  flex-shrink: 0;
-}
-
-.theme-swatch-accent {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
 }
 
 .page-size-select {
@@ -2182,7 +2041,6 @@ const exportTableCsv = () => {
   .header-right > button,
   .header-right > select,
   .view-mode-toggle button,
-  .table-theme-trigger,
   .table-mode-toggle {
     min-height: 44px;
   }
@@ -2392,7 +2250,6 @@ const exportTableCsv = () => {
 /* Keep short labels and dates on one line instead of breaking them. */
 .record-count,
 .page-info,
-.table-theme-trigger,
 .view-mode-toggle button,
 .column-filter-toggle,
 .btn-columns,
