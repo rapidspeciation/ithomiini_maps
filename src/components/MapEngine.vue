@@ -21,6 +21,7 @@ import {
 import { useSDMLayer } from '../composables/useSDMLayer'
 import { useHostPlantLayer } from '../composables/useHostPlantLayer'
 import { usePlanningStore } from '../stores/planning'
+import { trackNorthUp } from '../utils/mapHelpers'
 import { parseSharedMapView } from '../utils/sharedMapView'
 import { EXPORT_BBOX_MAX_ZOOM, EXPORT_BBOX_PADDING, EXPORT_FRAME, exportSites, exportTitle, occlusionScore, overlayRects, parseBbox } from '../utils/exportMetadata'
 import { clusterCircleRadius } from '../utils/clusterComposition'
@@ -507,8 +508,9 @@ const initMap = () => {
     }
   })
 
-  map.value.on('rotate', () => { northUp.value = map.value.getBearing() === 0 })
-  map.value.addControl(new maplibregl.NavigationControl(), 'top-right')
+  trackNorthUp(map.value, northUp)
+  // MapLibre only resets pitch on compass clicks with visualizePitch enabled.
+  map.value.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
   map.value.addControl(new maplibregl.ScaleControl({ maxWidth: 200, unit: 'metric' }), 'bottom-right')
   map.value.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right')
   map.value.addControl(new maplibregl.FullscreenControl(), 'top-right')

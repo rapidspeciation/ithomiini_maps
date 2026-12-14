@@ -62,36 +62,28 @@ const selectFromDropdown = (ring) => {
 const ringSpeciesIndex = reactive({})
 const ringSubspeciesIndex = reactive({})
 
-// Get grouped data for a ring: species -> subspecies[]
-const getGroupedReps = (ring) => {
-  const reps = store.mimicryPhotoLookup[ring]?.representatives || []
-  const grouped = {}
-
-  for (const rep of reps) {
-    const species = rep.scientific_name || 'Unknown'
-    if (!grouped[species]) {
-      grouped[species] = []
+// Map insertion order preserves the catalog's ranked cover and navigation order.
+const groupedReps = computed(() => {
+  const rings = new Map()
+  for (const [ring, { representatives }] of Object.entries(store.mimicryPhotoLookup)) {
+    const groups = new Map()
+    for (const rep of representatives) {
+      const species = rep.scientific_name || 'Unknown'
+      if (!groups.has(species)) groups.set(species, { species, subspecies: [] })
+      groups.get(species).subspecies.push(rep)
     }
-    grouped[species].push(rep)
+    rings.set(ring, [...groups.values()])
   }
+  return rings
+})
 
-  // First appearance is the catalog’s ranked species order.
-  return Object.keys(grouped).map(species => ({
-    species,
-    subspecies: grouped[species]
-  }))
-}
-
-// Get species list for a ring
-const getSpeciesList = (ring) => {
-  return getGroupedReps(ring)
-}
+const getSpeciesList = ring => groupedReps.value.get(ring) || []
 
 // Get current species index for a ring
 const getSpeciesIndex = (ring) => {
   const list = getSpeciesList(ring)
   const idx = ringSpeciesIndex[ring] || 0
-  return Math.min(idx, list.length - 1)
+  return Math.max(0, Math.min(idx, list.length - 1))
 }
 
 // Get current subspecies index for a ring
@@ -121,7 +113,7 @@ const getCurrentRep = (ring) => {
   return getCurrentSubspecies(ring)
 }
 
-// Navigate species (stopPropagation is handled inside MimicryRingCard)
+// Navigate species
 const prevSpecies = (ring) => {
   const list = getSpeciesList(ring)
   if (list.length <= 1) return
@@ -198,7 +190,7 @@ const selectedRings = computed(() => store.filters.mimicry)
 const toggleRing = (ring) => {
   const index = store.filters.mimicry.indexOf(ring)
   if (index === -1) {
-    // Add to selection
+    if (!ringCounts.value[ring]) return
     store.filters.mimicry.push(ring)
   } else {
     // Remove from selection
@@ -270,16 +262,18 @@ const clearSelection = () => {
             v-for="ring in filteredDropdownRings"
             :key="ring"
             class="dropdown-option"
+            :disabled="!ringCounts[ring]"
             :class="{ selected: selectedRings.includes(ring) }"
             @click="selectFromDropdown(ring)"
           >
-            <span class="option-check">
+            <span v-if="ringCounts[ring]" class="option-check">
               <svg v-if="selectedRings.includes(ring)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
             </span>
             <span class="option-name">{{ ring }}</span>
-            <span class="option-count">{{ (ringCounts[ring] || 0).toLocaleString() }}</span>
+            <span v-if="ringCounts[ring]" class="option-count">{{ ringCounts[ring].toLocaleString() }}</span>
+            <span v-else class="option-count">{{ getCurrentRep(ring) ? 'Photos only' : 'No records' }}</span>
           </button>
           <div v-if="filteredDropdownRings.length === 0" class="dropdown-empty">
             No rings match "{{ searchQuery }}"
@@ -384,7 +378,7 @@ const clearSelection = () => {
     <div class="selector-footer">
       <p class="footer-note">
         <template v-if="selectedRings.includes('Sex-dependent')">
-          Choose Sex-dependent for records with unknown sex. These are excluded from individual rings.
+          Sex-dependent records have unknown sex and are excluded from individual rings.
         </template>
         <template v-else>Rings from Doré et al. (2022) · Living butterfly photos shown first</template>
       </p>
@@ -582,7 +576,12 @@ const clearSelection = () => {
   text-align: left;
 }
 
-.dropdown-option:hover {
+.dropdown-option:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.dropdown-option:hover:enabled {
   background: rgb(var(--color-text-primary-rgb) / 0.05);
 }
 
@@ -805,7 +804,7 @@ const clearSelection = () => {
 }
 
 /* Responsive */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .mimicry-selector {
     max-height: 100%;
     max-width: 100%;
@@ -823,6 +822,10 @@ const clearSelection = () => {
   .selector-dropdown-wrapper,
   .current-selection {
     margin: 10px 12px 0;
+  }
+
+  .dropdown-options {
+    max-height: min(250px, 35dvh);
   }
 
   .ring-sections,

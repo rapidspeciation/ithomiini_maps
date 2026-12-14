@@ -761,7 +761,7 @@ defineExpose({ open: () => { dialogOpen.value = true } })
                 type="text"
                 class="cmd-input"
                 aria-label="Smart Search"
-                placeholder="Search species, genera, subspecies, countries, mimicry rings..."
+                :placeholder="isPhone ? 'Search species, places, rings…' : 'Search species, genera, subspecies, countries, mimicry rings...'"
                 autocomplete="off"
                 spellcheck="false"
               >
@@ -927,6 +927,7 @@ defineExpose({ open: () => { dialogOpen.value = true } })
   align-items: flex-start;
   justify-content: center;
   padding-top: 10vh;
+  padding-top: 10dvh;
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px);
 }
@@ -936,6 +937,7 @@ defineExpose({ open: () => { dialogOpen.value = true } })
   gap: 16px;
   width: min(920px, 94vw);
   max-height: 70vh;
+  max-height: 70dvh;
   padding: 0;
 }
 
@@ -1112,6 +1114,7 @@ defineExpose({ open: () => { dialogOpen.value = true } })
   width: 300px;
   flex-shrink: 0;
   max-height: 70vh;
+  max-height: 70dvh;
   padding: 14px;
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
@@ -1321,7 +1324,18 @@ defineExpose({ open: () => { dialogOpen.value = true } })
   /* Stays in reach when the filter list scrolls. */
   .cmd-done { position: sticky; bottom: 0; }
 
-  .cmd-dialog { flex-direction: column; max-height: 85vh; }
+  .cmd-dialog {
+    flex-direction: column;
+    max-height: 85vh;
+    max-height: 85dvh;
+    max-height: min(85dvh, calc(90dvh - env(safe-area-inset-bottom, 0px)));
+  }
+  .cmd-item-label {
+    flex-wrap: wrap;
+    row-gap: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .cmd-sidebar { width: auto; max-height: 200px; }
 }
 </style>

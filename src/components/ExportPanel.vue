@@ -393,6 +393,7 @@ const activeTab = ref(props.initialTab || 'export')
   width: 420px;
   max-width: 95vw;
   max-height: 90vh;
+  max-height: 90dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -793,6 +794,7 @@ const activeTab = ref(props.initialTab || 'export')
     border-radius: 0;
     max-height: 100vh;
     max-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .data-summary {

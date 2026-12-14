@@ -370,6 +370,7 @@ onMounted(async () => {
               </button>
             </div>
             <Sidebar
+              compact
               :current-view="currentView"
               @set-view="(v) => { setView(v); showMobileSidebar = false }"
               @open-export="() => { openExport(); showMobileSidebar = false }"
@@ -466,12 +467,14 @@ onMounted(async () => {
   padding: 20px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .mimicry-overlay {
     height: 100vh;
     height: 100dvh;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px
-      calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: calc(10px + env(safe-area-inset-top, 0px))
+      calc(10px + env(safe-area-inset-right, 0px))
+      calc(10px + env(safe-area-inset-bottom, 0px))
+      calc(10px + env(safe-area-inset-left, 0px));
   }
 }
 

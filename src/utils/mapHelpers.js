@@ -1,3 +1,11 @@
+// Show the phone's compass reset whenever the map is rotated or tilted.
+export function trackNorthUp(map, northUp) {
+  const update = () => { northUp.value = map.getBearing() === 0 && map.getPitch() === 0 }
+  map.on('rotate', update)
+  map.on('pitch', update)
+  update()
+}
+
 // Remove a map layer and its source if they exist
 export function removeLayerAndSource(map, layerId, sourceId) {
   if (layerId && map.getLayer(layerId)) map.removeLayer(layerId)

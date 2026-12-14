@@ -6,7 +6,7 @@ import { useLegendStore } from '../stores/legend'
 import { useSDMStore } from '../stores/sdm'
 import { useHostPlantStore } from '../stores/hostPlants'
 import FilterSelect from './FilterSelect.vue'
-import { Dna } from 'lucide-vue-next'
+import { Dna, Image as ImageIcon } from 'lucide-vue-next'
 import DateFilter from './DateFilter.vue'
 import TimeSlider from './TimeSlider.vue'
 import SidebarMapSettings from './SidebarMapSettings.vue'
@@ -17,6 +17,8 @@ import { ASPECT_RATIOS } from '../utils/constants'
 import config from '../config'
 
 const props = defineProps({
+  // The mobile quick bar already provides search, views, gallery and mimicry.
+  compact: Boolean,
   currentView: {
     type: String,
     default: 'map'
@@ -529,6 +531,7 @@ const updateExportHeight = (value) => {
         </div>
       </a>
       <button
+        v-if="!compact"
         type="button"
         class="smart-search-tile"
         title="Search across all taxa, countries, mimicry rings, and more (Ctrl+K or ⌘K)"
@@ -547,7 +550,8 @@ const updateExportHeight = (value) => {
       
       <!-- View Toggle -->
       <div class="view-toggle">
-        <button 
+        <button
+          v-if="!compact"
           :class="{ active: currentView === 'map' }"
           @click="emit('set-view', 'map')"
         >
@@ -558,7 +562,8 @@ const updateExportHeight = (value) => {
           </svg>
           Map
         </button>
-        <button 
+        <button
+          v-if="!compact"
           :class="{ active: currentView === 'table' }"
           @click="emit('set-view', 'table')"
         >
@@ -579,6 +584,15 @@ const updateExportHeight = (value) => {
           <Dna aria-hidden="true" />
           Sequencing
         </button>
+        <button
+          v-if="compact && currentView === 'map'"
+          :class="{ active: store.exportSettings.enabled }"
+          :aria-pressed="store.exportSettings.enabled"
+          @click="store.exportSettings.enabled = !store.exportSettings.enabled"
+        >
+          <ImageIcon aria-hidden="true" />
+          Preview Export
+        </button>
       </div>
 
       <!-- Record Count Banner -->
@@ -597,7 +611,7 @@ const updateExportHeight = (value) => {
       </div>
 
       <!-- Quick Actions Row -->
-      <div class="quick-actions">
+      <div v-if="!compact" class="quick-actions">
         <button v-if="config.features.imageGallery" class="action-btn" @click="emit('open-gallery')" :disabled="imageCount === 0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>

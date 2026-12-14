@@ -1,15 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { getThumbnailUrl } from '../utils/imageProxy'
-
-/**
- * Inline SVG data URL used as a fallback when a ring photo fails to load.
- * Extracted as a constant to avoid embedding a long data URI in the template.
- */
-const NO_IMAGE_FALLBACK =
-  "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 60%22>" +
-  "<rect fill=%22%232d2d4a%22 width=%2260%22 height=%2260%22/>" +
-  "<text x=%2230%22 y=%2235%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2210%22>No image</text></svg>"
+import { getImageUrlCandidates, getProxyState, notifyTierFailed } from '../utils/imageProxy'
 
 const props = defineProps({
   /** The mimicry ring name */
@@ -44,20 +35,38 @@ const emit = defineEmits([
   'next-subspecies',
 ])
 
-const thumbnail = computed(() => {
-  const rep = props.currentRep
-  if (!rep) return ''
-  const w = rep.crop_box?.[2] || 1
-  return getThumbnailUrl(rep.image_url, Math.min(1200, Math.max(400, Math.round(360 / w))))
+const cropBox = computed(() => {
+  const box = props.currentRep?.crop_box
+  if (!Array.isArray(box) || box.length !== 4 || !box.every(Number.isFinite)) return null
+  const [x, y, w, h] = box
+  return x >= 0 && y >= 0 && w > 0 && h > 0 ? box : null
 })
-const imageFailed = ref(false)
-watch(thumbnail, () => { imageFailed.value = false })
+
+// Snapshot the chain per photo. Marking a tier as failed can itself change
+// proxy state, so recomputing the chain mid-retry could skip a working URL.
+const candidates = ref([])
+const candidateIndex = ref(0)
+const currentUrl = computed(() => candidates.value[candidateIndex.value])
+const imageFailed = computed(() => !currentUrl.value)
+watch([() => props.currentRep, getProxyState().mode], ([rep]) => {
+  const w = cropBox.value?.[2] || 1
+  const density = Math.min(3, Math.max(2, window.devicePixelRatio || 1))
+  const width = Math.round(Math.min(600 * density, Math.max(400, 180 * density / w)))
+  candidates.value = getImageUrlCandidates(rep?.image_url, { width })
+  candidateIndex.value = 0
+}, { immediate: true })
+
+function onImageError(event) {
+  if (event.target.getAttribute('src') !== currentUrl.value) return
+  notifyTierFailed(currentUrl.value)
+  candidateIndex.value++
+}
 
 // The normalized box is square in source pixels. Scale each axis to fit
 // the square viewport, then translate the box's top-left corner to its origin.
-const cropImgStyle = (rep) => {
-  if (!rep?.crop_box || imageFailed.value) return {}
-  const [x, y, w, h] = rep.crop_box
+const cropImgStyle = computed(() => {
+  if (!cropBox.value) return {}
+  const [x, y, w, h] = cropBox.value
   return {
     position: 'absolute',
     maxWidth: 'none',
@@ -68,7 +77,7 @@ const cropImgStyle = (rep) => {
     top: `${(-y / h * 100).toFixed(3)}%`,
     objectFit: 'fill',
   }
-}
+})
 
 const photoLabels = { living: 'Living', museum: 'Museum', sanger: 'Sanger' }
 const photoType = computed(() => {
@@ -78,49 +87,31 @@ const photoType = computed(() => {
   if (rep?.source === 'iNaturalist') return 'living'
   return null
 })
-
-const onPrevSpecies = (event) => {
-  event.stopPropagation()
-  emit('prev-species')
-}
-
-const onNextSpecies = (event) => {
-  event.stopPropagation()
-  emit('next-species')
-}
-
-const onPrevSubspecies = (event) => {
-  event.stopPropagation()
-  emit('prev-subspecies')
-}
-
-const onNextSubspecies = (event) => {
-  event.stopPropagation()
-  emit('next-subspecies')
-}
 </script>
 
 <template>
-  <button
-    class="ring-card"
-    :class="{ selected, unavailable }"
-    @click="emit('toggle')"
-  >
+  <div class="ring-card" :class="{ selected, unavailable, 'photos-only': !recordCount }">
+    <!-- A native toggle covers the card. Navigation buttons sit above it as siblings. -->
+    <button
+      v-if="recordCount"
+      class="ring-toggle"
+      type="button"
+      :aria-label="ring"
+      :aria-pressed="selected"
+      @click="emit('toggle')"
+    />
     <!-- Photo Display -->
     <div class="ring-photo-container">
-      <div
-        v-if="currentRep"
-        class="ring-photo"
-      >
-        <div class="photo-frame" :class="{ fallback: imageFailed }">
+      <div v-if="!imageFailed" class="ring-photo">
+        <div class="photo-frame">
           <img
-            :key="thumbnail"
-            :src="imageFailed ? NO_IMAGE_FALLBACK : thumbnail"
-            :style="cropImgStyle(currentRep)"
-            :alt="imageFailed ? 'No image' : currentRep.scientific_name"
+            :key="currentUrl"
+            :src="currentUrl"
+            :style="cropImgStyle"
+            :alt="currentRep.scientific_name"
             loading="lazy"
             referrerpolicy="no-referrer"
-            @error="imageFailed = true"
+            @error="onImageError"
           />
         </div>
       </div>
@@ -151,7 +142,7 @@ const onNextSubspecies = (event) => {
           class="nav-btn"
           :class="{ disabled: speciesCount <= 1 }"
           :disabled="speciesCount <= 1"
-          @click="onPrevSpecies"
+          @click="emit('prev-species')"
           title="Previous species"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -166,7 +157,7 @@ const onNextSubspecies = (event) => {
           class="nav-btn"
           :class="{ disabled: speciesCount <= 1 }"
           :disabled="speciesCount <= 1"
-          @click="onNextSpecies"
+          @click="emit('next-species')"
           title="Next species"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -181,7 +172,7 @@ const onNextSubspecies = (event) => {
           class="nav-btn"
           :class="{ disabled: subspeciesCount <= 1 }"
           :disabled="subspeciesCount <= 1"
-          @click="onPrevSubspecies"
+          @click="emit('prev-subspecies')"
           title="Previous subspecies"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -190,13 +181,13 @@ const onNextSubspecies = (event) => {
         </button>
         <span class="nav-label">
           <span class="nav-prefix">Subspecies <span v-if="subspeciesCount > 1">{{ subspeciesIndex + 1 }}/{{ subspeciesCount }}</span></span>
-          <span class="subsp-name">{{ currentSubspecies?.subspecies || '\u2014' }}</span>
+          <span class="subsp-name">{{ currentSubspecies?.subspecies || 'Species level' }}</span>
         </span>
         <button
           class="nav-btn"
           :class="{ disabled: subspeciesCount <= 1 }"
           :disabled="subspeciesCount <= 1"
-          @click="onNextSubspecies"
+          @click="emit('next-subspecies')"
           title="Next subspecies"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -209,7 +200,8 @@ const onNextSubspecies = (event) => {
     <!-- Ring Info -->
     <div class="ring-info">
       <span class="ring-name">{{ ring }}</span>
-      <span v-if="unavailable" class="ring-count unavailable-text">Not in filter</span>
+      <span v-if="!recordCount" class="ring-count">{{ currentRep ? 'Photos only' : 'No records' }}</span>
+      <span v-else-if="unavailable" class="ring-count unavailable-text">Not in filter</span>
       <span v-else class="ring-count">{{ recordCount.toLocaleString() }} {{ recordCount === 1 ? 'record' : 'records' }}</span>
     </div>
 
@@ -219,7 +211,7 @@ const onNextSubspecies = (event) => {
         <polyline points="20 6 9 17 4 12"/>
       </svg>
     </div>
-  </button>
+  </div>
 </template>
 
 <style scoped>
@@ -231,29 +223,56 @@ const onNextSubspecies = (event) => {
   flex-direction: column;
   align-items: center;
   padding: 10px;
+  text-align: center;
   background: var(--color-bg-tertiary);
-  border: 2px solid transparent;
+  border: 2px solid var(--color-border-control);
   border-radius: 10px;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.ring-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  border: none;
+  background: transparent;
   cursor: pointer;
-  transition: all 0.2s;
+}
+
+.ring-toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.ring-card.photos-only {
+  border-style: dashed;
+  border-color: var(--color-border);
+  background: var(--color-bg-secondary);
+}
+
+.photos-only .ring-name {
+  color: var(--color-text-secondary);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .ring-card:hover {
+  .ring-card:not(.photos-only):hover {
+    border-color: var(--color-accent-text);
     background: var(--color-bg-hover);
     transform: translateY(-2px);
   }
 
-  .ring-card:hover .photo-frame:not(.fallback) {
-    transform: scale(1.02);
+  .ring-card:not(.photos-only):hover .photo-frame {
+    transform: scale(1.05);
   }
 }
 
-.ring-card:active {
+.ring-card:has(.ring-toggle:active) {
   transform: scale(0.99);
 }
 
-.ring-card.selected {
+.ring-card.selected,
+.ring-card.selected:hover {
   border-color: var(--color-accent);
   background: rgb(var(--color-accent-rgb) / 0.1);
 }
@@ -329,8 +348,8 @@ const onNextSubspecies = (event) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  margin-bottom: 4px;
+  gap: 2px;
+  margin: 0 -6px 8px;
 }
 
 .nav-row.subsp-row {
@@ -371,8 +390,9 @@ const onNextSubspecies = (event) => {
   align-items: center;
   justify-content: center;
   position: relative;
-  width: 24px;
-  height: 24px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   background: var(--color-bg-tertiary);
   border: 1px solid var(--color-border-control);
@@ -398,12 +418,12 @@ const onNextSubspecies = (event) => {
   height: 14px;
 }
 
-/* 44 px to tap on touch screens, without widening the card. */
+/* Extend the touch target to 40 px without overlapping adjacent rows. */
 @media (pointer: coarse) {
   .nav-btn::after {
     content: '';
     position: absolute;
-    inset: -10px;
+    inset: -5px;
   }
 }
 
@@ -475,7 +495,8 @@ const onNextSubspecies = (event) => {
   opacity: 0;
   transform: scale(0.5);
   transition: all 0.2s;
-  z-index: 10;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .ring-card.selected .select-indicator {

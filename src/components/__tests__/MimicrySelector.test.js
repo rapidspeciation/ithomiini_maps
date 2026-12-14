@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
+import { useDataStore } from '../../stores/data'
+import { getProxyState } from '../../utils/imageProxy'
 import { useDatasetStore } from '../../stores/datasetStore'
 import MimicrySelector from '../MimicrySelector.vue'
 import MimicryRingCard from '../MimicryRingCard.vue'
@@ -70,9 +72,37 @@ describe('Mimicry ring catalog', () => {
       card.querySelector('.ring-name').textContent === 'Agnosia')
     expect(agnosia.querySelector('.species-name').textContent).toBe('Pteronymia andreas')
     expect(agnosia.querySelector('.nav-prefix').textContent).toBe('Species 1/26')
+    expect(agnosia.querySelector('.subsp-name').textContent).toBe('Species level')
     agnosia.querySelector('[title="Next species"]').click()
     await nextTick()
     expect(agnosia.querySelector('.species-name').textContent).toBe('Episcada salvinia')
+  })
+
+  it('allows browsing but blocks map selection until records arrive', async () => {
+    const dataset = await loadData(catalog)
+    const store = useDataStore()
+    app = createApp(MimicrySelector).use(pinia)
+    app.mount(host)
+    const card = [...host.querySelectorAll('.ring-card')].find(card =>
+      card.querySelector('.ring-name').textContent === 'Aureliana')
+    expect(card.querySelector('.ring-count').textContent).toBe('Photos only')
+    expect(card.querySelector('.ring-toggle')).toBeNull()
+    const first = card.querySelector('.species-name').textContent
+    card.querySelector('[title="Next species"]').click()
+    await nextTick()
+    expect(card.querySelector('.species-name').textContent).not.toBe(first)
+    host.querySelector('.dropdown-trigger').click()
+    await nextTick()
+    const option = [...host.querySelectorAll('.dropdown-option')].find(el => el.textContent.includes('Aureliana'))
+    expect(option.disabled).toBe(true)
+    option.dispatchEvent(new Event('click'))
+    expect(store.filters.mimicry).toEqual([])
+    dataset.allFeatures = [...dataset.allFeatures, { ...sanger, mimicry_ring: 'Aureliana' }]
+    await nextTick()
+    expect(option.disabled).toBe(false)
+    card.querySelector('.ring-toggle').click()
+    expect(store.filters.mimicry).toEqual(['Aureliana'])
+    expect(host.querySelector('button button')).toBeNull()
   })
 
   it('uses initial and incremental map photos when the catalog is unavailable', async () => {
@@ -96,24 +126,57 @@ describe('Ring card photography', () => {
       .toEqual([200, 250, -25, -75])
   })
 
-  it('clears crop and badge on error and resets when navigating to a new image', async () => {
-    const rep = ref({ ...sanger, crop_box: [0.5, 0.2, 0.2, 0.3] })
+  it('retains the crop across proxy retries and resets the placeholder on navigation', async () => {
+    const original = 'https://drive.google.com/uc?id=example'
+    const rep = ref({ ...sanger, image_url: original, crop_box: [0.5, 0.2, 0.2, 0.3] })
     app = createApp(() => h(MimicryRingCard, { ring: 'Agnosia', currentRep: rep.value }))
     app.mount(host)
     const image = () => host.querySelector('img')
     expect(new URL(image().src).searchParams.get('w')).toBe('1200')
-    image().dispatchEvent(new Event('error'))
-    await nextTick()
-    expect(image().src).toMatch(/^data:image\/svg\+xml/)
-    expect(image().style.cssText).toBe('')
+    for (const url of ['https://wsrv.nl/', 'https://lh3.googleusercontent.com/d/example=w1200',
+      'https://drive.google.com/thumbnail?id=example&sz=w1200', original]) {
+      expect(image().src).toContain(url)
+      expect(image().style.position).toBe('absolute')
+      expect(host.querySelector('.source-badge').textContent).toBe('Sanger')
+      image().dispatchEvent(new Event('error'))
+      await nextTick()
+    }
+    expect(getProxyState().tierStatus.value.wsrv).toBe('blocked')
+    expect(image()).toBeNull()
+    expect(host.querySelector('.ring-photo-placeholder').textContent).toContain('No photo')
     expect(host.querySelector('.source-badge')).toBeNull()
     rep.value = catalog.rings.Agnosia[0]
     await nextTick()
+    expect(image().src).toContain('https://wsrv.nl/')
     expect(image().style.position).toBe('absolute')
     expect(host.querySelector('.source-badge').textContent).toBe('Living')
+    image().dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(image().src).toBe(rep.value.image_url)
     rep.value = sanger
     await nextTick()
     expect(new URL(image().src).searchParams.get('w')).toBe('400')
     expect(image().style.cssText).toBe('')
+  })
+
+  it('requests a larger image for tight crops on a 3× display', () => {
+    vi.stubGlobal('devicePixelRatio', 3)
+    const currentRep = { ...sanger, crop_box: [0, 0, 0.2, 0.3] }
+    app = createApp(MimicryRingCard, { ring: 'Agnosia', currentRep })
+    app.mount(host)
+    expect(new URL(host.querySelector('img').src).searchParams.get('w')).toBe('1800')
+  })
+
+  it('ignores incomplete, non-numeric and degenerate crop boxes', async () => {
+    const rep = ref(sanger)
+    app = createApp(() => h(MimicryRingCard, { ring: 'Agnosia', currentRep: rep.value }))
+    app.mount(host)
+    for (const crop_box of ['oops', [0, 0, 1], [0, 0, 0, 1], [0, 0, 1, -1], [NaN, 0, 1, 1]]) {
+      rep.value = { ...sanger, crop_box }
+      await nextTick()
+      const image = host.querySelector('img')
+      expect(image.style.cssText).toBe('')
+      expect(new URL(image.src).searchParams.get('w')).toBe('400')
+    }
   })
 })

@@ -58,7 +58,7 @@ test.describe('Mobile layout', () => {
     }
   })
 
-  test('offers secondary map controls on demand and restores the compass after rotation', async ({ page }) => {
+  test('offers secondary map controls on demand and restores the compass after rotation or tilt', async ({ page }) => {
     const tools = page.getByRole('button', { name: 'Map layers and tools' })
     await expect(page.locator('.maplibregl-ctrl-fullscreen')).toBeVisible()
     await expect(page.locator('.maplibregl-ctrl-compass')).toBeHidden()
@@ -78,8 +78,14 @@ test.describe('Mobile layout', () => {
     await page.waitForFunction(() => document.querySelector('#app').__vue_app__._instance.setupState.mapRef)
     await page.evaluate(() => document.querySelector('#app').__vue_app__._instance.setupState.mapRef.setBearing(25))
     await expect(page.locator('.maplibregl-ctrl-compass')).toBeVisible()
-    await page.locator('.maplibregl-ctrl-compass').tap()
-    await expect(page.locator('.maplibregl-ctrl-compass')).toBeHidden()
+    const compass = page.locator('.maplibregl-ctrl-compass')
+    await compass.tap()
+    await expect(compass).toBeHidden()
+    await page.evaluate(() => document.querySelector('#app').__vue_app__._instance.setupState.mapRef.setPitch(35))
+    await expect(compass).toBeVisible()
+    await compass.tap()
+    await expect(compass).toBeHidden()
+    expect(await page.evaluate(() => document.querySelector('#app').__vue_app__._instance.setupState.mapRef.getPitch())).toBe(0)
   })
 
   test('selects and clears an area by touch and can cancel before drawing', async ({ page }) => {

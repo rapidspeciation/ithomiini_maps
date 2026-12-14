@@ -16,7 +16,11 @@ test('browses ranked covers and keeps the filter controls in view', async ({ pag
   await agnosia.getByTitle('Next species').click()
   await expect(agnosia.locator('.species-name')).toHaveText('Episcada salvinia')
   await expect(page.locator('.btn-clear')).toBeDisabled()
-  await cards.last().click()
+  const photosOnly = cards.filter({ hasText: 'Vestilla' })
+  await expect(photosOnly).toContainText('Photos only')
+  await photosOnly.click()
+  await expect(page.locator('.btn-clear')).toBeDisabled()
+  await cards.filter({ hasText: 'Theudelinda' }).locator('.ring-toggle').press('Space')
   await expect(page.locator('.btn-clear')).toBeEnabled()
   if (isMobile) {
     await page.setViewportSize({ width: 390, height: 640 })

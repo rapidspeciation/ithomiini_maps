@@ -4,7 +4,9 @@ import { RECORD_COLUMNS, SPECIES_COLUMNS, getChrTooltip, getGenomeSummary, recor
 describe('GoaT chromosome counts', () => {
   it('uses a neutral label in both tables and keeps the separate haploid field', () => {
     expect(RECORD_COLUMNS.find(col => col.key === 'goat_chromosome').label).toBe('Chr')
-    expect(SPECIES_COLUMNS.find(col => col.key === 'chromosome_number').label).toBe('Chr')
+    expect(SPECIES_COLUMNS.find(col => col.key === 'chromosome_number')).toMatchObject({
+      label: 'Chr', title: 'Reported chromosome count (GoaT)',
+    })
     expect(SPECIES_COLUMNS.find(col => col.key === 'haploid_number').label).toBe('n')
   })
 

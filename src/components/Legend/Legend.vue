@@ -412,7 +412,7 @@ const positionStyle = computed(() => {
     style.top = (scaleOverride.value && corner.value === 'free' ? scaleOverride.value.y : posY.value) + 'px'
   } else {
     // Before the first measurement, leave space for the ruler and credits.
-    style.bottom = containerBounds.value.width <= 768 ? '70px' : '30px'
+    style.bottom = containerBounds.value.width > 0 && containerBounds.value.width <= 768 ? '70px' : '30px'
   }
 
   style.left = (scaleOverride.value && corner.value === 'free' ? scaleOverride.value.x : posX.value) + 'px'
