@@ -20,8 +20,6 @@ import requests
 csv.field_size_limit(sys.maxsize)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 DEFAULT_SEED_PATH = PROJECT_ROOT / "scripts" / "host_plants" / "ithomiini_hostplant_evidence_seed.json"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "public" / "data" / "host_plants"
 DEFAULT_CACHE_PATH = PROJECT_ROOT / "scripts" / "host_plants" / "gbif_host_plant_taxa_cache.json"
@@ -44,6 +42,7 @@ DEFAULT_RECORDS_TO_CHANGE_PATH = (
 
 GBIF_SPECIES_URL = "https://api.gbif.org/v1/species"
 GBIF_SPECIES_MATCH_URL = f"{GBIF_SPECIES_URL}/match"
+GBIF_OCCURRENCE_SEARCH_URL = "https://api.gbif.org/v1/occurrence/search"
 GBIF_PLANT_KINGDOM_KEY = 6
 REQUEST_DELAY_SECONDS = 0.2
 MAX_COORDINATE_UNCERTAINTY_METERS = 100_000
@@ -1250,7 +1249,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     manifest = build_manifest(taxa, seed.get("metadata", {}), args)
     write_json(args.output / "host_plant_layers_manifest.json", manifest)
     if not args.dry_run and (args.output / OCCURRENCE_DATASET_NAME).exists():
-        from build_host_plant_taxon_shards import build_taxon_shards
+        from scripts.host_plants.build_host_plant_taxon_shards import build_taxon_shards
 
         build_taxon_shards(args.output)
     return {"associations": associations, "taxa": taxa, "selected": selected}

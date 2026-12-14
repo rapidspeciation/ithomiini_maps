@@ -1,10 +1,7 @@
 import csv
-import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import gbif_download_api
 from scripts.verbatim_subspecies import parse_verbatim_subspecies

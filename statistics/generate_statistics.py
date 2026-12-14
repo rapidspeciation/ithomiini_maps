@@ -11,13 +11,12 @@ Output: statistics/statistics_report.txt  (human-readable)
 
 import json
 import os
-import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from scripts.country_utils import standardize_country
+
 PROJECT_ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
-from country_utils import standardize_country
 DATA_DIR = PROJECT_ROOT / "public" / "data"
 OUTPUT_DIR = Path(__file__).parent
 

@@ -25,13 +25,13 @@ import time
 import argparse
 import logging
 
-from curation.config import CURATION_REPORT
-from curation.corrections import load_corrections, load_sanger_taxonomy
-from curation.classify import extract_unique_names
-from curation.gbif import load_or_build_cache
-from curation.curate import curate_name
-from curation.apply import load_data, apply_corrections
-from curation.report import (
+from scripts.curation.config import CURATION_REPORT
+from scripts.curation.corrections import load_corrections, load_sanger_taxonomy
+from scripts.curation.classify import extract_unique_names
+from scripts.curation.gbif import load_or_build_cache
+from scripts.curation.curate import curate_name
+from scripts.curation.apply import load_data, apply_corrections
+from scripts.curation.report import (
     assess_data_quality, print_quality_report,
     print_curation_summary, save_report,
 )

@@ -3,18 +3,11 @@
 Expected values come from what the lab and Darwin Core mean by each value, not from re-running the code's rules.
 """
 import re
-import sys
-from pathlib import Path
 
 import pandas as pd
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-# process_data imports its neighbours (spatial_qc) by plain name, as when run as a script.
-sys.path.insert(0, str(ROOT / "scripts"))
-
-from scripts import process_data  # noqa: E402
+from scripts import process_data
 
 # ── normalize_sex ────────────────────────────────────────────────────────────
 

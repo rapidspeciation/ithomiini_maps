@@ -1,16 +1,14 @@
 """Checks for the Maps-only Doré aliases and post-curation joins."""
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+from scripts import process_data as pipeline
+from scripts.curation.corrections import detect_subspecies_typos
 
-import process_data as pipeline  # noqa: E402
-from curation.corrections import detect_subspecies_typos  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(autouse=True)

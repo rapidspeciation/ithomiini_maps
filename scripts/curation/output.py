@@ -11,9 +11,7 @@ import logging
 from collections import Counter
 from pathlib import Path
 
-import sys
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from country_utils import standardize_country
+from scripts.country_utils import standardize_country
 
 from .config import (
     OUTPUT_DIR, SOURCE_DATA_FILES, IMAGE_SUPPLEMENT_FILE,
@@ -44,7 +42,7 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
     # The first lookup ran before spelling and synonym corrections. Recheck
     # audited transitions against the original workbook, never a curated alias.
     import pandas as pd
-    from process_data import LOCAL_EXCEL_PATH, build_mimicry_lookup, reconcile_map_record
+    from scripts.process_data import LOCAL_EXCEL_PATH, build_mimicry_lookup, reconcile_map_record
 
     build_mimicry_lookup(pd.read_excel(PROJECT_ROOT / LOCAL_EXCEL_PATH))
     for rec in curated_records:

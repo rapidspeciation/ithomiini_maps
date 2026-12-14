@@ -5,12 +5,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts.host_plants.host_plant_pipeline import (
+    GBIF_OCCURRENCE_SEARCH_URL,
     apply_confidence_audit,
     build_association_outputs,
     canonical_host_taxon,
     confidence_allows_default_download,
     confidence_is_excluded,
     attach_multimedia_to_occurrences,
+    fetch_occurrences,
     process_download_api_occurrences,
     resolve_taxon,
     selected_taxa_for_download_request,
@@ -528,6 +530,76 @@ class HostPlantPipelineTests(unittest.TestCase):
         records, _meta = results["species_solanum"]
         self.assertEqual(records[1]["media"][0]["url"], "https://example.test/plant.jpg")
         self.assertEqual(records[0]["fallback_media"]["url"], "https://example.test/plant.jpg")
+
+    def test_fetch_occurrences_uses_gbif_search_endpoint_and_deduplicates_coordinates(self):
+        class FakeResponse:
+            def __init__(self, payload):
+                self._payload = payload
+
+            def raise_for_status(self):
+                return None
+
+            def json(self):
+                return self._payload
+
+        pages = [
+            FakeResponse({
+                "results": [
+                    {
+                        "gbifID": "101",
+                        "species": "Solanum sessiliflorum",
+                        "genus": "Solanum",
+                        "family": "Solanaceae",
+                        "scientificName": "Solanum sessiliflorum Dunal",
+                        "decimalLongitude": -77.1234561,
+                        "decimalLatitude": -1.2345671,
+                        "occurrenceStatus": "PRESENT",
+                        "issues": [],
+                    },
+                    {
+                        # Duplicate coordinate after 6-decimal rounding -> skipped
+                        "gbifID": "102",
+                        "species": "Solanum sessiliflorum",
+                        "decimalLongitude": -77.1234564,
+                        "decimalLatitude": -1.2345674,
+                        "occurrenceStatus": "PRESENT",
+                        "issues": [],
+                    },
+                    {
+                        # Outside study extent -> skipped
+                        "gbifID": "103",
+                        "species": "Solanum sessiliflorum",
+                        "decimalLongitude": 10.0,
+                        "decimalLatitude": 50.0,
+                        "occurrenceStatus": "PRESENT",
+                        "issues": [],
+                    },
+                    {
+                        # Invalid coordinate flag -> skipped
+                        "gbifID": "104",
+                        "species": "Solanum sessiliflorum",
+                        "decimalLongitude": -75.0,
+                        "decimalLatitude": -2.0,
+                        "occurrenceStatus": "PRESENT",
+                        "issues": ["COORDINATE_INVALID"],
+                    },
+                ],
+                "endOfRecords": True,
+            }),
+        ]
+
+        with (
+            patch("scripts.host_plants.host_plant_pipeline.requests.get", side_effect=pages) as mock_get,
+            patch("scripts.host_plants.host_plant_pipeline.time.sleep"),
+        ):
+            records, meta = fetch_occurrences(2931012, limit=5)
+
+        self.assertEqual(GBIF_OCCURRENCE_SEARCH_URL, "https://api.gbif.org/v1/occurrence/search")
+        mock_get.assert_called_once()
+        self.assertEqual(mock_get.call_args.args[0], GBIF_OCCURRENCE_SEARCH_URL)
+        self.assertEqual(mock_get.call_args.kwargs["params"]["taxonKey"], 2931012)
+        self.assertEqual([r["gbifID"] for r in records], ["101"])
+        self.assertEqual(meta["returned_unique_coordinate_records"], 1)
 
 
 if __name__ == "__main__":

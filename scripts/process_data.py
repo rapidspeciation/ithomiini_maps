@@ -24,8 +24,8 @@ import os
 import json
 import sys
 from pathlib import Path
-from curation.config import DORE_GENUS2_SUBSPECIES
-from spatial_qc import GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
+from scripts.curation.config import DORE_GENUS2_SUBSPECIES
+from scripts.spatial_qc import GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
 
 # ══════════════════════════════════════════════════════════════════════════════
 # CONFIGURATION
@@ -1063,8 +1063,7 @@ def finalize_merged_dataframe(df_merged, standardize_country_fn=None):
     df = df_merged.copy()
 
     if standardize_country_fn is None:
-        sys.path.insert(0, str(Path(__file__).parent))
-        from country_utils import standardize_country as standardize_country_fn
+        from scripts.country_utils import standardize_country as standardize_country_fn
 
     if 'country' in df.columns:
         df['country'] = df['country'].apply(standardize_country_fn)

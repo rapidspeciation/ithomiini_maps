@@ -10,7 +10,7 @@ import re
 import sys
 from collections import defaultdict
 
-from refresh_sequencing_evidence import REPORTS, fetch_reports
+from scripts.refresh_sequencing_evidence import REPORTS, fetch_reports
 
 
 def build_coverage(review, collection, cache):

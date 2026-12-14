@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from build_host_plant_occurrence_core import first_image
+from scripts.host_plants.build_host_plant_occurrence_core import first_image
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

@@ -1,6 +1,5 @@
 import csv
 import json
-import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,14 +7,9 @@ from unittest.mock import patch
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-# process_data imports its neighbours (spatial_qc) by plain name, as when run as a script.
-sys.path.insert(0, str(ROOT / "scripts"))
-
-from scripts import gbif_download_api, process_data  # noqa: E402
-from scripts.curation import apply as curation_apply  # noqa: E402
-from scripts.curation import classify as curation_classify  # noqa: E402
+from scripts import gbif_download_api, process_data
+from scripts.curation import apply as curation_apply
+from scripts.curation import classify as curation_classify
 
 
 class MimicryLookupTests(unittest.TestCase):

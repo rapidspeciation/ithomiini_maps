@@ -53,7 +53,7 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
 
       - name: Install Python test dependencies
-        run: pip install -r scripts/requirements.txt pytest
+        run: pip install -r scripts/requirements.txt pytest && pip install --no-deps -e .
 
       # Unified gate: Python tests (with no-AI guard), Vitest, tsc typecheck, and Vite build.
       - name: Run unified checks

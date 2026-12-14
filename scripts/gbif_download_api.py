@@ -33,9 +33,8 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-from country_utils import standardize_country
-from verbatim_subspecies import parse_verbatim_subspecies
+from scripts.country_utils import standardize_country
+from scripts.verbatim_subspecies import parse_verbatim_subspecies
 
 # ═══════════════════════════════════════════════════════════════════
 # CONFIGURATION

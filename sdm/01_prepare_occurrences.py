@@ -10,13 +10,10 @@ import yaml
 import numpy as np
 import pandas as pd
 import geopandas as gpd
-import sys
 from pathlib import Path
 from collections import Counter
-from utils.spatial import spatial_thin
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from spatial_qc import GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
+from sdm.utils.spatial import spatial_thin
+from scripts.spatial_qc import GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
 
 # Load config
 CONFIG_PATH = Path(__file__).parent / "config.yaml"

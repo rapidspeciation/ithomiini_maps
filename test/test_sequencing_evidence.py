@@ -1,12 +1,6 @@
 import io
-import sys
 import unittest
 from unittest.mock import patch
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / 'scripts'))
 
 from scripts import process_data as pipeline
 from scripts.refresh_sequencing_evidence import read_runs

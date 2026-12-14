@@ -1,11 +1,8 @@
 import json
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from build_sequencing_coverage import build_coverage
+from scripts.build_sequencing_coverage import build_coverage
 
 
 def test_source_totals_keep_aggregate_only_and_deduplicate_positive_labels(tmp_path):
