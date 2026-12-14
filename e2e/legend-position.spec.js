@@ -215,6 +215,8 @@ test('corner selection sticks on resize and Ctrl+corner drag scales text and box
   await legend.hover()
   await expect(page.getByTitle('Sticky edges ON (click to disable)')).toBeInViewport()
   await page.evaluate(() => { window.legendTestStores.data.exportSettings.enabled = false })
+  // At 900px the sidebar leaves a 560px map, so the legend starts folded.
+  await legend.getByRole('button', { name: 'Show legend', exact: true }).click()
   await legend.hover()
   await page.getByTitle('Sticky edges ON (click to disable)').click()
   await expect.poll(() => page.evaluate(() => window.legendTestStores.legend.corner)).toBe('free')
@@ -252,6 +254,8 @@ test('sticky drag snaps before release, detaches, and can be disabled', { tag: '
   await page.evaluate(() => { window.legendTestStores.data.exportSettings.enabled = false })
   await expectCorner(page, 'bottom-right')
 
+  // At 900px the sidebar leaves a 560px map, so the legend starts folded.
+  await legend.getByRole('button', { name: 'Show legend', exact: true }).click()
   await legend.hover()
   await page.getByTitle('Sticky edges ON (click to disable)').click()
   await expect.poll(() => page.evaluate(() => window.legendTestStores.legend.corner)).toBe('free')
