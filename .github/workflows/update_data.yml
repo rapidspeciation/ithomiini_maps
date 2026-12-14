@@ -39,16 +39,22 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-          cache-dependency-path: scripts/requirements.txt
+          cache-dependency-path: |
+            scripts/requirements.txt
+            pyproject.toml
 
       - name: Install Python dependencies
         run: |
           pip install -r scripts/requirements.txt pytest
+          pip install --no-deps -e .
 
-      # The data pipeline's tests (about 1 s, with test/conftest.py's no-AI guard): a failure stops the update
-      # before any data is downloaded, built or committed.
-      - name: Run Python tests
-        run: python -m pytest -q test/
+      # The data pipeline's tests (about 1 s, with test/conftest.py's no-AI guard) plus direct CLI smoke checks
+      # with PYTHONPATH unset so a missing editable install fails immediately before any data is modified.
+      - name: Run Python tests and CLI smoke checks
+        run: |
+          python -m pytest -q test/
+          env -u PYTHONPATH python scripts/taxonomic_curation.py --help >/dev/null
+          env -u PYTHONPATH python sdm/04_run_sdm_tuned.py --help >/dev/null
 
       - name: Restore pipeline cache
         uses: actions/cache@v4

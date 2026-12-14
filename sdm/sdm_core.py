@@ -245,7 +245,6 @@ def run_sdm(
 ) -> int:
     """Run the SDM pipeline in either `'base'` or `'tuned'` mode."""
     global _stop_requested
-    warnings.filterwarnings("ignore")
 
     args = parse_sdm_args(argv, default_mode=mode)
     is_tuned = args.mode == "tuned"
@@ -254,12 +253,6 @@ def run_sdm(
     active_model_dir = model_dir or MODEL_DIR
     active_occ_dir = occ_dir or OCC_DIR
     active_overrides_path = overrides_path or OVERRIDES_PATH
-    active_pred_dir.mkdir(parents=True, exist_ok=True)
-    if is_tuned:
-        active_model_dir.mkdir(parents=True, exist_ok=True)
-        _stop_requested = False
-        signal.signal(signal.SIGTERM, _handle_signal)
-        signal.signal(signal.SIGINT, _handle_signal)
 
     rm_grid, fc_grid, grid_label = select_tuning_grid(full_grid=args.full_grid)
 
@@ -316,175 +309,197 @@ def run_sdm(
             print(f"  ... +{len(species_list) - 30} more")
         return 0
 
-    print("\n1. Loading environmental layers...")
-    env_rasters = get_env_rasters()
+    active_pred_dir.mkdir(parents=True, exist_ok=True)
+    prev_sigterm = None
+    prev_sigint = None
+    signals_installed = False
+    if is_tuned:
+        active_model_dir.mkdir(parents=True, exist_ok=True)
+        _stop_requested = False
+        prev_sigterm = signal.getsignal(signal.SIGTERM)
+        prev_sigint = signal.getsignal(signal.SIGINT)
+        signal.signal(signal.SIGTERM, _handle_signal)
+        signal.signal(signal.SIGINT, _handle_signal)
+        signals_installed = True
 
-    print("\n2. Loading target-group background...")
-    all_coords = load_all_occurrences(occ_dir=active_occ_dir)
-    if all_coords is None:
-        print("  WARNING: No target-group data.")
-    else:
-        print(f"  {len(all_coords)} Ithomiini coordinates")
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
 
-    bias_weights = None
-    bias_grid_coords = None
-    if config["modelling"].get("use_bias_raster", False) and all_coords is not None:
-        from sdm.utils.spatial import create_bias_raster
+            print("\n1. Loading environmental layers...")
+            env_rasters = get_env_rasters()
 
-        print("\n3. Creating bias raster...")
-        bandwidth = config["modelling"].get("bias_bandwidth", 1.0)
-        bias_weights, bias_grid_coords, _ = create_bias_raster(
-            all_coords, config["study_area"], resolution=0.1, bandwidth=bandwidth
-        )
-        print(f"  Bias raster: {len(bias_weights)} cells (bandwidth={bandwidth}°)")
-    else:
-        print("\n3. Bias raster: disabled")
-
-    if overrides:
-        print(f"\n  {len(overrides)} species in overrides file")
-    print(f"\n4. {'Processing' if is_tuned else 'Modelling'} {len(species_list)} species...")
-
-    all_results: list[dict[str, Any]] = []
-    skipped = {"insufficient": 0, "no_tier": 0, "no_env": 0}
-    species_times: list[float] = []
-    run_start = time.time()
-
-    for idx, species_name in enumerate(species_list):
-        if is_tuned and _stop_requested:
-            print("\n  Stop requested — exiting after current species.")
-            break
-
-        elapsed = time.time() - run_start
-        if args.time_limit and elapsed > args.time_limit:
-            print(f"\n  Time limit ({fmt_duration(args.time_limit)}) reached — stopping.")
-            break
-
-        sp_start = time.time()
-        if species_times:
-            avg_time = sum(species_times) / len(species_times)
-            remaining = (len(species_list) - idx) * avg_time
-            print(
-                f"\n── [{idx + 1}/{len(species_list)}] {species_name}"
-                f"  [elapsed {fmt_duration(elapsed)} | ETA {fmt_duration(remaining)} | avg {avg_time:.0f}s/sp] ──"
-            )
-        else:
-            print(f"\n── [{idx + 1}/{len(species_list)}] {species_name} ──")
-
-        safe_name = safe_species_name(species_name)
-        if is_tuned:
-            ensemble_path = active_pred_dir / f"{safe_name}_ensemble.tif"
-            polygon_path = active_pred_dir / f"{safe_name}_accessible.geojson"
-            if ensemble_path.exists() and polygon_path.exists():
-                print(
-                    f"  Skip: outputs already present ({ensemble_path.name}, {polygon_path.name})"
-                )
-                continue
-
-        species_gdf = load_species_data(species_name, occ_dir=active_occ_dir)
-        if species_gdf is None:
-            print("  Skip: no data file")
-            skipped["insufficient"] += 1
-            continue
-
-        n_records = len(species_gdf)
-        tier_name, tier_config = get_tier(n_records)
-        if tier_config is None or tier_name is None:
-            print(
-                f"  Skip: {n_records} records (below minimum {TIERS['small']['min_records']})"
-            )
-            skipped["no_tier"] += 1
-            continue
-
-        print(
-            f"  {n_records} records → tier={tier_name}, algorithms={tier_config['algorithms']}, "
-            f"RM={tier_config.get('maxent_rm', '-')}, CV={tier_config['cv_strategy']}"
-        )
-
-        if not is_tuned:
-            tier_config, override_note = apply_override(
-                tier_config, species_name, overrides
-            )
-            if override_note:
-                print(f"  Override: {override_note}")
-
-        data, env_cols, _accessible = prepare_training_data(
-            species_gdf,
-            env_rasters,
-            all_coords,
-            tier_config,
-            bias_weights=bias_weights,
-            bias_grid_coords=bias_grid_coords,
-        )
-        n_pres = int(data["presence"].sum())
-        print(
-            f"  Training: {n_pres} presences, {int(len(data) - n_pres)} background, {len(env_cols)} vars"
-        )
-
-        if n_pres < 10:
-            print(f"  Skip: too few presences after env extraction ({n_pres})")
-            skipped["no_env"] += 1
-            continue
-
-        if is_tuned:
-            if not args.no_tune:
-                tier_config = _run_tuned_step(
-                    data=data,
-                    env_cols=env_cols,
-                    species_name=species_name,
-                    tier_name=tier_name,
-                    tier_config=tier_config,
-                    n_pres=n_pres,
-                    rm_grid=rm_grid,
-                    fc_grid=fc_grid,
-                    grid_label=grid_label,
-                    overrides_full=overrides_full,
-                    overrides_path=active_overrides_path,
-                )
-                overrides = overrides_full.get("species", {})
+            print("\n2. Loading target-group background...")
+            all_coords = load_all_occurrences(occ_dir=active_occ_dir)
+            if all_coords is None:
+                print("  WARNING: No target-group data.")
             else:
-                tier_config, override_note = apply_override(
-                    tier_config, species_name, overrides
+                print(f"  {len(all_coords)} Ithomiini coordinates")
+
+            bias_weights = None
+            bias_grid_coords = None
+            if config["modelling"].get("use_bias_raster", False) and all_coords is not None:
+                from sdm.utils.spatial import create_bias_raster
+
+                print("\n3. Creating bias raster...")
+                bandwidth = config["modelling"].get("bias_bandwidth", 1.0)
+                bias_weights, bias_grid_coords, _ = create_bias_raster(
+                    all_coords, config["study_area"], resolution=0.1, bandwidth=bandwidth
                 )
-                if override_note:
-                    print(f"  Override applied: {override_note}")
+                print(f"  Bias raster: {len(bias_weights)} cells (bandwidth={bandwidth}°)")
+            else:
+                print("\n3. Bias raster: disabled")
 
-        result = generate_predictions(
-            data,
-            env_cols,
-            env_rasters,
-            species_name,
-            tier_name,
-            tier_config,
-            full_neotropics=is_tuned,
-            save_models=is_tuned,
-            save_accessible_polygon=is_tuned,
-            pred_dir=active_pred_dir,
-            model_dir=active_model_dir,
-        )
-        if result:
-            all_results.append(result)
+            if overrides:
+                print(f"\n  {len(overrides)} species in overrides file")
+            print(f"\n4. {'Processing' if is_tuned else 'Modelling'} {len(species_list)} species...")
 
-        sp_elapsed = time.time() - sp_start
-        species_times.append(sp_elapsed)
-        print(f"  {fmt_duration(sp_elapsed)} ({sp_elapsed:.0f}s)")
+            all_results: list[dict[str, Any]] = []
+            skipped = {"insufficient": 0, "no_tier": 0, "no_env": 0}
+            species_times: list[float] = []
+            run_start = time.time()
 
-    if all_results:
-        merge_results_summary(all_results, active_pred_dir / "sdm_results_summary.json")
-        print(
-            f"\n\n{'Species':<35} {'N':>5} {'Tier':<7} {'Algos':<15} {'AUC':>7} {'Boyce':>7} {'Conf':<12}"
-        )
-        print("─" * 95)
-        for res in all_results:
-            algos = "+".join(a[:3] for a in res["algorithms_used"]) or "none"
+            for idx, species_name in enumerate(species_list):
+                if is_tuned and _stop_requested:
+                    print("\n  Stop requested — exiting after current species.")
+                    break
+
+                elapsed = time.time() - run_start
+                if args.time_limit and elapsed > args.time_limit:
+                    print(f"\n  Time limit ({fmt_duration(args.time_limit)}) reached — stopping.")
+                    break
+
+                sp_start = time.time()
+                if species_times:
+                    avg_time = sum(species_times) / len(species_times)
+                    remaining = (len(species_list) - idx) * avg_time
+                    print(
+                        f"\n── [{idx + 1}/{len(species_list)}] {species_name}"
+                        f"  [elapsed {fmt_duration(elapsed)} | ETA {fmt_duration(remaining)} | avg {avg_time:.0f}s/sp] ──"
+                    )
+                else:
+                    print(f"\n── [{idx + 1}/{len(species_list)}] {species_name} ──")
+
+                safe_name = safe_species_name(species_name)
+                if is_tuned:
+                    ensemble_path = active_pred_dir / f"{safe_name}_ensemble.tif"
+                    polygon_path = active_pred_dir / f"{safe_name}_accessible.geojson"
+                    if ensemble_path.exists() and polygon_path.exists():
+                        print(
+                            f"  Skip: outputs already present ({ensemble_path.name}, {polygon_path.name})"
+                        )
+                        continue
+
+                species_gdf = load_species_data(species_name, occ_dir=active_occ_dir)
+                if species_gdf is None:
+                    print("  Skip: no data file")
+                    skipped["insufficient"] += 1
+                    continue
+
+                n_records = len(species_gdf)
+                tier_name, tier_config = get_tier(n_records)
+                if tier_config is None or tier_name is None:
+                    print(
+                        f"  Skip: {n_records} records (below minimum {TIERS['small']['min_records']})"
+                    )
+                    skipped["no_tier"] += 1
+                    continue
+
+                print(
+                    f"  {n_records} records → tier={tier_name}, algorithms={tier_config['algorithms']}, "
+                    f"RM={tier_config.get('maxent_rm', '-')}, CV={tier_config['cv_strategy']}"
+                )
+
+                if not is_tuned:
+                    tier_config, override_note = apply_override(
+                        tier_config, species_name, overrides
+                    )
+                    if override_note:
+                        print(f"  Override: {override_note}")
+
+                data, env_cols, _accessible = prepare_training_data(
+                    species_gdf,
+                    env_rasters,
+                    all_coords,
+                    tier_config,
+                    bias_weights=bias_weights,
+                    bias_grid_coords=bias_grid_coords,
+                )
+                n_pres = int(data["presence"].sum())
+                print(
+                    f"  Training: {n_pres} presences, {int(len(data) - n_pres)} background, {len(env_cols)} vars"
+                )
+
+                if n_pres < 10:
+                    print(f"  Skip: too few presences after env extraction ({n_pres})")
+                    skipped["no_env"] += 1
+                    continue
+
+                if is_tuned:
+                    if not args.no_tune:
+                        tier_config = _run_tuned_step(
+                            data=data,
+                            env_cols=env_cols,
+                            species_name=species_name,
+                            tier_name=tier_name,
+                            tier_config=tier_config,
+                            n_pres=n_pres,
+                            rm_grid=rm_grid,
+                            fc_grid=fc_grid,
+                            grid_label=grid_label,
+                            overrides_full=overrides_full,
+                            overrides_path=active_overrides_path,
+                        )
+                        overrides = overrides_full.get("species", {})
+                    else:
+                        tier_config, override_note = apply_override(
+                            tier_config, species_name, overrides
+                        )
+                        if override_note:
+                            print(f"  Override applied: {override_note}")
+
+                result = generate_predictions(
+                    data,
+                    env_cols,
+                    env_rasters,
+                    species_name,
+                    tier_name,
+                    tier_config,
+                    full_neotropics=is_tuned,
+                    save_models=is_tuned,
+                    save_accessible_polygon=is_tuned,
+                    pred_dir=active_pred_dir,
+                    model_dir=active_model_dir,
+                )
+                if result:
+                    all_results.append(result)
+
+                sp_elapsed = time.time() - sp_start
+                species_times.append(sp_elapsed)
+                print(f"  {fmt_duration(sp_elapsed)} ({sp_elapsed:.0f}s)")
+
+            if all_results:
+                merge_results_summary(all_results, active_pred_dir / "sdm_results_summary.json")
+                print(
+                    f"\n\n{'Species':<35} {'N':>5} {'Tier':<7} {'Algos':<15} {'AUC':>7} {'Boyce':>7} {'Conf':<12}"
+                )
+                print("─" * 95)
+                for res in all_results:
+                    algos = "+".join(a[:3] for a in res["algorithms_used"]) or "none"
+                    print(
+                        f"  {res['species']:<33} {res['n_presences']:>5} {res['tier']:<7} {algos:<15} "
+                        f"{res['best_auc']:>7.3f} {res['best_boyce']:>7.3f} {res['confidence']:<12}"
+                    )
+
+            total_skip = sum(skipped.values())
+            total_elapsed = time.time() - run_start
             print(
-                f"  {res['species']:<33} {res['n_presences']:>5} {res['tier']:<7} {algos:<15} "
-                f"{res['best_auc']:>7.3f} {res['best_boyce']:>7.3f} {res['confidence']:<12}"
+                f"\n\nDone in {fmt_duration(total_elapsed)}: {len(all_results)} modelled, {total_skip} skipped "
+                f"(insufficient={skipped['insufficient']}, below_min={skipped['no_tier']}, no_env={skipped['no_env']})"
             )
-
-    total_skip = sum(skipped.values())
-    total_elapsed = time.time() - run_start
-    print(
-        f"\n\nDone in {fmt_duration(total_elapsed)}: {len(all_results)} modelled, {total_skip} skipped "
-        f"(insufficient={skipped['insufficient']}, below_min={skipped['no_tier']}, no_env={skipped['no_env']})"
-    )
-    return 0
+            return 0
+    finally:
+        if signals_installed:
+            signal.signal(signal.SIGTERM, prev_sigterm)
+            signal.signal(signal.SIGINT, prev_sigint)
+            _stop_requested = False

@@ -36,11 +36,40 @@ function resolvePython() {
   return null
 }
 
-const args = ['-m', 'pytest', '-q', 'test/', ...process.argv.slice(2)]
+function runCliSmokeChecks(pythonBin) {
+  // Run entry scripts directly with PYTHONPATH unset so a missing editable install
+  // cannot hide behind pytest's `pythonpath = ["."]` setting in pyproject.toml.
+  const smokeEnv = { ...process.env }
+  delete smokeEnv.PYTHONPATH
+
+  const scripts = [
+    'scripts/taxonomic_curation.py',
+    'sdm/04_run_sdm.py',
+    'sdm/04_run_sdm_tuned.py',
+  ]
+
+  for (const script of scripts) {
+    const res = spawnSync(pythonBin, [script, '--help'], {
+      cwd: root,
+      env: smokeEnv,
+      encoding: 'utf-8',
+    })
+    if (res.status !== 0) {
+      console.error(`Direct CLI smoke check failed for ${script} (PYTHONPATH unset):`)
+      if (res.stderr) console.error(res.stderr.trim())
+      console.error('Install the editable package from the repository root: python -m pip install --no-deps -e .')
+      return res.status ?? 1
+    }
+  }
+  return 0
+}
+
+const extraArgs = process.argv.slice(2)
+const args = ['-m', 'pytest', '-q', 'test/', ...extraArgs]
 const pythonBin = resolvePython()
 
 if (!pythonBin) {
-  const fallback = spawnSync('pytest', ['-q', 'test/', ...process.argv.slice(2)], {
+  const fallback = spawnSync('pytest', ['-q', 'test/', ...extraArgs], {
     cwd: root,
     stdio: 'inherit',
   })
@@ -52,4 +81,15 @@ if (!pythonBin) {
 }
 
 const result = spawnSync(pythonBin, args, { cwd: root, stdio: 'inherit' })
-process.exit(result.status ?? 1)
+if ((result.status ?? 1) !== 0) {
+  process.exit(result.status ?? 1)
+}
+
+if (extraArgs.length === 0) {
+  const smokeStatus = runCliSmokeChecks(pythonBin)
+  if (smokeStatus !== 0) {
+    process.exit(smokeStatus)
+  }
+}
+
+process.exit(0)

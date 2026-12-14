@@ -51,11 +51,11 @@ from sdm.sdm_modeling import (
 )
 from sdm.sdm_prediction import (
     apply_land_mask,
-    generate_predictions,
     generate_response_curves,
     get_prediction_grid_cache,
     load_land_mask,
 )
+from sdm.sdm_prediction import generate_predictions as _generate_predictions
 
 __all__ = [
     "ALGORITHM_MAP",
@@ -103,6 +103,34 @@ __all__ = [
     "spatial_block_cv_model",
     "tune_maxent_params",
 ]
+
+
+def generate_predictions(
+    data,
+    env_cols,
+    env_rasters,
+    species_name,
+    tier_name,
+    tier_config,
+    *,
+    full_neotropics: bool = True,
+    save_models: bool = True,
+    save_accessible_polygon: bool = True,
+    **kwargs,
+):
+    """Tuned-mode facade binding full-Neotropics grid, model, and polygon exports by default."""
+    return _generate_predictions(
+        data,
+        env_cols,
+        env_rasters,
+        species_name,
+        tier_name,
+        tier_config,
+        full_neotropics=full_neotropics,
+        save_models=save_models,
+        save_accessible_polygon=save_accessible_polygon,
+        **kwargs,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

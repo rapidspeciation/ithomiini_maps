@@ -12,109 +12,17 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 
 SDM_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = SDM_DIR / "config.yaml"
 
 
-def _strip_yaml_comment(text: str) -> str:
-    """Strip an inline `# ...` comment outside quotes."""
-    in_single = False
-    in_double = False
-    for idx, ch in enumerate(text):
-        if ch == "'" and not in_double:
-            in_single = not in_single
-        elif ch == '"' and not in_single:
-            in_double = not in_double
-        elif ch == "#" and not in_single and not in_double:
-            if idx == 0 or text[idx - 1].isspace():
-                return text[:idx].rstrip()
-    return text.rstrip()
-
-
-def _parse_yaml_scalar(raw: str) -> Any:
-    value = raw.strip()
-    if not value:
-        return None
-    if (value.startswith('"') and value.endswith('"')) or (
-        value.startswith("'") and value.endswith("'")
-    ):
-        return value[1:-1]
-    lower = value.lower()
-    if lower == "true":
-        return True
-    if lower == "false":
-        return False
-    if lower in {"null", "none", "~"}:
-        return None
-    try:
-        return int(value)
-    except ValueError:
-        pass
-    try:
-        return float(value)
-    except ValueError:
-        return value
-
-
-def _parse_simple_yaml(text: str) -> dict[str, Any]:
-    """Minimal pure-Python YAML parser for `sdm/config.yaml` when PyYAML is absent."""
-    cleaned: list[tuple[int, str]] = []
-    for raw_line in text.splitlines():
-        line = _strip_yaml_comment(raw_line)
-        if not line.strip():
-            continue
-        indent = len(line) - len(line.lstrip(" "))
-        cleaned.append((indent, line.strip()))
-
-    def parse_block(index: int, min_indent: int) -> tuple[Any, int]:
-        if index >= len(cleaned):
-            return {}, index
-        is_list = cleaned[index][1].startswith("- ")
-        if is_list:
-            items: list[Any] = []
-            while index < len(cleaned):
-                indent, content = cleaned[index]
-                if indent < min_indent or not content.startswith("- "):
-                    break
-                items.append(_parse_yaml_scalar(content[2:]))
-                index += 1
-            return items, index
-
-        mapping: dict[str, Any] = {}
-        while index < len(cleaned):
-            indent, content = cleaned[index]
-            if indent < min_indent or content.startswith("- "):
-                break
-            key, sep, rest = content.partition(":")
-            if not sep:
-                index += 1
-                continue
-            key = key.strip()
-            rest = rest.strip()
-            index += 1
-            if rest:
-                mapping[key] = _parse_yaml_scalar(rest)
-            elif index < len(cleaned) and cleaned[index][0] > indent:
-                child, index = parse_block(index, cleaned[index][0])
-                mapping[key] = child
-            else:
-                mapping[key] = {}
-        return mapping, index
-
-    parsed, _ = parse_block(0, 0)
-    return parsed if isinstance(parsed, dict) else {}
-
-
 def load_config(path: Path = CONFIG_PATH) -> dict[str, Any]:
-    """Load `sdm/config.yaml`, using PyYAML when available and a stdlib fallback otherwise."""
+    """Load `sdm/config.yaml` via PyYAML so tests and production share one parser."""
     text = Path(path).read_text(encoding="utf-8")
-    try:
-        import yaml  # type: ignore[import-untyped]
-
-        return yaml.safe_load(text) or {}
-    except ImportError:
-        return _parse_simple_yaml(text)
+    return yaml.safe_load(text) or {}
 
 
 config: dict[str, Any] = load_config(CONFIG_PATH)
@@ -426,11 +334,36 @@ def build_parser(default_mode: str = "base") -> argparse.ArgumentParser:
     return parser
 
 
+BASE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
+    ("poc", "--poc"),
+    ("pilot", "--pilot"),
+    ("tuned_only", "--tuned-only"),
+)
+
+TUNED_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
+    ("no_tune", "--no-tune"),
+    ("full_grid", "--full-grid"),
+    ("resume", "--resume"),
+)
+
+
 def parse_sdm_args(
     argv: list[str] | None = None,
     default_mode: str = "base",
 ) -> argparse.Namespace:
-    return build_parser(default_mode=default_mode).parse_args(argv)
+    parser = build_parser(default_mode=default_mode)
+    args = parser.parse_args(argv)
+
+    if args.mode == "tuned":
+        bad = [flag for attr, flag in BASE_ONLY_FLAGS if getattr(args, attr, False)]
+        if bad:
+            parser.error(f"{', '.join(bad)} can only be used with --mode base")
+    else:
+        bad = [flag for attr, flag in TUNED_ONLY_FLAGS if getattr(args, attr, False)]
+        if bad:
+            parser.error(f"{', '.join(bad)} can only be used with --mode tuned")
+
+    return args
 
 
 def resolve_species_list(

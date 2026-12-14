@@ -50,7 +50,9 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-          cache-dependency-path: scripts/requirements.txt
+          cache-dependency-path: |
+            scripts/requirements.txt
+            pyproject.toml
 
       - name: Install Python test dependencies
         run: pip install -r scripts/requirements.txt pytest && pip install --no-deps -e .

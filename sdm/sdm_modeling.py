@@ -90,6 +90,17 @@ def _polygon_area_km2(poly) -> float:
     return float(poly.area * km_per_deg_lat * km_per_deg_lon)
 
 
+def _convex_hull_vertices(coords: np.ndarray) -> np.ndarray:
+    """Compute convex-hull vertices via SciPy without swallowing ImportError."""
+    from scipy.spatial import ConvexHull, QhullError
+
+    try:
+        hull = ConvexHull(coords)
+        return coords[hull.vertices]
+    except (QhullError, ValueError):
+        return coords
+
+
 def compute_accessible_area(pres_coords, buffer_deg: float = 3.0, study_area=None):
     """Legacy single-hull accessible area (Barve et al. 2011)."""
     unique = np.unique(pres_coords, axis=0)
@@ -104,13 +115,7 @@ def compute_accessible_area(pres_coords, buffer_deg: float = 3.0, study_area=Non
             "north": min(cy + buffer_deg, study["north"]),
         }
 
-    try:
-        from scipy.spatial import ConvexHull
-
-        hull = ConvexHull(unique)
-        hull_pts = unique[hull.vertices]
-    except Exception:
-        hull_pts = unique
+    hull_pts = _convex_hull_vertices(unique)
 
     return {
         "west": max(hull_pts[:, 0].min() - buffer_deg, study["west"]),
@@ -127,16 +132,7 @@ def _buffer_for_cluster(cluster_pts, opts: dict[str, Any]) -> float:
         return _km_to_deg(opts.get("buffer_fixed_km", 555.0))
 
     coords = np.asarray(cluster_pts)
-    if len(coords) >= 3:
-        try:
-            from scipy.spatial import ConvexHull
-
-            hull = ConvexHull(coords)
-            hull_pts = coords[hull.vertices]
-        except Exception:
-            hull_pts = coords
-    else:
-        hull_pts = coords
+    hull_pts = _convex_hull_vertices(coords) if len(coords) >= 3 else coords
 
     if len(hull_pts) < 2:
         return _km_to_deg(opts.get("buffer_min_km", 50.0))
@@ -160,12 +156,12 @@ def _hull_polygon(cluster_pts, buffer_deg: float):
 
     pts = np.asarray(cluster_pts)
     if len(pts) >= 3:
-        try:
-            from scipy.spatial import ConvexHull
+        from scipy.spatial import ConvexHull, QhullError
 
+        try:
             hull = ConvexHull(pts)
             return ShapelyPolygon(pts[hull.vertices]).buffer(buffer_deg)
-        except Exception:
+        except (QhullError, ValueError):
             pass
     if len(pts) == 2:
         return LineString(pts).buffer(buffer_deg)
@@ -196,13 +192,7 @@ def compute_accessible_area_v2(pres_coords, opts: dict[str, Any], study_area=Non
                 "north": min(cy + buf_deg, study["north"]),
             }
             return extent, None
-        try:
-            from scipy.spatial import ConvexHull
-
-            hull = ConvexHull(unique)
-            hull_pts = unique[hull.vertices]
-        except Exception:
-            hull_pts = unique
+        hull_pts = _convex_hull_vertices(unique)
         extent = {
             "west": max(hull_pts[:, 0].min() - buf_deg, study["west"]),
             "east": min(hull_pts[:, 0].max() + buf_deg, study["east"]),

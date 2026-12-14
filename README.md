@@ -79,7 +79,7 @@ Interactive mapping tool for Ithomiini butterfly research. Visualize specimen di
 
 ### Prerequisites
 - Node.js 18+
-- Python 3.9+
+- Python 3.11+
 
 ### Quick Start
 
@@ -106,16 +106,15 @@ For enabling all features including database updates and premium map tiles, see 
 ### Data Processing
 
 ```bash
-# Install Python dependencies
+# From the repository root (Python 3.11+): install dependencies and the editable package
 pip install -r scripts/requirements.txt
+python -m pip install --no-deps -e .
 
 # Download GBIF data (run this first if you need GBIF records)
-cd scripts
-python gbif_download.py
+python scripts/gbif_download_api.py
 
 # Run data processing pipeline
-# (Requires Dore_Ithomiini_records.xlsx in scripts/ folder)
-python process_data.py
+python scripts/process_data.py
 ```
 
 ### GBIF Data Download

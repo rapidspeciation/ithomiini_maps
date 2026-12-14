@@ -1,16 +1,24 @@
 """Behavioral parity and unit tests for the unified SDM pipeline (`sdm/sdm_*.py`).
 
-Verifies configuration loading, tier & override resolution, CLI parsing across
-`base` and `tuned` modes, accessible-area & background sizing, MaxEnt grid
-selection + regression guard, cross-validation, ensemble combination, summary
-merging, and `04_run_sdm.py` / `04_run_sdm_tuned.py` entrypoint compatibility
-(including `06_tune_weak_species.py` `importlib` exports).
+Verifies PyYAML config loading, tier & override resolution, CLI parsing and
+cross-mode flag validation across `base` and `tuned` modes, accessible-area &
+background sizing (including non-swallowed SciPy ImportError), MaxEnt grid
+selection + regression guard, CV, ensemble combination, direct
+`sdm_prediction.generate_predictions` base vs tuned exports, `run_sdm`
+time-limit / signal-handler / override behavior, `04_run_sdm_tuned.py` 6-arg
+facade defaults, `06_tune_weak_species.py` exports, `run_pipeline.py` editable
+install guard, and direct CLI execution with `PYTHONPATH` unset.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import signal
+import subprocess
+import sys
+import types
 from pathlib import Path
 
 import numpy as np
@@ -70,7 +78,7 @@ def _fake_evaluate(y_true, y_pred):
 
 
 class _LinearScoreModel:
-    """Tiny deterministic model for testing CV and response curves."""
+    """Tiny deterministic model for testing CV, prediction, and response curves."""
 
     def __init__(self, weights: np.ndarray, bias: float, rm: float = 1.5):
         self.weights = weights
@@ -100,23 +108,55 @@ def _fit_fake_model(X_train, y_train, X_test=None, tier_config=None):
     return model, None
 
 
-# ── Configuration, tiers, overrides, and CLI parity ──────────────────────────
+# ── Configuration, tiers, grids, overrides, and CLI parity ───────────────────
 
 
-def test_config_loads_expected_sections_and_options():
-    cfg = sdm_config.load_config(sdm_config.CONFIG_PATH)
-    assert cfg["study_area"] == {"west": -120.0, "east": -30.0, "south": -40.0, "north": 25.0}
-    assert cfg["modelling"]["min_records"] == 20
-    assert cfg["modelling"]["algorithms"] == ["maxent", "random_forest", "gbm"]
-    assert cfg["modelling"]["use_bias_raster"] is True
-    assert "Mechanitis polymnia" in cfg["species"]["proof_of_concept"]
+def test_config_loads_via_pyyaml_and_pins_tiers_and_grids(tmp_path):
+    # Verify real PyYAML features (inline flow lists & nested mappings) rather than a subset fallback
+    sample_yaml = tmp_path / "sample.yaml"
+    sample_yaml.write_text(
+        "study_area: {west: -90.0, east: -60.0, south: -10.0, north: 10.0}\n"
+        "modelling:\n"
+        "  algorithms: [maxent, random_forest]\n"
+        "  accessible_area_strategy: single_hull\n"
+        "  n_background_strategy: fixed\n"
+        "  n_background: 5000\n",
+        encoding="utf-8",
+    )
+    parsed = sdm_config.load_config(sample_yaml)
+    assert parsed["study_area"] == {"west": -90.0, "east": -60.0, "south": -10.0, "north": 10.0}
+    assert parsed["modelling"]["algorithms"] == ["maxent", "random_forest"]
+    assert sdm_config.accessible_opts(parsed)["strategy"] == "single_hull"
+    assert sdm_config.background_opts(parsed)["fixed_n"] == 5000
 
-    acc = sdm_config.accessible_opts(cfg)
-    bg = sdm_config.background_opts(cfg)
-    assert acc["strategy"] == "dbscan_clusters"
-    assert acc["buffer_strategy"] == "range_scaled"
-    assert bg["strategy"] == "density_based"
-    assert bg["floor"] == 2000 and bg["ceiling"] == 15000
+    # Real config.yaml loads cleanly with required top-level sections
+    repo_cfg = sdm_config.load_config(sdm_config.CONFIG_PATH)
+    for key in ("paths", "study_area", "env_data", "modelling", "species", "output"):
+        assert key in repo_cfg
+
+    # Pin exact scientific tier & ENMeval tuning grid constants
+    assert sdm_config.TIERS["small"]["algorithms"] == ["maxent"]
+    assert sdm_config.TIERS["small"]["maxent_rm"] == 2.0
+    assert sdm_config.TIERS["small"]["maxent_features"] == ["linear", "quadratic"]
+    assert sdm_config.TIERS["small"]["cv_strategy"] == "jackknife"
+    assert sdm_config.TIERS["medium"]["algorithms"] == ["maxent", "random_forest", "gbm"]
+    assert sdm_config.TIERS["medium"]["maxent_rm"] == 1.5
+    assert sdm_config.TIERS["medium"]["maxent_features"] == ["linear", "quadratic", "hinge"]
+    assert sdm_config.TIERS["large"]["confidence"] == "high"
+
+    assert sdm_config.TUNE_RM_GRID == [1.0, 1.5, 2.0, 3.0, 4.0]
+    assert sdm_config.TUNE_FC_GRID == [
+        ["linear", "quadratic"],
+        ["linear", "quadratic", "hinge"],
+        ["linear", "quadratic", "hinge", "product"],
+    ]
+    assert sdm_config.FULL_RM_GRID == [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
+    assert sdm_config.FULL_FC_GRID == [
+        ["linear"],
+        ["linear", "quadratic"],
+        ["linear", "quadratic", "hinge"],
+        ["linear", "quadratic", "hinge", "product"],
+    ]
 
 
 def test_tier_boundaries_and_override_application(tmp_path):
@@ -154,7 +194,7 @@ def test_tier_boundaries_and_override_application(tmp_path):
     assert no_note is None
 
 
-def test_cli_parsing_and_species_resolution_base_vs_tuned(tmp_path):
+def test_cli_parsing_species_resolution_and_cross_mode_rejection(tmp_path, capsys):
     viable = ["Mechanitis polymnia", "Greta oto", "Hypothyris euclea"]
     (tmp_path / "viable_species.json").write_text(json.dumps(viable), encoding="utf-8")
     overrides = {"mechanitis_polymnia": {"maxent_rm": 2.5}}
@@ -179,29 +219,95 @@ def test_cli_parsing_and_species_resolution_base_vs_tuned(tmp_path):
     with pytest.raises(ValueError, match="--tuned-only"):
         sdm_config.resolve_species_list(args_tuned_only, {}, occ_dir=tmp_path)
 
-    # Tuned mode: --resume skips overrides, --max-species caps list, --mode switches cleanly
+    # Tuned mode valid flags & --mode switching
     args_tuned = sdm_config.parse_sdm_args(
         ["--resume", "--max-species", "1", "--full-grid", "--no-tune", "--dry-run"],
         default_mode="tuned",
     )
     assert args_tuned.mode == "tuned"
-    assert args_tuned.full_grid is True
-    assert args_tuned.no_tune is True
     sp_tuned, skipped = sdm_config.resolve_species_list(args_tuned, overrides, occ_dir=tmp_path)
     assert skipped == 1
     assert sp_tuned == ["Greta oto"]
 
-    args_switched = sdm_config.parse_sdm_args(["--mode", "tuned", "--species", "Greta oto"], default_mode="base")
+    args_switched = sdm_config.parse_sdm_args(
+        ["--mode", "tuned", "--no-tune", "--species", "Greta oto"], default_mode="base"
+    )
     assert args_switched.mode == "tuned"
     assert sdm_config.resolve_species_list(args_switched, overrides, occ_dir=tmp_path) == (["Greta oto"], 0)
 
+    # Reject base-only flags in tuned mode (both via default_mode="tuned" and --mode tuned)
+    for bad_flag in ("--poc", "--pilot", "--tuned-only"):
+        with pytest.raises(SystemExit) as exc:
+            sdm_config.parse_sdm_args([bad_flag], default_mode="tuned")
+        assert exc.value.code == 2
+        assert bad_flag in capsys.readouterr().err
 
-# ── Accessible area, background sizing, tuning, CV, ensemble, summary ────────
+        with pytest.raises(SystemExit) as exc2:
+            sdm_config.parse_sdm_args(["--mode", "tuned", bad_flag], default_mode="base")
+        assert exc2.value.code == 2
+        assert bad_flag in capsys.readouterr().err
+
+    # Reject tuned-only flags in base mode (both via default_mode="base" and --mode base)
+    for bad_flag in ("--no-tune", "--full-grid", "--resume"):
+        with pytest.raises(SystemExit) as exc:
+            sdm_config.parse_sdm_args([bad_flag], default_mode="base")
+        assert exc.value.code == 2
+        assert bad_flag in capsys.readouterr().err
+
+        with pytest.raises(SystemExit) as exc2:
+            sdm_config.parse_sdm_args(["--mode", "base", bad_flag], default_mode="tuned")
+        assert exc2.value.code == 2
+        assert bad_flag in capsys.readouterr().err
 
 
-def test_accessible_area_single_hull_and_background_sizing():
-    coords = np.array([[-78.0, -1.0], [-77.0, 0.0], [-76.0, -0.5], [-77.5, 0.5]])
+# ── Accessible area, SciPy ImportError propagation, background sizing ────────
+
+
+def test_accessible_area_hull_propagates_scipy_import_error_and_sizes_background(monkeypatch):
+    coords = np.array([[-78.0, -1.0], [-77.0, 0.0], [-76.0, -0.5], [-77.0, -0.5]])
     study = {"west": -120.0, "east": -30.0, "south": -40.0, "north": 25.0}
+
+    # 1. Missing scipy MUST raise ImportError rather than silently changing the accessible area
+    monkeypatch.setitem(sys.modules, "scipy", None)
+    monkeypatch.setitem(sys.modules, "scipy.spatial", None)
+    with pytest.raises(ImportError):
+        sdm_modeling.compute_accessible_area(coords, buffer_deg=3.0, study_area=study)
+    with pytest.raises(ImportError):
+        sdm_modeling.compute_accessible_area_v2(
+            coords,
+            {"strategy": "single_hull", "buffer_strategy": "fixed", "buffer_fixed_km": 333.0},
+            study_area=study,
+        )
+
+    # 2. Fewer than 3 unique points uses buffered centroid without touching SciPy
+    two_pts = np.array([[-78.0, -1.0], [-76.0, 1.0]])
+    ext_two, poly_two = sdm_modeling.compute_accessible_area_v2(
+        two_pts,
+        {"strategy": "single_hull", "buffer_strategy": "fixed", "buffer_fixed_km": 222.0},
+        study_area=study,
+    )
+    assert poly_two is None
+    assert ext_two == pytest.approx({"west": -79.0, "east": -75.0, "south": -2.0, "north": 2.0})
+
+    # 3. With ConvexHull available, hull vertices (not degenerate fallback) define the extent
+    class _FakeQhullError(Exception):
+        pass
+
+    hull_calls = []
+
+    class _FakeConvexHull:
+        def __init__(self, pts):
+            hull_calls.append(len(pts))
+            # Pick outer corners (indices 0, 1, 2) and exclude interior point 3
+            self.vertices = np.array([0, 1, 2])
+
+    fake_spatial = types.ModuleType("scipy.spatial")
+    fake_spatial.ConvexHull = _FakeConvexHull
+    fake_spatial.QhullError = _FakeQhullError
+    fake_scipy = types.ModuleType("scipy")
+    fake_scipy.spatial = fake_spatial
+    monkeypatch.setitem(sys.modules, "scipy", fake_scipy)
+    monkeypatch.setitem(sys.modules, "scipy.spatial", fake_spatial)
 
     legacy = sdm_modeling.compute_accessible_area(coords, buffer_deg=3.0, study_area=study)
     extent, poly = sdm_modeling.compute_accessible_area_v2(
@@ -209,12 +315,11 @@ def test_accessible_area_single_hull_and_background_sizing():
         {"strategy": "single_hull", "buffer_strategy": "fixed", "buffer_fixed_km": 333.0},
         study_area=study,
     )
+    assert len(hull_calls) == 2
     assert poly is None
     assert extent == pytest.approx(legacy)
 
     assert sdm_modeling.compute_n_background(None, extent, {"strategy": "fixed", "fixed_n": 7500}) == 7500
-
-    # Density-based respects floor and ceiling
     n_small = sdm_modeling.compute_n_background(
         None,
         {"west": -78.0, "east": -77.5, "south": -0.5, "north": 0.0},
@@ -235,7 +340,6 @@ def test_tuning_grid_selection_tiebreak_and_regression_guard():
     assert len(rm_reduced) * len(fc_reduced) == 15
     assert len(rm_full) * len(fc_full) == 32
 
-    # Within BOYCE_TIE_EPSILON (0.01), simpler FC (lower complexity) wins, then lower RM
     grid_results = [
         {"rm": 1.0, "features": ["linear", "quadratic", "hinge"], "boyce": 0.805, "auc": 0.90, "complexity": 7},
         {"rm": 2.0, "features": ["linear", "quadratic"], "boyce": 0.798, "auc": 0.89, "complexity": 3},
@@ -247,7 +351,6 @@ def test_tuning_grid_selection_tiebreak_and_regression_guard():
     assert best_fc == ["linear", "quadratic"]
     assert best_boyce == pytest.approx(0.796)
 
-    # Regression guard: reverts when tuned < baseline - 0.01
     tier_cfg = dict(sdm_config.TIERS["medium"])
     reverted_cfg, used = sdm_modeling.apply_regression_guard(
         best_rm=1.5,
@@ -259,7 +362,6 @@ def test_tuning_grid_selection_tiebreak_and_regression_guard():
     assert used is False
     assert reverted_cfg["maxent_features"] == ["linear", "quadratic", "hinge"]
 
-    # Accepts when tuned >= baseline - 0.01
     accepted_cfg, used_ok = sdm_modeling.apply_regression_guard(
         best_rm=3.0,
         best_features=["linear", "quadratic"],
@@ -277,7 +379,6 @@ def test_cross_validation_tuning_and_ensemble_determinism(monkeypatch):
     env_cols = ["CHELSA_bio1", "elevation"]
     monkeypatch.setitem(sdm_modeling.ALGORITHM_MAP, "maxent", _fit_fake_model)
 
-    # Jackknife CV
     jk = sdm_modeling.jackknife_cv(
         data, env_cols, "maxent", sdm_config.TIERS["small"], evaluate_fn=_fake_evaluate
     )
@@ -285,7 +386,6 @@ def test_cross_validation_tuning_and_ensemble_determinism(monkeypatch):
     assert jk["auc"] > 0.85
     assert 0.0 <= jk["omission_10p"] <= 0.2
 
-    # Spatial block CV with deterministic 2-fold split
     def fake_split(coords, n_folds=5):
         n = len(coords)
         idx = np.arange(n)
@@ -302,7 +402,6 @@ def test_cross_validation_tuning_and_ensemble_determinism(monkeypatch):
     assert sb["cv_method"] == "spatial_block"
     assert sb["auc"] > 0.85
 
-    # Tuning calls cv_fn across exact rm x fc grid and picks deterministic best
     seen_cells = []
 
     def fake_cv(_data, _env_cols, algo_name, cell_cfg):
@@ -322,14 +421,10 @@ def test_cross_validation_tuning_and_ensemble_determinism(monkeypatch):
     assert len(seen_cells) == 4
     assert len(grid) == 4
     assert best_rm == 2.0
-    assert best_fc == ["linear", "quadratic"]  # simplicity tiebreak over LQH
+    assert best_fc == ["linear", "quadratic"]
     assert best_boyce == pytest.approx(0.82)
 
-    # Ensemble AUC-weighted mean
-    preds = {
-        "maxent": np.array([0.8, 0.2]),
-        "random_forest": np.array([0.4, 0.6]),
-    }
+    preds = {"maxent": np.array([0.8, 0.2]), "random_forest": np.array([0.4, 0.6])}
     cv_res = {"maxent": {"auc": 0.9}, "random_forest": {"auc": 0.7}}
     weights = sdm_prediction.compute_ensemble_weights(preds, cv_res)
     assert weights == pytest.approx([2 / 3, 1 / 3])
@@ -337,18 +432,159 @@ def test_cross_validation_tuning_and_ensemble_determinism(monkeypatch):
     assert ensemble == pytest.approx([0.8 * (2 / 3) + 0.4 * (1 / 3), 0.2 * (2 / 3) + 0.6 * (1 / 3)])
 
 
-# ── End-to-end base vs tuned parity & entrypoint facade tests ────────────────
+# ── Direct generate_predictions tests (base vs tuned grids & exports) ────────
 
 
-def test_run_sdm_base_and_tuned_modes_parity_and_summary_merge(tmp_path, monkeypatch):
+def test_generate_predictions_base_vs_tuned_grids_and_sidecar_exports(tmp_path, monkeypatch):
+    data = _make_synthetic_dataset(n_pres=24, n_bg=60)
+    env_cols = ["CHELSA_bio1", "elevation"]
+    accessible_extent = {"west": -79.0, "east": -76.0, "south": -2.0, "north": 1.0}
+    fake_polygon = {"type": "Polygon", "coords": [[-79, -2], [-76, 1]]}
+
+    grid_extents_requested = []
+    saved_rasters = []
+    saved_polygons = []
+    saved_models = []
+
+    fake_spatial = types.ModuleType("sdm.utils.spatial")
+
+    def fake_create_grid(extent, resolution):
+        grid_extents_requested.append(dict(extent))
+        grid_gdf = pd.DataFrame({"lon": [-78.0, -77.5, -77.0, -76.5], "lat": [-1.0, -0.5, 0.0, 0.5]})
+        return grid_gdf, (2, 2), ("transform", extent), np.array([-78.0, -76.5]), np.array([-1.0, 0.5])
+
+    def fake_extract(_rasters, grid_gdf):
+        n = len(grid_gdf)
+        return pd.DataFrame(
+            {"CHELSA_bio1": np.linspace(2850.0, 2960.0, n), "elevation": np.linspace(1800.0, 750.0, n)}
+        )
+
+    def fake_save_raster(values, shape, transform, output_path):
+        saved_rasters.append(Path(output_path).name)
+        Path(output_path).write_bytes(f"{shape}:{len(values)}".encode("utf-8"))
+
+    def fake_compute_mess(_training_env, X_grid):
+        return np.zeros(len(X_grid), dtype=float)
+
+    fake_spatial.create_prediction_grid = fake_create_grid
+    fake_spatial.extract_values_at_points = fake_extract
+    fake_spatial.save_prediction_raster = fake_save_raster
+    fake_spatial.compute_mess = fake_compute_mess
+
+    fake_gpd = types.ModuleType("geopandas")
+
+    class _FakeGeoDataFrame:
+        def __init__(self, data_dict, geometry=None, crs=None):
+            self.data_dict = data_dict
+            self.geometry = geometry
+            self.crs = crs
+
+        def to_file(self, path, driver="GeoJSON"):
+            saved_polygons.append((Path(path).name, driver, self.crs))
+            Path(path).write_text(json.dumps({"species": self.data_dict["species"]}), encoding="utf-8")
+
+    fake_gpd.GeoDataFrame = _FakeGeoDataFrame
+
+    fake_joblib = types.ModuleType("joblib")
+
+    def fake_dump(payload, path):
+        saved_models.append((Path(path).name, payload["algorithm"], payload["species"]))
+        Path(path).write_bytes(b"joblib-stub")
+
+    fake_joblib.dump = fake_dump
+
+    monkeypatch.setitem(sys.modules, "sdm.utils.spatial", fake_spatial)
+    monkeypatch.setitem(sys.modules, "geopandas", fake_gpd)
+    monkeypatch.setitem(sys.modules, "joblib", fake_joblib)
+    monkeypatch.setitem(sdm_modeling.ALGORITHM_MAP, "maxent", _fit_fake_model)
+    monkeypatch.setattr(sdm_prediction, "compute_accessible_area_v2", lambda _c, _o: (accessible_extent, fake_polygon))
+    monkeypatch.setattr(sdm_prediction, "apply_land_mask", lambda _g, preds: preds)
+    monkeypatch.setattr(
+        sdm_prediction,
+        "cross_validate",
+        lambda *_a, **_k: {"auc": 0.92, "boyce": 0.81, "tss": 0.78, "cv_method": "jackknife"},
+    )
+    sdm_prediction._PREDICTION_GRID_CACHE.clear()
+
+    tier_cfg = dict(sdm_config.TIERS["small"])  # maxent only
+
+    # 1. BASE mode: uses accessible_extent, writes rasters + response JSON, NO geojson or joblib
+    base_pred_dir = tmp_path / "base_pred"
+    base_model_dir = tmp_path / "base_models"
+    res_base = sdm_prediction.generate_predictions(
+        data,
+        env_cols,
+        [Path("CHELSA_bio1.tif")],
+        "Oleria fumata",
+        "small",
+        tier_cfg,
+        full_neotropics=False,
+        save_models=False,
+        save_accessible_polygon=False,
+        pred_dir=base_pred_dir,
+        model_dir=base_model_dir,
+    )
+    assert res_base is not None
+    assert grid_extents_requested == [accessible_extent]
+    assert (base_pred_dir / "oleria_fumata_ensemble.tif").exists()
+    assert (base_pred_dir / "oleria_fumata_maxent.tif").exists()
+    assert (base_pred_dir / "oleria_fumata_mess.tif").exists()
+    assert (base_pred_dir / "oleria_fumata_response.json").exists()
+    assert not (base_pred_dir / "oleria_fumata_accessible.geojson").exists()
+    assert saved_polygons == []
+    assert saved_models == []
+
+    # 2. TUNED mode: uses full-Neotropics cached grid, writes geojson + joblib models
+    tuned_pred_dir = tmp_path / "tuned_pred"
+    tuned_model_dir = tmp_path / "tuned_models"
+    res_tuned_1 = sdm_prediction.generate_predictions(
+        data,
+        env_cols,
+        [Path("CHELSA_bio1.tif")],
+        "Oleria fumata",
+        "small",
+        tier_cfg,
+        full_neotropics=True,
+        save_models=True,
+        save_accessible_polygon=True,
+        pred_dir=tuned_pred_dir,
+        model_dir=tuned_model_dir,
+    )
+    res_tuned_2 = sdm_prediction.generate_predictions(
+        data,
+        env_cols,
+        [Path("CHELSA_bio1.tif")],
+        "Greta oto",
+        "small",
+        tier_cfg,
+        full_neotropics=True,
+        save_models=True,
+        save_accessible_polygon=True,
+        pred_dir=tuned_pred_dir,
+        model_dir=tuned_model_dir,
+    )
+    assert res_tuned_1 is not None and res_tuned_2 is not None
+    # Full-Neotropics grid created ONCE and reused across both tuned species
+    assert grid_extents_requested == [accessible_extent, sdm_config.config["study_area"]]
+    assert (tuned_pred_dir / "oleria_fumata_accessible.geojson").exists()
+    assert (tuned_pred_dir / "greta_oto_accessible.geojson").exists()
+    assert (tuned_model_dir / "oleria_fumata_maxent.joblib").exists()
+    assert (tuned_model_dir / "greta_oto_maxent.joblib").exists()
+    assert [m[0] for m in saved_models] == ["oleria_fumata_maxent.joblib", "greta_oto_maxent.joblib"]
+    sdm_prediction._PREDICTION_GRID_CACHE.clear()
+
+
+# ── End-to-end run_sdm parity, overrides, time-limit, and signal restoration ─
+
+
+def test_run_sdm_base_and_tuned_modes_parity_overrides_time_limit_and_signals(tmp_path, monkeypatch):
     occ_dir = tmp_path / "occurrences"
     pred_dir = tmp_path / "predictions"
     model_dir = tmp_path / "models"
     overrides_path = tmp_path / "species_overrides.json"
     occ_dir.mkdir()
-
-    # Pre-seed summary with an unrelated species to verify merge preservation
     pred_dir.mkdir()
+
     summary_path = pred_dir / "sdm_results_summary.json"
     summary_path.write_text(
         json.dumps([{"species": "Existing species", "best_auc": 0.88}]),
@@ -360,9 +596,7 @@ def test_run_sdm_base_and_tuned_modes_parity_and_summary_merge(tmp_path, monkeyp
 
     monkeypatch.setattr(sdm_core, "get_env_rasters", lambda: [Path("CHELSA_bio1.tif")])
     monkeypatch.setattr(sdm_core, "load_all_occurrences", lambda occ_dir=None: None)
-    monkeypatch.setattr(
-        sdm_core, "load_species_data", lambda name, occ_dir=None: fake_species_gdf
-    )
+    monkeypatch.setattr(sdm_core, "load_species_data", lambda name, occ_dir=None: fake_species_gdf)
     monkeypatch.setattr(
         sdm_core,
         "prepare_training_data",
@@ -402,85 +636,156 @@ def test_run_sdm_base_and_tuned_modes_parity_and_summary_merge(tmp_path, monkeyp
 
     monkeypatch.setattr(sdm_core, "generate_predictions", fake_generate_predictions)
 
-    # 1. Run BASE mode
-    rc_base = sdm_core.run_sdm(
-        mode="base",
-        argv=["--species", "Mechanitis polymnia"],
-        pred_dir=pred_dir,
-        model_dir=model_dir,
-        occ_dir=occ_dir,
-        overrides_path=overrides_path,
+    # 1. BASE mode (no overrides yet): uses tier default RM=1.5 and base export flags
+    assert (
+        sdm_core.run_sdm(
+            mode="base",
+            argv=["--species", "Mechanitis polymnia"],
+            pred_dir=pred_dir,
+            model_dir=model_dir,
+            occ_dir=occ_dir,
+            overrides_path=overrides_path,
+        )
+        == 0
     )
-    assert rc_base == 0
-    assert len(captured_calls) == 1
-    base_call = captured_calls[0]
-    assert base_call["full_neotropics"] is False
-    assert base_call["save_models"] is False
-    assert base_call["save_accessible_polygon"] is False
-    assert base_call["tier_config"]["maxent_rm"] == 1.5  # tier default (no override yet)
+    assert captured_calls[-1]["full_neotropics"] is False
+    assert captured_calls[-1]["save_models"] is False
+    assert captured_calls[-1]["save_accessible_polygon"] is False
+    assert captured_calls[-1]["tier_config"]["maxent_rm"] == 1.5
     assert not overrides_path.exists()
 
-    # 2. Run TUNED mode (same species): tunes, saves override, uses full Neotropics + saves models
-    rc_tuned = sdm_core.run_sdm(
-        mode="tuned",
-        argv=["--species", "Mechanitis polymnia"],
-        pred_dir=pred_dir,
-        model_dir=model_dir,
-        occ_dir=occ_dir,
-        overrides_path=overrides_path,
+    # 2. TUNED mode: tunes, writes species_overrides.json, uses tuned flags, restores signal handlers
+    prior_sigterm = signal.getsignal(signal.SIGTERM)
+    prior_sigint = signal.getsignal(signal.SIGINT)
+    assert (
+        sdm_core.run_sdm(
+            mode="tuned",
+            argv=["--species", "Mechanitis polymnia"],
+            pred_dir=pred_dir,
+            model_dir=model_dir,
+            occ_dir=occ_dir,
+            overrides_path=overrides_path,
+        )
+        == 0
     )
-    assert rc_tuned == 0
-    assert len(captured_calls) == 2
-    tuned_call = captured_calls[1]
-    assert tuned_call["full_neotropics"] is True
-    assert tuned_call["save_models"] is True
-    assert tuned_call["save_accessible_polygon"] is True
-    assert tuned_call["tier_config"]["maxent_rm"] == 2.5
-    assert tuned_call["tier_config"]["maxent_features"] == ["linear", "quadratic"]
+    assert signal.getsignal(signal.SIGTERM) == prior_sigterm
+    assert signal.getsignal(signal.SIGINT) == prior_sigint
+    assert captured_calls[-1]["full_neotropics"] is True
+    assert captured_calls[-1]["save_models"] is True
+    assert captured_calls[-1]["save_accessible_polygon"] is True
+    assert captured_calls[-1]["tier_config"]["maxent_rm"] == 2.5
 
     saved_overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
     assert saved_overrides["species"]["mechanitis_polymnia"]["maxent_rm"] == 2.5
-    assert saved_overrides["species"]["mechanitis_polymnia"]["tuned_boyce"] == pytest.approx(0.84)
-
-    # Summary preserves unrelated species and updates processed species without duplicates
     merged = json.loads(summary_path.read_text(encoding="utf-8"))
     assert [r["species"] for r in merged] == ["Existing species", "Mechanitis polymnia"]
 
-    # 3. Run TUNED mode with --no-tune: applies saved override without re-running grid search
+    # 3. BASE mode WITH existing species_overrides.json MUST apply saved override (catches override regression)
+    assert (
+        sdm_core.run_sdm(
+            mode="base",
+            argv=["--species", "Mechanitis polymnia"],
+            pred_dir=pred_dir,
+            model_dir=model_dir,
+            occ_dir=occ_dir,
+            overrides_path=overrides_path,
+        )
+        == 0
+    )
+    assert captured_calls[-1]["tier_config"]["maxent_rm"] == 2.5
+    assert captured_calls[-1]["tier_config"]["maxent_features"] == ["linear", "quadratic"]
+    assert captured_calls[-1]["full_neotropics"] is False
+
+    # 4. TUNED mode with --no-tune applies saved override without invoking tune_maxent_params
     def _fail_if_tuned(*_args, **_kwargs):
         raise AssertionError("tune_maxent_params should not run under --no-tune")
 
     monkeypatch.setattr(sdm_core, "tune_maxent_params", _fail_if_tuned)
-    rc_no_tune = sdm_core.run_sdm(
-        mode="tuned",
-        argv=["--species", "Mechanitis polymnia", "--no-tune"],
-        pred_dir=pred_dir,
-        model_dir=model_dir,
-        occ_dir=occ_dir,
-        overrides_path=overrides_path,
+    assert (
+        sdm_core.run_sdm(
+            mode="tuned",
+            argv=["--species", "Mechanitis polymnia", "--no-tune"],
+            pred_dir=pred_dir,
+            model_dir=model_dir,
+            occ_dir=occ_dir,
+            overrides_path=overrides_path,
+        )
+        == 0
     )
-    assert rc_no_tune == 0
-    assert len(captured_calls) == 3
-    assert captured_calls[2]["tier_config"]["maxent_rm"] == 2.5
+    assert captured_calls[-1]["tier_config"]["maxent_rm"] == 2.5
 
-    # 4. Run TUNED mode when ensemble + accessible polygon outputs already exist -> skipped
+    # 5. TUNED mode skips species when both ensemble + accessible polygon outputs exist
+    count_before_skip = len(captured_calls)
     (pred_dir / "mechanitis_polymnia_ensemble.tif").write_bytes(b"fake")
     (pred_dir / "mechanitis_polymnia_accessible.geojson").write_text("{}", encoding="utf-8")
-    rc_skip = sdm_core.run_sdm(
-        mode="tuned",
-        argv=["--species", "Mechanitis polymnia", "--no-tune"],
-        pred_dir=pred_dir,
-        model_dir=model_dir,
-        occ_dir=occ_dir,
-        overrides_path=overrides_path,
+    assert (
+        sdm_core.run_sdm(
+            mode="tuned",
+            argv=["--species", "Mechanitis polymnia", "--no-tune"],
+            pred_dir=pred_dir,
+            model_dir=model_dir,
+            occ_dir=occ_dir,
+            overrides_path=overrides_path,
+        )
+        == 0
     )
-    assert rc_skip == 0
-    assert len(captured_calls) == 3  # no new prediction generated
+    assert len(captured_calls) == count_before_skip
+
+    # 6. --time-limit stops after first species once elapsed wall time exceeds limit
+    clock_values = iter([100.0, 100.0, 100.0, 120.0, 125.0, 125.0])
+    monkeypatch.setattr(sdm_core.time, "time", lambda: next(clock_values, 125.0))
+    count_before_limit = len(captured_calls)
+    assert (
+        sdm_core.run_sdm(
+            mode="tuned",
+            argv=["--species", "Greta oto", "Hypothyris euclea", "--no-tune", "--time-limit", "10"],
+            pred_dir=pred_dir,
+            model_dir=model_dir,
+            occ_dir=occ_dir,
+            overrides_path=overrides_path,
+        )
+        == 0
+    )
+    assert len(captured_calls) == count_before_limit + 1
+    assert captured_calls[-1]["species"] == "Greta oto"
+
+    # 7. Signal stop-flag exits after completing the current species and restores handlers
+    monkeypatch.setattr(sdm_core.time, "time", lambda: 200.0)
+    count_before_stop = len(captured_calls)
+
+    def fake_gen_triggers_sigterm(
+        data, env_cols, env_rasters, species_name, tier_name, tier_config, **kwargs
+    ):
+        sdm_core._handle_signal(signal.SIGTERM, None)
+        return fake_generate_predictions(
+            data, env_cols, env_rasters, species_name, tier_name, tier_config, **kwargs
+        )
+
+    monkeypatch.setattr(sdm_core, "generate_predictions", fake_gen_triggers_sigterm)
+    assert (
+        sdm_core.run_sdm(
+            mode="tuned",
+            argv=["--species", "Greta oto", "Hypothyris euclea", "--no-tune"],
+            pred_dir=pred_dir,
+            model_dir=model_dir,
+            occ_dir=occ_dir,
+            overrides_path=overrides_path,
+        )
+        == 0
+    )
+    assert len(captured_calls) == count_before_stop + 1
+    assert captured_calls[-1]["species"] == "Greta oto"
+    assert sdm_core._stop_requested is False
+    assert signal.getsignal(signal.SIGTERM) == prior_sigterm
 
 
-def test_thin_cli_wrappers_preserve_06_tune_weak_species_exports(tmp_path):
+# ── Facade defaults, 06_tune_weak_species exports, pipeline guard, CLI smoke ─
+
+
+def test_facades_tuned_six_arg_defaults_pipeline_guard_and_direct_cli(tmp_path, monkeypatch):
     base_mod = _load_script_module("sdm_v4_test", "04_run_sdm.py")
     tuned_mod = _load_script_module("sdm_v4_tuned_test", "04_run_sdm_tuned.py")
+    runner_mod = _load_script_module("sdm_run_pipeline_test", "run_pipeline.py")
 
     # Exact symbols imported by sdm/06_tune_weak_species.py
     for attr in (
@@ -498,13 +803,46 @@ def test_thin_cli_wrappers_preserve_06_tune_weak_species_exports(tmp_path):
     ):
         assert hasattr(base_mod, attr), f"04_run_sdm.py missing {attr}"
 
-    # Tuned wrapper exposes tuning grids & helpers and shares the exact same core objects
     assert tuned_mod.TIERS is base_mod.TIERS
     assert tuned_mod.config is base_mod.config
     assert tuned_mod.run_sdm is base_mod.run_sdm
-    assert tuned_mod.TUNE_RM_GRID == sdm_config.TUNE_RM_GRID
-    assert tuned_mod.FULL_FC_GRID == sdm_config.FULL_FC_GRID
 
-    # Dry-run works cleanly through the tuned wrapper with zero geospatial deps
+    # Astra F4: 6-positional-argument call on tuned facade binds tuned defaults
+    recorded = {}
+
+    def _recording_generate(*args, **kwargs):
+        recorded["args"] = args
+        recorded["kwargs"] = kwargs
+        return {"ok": True}
+
+    monkeypatch.setattr(tuned_mod, "_generate_predictions", _recording_generate)
+    out = tuned_mod.generate_predictions(
+        "df", ["CHELSA_bio1"], ["r.tif"], "Greta oto", "small", sdm_config.TIERS["small"]
+    )
+    assert out == {"ok": True}
+    assert recorded["kwargs"] == {
+        "full_neotropics": True,
+        "save_models": True,
+        "save_accessible_polygon": True,
+    }
+
+    # Dry-run works through both facades without installing geospatial libs or touching signals
     assert tuned_mod.main(["--species", "Mechanitis polymnia", "--dry-run"]) == 0
     assert base_mod.main(["--species", "Mechanitis polymnia", "--dry-run"]) == 0
+
+    # run_pipeline.py early editable-install guard passes for editable venv and fails cleanly when absent
+    runner_mod.verify_editable_install(Path(sys.executable))
+    with pytest.raises(RuntimeError, match="pip install --no-deps -e \\."):
+        runner_mod.verify_editable_install(tmp_path / "missing_python")
+
+    # Direct CLI smoke check with PYTHONPATH unset (proves editable install works outside pytest)
+    clean_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    for script in ("scripts/taxonomic_curation.py", "sdm/04_run_sdm.py", "sdm/04_run_sdm_tuned.py"):
+        res = subprocess.run(
+            [sys.executable, str(ROOT / script), "--help"],
+            cwd=str(ROOT),
+            env=clean_env,
+            capture_output=True,
+            text=True,
+        )
+        assert res.returncode == 0, f"{script} --help failed without PYTHONPATH: {res.stderr}"

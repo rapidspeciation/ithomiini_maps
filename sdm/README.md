@@ -4,11 +4,14 @@ Ensemble SDM pipeline for ~400 Neotropical Ithomiini butterfly species, using oc
 
 ## Quick Start
 
+Requires **Python 3.11+**.
+
 ```bash
-# Create virtual environment and install dependencies
+# From the repository root: create virtual environment and install dependencies
 python3 -m venv sdm/.venv
 source sdm/.venv/bin/activate
 pip install -r sdm/requirements.txt
+python -m pip install --no-deps -e .
 
 # Also need GDAL CLI tools for raster processing
 sudo apt install gdal-bin libgdal-dev
