@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { useDataStore } from '../stores/data'
 import { exportForR as exportForRUtil } from '../utils/rExport'
+import { downloadCsv, rowsToCsv } from '../utils/tableExport'
 import { log } from '../utils/logger'
 
 const store = useDataStore()
@@ -85,27 +86,9 @@ const exportCSV = () => {
       'source', 'country', 'lat', 'lng', 'sex', 'image_url'
     ]
 
-    const header = columns.join(',')
-    const rows = data.map(row => {
-      return columns.map(col => {
-        let val = row[col]
-        if (val === null || val === undefined) val = ''
-        val = String(val)
-        if (val.includes(',') || val.includes('"') || val.includes('\n')) {
-          val = '"' + val.replace(/"/g, '""') + '"'
-        }
-        return val
-      }).join(',')
-    })
-
-    const csv = [header, ...rows].join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `ithomiini_data_${shortHash}_${Date.now()}.csv`
-    link.click()
-    URL.revokeObjectURL(url)
+    const headers = columns.map(col => ({ label: col, value: row => row[col] }))
+    const csv = rowsToCsv(headers, data)
+    downloadCsv(`ithomiini_data_${shortHash}_${Date.now()}.csv`, csv)
 
     exportSuccess.value = true
     setTimeout(() => { exportSuccess.value = false }, 3000)

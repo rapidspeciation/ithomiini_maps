@@ -1,0 +1,272 @@
+/* Shared styles for DataTable sub-tables (Records, Species, Host Plants) */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.host-plant-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.host-plant-table th,
+.host-plant-table td {
+  overflow-wrap: anywhere;
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  background: var(--color-bg-primary);
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  border-bottom: 2px solid var(--color-border);
+  white-space: nowrap;
+  z-index: 10;
+}
+
+/* Drag-to-resize handle on the trailing edge of each header cell. */
+.col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+  z-index: 11;
+}
+
+.col-resize-handle:hover {
+  background: var(--color-accent);
+  opacity: 0.5;
+}
+
+/* Filter Row */
+.filter-row {
+  background: var(--color-bg-secondary);
+}
+
+.filter-cell {
+  padding: 4px 6px !important;
+  top: 42px;
+  z-index: 9;
+}
+
+.column-filter-input {
+  width: 100%;
+  padding: 5px 8px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-control);
+  border-radius: 4px;
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.column-filter-input:focus {
+  border-color: var(--color-focus);
+}
+
+.column-filter-input::placeholder {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+}
+
+.column-filter-select {
+  width: 100%;
+  padding: 5px 6px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-control);
+  border-radius: 4px;
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  padding-right: 22px;
+}
+
+.column-filter-select:focus {
+  border-color: var(--color-focus);
+}
+
+.filter-range {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.range-input {
+  flex: 1;
+  min-width: 44px;
+  padding: 5px 4px !important;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.range-input::-webkit-outer-spin-button,
+.range-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.range-sep {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.filter-select-narrow {
+  padding-right: 18px !important;
+  font-size: 0.7rem !important;
+}
+
+.data-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+  background: rgb(var(--color-accent-rgb) / 0.05);
+}
+
+/* Shared cell utilities */
+.cell-species em {
+  color: var(--color-text-primary);
+}
+
+.cell-records {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.cell-chr {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.chr-value {
+  font-size: 0.85rem;
+  color: var(--color-text-primary);
+}
+
+.chr-est {
+  font-size: 0.6rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin-left: 2px;
+}
+
+.cell-genome {
+  text-align: center;
+}
+
+.genome-text,
+.genome-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.genome-text.direct,
+.genome-link.direct {
+  background: rgb(var(--color-accent-rgb) / 0.15);
+  color: var(--color-accent-text);
+}
+
+.genome-text.estimated,
+.genome-link:not(.direct) {
+  background: rgb(var(--color-info-fill-rgb) / 0.12);
+  color: var(--color-info-text);
+}
+
+.genome-link:hover {
+  filter: brightness(1.2);
+  text-decoration: underline;
+}
+
+.confidence-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgb(var(--color-text-primary-rgb) / 0.06);
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.confidence-pill.species,
+.confidence-pill.high,
+.confidence-pill.direct {
+  background: rgb(var(--color-accent-rgb) / 0.16);
+  color: var(--color-accent-text);
+}
+
+.confidence-pill.genus,
+.confidence-pill.medium,
+.confidence-pill.literature {
+  background: rgb(var(--color-warning-rgb) / 0.15);
+  color: var(--color-warning-text);
+}
+
+.confidence-pill.family,
+.confidence-pill.low,
+.confidence-pill.needs-check {
+  background: rgb(var(--color-danger-rgb) / 0.15);
+  color: var(--color-danger-text);
+}
+
+.source-link {
+  color: var(--color-info-text);
+  text-decoration: none;
+}
+
+.source-link:hover {
+  color: var(--color-info-text);
+  text-decoration: underline;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px !important;
+}
+
+.empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-muted);
+}
+
+.empty-content svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.5;
+}

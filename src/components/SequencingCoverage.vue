@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { ChevronRight, Dna, Download, ExternalLink, ListFilter, MapPin, Search } from 'lucide-vue-next'
+import { ChevronRight, Dna, ExternalLink, ListFilter, MapPin, Search } from 'lucide-vue-next'
 import { useDataStore } from '../stores/data'
 import { displayRecordId, isSyntheticId } from '../utils/recordId'
 import { getStatusColor } from '../utils/constants'
@@ -8,9 +8,12 @@ import { SANGER, NO_GENUS, mapTaxa, sourceTaxa, summarize, referenceSelection } 
 import { evidenceTypes } from '../utils/statusFilters'
 import reference from '../data/sequencingCoverage.json'
 import { useTableSort, compareValues } from '../composables/useTableSort'
+import { useIncrementalLimits } from '../composables/useTablePagination'
 import { downloadTableCsv } from '../utils/tableExport'
 import SortableHeaderCell from './SortableHeaderCell.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
+import TableToolbar from './table/TableToolbar.vue'
+import TablePagination from './table/TablePagination.vue'
 
 const props = defineProps({ reports: Boolean })
 const emit = defineEmits(['set-view'])
@@ -81,15 +84,15 @@ const taxonCount = computed(() => {
   const count = groups.filter(group => group.label !== NO_GENUS).length
   return count + (count === 1 ? ' genus' : ' genera')
 })
-const limits = ref({})
-watch(expanded, () => { limits.value = {} })
+const { getLimit: specimenLimit, showMore: showMoreSpecimens, resetLimits: resetSpecimenLimits } = useIncrementalLimits(20)
+watch(expanded, resetSpecimenLimits)
 const selectedTaxon = computed(() => expanded.value && mapped.value.find(item => item.name === expanded.value))
 const specimens = computed(() => {
   const records = selectedTaxon.value?.records ?? []
   return evidenceTypes.map(label => ({
     label,
     records: records.filter(record => record.sequencing_status === label),
-    limit: limits.value[label] ?? 20,
+    limit: specimenLimit(label),
   })).filter(group => group.records.length)
 })
 const showMappedTaxon = async name => {
@@ -132,17 +135,20 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
 
 <template>
   <section class="coverage" aria-labelledby="coverage-title">
-    <header class="toolbar">
-      <h1 id="coverage-title"><Dna aria-hidden="true" />Sequencing</h1>
-      <ThemeToggleButton />
-      <button class="export" :disabled="!sortedData.length" @click="exportCsv">
-        <Download :size="16" aria-hidden="true" />Export CSV
-      </button>
-      <div class="switch" aria-label="Sequencing data" role="group">
-        <button :aria-pressed="!reports" @click="emit('set-view','sequencing')">Map specimens</button>
-        <button :aria-pressed="reports" @click="emit('set-view','reports')">ToLQC &amp; manifest</button>
-      </div>
-    </header>
+    <TableToolbar variant="sequencing" :export-disabled="!sortedData.length" @export="exportCsv">
+      <template #leading>
+        <h1 id="coverage-title"><Dna aria-hidden="true" />Sequencing</h1>
+      </template>
+      <template #before-export>
+        <ThemeToggleButton />
+      </template>
+      <template #after-export>
+        <div class="switch" aria-label="Sequencing data" role="group">
+          <button :aria-pressed="!reports" @click="emit('set-view','sequencing')">Map specimens</button>
+          <button :aria-pressed="reports" @click="emit('set-view','reports')">ToLQC &amp; manifest</button>
+        </div>
+      </template>
+    </TableToolbar>
 
     <div ref="list" class="scroll">
       <div class="overview">
@@ -285,9 +291,12 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
                         </a>
                       </div>
                     </div>
-                    <button v-if="batch.records.length > batch.limit" @click="limits[batch.label] = batch.limit + 20">
-                      Show more specimens ({{ batch.records.length - batch.limit }} left)
-                    </button>
+                    <TablePagination
+                      mode="incremental"
+                      :remaining="batch.records.length - batch.limit"
+                      item-label="specimens"
+                      @show-more="showMoreSpecimens(batch.label)"
+                    />
                   </section>
                 </template>
               </td>
@@ -316,15 +325,13 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
 button, input, select { color: inherit; font: inherit; }
 button { cursor: pointer; border: 0; background: none; }
 button, a { transition: background .15s; }
-.toolbar, .scope, .tools, .name, .find, h1, .figure span, .specimen { display: flex; align-items: center; }
-.toolbar, .tools, .scope { gap: 12px; justify-content: space-between; }
-.toolbar, .tools {
+.scope, .tools, .name, .find, h1, .figure span, .specimen { display: flex; align-items: center; }
+.tools, .scope { gap: 12px; justify-content: space-between; }
+.tools {
   padding: 12px 18px;
   background: var(--color-bg-primary);
   border-bottom: 1px solid var(--color-border);
 }
-.toolbar { flex-wrap: wrap; }
-.toolbar :deep(.theme-toggle) { margin-left: auto; }
 h1 { font-size: 1.1rem; font-weight: 600; margin: 0; gap: 8px; }
 h1 svg { color: var(--color-accent-text); width: 22px; }
 .switch { display: flex; border: 1px solid var(--color-border-control); border-radius: 7px; overflow: hidden; }
@@ -398,20 +405,9 @@ small, .hint, .foot { font-size: .8rem; }
 .bar { display: flex; height: 7px; }
 .tools { border-top: 1px solid var(--color-border); justify-content: start; gap: 8px; }
 .tools .switch { margin-left: auto; flex: none; }
-.tools select, .export { font-size: .825rem; padding: 7px 10px; }
-.tools select { max-width: 28%; min-height: 36px; }
+.tools select { font-size: .825rem; padding: 7px 10px; max-width: 28%; min-height: 36px; }
 .search-tools { display: flex; align-items: center; min-width: 0; gap: 5px; }
 .clear { color: var(--color-accent-text); text-decoration: underline; white-space: nowrap; font-size: .825rem; }
-.export {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--color-bg-tertiary);
-  border: 1px solid var(--color-border-control);
-  border-radius: 7px;
-}
-.export:hover { background: var(--color-bg-hover); }
-.export:disabled { color: var(--color-text-secondary); background: transparent; cursor: default; }
 .find { min-width: 0; position: relative; color: var(--color-text-secondary); }
 .find svg { position: absolute; left: 10px; width: 16px; pointer-events: none; }
 input, select {
@@ -522,9 +518,6 @@ thead { position: sticky; top: 0; z-index: 1; }
 }
 @media (max-width: 768px) {
   .coverage { margin-top: 106px; }
-  .toolbar { gap: 4px; padding: 4px 12px 10px; }
-  .toolbar :deep(.theme-toggle) { min-height: 44px; min-width: 44px; }
-  .toolbar .switch { width: 100%; }
   .switch button, .detail button, .detail a, .empty button { min-height: 44px; }
   .switch button { padding: 6px 9px; }
   .overview { margin: 4px 10px; }
@@ -544,7 +537,6 @@ thead { position: sticky; top: 0; z-index: 1; }
   .tools .switch { grid-area: 1 / 2; width: 100%; }
   .clear { display: grid; place-items: center; text-decoration: none; min-width: 44px; min-height: 44px; border: 1px solid var(--color-border-control); border-radius: 7px; }
   .clear span { display: none; }
-  .export { min-height: 44px; }
   input { font-size: 1rem; min-height: 44px; }
   input::placeholder { font-size: .8rem; }
   .detail { padding: 6px 12px; }
