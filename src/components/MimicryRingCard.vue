@@ -1,4 +1,5 @@
 <script setup>
+import { computed, ref, watch } from 'vue'
 import { getThumbnailUrl } from '../utils/imageProxy'
 
 /**
@@ -43,9 +44,40 @@ const emit = defineEmits([
   'next-subspecies',
 ])
 
-const onImageError = (event) => {
-  event.target.src = NO_IMAGE_FALLBACK
+const thumbnail = computed(() => {
+  const rep = props.currentRep
+  if (!rep) return ''
+  const w = rep.crop_box?.[2] || 1
+  return getThumbnailUrl(rep.image_url, Math.min(1200, Math.max(400, Math.round(360 / w))))
+})
+const imageFailed = ref(false)
+watch(thumbnail, () => { imageFailed.value = false })
+
+// The normalized box is square in source pixels. Scale each axis to fit
+// the square viewport, then translate the box's top-left corner to its origin.
+const cropImgStyle = (rep) => {
+  if (!rep?.crop_box || imageFailed.value) return {}
+  const [x, y, w, h] = rep.crop_box
+  return {
+    position: 'absolute',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    width: `${(100 / w).toFixed(3)}%`,
+    height: `${(100 / h).toFixed(3)}%`,
+    left: `${(-x / w * 100).toFixed(3)}%`,
+    top: `${(-y / h * 100).toFixed(3)}%`,
+    objectFit: 'fill',
+  }
 }
+
+const photoLabels = { living: 'Living', museum: 'Museum', sanger: 'Sanger' }
+const photoType = computed(() => {
+  const rep = props.currentRep
+  if (rep?.photo_type) return rep.photo_type
+  if (rep?.source === 'Sanger Institute') return 'sanger'
+  if (rep?.source === 'iNaturalist') return 'living'
+  return null
+})
 
 const onPrevSpecies = (event) => {
   event.stopPropagation()
@@ -80,21 +112,17 @@ const onNextSubspecies = (event) => {
         v-if="currentRep"
         class="ring-photo"
       >
-        <img
-          :src="getThumbnailUrl(currentRep.image_url)"
-          :alt="currentRep.scientific_name"
-          loading="lazy"
-          referrerpolicy="no-referrer"
-          @error="onImageError"
-        />
-
-        <!-- Source badge -->
-        <span
-          class="source-badge"
-          :class="currentRep.source === 'Sanger Institute' ? 'sanger' : 'gbif'"
-        >
-          {{ currentRep.source === 'Sanger Institute' ? 'Sanger' : 'GBIF' }}
-        </span>
+        <div class="photo-frame" :class="{ fallback: imageFailed }">
+          <img
+            :key="thumbnail"
+            :src="imageFailed ? NO_IMAGE_FALLBACK : thumbnail"
+            :style="cropImgStyle(currentRep)"
+            :alt="imageFailed ? 'No image' : currentRep.scientific_name"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            @error="imageFailed = true"
+          />
+        </div>
       </div>
 
       <!-- No photo placeholder -->
@@ -106,6 +134,14 @@ const onNextSubspecies = (event) => {
         </svg>
         <span>No photo</span>
       </div>
+
+      <span
+        v-if="!imageFailed && photoLabels[photoType]"
+        class="source-badge"
+        :class="photoType"
+      >
+        {{ photoLabels[photoType] }}
+      </span>
     </div>
 
     <!-- Species navigation row -->
@@ -123,7 +159,7 @@ const onNextSubspecies = (event) => {
           </svg>
         </button>
         <span class="nav-label">
-          <span class="nav-prefix">Spp ({{ speciesIndex + 1 }}/{{ speciesCount }}):</span>
+          <span class="nav-prefix">Species <span v-if="speciesCount > 1">{{ speciesIndex + 1 }}/{{ speciesCount }}</span></span>
           <strong class="species-name">{{ currentSpecies?.species }}</strong>
         </span>
         <button
@@ -140,7 +176,7 @@ const onNextSubspecies = (event) => {
       </div>
 
       <!-- Subspecies navigation row -->
-      <div class="nav-row subsp-row">
+      <div v-if="subspeciesCount > 1 || currentSubspecies?.subspecies" class="nav-row subsp-row">
         <button
           class="nav-btn"
           :class="{ disabled: subspeciesCount <= 1 }"
@@ -153,7 +189,7 @@ const onNextSubspecies = (event) => {
           </svg>
         </button>
         <span class="nav-label">
-          <span class="nav-prefix">Subsp ({{ subspeciesIndex + 1 }}/{{ subspeciesCount }}):</span>
+          <span class="nav-prefix">Subspecies <span v-if="subspeciesCount > 1">{{ subspeciesIndex + 1 }}/{{ subspeciesCount }}</span></span>
           <span class="subsp-name">{{ currentSubspecies?.subspecies || '\u2014' }}</span>
         </span>
         <button
@@ -202,9 +238,19 @@ const onNextSubspecies = (event) => {
   transition: all 0.2s;
 }
 
-.ring-card:hover {
-  background: var(--color-bg-hover);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .ring-card:hover {
+    background: var(--color-bg-hover);
+    transform: translateY(-2px);
+  }
+
+  .ring-card:hover .photo-frame:not(.fallback) {
+    transform: scale(1.02);
+  }
+}
+
+.ring-card:active {
+  transform: scale(0.99);
 }
 
 .ring-card.selected {
@@ -220,26 +266,32 @@ const onNextSubspecies = (event) => {
   opacity: 0.9;
 }
 
-/* Photo Container: square whatever the photo's shape (a portrait GBIF photo stretched the card and pushed the
-   ring name out of view). overflow: hidden drops the content-based minimum height of aspect-ratio. */
+/* Clip the photo independently so the badge can straddle the corner. */
 .ring-photo-container {
   width: 100%;
   aspect-ratio: 1;
   flex-shrink: 0;
-  overflow: hidden;
+  min-height: 0;
   margin-bottom: 8px;
   position: relative;
 }
 
 .ring-photo {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1;
   border-radius: 6px;
   overflow: hidden;
   position: relative;
 }
 
+.photo-frame {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.25s ease;
+}
+
 .ring-photo img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -289,8 +341,9 @@ const onNextSubspecies = (event) => {
   flex: 1;
   min-width: 0;
   text-align: center;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   line-height: 1.3;
+  overflow-wrap: anywhere;
   color: var(--color-text-secondary);
 }
 
@@ -305,18 +358,12 @@ const onNextSubspecies = (event) => {
   font-weight: 600;
   font-style: italic;
   color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .subsp-name {
   display: block;
   font-style: italic;
   color: var(--color-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .nav-btn {
@@ -343,8 +390,7 @@ const onNextSubspecies = (event) => {
 }
 
 .nav-btn.disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
+  display: none;
 }
 
 .nav-btn svg {
@@ -364,13 +410,14 @@ const onNextSubspecies = (event) => {
 /* Source Badge */
 .source-badge {
   position: absolute;
-  bottom: 4px;
-  right: 4px;
+  top: -6px;
+  left: -6px;
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  text-transform: uppercase;
+  line-height: 1.3;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
 
 .source-badge.sanger {
@@ -378,7 +425,12 @@ const onNextSubspecies = (event) => {
   color: var(--color-on-info);
 }
 
-.source-badge.gbif {
+.source-badge.living {
+  background: #087447;
+  color: #fff;
+}
+
+.source-badge.museum {
   background: #4b5563;
   color: #ffffff;
 }
@@ -387,6 +439,7 @@ const onNextSubspecies = (event) => {
 .ring-info {
   text-align: center;
   width: 100%;
+  margin-top: auto;
 }
 
 .ring-name {

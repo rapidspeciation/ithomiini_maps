@@ -374,8 +374,8 @@ export function getImageUrlCandidates(originalUrl, options = {}) {
 /**
  * Get thumbnail URL (medium size for previews, popups, mimicry cards)
  */
-export function getThumbnailUrl(originalUrl) {
-  return resolveUrl(originalUrl, 400)
+export function getThumbnailUrl(originalUrl, width = 400) {
+  return resolveUrl(originalUrl, width)
 }
 
 /**

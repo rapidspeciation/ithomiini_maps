@@ -304,7 +304,7 @@ onMounted(async () => {
       <Transition name="modal">
         <div
           v-if="showMimicrySelector"
-          class="modal-overlay"
+          class="modal-overlay mimicry-overlay"
           @click.self="closeMimicrySelector"
         >
           <MimicrySelector @close="closeMimicrySelector" />
@@ -464,6 +464,15 @@ onMounted(async () => {
   justify-content: center;
   z-index: 1000;
   padding: 20px;
+}
+
+@media (max-width: 640px) {
+  .mimicry-overlay {
+    height: 100vh;
+    height: 100dvh;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px
+      calc(10px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Modal Transitions */

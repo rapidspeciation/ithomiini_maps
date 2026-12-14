@@ -15,7 +15,8 @@ const dropdownInput = ref(null)
 const allRingsForDropdown = computed(() => {
   const available = store.availableMimicryRings || []
   const unavailable = store.unavailableMimicryRings || []
-  return [...available, ...unavailable].sort()
+  // Sanger alone has only a subset of the rings in the photo catalog.
+  return [...new Set([...available, ...unavailable, ...Object.keys(store.mimicryPhotoLookup)])].sort()
 })
 
 // Fuzzy search filter for dropdown
@@ -74,8 +75,8 @@ const getGroupedReps = (ring) => {
     grouped[species].push(rep)
   }
 
-  // Convert to array of { species, subspecies[] }
-  return Object.keys(grouped).sort().map(species => ({
+  // First appearance is the catalog’s ranked species order.
+  return Object.keys(grouped).map(species => ({
     species,
     subspecies: grouped[species]
   }))
@@ -165,7 +166,7 @@ const ringCounts = computed(() => {
 
 // Available rings (would return results with current taxonomy filter)
 const availableRings = computed(() => {
-  const available = store.availableMimicryRings || []
+  const available = hasTaxonomyFilter.value ? store.availableMimicryRings : allRingsForDropdown.value
   if (!searchQuery.value) return available
   const q = searchQuery.value.toLowerCase()
   return available.filter(r => r.toLowerCase().includes(q))
@@ -173,7 +174,9 @@ const availableRings = computed(() => {
 
 // Unavailable rings (would return no results with current taxonomy filter)
 const unavailableRings = computed(() => {
-  const unavailable = store.unavailableMimicryRings || []
+  if (!hasTaxonomyFilter.value) return []
+  const available = new Set(store.availableMimicryRings)
+  const unavailable = allRingsForDropdown.value.filter(ring => !available.has(ring))
   if (!searchQuery.value) return unavailable
   const q = searchQuery.value.toLowerCase()
   return unavailable.filter(r => r.toLowerCase().includes(q))
@@ -181,7 +184,9 @@ const unavailableRings = computed(() => {
 
 // Check if there's an active taxonomy filter
 const hasTaxonomyFilter = computed(() => {
-  return store.filters.genus.length > 0 ||
+  return store.filters.family.length > 0 ||
+         store.filters.tribe.length > 0 ||
+         store.filters.genus.length > 0 ||
          store.filters.species.length > 0 ||
          store.filters.subspecies.length > 0
 })
@@ -378,10 +383,10 @@ const clearSelection = () => {
     <!-- Footer -->
     <div class="selector-footer">
       <p class="footer-note">
-        <template v-if="allRingsForDropdown.includes('Sex-dependent')">
+        <template v-if="selectedRings.includes('Sex-dependent')">
           Choose Sex-dependent for records with unknown sex. These are excluded from individual rings.
         </template>
-        <template v-else>Rings from Doré et al. (2022) · Sanger photos shown first</template>
+        <template v-else>Rings from Doré et al. (2022) · Living butterfly photos shown first</template>
       </p>
       <div class="footer-actions">
         <button class="btn-clear" @click="clearSelection" :disabled="selectedRings.length === 0">
@@ -403,6 +408,7 @@ const clearSelection = () => {
   width: 700px;
   max-width: 95vw;
   max-height: 85vh;
+  max-height: 85dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -630,6 +636,9 @@ const clearSelection = () => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  max-height: 15vh;
+  max-height: 15dvh;
+  overflow-y: auto;
   gap: 8px;
   margin: 12px 20px 0;
   padding: 10px 14px;
@@ -664,7 +673,9 @@ const clearSelection = () => {
 /* Ring Sections */
 .ring-sections {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 20px;
 }
 
@@ -795,6 +806,42 @@ const clearSelection = () => {
 
 /* Responsive */
 @media (max-width: 640px) {
+  .mimicry-selector {
+    max-height: 100%;
+    max-width: 100%;
+  }
+
+  .selector-header {
+    padding: 6px 12px;
+  }
+
+  .btn-close {
+    width: 40px;
+    height: 40px;
+  }
+
+  .selector-dropdown-wrapper,
+  .current-selection {
+    margin: 10px 12px 0;
+  }
+
+  .ring-sections,
+  .selector-footer {
+    padding: 12px;
+  }
+
+  .footer-note {
+    margin-bottom: 8px;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .btn-clear,
+  .btn-apply {
+    min-height: 44px;
+    padding: 8px;
+  }
+
   /* minmax(0, …): long names and photos no longer push the right column off the dialog. */
   .ring-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

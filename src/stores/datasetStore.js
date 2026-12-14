@@ -49,6 +49,7 @@ export const useDatasetStore = defineStore('dataset', () => {
     gbifCitation,
     rebuildPhotoLookups,
     addPhotosFromData,
+    loadMimicryRepresentatives,
     loadGbifCitation,
     getPhotoForItem,
   } = usePhotoLookup(allFeatures, imageSupplement)
@@ -126,6 +127,7 @@ export const useDatasetStore = defineStore('dataset', () => {
         fetch(`${basePath}data/${imageSupplementFile.value}`),
         fetch(`${basePath}data/taxonomy_synonyms.json`).catch(() => null),
         ensureNameCorrections(),
+        loadMimicryRepresentatives(),
       ])
 
       if (!defaultRes.ok) {

@@ -15,6 +15,26 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
   const photoLookup = ref({})
   const mimicryPhotoLookup = ref({})
   const gbifCitation = ref(null)
+  let hasRankedPhotos = false
+
+  // This catalog covers all sources, including rings with no verified photo.
+  // Use the map-based builders only when the catalog is unavailable.
+  const loadMimicryRepresentatives = async () => {
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}data/mimicry_representatives.json`)
+      if (!response.ok) return
+      const { schema_version, rings } = await response.json()
+      if (schema_version !== 1 || !rings || Array.isArray(rings)) return
+      const entries = Object.entries(rings)
+      if (!entries.length || !entries.every(([, reps]) => Array.isArray(reps))) return
+      mimicryPhotoLookup.value = Object.fromEntries(entries.map(([ring, representatives]) =>
+        [ring, { representatives, currentIndex: 0 }]
+      ))
+      hasRankedPhotos = true
+    } catch (error) {
+      log.photo.warn('Mimicry representatives unavailable:', error)
+    }
+  }
 
   /**
    * Rebuild both photo lookups from allFeatures + imageSupplement.
@@ -46,6 +66,9 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
     }
     photoLookup.value = lookup
 
+    log.photo.info(`Incremental photo update: +${added} entries`)
+    if (hasRankedPhotos) return
+
     const mLookup = { ...mimicryPhotoLookup.value }
     for (const item of data) {
       const ring = item.mimicry_ring
@@ -68,7 +91,6 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
       }
     }
     mimicryPhotoLookup.value = mLookup
-    log.photo.info(`Incremental photo update: +${added} entries`)
   }
 
   /**
@@ -109,6 +131,7 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
    * Build mimicry ring photo lookup for the visual selector
    */
   const buildMimicryPhotoLookup = (...dataSources) => {
+    if (hasRankedPhotos) return
     const lookup = {}
 
     for (const data of dataSources) {
@@ -210,6 +233,7 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
     gbifCitation,
     rebuildPhotoLookups,
     addPhotosFromData,
+    loadMimicryRepresentatives,
     loadGbifCitation,
     getPhotoForItem
   }
