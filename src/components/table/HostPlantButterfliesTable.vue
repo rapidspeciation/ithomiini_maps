@@ -1,6 +1,6 @@
 <script setup>
-import { ref } from 'vue'
 import { useHostPlantStore } from '../../stores/hostPlants'
+import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
 import {
   conciseList,
   hostDisplayTitle,
@@ -13,25 +13,17 @@ defineProps({
   rows: { type: Array, required: true },
   columns: { type: Array, required: true },
   visibleColumns: { type: Object, required: true },
-  columnFilters: { type: Object, required: true },
+  expanded: { type: Object, required: true },
   showColumnFilters: { type: Boolean, default: false },
   sortKey: { type: String, default: 'butterfly' },
   sortDirection: { type: String, default: 'asc' },
-  colStyle: { type: Function, required: true },
-  startColResize: { type: Function, required: true },
 })
 
-const emit = defineEmits(['sort'])
+const emit = defineEmits(['sort', 'toggle-expand'])
 
 const hostPlantStore = useHostPlantStore()
-const expandedHostButterflies = ref(new Set())
-
-const toggleHostButterflyExpanded = (butterfly) => {
-  const next = new Set(expandedHostButterflies.value)
-  if (next.has(butterfly)) next.delete(butterfly)
-  else next.add(butterfly)
-  expandedHostButterflies.value = next
-}
+const { colStyle, startColResize } = useTableColumnResize()
+const { columnFilters, setFilter } = useTableColumnFilters()
 </script>
 
 <template>
@@ -57,7 +49,8 @@ const toggleHostButterflyExpanded = (butterfly) => {
             type="text"
             class="column-filter-input"
             placeholder="Filter butterfly, host, family, source..."
-            v-model="columnFilters.hostplants"
+            :value="columnFilters.hostplants ?? ''"
+            @input="setFilter('hostplants', $event.target.value)"
           />
         </th>
       </tr>
@@ -69,9 +62,10 @@ const toggleHostButterflyExpanded = (butterfly) => {
             <button
               type="button"
               class="row-expand-btn"
-              :class="{ active: expandedHostButterflies.has(row.butterfly) }"
-              @click="toggleHostButterflyExpanded(row.butterfly)"
-              :title="expandedHostButterflies.has(row.butterfly) ? 'Collapse host plants' : 'Show all host plants'"
+              :class="{ active: expanded.has(row.butterfly) }"
+              :aria-expanded="expanded.has(row.butterfly)"
+              @click="emit('toggle-expand', row.butterfly)"
+              :title="expanded.has(row.butterfly) ? 'Collapse host plants' : 'Show all host plants'"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m9 18 6-6-6-6" />
@@ -98,7 +92,7 @@ const toggleHostButterflyExpanded = (butterfly) => {
                 v-if="row.hostPlants.length > 8"
                 type="button"
                 class="host-chip more"
-                @click="toggleHostButterflyExpanded(row.butterfly)"
+                @click="emit('toggle-expand', row.butterfly)"
               >
                 +{{ row.hostPlants.length - 8 }} more
               </button>
@@ -125,7 +119,7 @@ const toggleHostButterflyExpanded = (butterfly) => {
             </span>
           </td>
         </tr>
-        <tr v-if="expandedHostButterflies.has(row.butterfly)" class="host-expanded-row">
+        <tr v-if="expanded.has(row.butterfly)" class="host-expanded-row">
           <td class="host-expanded-spacer" aria-hidden="true"></td>
           <td :colspan="Math.max(1, columns.length - 1)">
             <div class="host-expanded-panel">
@@ -175,8 +169,6 @@ const toggleHostButterflyExpanded = (butterfly) => {
     </tbody>
   </table>
 </template>
-
-<style scoped src="./data-table-shared.css"></style>
 
 <style scoped>
 .host-plant-table .cell-species {
@@ -332,7 +324,7 @@ const toggleHostButterflyExpanded = (butterfly) => {
   font-variant-numeric: tabular-nums;
 }
 
-:global([data-mode="light"]) .chip-count {
+[data-mode="light"] .chip-count {
   background: rgba(15, 23, 42, 0.16);
   color: inherit;
 }

@@ -11,14 +11,21 @@ function hasPytest(pythonBin) {
 }
 
 function resolvePython() {
-  const explicit = [
-    process.env.PYTHON,
+  // Honour explicit PYTHON whether given as a path or a command name (e.g. python3.11).
+  if (process.env.PYTHON && hasPytest(process.env.PYTHON)) {
+    return process.env.PYTHON
+  }
+
+  const venvCandidates = [
     process.env.VIRTUAL_ENV && resolve(process.env.VIRTUAL_ENV, 'bin/python'),
+    process.env.VIRTUAL_ENV && resolve(process.env.VIRTUAL_ENV, 'Scripts/python.exe'),
     resolve(root, '.venv/bin/python'),
+    resolve(root, '.venv/Scripts/python.exe'),
     resolve(root, 'venv/bin/python'),
+    resolve(root, 'venv/Scripts/python.exe'),
   ].filter(Boolean)
 
-  for (const candidate of explicit) {
+  for (const candidate of venvCandidates) {
     if (existsSync(candidate) && hasPytest(candidate)) return candidate
   }
 

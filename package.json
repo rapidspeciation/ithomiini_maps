@@ -11,7 +11,7 @@
     "test:py": "node scripts/run-pytest.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/run-pytest.mjs && vitest run && tsc --noEmit && vite build",
+    "check": "pnpm test:py && pnpm test && pnpm typecheck && pnpm build",
     "test:e2e": "playwright test"
   },
   "dependencies": {

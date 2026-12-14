@@ -1,4 +1,5 @@
 <script setup>
+import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
 import { confidenceClass } from '../../utils/hostPlantTable'
 import SortableHeaderCell from '../SortableHeaderCell.vue'
 
@@ -6,15 +7,15 @@ defineProps({
   rows: { type: Array, required: true },
   columns: { type: Array, required: true },
   visibleColumns: { type: Object, required: true },
-  columnFilters: { type: Object, required: true },
   showColumnFilters: { type: Boolean, default: false },
   sortKey: { type: String, default: 'butterfly' },
   sortDirection: { type: String, default: 'asc' },
-  colStyle: { type: Function, required: true },
-  startColResize: { type: Function, required: true },
 })
 
 const emit = defineEmits(['sort'])
+
+const { colStyle, startColResize } = useTableColumnResize()
+const { columnFilters, setFilter } = useTableColumnFilters()
 </script>
 
 <template>
@@ -35,17 +36,55 @@ const emit = defineEmits(['sort'])
       </tr>
       <tr v-if="showColumnFilters" class="filter-row">
         <th v-for="col in columns" :key="'f-' + col.key" class="filter-cell">
-          <input v-if="col.key === 'butterfly'" type="text" class="column-filter-input" placeholder="Butterfly..." v-model="columnFilters.butterfly" />
-          <input v-else-if="col.key === 'host'" type="text" class="column-filter-input" placeholder="Host (reported or accepted)..." v-model="columnFilters.host" />
-          <input v-else-if="col.key === 'family'" type="text" class="column-filter-input" placeholder="Family..." v-model="columnFilters.family" />
-          <select v-else-if="col.key === 'evidence_level'" class="column-filter-select" v-model="columnFilters.confidence">
+          <input
+            v-if="col.key === 'butterfly'"
+            type="text"
+            class="column-filter-input"
+            placeholder="Butterfly..."
+            :value="columnFilters.butterfly ?? ''"
+            @input="setFilter('butterfly', $event.target.value)"
+          />
+          <input
+            v-else-if="col.key === 'host'"
+            type="text"
+            class="column-filter-input"
+            placeholder="Host (reported or accepted)..."
+            :value="columnFilters.host ?? ''"
+            @input="setFilter('host', $event.target.value)"
+          />
+          <input
+            v-else-if="col.key === 'family'"
+            type="text"
+            class="column-filter-input"
+            placeholder="Family..."
+            :value="columnFilters.family ?? ''"
+            @input="setFilter('family', $event.target.value)"
+          />
+          <select
+            v-else-if="col.key === 'evidence_level'"
+            class="column-filter-select"
+            :value="columnFilters.confidence ?? ''"
+            @change="setFilter('confidence', $event.target.value)"
+          >
             <option value="">All</option>
             <option value="direct">Observed</option>
             <option value="literature">Reported</option>
             <option value="needs_check">Needs check</option>
           </select>
-          <input v-else-if="col.key === 'source'" type="text" class="column-filter-input" placeholder="Source..." v-model="columnFilters.source" />
-          <select v-else-if="col.key === 'mapped'" class="column-filter-select" v-model="columnFilters.mapped">
+          <input
+            v-else-if="col.key === 'source'"
+            type="text"
+            class="column-filter-input"
+            placeholder="Source..."
+            :value="columnFilters.source ?? ''"
+            @input="setFilter('source', $event.target.value)"
+          />
+          <select
+            v-else-if="col.key === 'mapped'"
+            class="column-filter-select"
+            :value="columnFilters.mapped ?? ''"
+            @change="setFilter('mapped', $event.target.value)"
+          >
             <option value="">All</option>
             <option value="yes">Yes</option>
             <option value="no">No</option>
@@ -107,8 +146,6 @@ const emit = defineEmits(['sort'])
   </table>
 </template>
 
-<style scoped src="./data-table-shared.css"></style>
-
 <style scoped>
 .host-plant-table .cell-species {
   min-width: 190px;
@@ -126,11 +163,11 @@ const emit = defineEmits(['sort'])
   margin-top: 2px;
 }
 
-:global([data-mode="light"]) .cell-host.has-accepted-host .reported-host-name {
+[data-mode="light"] .cell-host.has-accepted-host .reported-host-name {
   color: #52606d;
 }
 
-:global([data-mode="light"]) .accepted-host-name {
+[data-mode="light"] .accepted-host-name {
   color: #111827;
 }
 

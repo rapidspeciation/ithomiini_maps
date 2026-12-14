@@ -1,5 +1,5 @@
 # GitHub Actions workflow for CI checks and GitHub Pages deployment
-name: Deploy to GitHub Pages
+name: CI and Pages deploy
 
 on:
   # Runs checks and deploys on pushes to main branch
@@ -13,11 +13,9 @@ on:
   # Allows manual trigger from Actions tab
   workflow_dispatch:
 
-# Sets permissions for GITHUB_TOKEN
+# Least-privilege default; Pages write and OIDC tokens are granted only to the deploy job.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Keep GitHub Pages deployment requests from racing when commits are pushed
 # close together, while keeping PR check runs isolated per PR.
@@ -63,10 +61,6 @@ jobs:
         env:
           GITHUB_SHA: ${{ github.sha }}
 
-      - name: Setup GitHub Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
-
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
@@ -75,6 +69,10 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -83,6 +81,9 @@ jobs:
     needs: build
 
     steps:
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

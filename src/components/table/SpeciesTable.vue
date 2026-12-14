@@ -1,22 +1,27 @@
 <script setup>
 import { useDataStore } from '../../stores/data'
+import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
 import SortableHeaderCell from '../SortableHeaderCell.vue'
 
 defineProps({
   rows: { type: Array, required: true },
   columns: { type: Array, required: true },
-  columnFilters: { type: Object, required: true },
   showColumnFilters: { type: Boolean, default: false },
   sortKey: { type: String, default: 'scientific_name' },
   sortDirection: { type: String, default: 'asc' },
-  colStyle: { type: Function, required: true },
-  startColResize: { type: Function, required: true },
   uniqueAssemblyLevels: { type: Array, required: true },
 })
 
-const emit = defineEmits(['sort', 'sync-chromosome'])
+const emit = defineEmits(['sort'])
 
 const store = useDataStore()
+const { colStyle, startColResize } = useTableColumnResize()
+const { columnFilters, setFilter, syncChromosomeFilter } = useTableColumnFilters()
+
+const onChromosomeInput = (key, value) => {
+  setFilter(key, value)
+  syncChromosomeFilter()
+}
 </script>
 
 <template>
@@ -36,41 +41,80 @@ const store = useDataStore()
         </SortableHeaderCell>
       </tr>
       <tr v-if="showColumnFilters" class="filter-row">
-        <th class="filter-cell">
-          <input type="text" class="column-filter-input" placeholder="Filter species..." aria-label="Filter species" v-model="columnFilters.scientific_name" />
-        </th>
-        <th class="filter-cell"></th>
-        <th class="filter-cell">
-          <select class="column-filter-select" aria-label="Filter GoaT data basis" v-model="columnFilters.goat_status">
+        <th v-for="col in columns" :key="'f-' + col.key" class="filter-cell">
+          <input
+            v-if="col.key === 'scientific_name'"
+            type="text"
+            class="column-filter-input"
+            placeholder="Filter species..."
+            aria-label="Filter species"
+            :value="columnFilters.scientific_name ?? ''"
+            @input="setFilter('scientific_name', $event.target.value)"
+          />
+
+          <select
+            v-else-if="col.key === 'goat_status'"
+            class="column-filter-select"
+            aria-label="Filter GoaT data basis"
+            :value="columnFilters.goat_status ?? ''"
+            @change="setFilter('goat_status', $event.target.value)"
+          >
             <option value="">All</option>
             <option value="direct">Measured (this species)</option>
             <option value="estimated">Estimated (from relatives)</option>
             <option value="none">No data</option>
           </select>
-        </th>
-        <th class="filter-cell">
-          <div class="filter-range">
-            <input type="number" class="column-filter-input range-input" placeholder="Min" aria-label="Chromosomes: min" v-model="columnFilters.goat_chromosome_min" @input="emit('sync-chromosome')" />
+
+          <div v-else-if="col.key === 'chromosome_number'" class="filter-range">
+            <input
+              type="number"
+              class="column-filter-input range-input"
+              placeholder="Min"
+              aria-label="Chromosomes: min"
+              :value="columnFilters.goat_chromosome_min ?? ''"
+              @input="onChromosomeInput('goat_chromosome_min', $event.target.value)"
+            />
             <span class="range-sep">–</span>
-            <input type="number" class="column-filter-input range-input" placeholder="Max" aria-label="Chromosomes: max" v-model="columnFilters.goat_chromosome_max" @input="emit('sync-chromosome')" />
+            <input
+              type="number"
+              class="column-filter-input range-input"
+              placeholder="Max"
+              aria-label="Chromosomes: max"
+              :value="columnFilters.goat_chromosome_max ?? ''"
+              @input="onChromosomeInput('goat_chromosome_max', $event.target.value)"
+            />
           </div>
-        </th>
-        <th class="filter-cell"></th>
-        <th class="filter-cell">
-          <select class="column-filter-select" aria-label="Filter genome size" v-model="columnFilters.genome_size">
+
+          <select
+            v-else-if="col.key === 'genome_size'"
+            class="column-filter-select"
+            aria-label="Filter genome size"
+            :value="columnFilters.genome_size ?? ''"
+            @change="setFilter('genome_size', $event.target.value)"
+          >
             <option value="">All</option>
             <option value="has">Has data</option>
             <option value="none">No data</option>
           </select>
-        </th>
-        <th class="filter-cell">
-          <select class="column-filter-select" aria-label="Filter assembly level" v-model="columnFilters.assembly_level">
+
+          <select
+            v-else-if="col.key === 'assembly_level'"
+            class="column-filter-select"
+            aria-label="Filter assembly level"
+            :value="columnFilters.assembly_level ?? ''"
+            @change="setFilter('assembly_level', $event.target.value)"
+          >
             <option value="">All</option>
             <option v-for="val in uniqueAssemblyLevels" :key="val" :value="val">{{ val }}</option>
           </select>
-        </th>
-        <th class="filter-cell">
-          <select class="column-filter-select" aria-label="Filter BioProject" v-model="columnFilters.bioproject">
+
+          <select
+            v-else-if="col.key === 'bioproject'"
+            class="column-filter-select"
+            aria-label="Filter BioProject"
+            :value="columnFilters.bioproject ?? ''"
+            @change="setFilter('bioproject', $event.target.value)"
+          >
             <option value="">All</option>
             <option value="has">Has BioProject</option>
             <option value="none">None</option>
@@ -139,8 +183,6 @@ const store = useDataStore()
     </tbody>
   </table>
 </template>
-
-<style scoped src="./data-table-shared.css"></style>
 
 <style scoped>
 .bioproject-link {

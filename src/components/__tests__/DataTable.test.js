@@ -4,6 +4,7 @@ import { createApp, nextTick } from 'vue'
 import { createPinia } from 'pinia'
 import DataTable from '../DataTable.vue'
 import { useDatasetStore } from '../../stores/datasetStore'
+import { useHostPlantStore } from '../../stores/hostPlants'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -40,7 +41,7 @@ it('keeps higher ranks in records but leaves them out of the species table and c
   }
 })
 
-it('sorts species via shared useTableSort, paginates records, and exports filtered CSV', async () => {
+it('paginates with accessible nav, hides page info when empty, sorts species, and exports filtered CSV', async () => {
   const host = document.createElement('div')
   const pinia = createPinia()
   const app = createApp(DataTable).use(pinia).provide('openImageGallery', () => {})
@@ -51,6 +52,7 @@ it('sorts species via shared useTableSort, paginates records, and exports filter
       id: `A-${i}`,
       genus: 'Greta',
       scientific_name: 'Greta oto',
+      subspecies: i === 0 ? 'oto, "type"' : '',
       country: 'Ecuador',
     })),
     { ...base, id: 'B-1', genus: 'Ithomia', scientific_name: 'Ithomia salapia', country: 'Peru' },
@@ -64,13 +66,51 @@ it('sorts species via shared useTableSort, paginates records, and exports filter
     await nextTick()
     expect(host.querySelectorAll('tbody tr')).toHaveLength(25)
     expect(host.querySelector('.page-info').textContent.trim()).toBe('Page 1 of 2')
+    expect(host.querySelector('nav[aria-label="Pagination"]')).toBeTruthy()
+    expect(host.querySelector('.page-number.active').getAttribute('aria-current')).toBe('page')
 
     host.querySelector('button[aria-label="Next page"]').click()
     await nextTick()
     expect(host.querySelector('.page-info').textContent.trim()).toBe('Page 2 of 2')
     expect(host.querySelectorAll('tbody tr')).toHaveLength(6)
 
-    // Switch to Species tab and sort by Records count descending
+    // Hide Country column and export Records CSV (checks hidden column omission & comma/quote escaping)
+    const blob = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    host.querySelector('.btn-columns').click()
+    await nextTick()
+    const countryCheckbox = [...host.querySelectorAll('.column-toggle')]
+      .find(label => label.textContent.trim() === 'Country')
+      .querySelector('input')
+    countryCheckbox.checked = false
+    countryCheckbox.dispatchEvent(new Event('change'))
+    await nextTick()
+
+    host.querySelector('.table-toolbar__export').click()
+    await nextTick()
+    expect(download.mock.instances[0].download).toMatch(/^ithomiini_records_.*\.csv$/)
+    const recordsCsv = await blob.mock.calls[0][0].text()
+    expect(recordsCsv.split('\r\n')[0]).not.toContain('Country')
+    expect(recordsCsv).toContain('"oto, ""type"""')
+
+    // Filter with zero matches hides page info (no "Page 1 of 0") and recovers cleanly
+    host.querySelector('[title="Toggle column filters"]').click()
+    await nextTick()
+    const speciesInput = host.querySelector('input[aria-label="Filter Species"]')
+    speciesInput.value = 'NoSuchTaxon'
+    speciesInput.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(host.querySelector('.record-count strong').textContent).toBe('0')
+    expect(host.querySelector('.page-info')).toBeNull()
+
+    speciesInput.value = ''
+    speciesInput.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(host.querySelector('.page-info').textContent.trim()).toBe('Page 1 of 2')
+
+    // Switch to Species tab, sort by Records count, filter to Greta, and verify Ithomia is absent in CSV
     host.querySelectorAll('.view-mode-toggle button')[1].click()
     await nextTick()
     const speciesNames = () => [...host.querySelectorAll('tbody td.cell-species em')].map(el => el.textContent)
@@ -86,13 +126,66 @@ it('sorts species via shared useTableSort, paginates records, and exports filter
     await nextTick()
     expect(speciesNames()).toEqual(['Greta oto', 'Ithomia salapia'])
 
-    // Export CSV via shared TableToolbar button
-    const blob = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv')
-    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    host.querySelector('.table-export-btn').click()
+    const spFilter = host.querySelector('input[aria-label="Filter species"]')
+    spFilter.value = 'Greta'
+    spFilter.dispatchEvent(new Event('input'))
     await nextTick()
-    expect(download.mock.instances[0].download).toMatch(/^ithomiini_species_goat_.*\.csv$/)
-    expect(await blob.mock.calls[0][0].text()).toContain('Greta oto,30')
+    expect(speciesNames()).toEqual(['Greta oto'])
+
+    host.querySelector('.table-toolbar__export').click()
+    await nextTick()
+    expect(download.mock.instances[1].download).toMatch(/^ithomiini_species_goat_.*\.csv$/)
+    const speciesCsv = await blob.mock.calls[1][0].text()
+    expect(speciesCsv).toContain('Greta oto,30')
+    expect(speciesCsv).not.toContain('Ithomia salapia')
+  } finally {
+    app.unmount()
+  }
+})
+
+it('preserves expanded host-plant butterfly rows when switching to Evidence rows and back', async () => {
+  const host = document.createElement('div')
+  const pinia = createPinia()
+  const app = createApp(DataTable).use(pinia).provide('openImageGallery', () => {})
+  useDatasetStore(pinia).allFeatures = [
+    { id: '1', source: 'Sanger Institute', lat: 1, lng: 2, genus: 'Greta', scientific_name: 'Greta oto', taxon_rank: 'SPECIES' },
+  ]
+  const hpStore = useHostPlantStore(pinia)
+  vi.spyOn(hpStore, 'loadMetadata').mockResolvedValue()
+  hpStore.associations = [
+    {
+      id: 'hp-1',
+      butterfly_taxon: 'Greta oto',
+      host_taxon_slug: 'cestrum-nocturnum',
+      host_taxon_name: 'Cestrum nocturnum',
+      host_taxon_rank: 'species',
+      host_plant_family: 'Solanaceae',
+      evidence_level: 'direct',
+      host_id_level: 'species',
+      confidence: 'high',
+      source_citation: 'Beccaloni 2008',
+    },
+  ]
+  hpStore.taxa = [
+    { slug: 'cestrum-nocturnum', canonical_name: 'Cestrum nocturnum', family: 'Solanaceae', occurrence_count: 12 },
+  ]
+  app.mount(host)
+  try {
+    // Open Host Plants -> By butterfly and expand Greta oto
+    host.querySelectorAll('.view-mode-toggle button')[2].click()
+    await nextTick()
+    expect(host.querySelector('.host-expanded-row')).toBeNull()
+    host.querySelector('.row-expand-btn').click()
+    await nextTick()
+    expect(host.querySelector('.host-expanded-row')).toBeTruthy()
+
+    // Switch to Evidence rows and back to By butterfly — row must remain expanded
+    host.querySelectorAll('.sub-toggle button')[1].click()
+    await nextTick()
+    expect(host.querySelector('.evidence-table')).toBeTruthy()
+    host.querySelectorAll('.sub-toggle button')[0].click()
+    await nextTick()
+    expect(host.querySelector('.host-expanded-row')).toBeTruthy()
   } finally {
     app.unmount()
   }

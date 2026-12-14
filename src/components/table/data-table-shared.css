@@ -1,17 +1,17 @@
-/* Shared styles for DataTable sub-tables (Records, Species, Host Plants) */
+/* Shared styles for DataTable sub-tables (imported once in DataTable.vue, namespaced under .data-table). */
 .data-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.85rem;
 }
 
-.host-plant-table {
+.data-table.host-plant-table {
   width: 100%;
   table-layout: fixed;
 }
 
-.host-plant-table th,
-.host-plant-table td {
+.data-table.host-plant-table th,
+.data-table.host-plant-table td {
   overflow-wrap: anywhere;
 }
 
@@ -29,7 +29,7 @@
 }
 
 /* Drag-to-resize handle on the trailing edge of each header cell. */
-.col-resize-handle {
+.data-table .col-resize-handle {
   position: absolute;
   top: 0;
   right: 0;
@@ -41,23 +41,23 @@
   z-index: 11;
 }
 
-.col-resize-handle:hover {
+.data-table .col-resize-handle:hover {
   background: var(--color-accent);
   opacity: 0.5;
 }
 
 /* Filter Row */
-.filter-row {
+.data-table .filter-row {
   background: var(--color-bg-secondary);
 }
 
-.filter-cell {
+.data-table .filter-cell {
   padding: 4px 6px !important;
   top: 42px;
   z-index: 9;
 }
 
-.column-filter-input {
+.data-table .column-filter-input {
   width: 100%;
   padding: 5px 8px;
   background: var(--color-bg-tertiary);
@@ -69,16 +69,16 @@
   transition: border-color 0.2s;
 }
 
-.column-filter-input:focus {
+.data-table .column-filter-input:focus {
   border-color: var(--color-focus);
 }
 
-.column-filter-input::placeholder {
+.data-table .column-filter-input::placeholder {
   color: var(--color-text-muted);
   font-size: 0.7rem;
 }
 
-.column-filter-select {
+.data-table .column-filter-select {
   width: 100%;
   padding: 5px 6px;
   background: var(--color-bg-tertiary);
@@ -96,17 +96,17 @@
   padding-right: 22px;
 }
 
-.column-filter-select:focus {
+.data-table .column-filter-select:focus {
   border-color: var(--color-focus);
 }
 
-.filter-range {
+.data-table .filter-range {
   display: flex;
   align-items: center;
   gap: 2px;
 }
 
-.range-input {
+.data-table .range-input {
   flex: 1;
   min-width: 44px;
   padding: 5px 4px !important;
@@ -114,19 +114,19 @@
   -moz-appearance: textfield;
 }
 
-.range-input::-webkit-outer-spin-button,
-.range-input::-webkit-inner-spin-button {
+.data-table .range-input::-webkit-outer-spin-button,
+.data-table .range-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.range-sep {
+.data-table .range-sep {
   color: var(--color-text-muted);
   font-size: 0.8rem;
   flex-shrink: 0;
 }
 
-.filter-select-narrow {
+.data-table .filter-select-narrow {
   padding-right: 18px !important;
   font-size: 0.7rem !important;
 }
@@ -143,42 +143,42 @@
 }
 
 /* Shared cell utilities */
-.cell-species em {
+.data-table .cell-species em {
   color: var(--color-text-primary);
 }
 
-.cell-records {
+.data-table .cell-records {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-.text-muted {
+.data-table .text-muted {
   color: var(--color-text-muted);
 }
 
-.cell-chr {
+.data-table .cell-chr {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-.chr-value {
+.data-table .chr-value {
   font-size: 0.85rem;
   color: var(--color-text-primary);
 }
 
-.chr-est {
+.data-table .chr-est {
   font-size: 0.6rem;
   color: var(--color-text-muted);
   font-style: italic;
   margin-left: 2px;
 }
 
-.cell-genome {
+.data-table .cell-genome {
   text-align: center;
 }
 
-.genome-text,
-.genome-link {
+.data-table .genome-text,
+.data-table .genome-link {
   font-size: 0.75rem;
   font-weight: 600;
   padding: 2px 8px;
@@ -189,24 +189,24 @@
   gap: 3px;
 }
 
-.genome-text.direct,
-.genome-link.direct {
+.data-table .genome-text.direct,
+.data-table .genome-link.direct {
   background: rgb(var(--color-accent-rgb) / 0.15);
   color: var(--color-accent-text);
 }
 
-.genome-text.estimated,
-.genome-link:not(.direct) {
+.data-table .genome-text.estimated,
+.data-table .genome-link:not(.direct) {
   background: rgb(var(--color-info-fill-rgb) / 0.12);
   color: var(--color-info-text);
 }
 
-.genome-link:hover {
+.data-table .genome-link:hover {
   filter: brightness(1.2);
   text-decoration: underline;
 }
 
-.confidence-pill {
+.data-table .confidence-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -220,44 +220,44 @@
   text-transform: capitalize;
 }
 
-.confidence-pill.species,
-.confidence-pill.high,
-.confidence-pill.direct {
+.data-table .confidence-pill.species,
+.data-table .confidence-pill.high,
+.data-table .confidence-pill.direct {
   background: rgb(var(--color-accent-rgb) / 0.16);
   color: var(--color-accent-text);
 }
 
-.confidence-pill.genus,
-.confidence-pill.medium,
-.confidence-pill.literature {
+.data-table .confidence-pill.genus,
+.data-table .confidence-pill.medium,
+.data-table .confidence-pill.literature {
   background: rgb(var(--color-warning-rgb) / 0.15);
   color: var(--color-warning-text);
 }
 
-.confidence-pill.family,
-.confidence-pill.low,
-.confidence-pill.needs-check {
+.data-table .confidence-pill.family,
+.data-table .confidence-pill.low,
+.data-table .confidence-pill.needs-check {
   background: rgb(var(--color-danger-rgb) / 0.15);
   color: var(--color-danger-text);
 }
 
-.source-link {
+.data-table .source-link {
   color: var(--color-info-text);
   text-decoration: none;
 }
 
-.source-link:hover {
+.data-table .source-link:hover {
   color: var(--color-info-text);
   text-decoration: underline;
 }
 
 /* Empty State */
-.empty-state {
+.data-table .empty-state {
   text-align: center;
   padding: 60px 20px !important;
 }
 
-.empty-content {
+.data-table .empty-content {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -265,7 +265,7 @@
   color: var(--color-text-muted);
 }
 
-.empty-content svg {
+.data-table .empty-content svg {
   width: 48px;
   height: 48px;
   opacity: 0.5;

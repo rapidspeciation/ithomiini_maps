@@ -25,7 +25,7 @@ const emit = defineEmits(['update:currentPage', 'show-more'])
     Show more {{ itemLabel }} ({{ remaining }} left)
   </button>
 
-  <div v-else-if="mode === 'paged' && totalPages > 1" class="pagination">
+  <nav v-else-if="mode === 'paged' && totalPages > 1" class="pagination" aria-label="Pagination">
     <button
       type="button"
       class="page-btn"
@@ -58,6 +58,7 @@ const emit = defineEmits(['update:currentPage', 'show-more'])
         type="button"
         class="page-btn page-number"
         :class="{ active: page === currentPage }"
+        :aria-current="page === currentPage ? 'page' : undefined"
         @click="emit('update:currentPage', page)"
       >
         {{ page }}
@@ -88,10 +89,31 @@ const emit = defineEmits(['update:currentPage', 'show-more'])
         <path d="m6 17 5-5-5-5" />
       </svg>
     </button>
-  </div>
+  </nav>
 </template>
 
 <style scoped>
+.show-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.show-more-btn:hover {
+  opacity: 0.85;
+}
+
 .pagination {
   display: flex;
   justify-content: center;
@@ -142,5 +164,11 @@ const emit = defineEmits(['update:currentPage', 'show-more'])
 .page-ellipsis {
   padding: 0 8px;
   color: var(--color-text-muted);
+}
+
+@media (max-width: 768px) {
+  .show-more-btn {
+    min-height: 44px;
+  }
 }
 </style>

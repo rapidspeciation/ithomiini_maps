@@ -7,7 +7,6 @@ defineProps({
     default: 'table',
     validator: (value) => ['table', 'sequencing'].includes(value),
   },
-  showExport: { type: Boolean, default: true },
   exportDisabled: { type: Boolean, default: false },
   exportTitle: { type: String, default: '' },
   optionsOpen: { type: Boolean, default: false },
@@ -17,64 +16,56 @@ const emit = defineEmits(['export'])
 </script>
 
 <template>
-  <header v-if="variant === 'sequencing'" class="toolbar">
-    <slot name="leading" />
-    <slot name="before-export" />
-    <button
-      v-if="showExport"
-      type="button"
-      class="export"
-      :disabled="exportDisabled"
-      :title="exportTitle || undefined"
-      @click="emit('export')"
-    >
-      <Download :size="16" aria-hidden="true" />Export CSV
-    </button>
-    <slot name="after-export" />
-  </header>
-
-  <div v-else class="table-header" :class="{ 'table-header--options-open': optionsOpen }">
-    <div class="header-left">
+  <header
+    class="table-toolbar"
+    :class="[`table-toolbar--${variant}`, { 'table-toolbar--options-open': optionsOpen }]"
+  >
+    <div class="table-toolbar__leading">
       <slot name="leading" />
     </div>
-    <div class="header-right">
+    <div class="table-toolbar__actions">
       <slot name="before-export" />
       <button
-        v-if="showExport"
         type="button"
-        class="table-export-btn table-secondary"
+        class="table-toolbar__export export"
         :disabled="exportDisabled"
         :title="exportTitle || undefined"
         @click="emit('export')"
       >
-        <Download :size="16" aria-hidden="true" />
-        Export CSV
+        <Download :size="16" aria-hidden="true" />Export CSV
       </button>
       <slot name="after-export" />
     </div>
-  </div>
+  </header>
 </template>
 
 <style scoped>
-/* Table tab header bar */
-.table-header {
+.table-toolbar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px 16px;
-  padding: 12px 16px;
   background: var(--color-bg-primary);
   border-bottom: 1px solid var(--color-border);
 }
 
-.header-left {
+.table-toolbar--table {
+  gap: 8px 16px;
+  padding: 12px 16px;
+}
+
+.table-toolbar--sequencing {
+  gap: 12px;
+  padding: 12px 18px;
+}
+
+.table-toolbar__leading {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.header-right {
+.table-toolbar--table .table-toolbar__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -83,84 +74,58 @@ const emit = defineEmits(['export'])
   position: relative;
 }
 
-.table-export-btn {
-  display: flex;
+.table-toolbar--sequencing .table-toolbar__actions {
+  display: contents;
+}
+
+.table-toolbar__export {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
   background: var(--color-bg-tertiary);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   color: var(--color-text-secondary);
   font-size: 0.8rem;
+  font-family: inherit;
+  padding: 6px 12px;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.15s, color 0.15s;
 }
 
-.table-export-btn:hover:not(:disabled) {
+.table-toolbar__export:hover:not(:disabled) {
   background: var(--color-bg-hover);
   color: var(--color-text-primary);
 }
 
-.table-export-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-/* Sequencing tab header bar */
-.toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  padding: 12px 18px;
-  background: var(--color-bg-primary);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.toolbar :deep(.theme-toggle) {
-  margin-left: auto;
-}
-
-.export {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: .825rem;
-  padding: 7px 10px;
-  color: inherit;
-  font-family: inherit;
-  background: var(--color-bg-tertiary);
-  border: 1px solid var(--color-border-control);
-  border-radius: 7px;
-  cursor: pointer;
-  transition: background .15s;
-}
-
-.export:hover {
-  background: var(--color-bg-hover);
-}
-
-.export:disabled {
+.table-toolbar__export:disabled {
   color: var(--color-text-secondary);
   background: transparent;
+  opacity: 0.55;
   cursor: default;
+}
+
+.table-toolbar--sequencing .table-toolbar__export {
+  font-size: 0.825rem;
+  padding: 7px 10px;
+  color: inherit;
+  border-color: var(--color-border-control);
+  border-radius: 7px;
+}
+
+.table-toolbar--sequencing .table-toolbar__export:disabled {
+  opacity: 1;
 }
 
 @media (max-width: 768px) {
-  .table-header {
+  .table-toolbar--table {
     position: relative;
     gap: 8px;
     padding: 8px 12px;
   }
 
-  .header-right {
-    display: contents;
-  }
-
-  .header-left {
+  .table-toolbar--table .table-toolbar__leading {
     flex: 1 1 auto;
     min-width: 0;
     flex-wrap: wrap;
@@ -168,67 +133,26 @@ const emit = defineEmits(['export'])
     order: 0;
   }
 
-  .header-left :deep(.page-info) {
-    display: none;
+  .table-toolbar--table .table-toolbar__actions {
+    display: contents;
   }
 
-  .header-right :deep(> .column-filter-toggle:not(.table-secondary)) {
-    order: 1;
-    padding: 6px 10px;
-  }
-
-  .header-right :deep(.table-options-toggle) {
-    order: 2;
-    display: flex;
-  }
-
-  .header-right :deep(.view-mode-toggle) {
-    order: 3;
-    flex: 1 1 100%;
-  }
-
-  .header-right :deep(.view-mode-toggle button) {
-    flex: 1 1 0;
-  }
-
-  .table-export-btn.table-secondary,
-  .header-right :deep(.table-secondary) {
+  .table-toolbar--table .table-toolbar__export {
     order: 5;
     display: none;
-  }
-
-  .table-header--options-open .table-export-btn.table-secondary,
-  .table-header--options-open .header-right :deep(.table-secondary) {
-    display: flex;
-  }
-
-  .table-export-btn,
-  .header-right :deep(> button),
-  .header-right :deep(> select),
-  .header-right :deep(.view-mode-toggle button),
-  .header-right :deep(.table-mode-toggle) {
     min-height: 44px;
   }
 
-  .header-right :deep(.table-mode-toggle) {
-    width: 44px;
+  .table-toolbar--table.table-toolbar--options-open .table-toolbar__export {
+    display: inline-flex;
   }
 
-  .toolbar {
+  .table-toolbar--sequencing {
     gap: 4px;
     padding: 4px 12px 10px;
   }
 
-  .toolbar :deep(.theme-toggle) {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
-  .toolbar :deep(.switch) {
-    width: 100%;
-  }
-
-  .export {
+  .table-toolbar--sequencing .table-toolbar__export {
     min-height: 44px;
   }
 }

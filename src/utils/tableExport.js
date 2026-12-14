@@ -13,19 +13,27 @@ function csvEscape(val) {
  * Build a CSV string from an array of header descriptors and rows.
  * @param {{label: string, value: (row: any) => any}[]} headers
  * @param {any[]} rows
+ * @param {{ newline?: string }} [options]
  */
-export function rowsToCsv(headers, rows) {
+export function rowsToCsv(headers, rows, { newline = '\r\n' } = {}) {
   const lines = [headers.map(h => csvEscape(h.label)).join(',')]
   for (const row of rows) {
     lines.push(headers.map(h => csvEscape(h.value(row))).join(','))
   }
-  return lines.join('\r\n')
+  return lines.join(newline)
 }
 
-/** Trigger a client-side download of `csv` as `filename`. */
-export function downloadCsv(filename, csv) {
-  // Prepend a UTF-8 BOM so Excel reads accented species names correctly.
-  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' })
+/**
+ * Trigger a client-side download of `csv` as `filename`.
+ * Set `bom: false` for data exports consumed by R `read.csv` or `pandas.read_csv`.
+ * @param {string} filename
+ * @param {string} csv
+ * @param {{ bom?: boolean }} [options]
+ */
+export function downloadCsv(filename, csv, { bom = true } = {}) {
+  // Prepend a UTF-8 BOM by default so Excel reads accented species names correctly.
+  const payload = bom ? '\uFEFF' + csv : csv
+  const blob = new Blob([payload], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

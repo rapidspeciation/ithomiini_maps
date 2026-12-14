@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref, useId, watch } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { Palette } from 'lucide-vue-next'
 import { useThemeStore } from '../stores/theme'
@@ -18,6 +18,8 @@ const themeStore = useThemeStore()
 const themeOptions = getThemeOptions()
 const open = ref(false)
 const rootRef = ref(null)
+const triggerRef = ref(null)
+const panelId = `theme-menu-panel-${useId()}`
 
 onClickOutside(rootRef, () => {
   open.value = false
@@ -27,19 +29,59 @@ const currentThemeName = computed(() => {
   return themeStore.availableThemes[themeStore.currentTheme]?.name || 'Emerald'
 })
 
+function close(restoreFocus = false) {
+  if (!open.value) return
+  open.value = false
+  if (restoreFocus) triggerRef.value?.focus()
+}
+
 function selectTheme(themeKey) {
   themeStore.setTheme(themeKey)
-  open.value = false
+  close(true)
 }
+
+function handleFocusOut(event) {
+  if (!open.value) return
+  const nextTarget = event.relatedTarget
+  if (nextTarget && !rootRef.value?.contains(nextTarget)) {
+    open.value = false
+  }
+}
+
+function handleDocumentKeydown(event) {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    close(true)
+  }
+}
+
+watch(open, (isOpen) => {
+  if (typeof window === 'undefined') return
+  if (isOpen) window.addEventListener('keydown', handleDocumentKeydown)
+  else window.removeEventListener('keydown', handleDocumentKeydown)
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', handleDocumentKeydown)
+  }
+})
 </script>
 
 <template>
-  <div ref="rootRef" class="theme-menu-root" :class="`theme-menu-root--${variant}`" @keydown.escape="open = false">
+  <div
+    ref="rootRef"
+    class="theme-menu-root"
+    :class="`theme-menu-root--${variant}`"
+    @focusout="handleFocusOut"
+  >
     <button
+      ref="triggerRef"
       type="button"
       class="theme-menu-trigger"
       :aria-label="`Colour palette and light/dark: ${currentThemeName}`"
       :aria-expanded="open"
+      :aria-controls="panelId"
       @click.stop="open = !open"
     >
       <Palette class="theme-menu-icon" aria-hidden="true" />
@@ -50,14 +92,20 @@ function selectTheme(themeKey) {
     </button>
 
     <Transition :name="variant === 'map' ? 'dropdown' : 'fade'">
-      <div v-if="open" class="theme-menu-panel" role="menu">
+      <div
+        v-if="open"
+        :id="panelId"
+        class="theme-menu-panel"
+        role="group"
+        aria-label="Colour palette and mode"
+      >
         <ThemeModeSwitch />
         <button
           v-for="option in themeOptions"
           :key="option.value"
           type="button"
-          role="menuitemradio"
-          :aria-checked="themeStore.currentTheme === option.value"
+          class="theme-menu-option"
+          :aria-pressed="themeStore.currentTheme === option.value"
           :class="{ active: themeStore.currentTheme === option.value }"
           @click="selectTheme(option.value)"
         >
@@ -156,12 +204,15 @@ function selectTheme(themeKey) {
   top: calc(100% + 6px);
   left: 0;
   min-width: 160px;
-  padding: 4px;
   background: var(--color-bg-overlay);
   border: 1px solid var(--color-border);
   border-radius: 8px;
   box-shadow: 0 8px 24px var(--color-shadow-color);
   z-index: 20;
+}
+
+.theme-menu-root--table .theme-menu-panel {
+  padding: 4px;
 }
 
 .theme-menu-root--map .theme-menu-panel {
@@ -170,7 +221,7 @@ function selectTheme(themeKey) {
   overflow: hidden;
 }
 
-.theme-menu-panel button {
+.theme-menu-option {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -178,7 +229,6 @@ function selectTheme(themeKey) {
   padding: 8px 10px;
   background: transparent;
   border: none;
-  border-radius: 5px;
   color: var(--color-text-secondary);
   font-size: 0.8rem;
   text-align: left;
@@ -186,17 +236,21 @@ function selectTheme(themeKey) {
   transition: all 0.15s;
 }
 
-.theme-menu-root--map .theme-menu-panel button {
+.theme-menu-root--table .theme-menu-option {
+  border-radius: 5px;
+}
+
+.theme-menu-root--map .theme-menu-option {
   padding: 8px 12px;
 }
 
-.theme-menu-root--table .theme-menu-panel button:hover,
-.theme-menu-panel button.active {
+.theme-menu-root--table .theme-menu-option:hover,
+.theme-menu-option.active {
   background: var(--color-accent-subtle);
   color: var(--color-accent-text);
 }
 
-.theme-menu-root--map .theme-menu-panel button:hover:not(.active) {
+.theme-menu-root--map .theme-menu-option:hover:not(.active) {
   background: var(--color-bg-secondary);
   color: var(--color-text-primary);
 }

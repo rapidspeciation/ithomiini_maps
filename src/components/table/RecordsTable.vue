@@ -1,5 +1,6 @@
 <script setup>
 import { useDataStore } from '../../stores/data'
+import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
 import { getStatusColor } from '../../utils/constants'
 import { getTableThumbnailUrl } from '../../utils/imageProxy'
 import { getCorrectionInfo, getGoatUrl } from '../../utils/goatHelpers'
@@ -18,24 +19,33 @@ const props = defineProps({
   rows: { type: Array, required: true },
   columns: { type: Array, required: true },
   visibleColumns: { type: Object, required: true },
-  columnFilters: { type: Object, required: true },
   showColumnFilters: { type: Boolean, default: false },
   sortKey: { type: String, default: 'scientific_name' },
   sortDirection: { type: String, default: 'asc' },
-  colStyle: { type: Function, required: true },
-  startColResize: { type: Function, required: true },
   uniqueValues: { type: Function, required: true },
   genusDirectRanges: { type: Object, required: true },
 })
 
-const emit = defineEmits(['sort', 'sync-chromosome', 'sync-date', 'open-gallery'])
+const emit = defineEmits(['sort', 'open-gallery'])
 
 const store = useDataStore()
+const { colStyle, startColResize } = useTableColumnResize()
+const { columnFilters, setFilter, syncChromosomeFilter, syncDateFilter } = useTableColumnFilters()
 
 const getPhotoInfo = (row) => store.getPhotoForItem(row)
 const getSpeciesGoatUrl = (scientificName) => getGoatUrl(scientificName, store.getGoatForSpecies)
 const chrTooltip = (scientificName) => getChrTooltip(scientificName, store, props.genusDirectRanges)
 const genomeSummary = (scientificName) => getGenomeSummary(scientificName, store, props.genusDirectRanges)
+
+const onChromosomeInput = (key, value) => {
+  setFilter(key, value)
+  syncChromosomeFilter()
+}
+
+const onDateInput = (key, value) => {
+  setFilter(key, value)
+  syncDateFilter()
+}
 
 const handleImageError = (e, originalUrl) => {
   if (originalUrl && !e.target.src.includes('drive.google.com')) {
@@ -66,7 +76,12 @@ const handleImageError = (e, originalUrl) => {
       <tr v-if="showColumnFilters" class="filter-row">
         <th v-for="col in columns" :key="'filter-' + col.key" class="filter-cell">
           <template v-if="col.key === 'photo'">
-            <select :aria-label="`Filter ${col.label}`" class="column-filter-select filter-select-narrow" v-model="columnFilters.photo">
+            <select
+              :aria-label="`Filter ${col.label}`"
+              class="column-filter-select filter-select-narrow"
+              :value="columnFilters.photo ?? ''"
+              @change="setFilter('photo', $event.target.value)"
+            >
               <option value="">All</option>
               <option value="has">Has</option>
               <option value="no">None</option>
@@ -75,17 +90,49 @@ const handleImageError = (e, originalUrl) => {
 
           <template v-else-if="col.key === 'goat_chromosome'">
             <div class="filter-range">
-              <input :aria-label="`${col.label}: min`" type="number" class="column-filter-input range-input" placeholder="Min" v-model="columnFilters.goat_chromosome_min" @input="emit('sync-chromosome')" />
+              <input
+                :aria-label="`${col.label}: min`"
+                type="number"
+                class="column-filter-input range-input"
+                placeholder="Min"
+                :value="columnFilters.goat_chromosome_min ?? ''"
+                @input="onChromosomeInput('goat_chromosome_min', $event.target.value)"
+              />
               <span class="range-sep">–</span>
-              <input :aria-label="`${col.label}: max`" type="number" class="column-filter-input range-input" placeholder="Max" v-model="columnFilters.goat_chromosome_max" @input="emit('sync-chromosome')" />
+              <input
+                :aria-label="`${col.label}: max`"
+                type="number"
+                class="column-filter-input range-input"
+                placeholder="Max"
+                :value="columnFilters.goat_chromosome_max ?? ''"
+                @input="onChromosomeInput('goat_chromosome_max', $event.target.value)"
+              />
             </div>
           </template>
 
           <template v-else-if="col.key === 'observation_date'">
             <div class="filter-range">
-              <input :aria-label="`${col.label}: from`" type="number" class="column-filter-input range-input" placeholder="From" v-model="columnFilters.date_year_min" min="2000" max="2030" @input="emit('sync-date')" />
+              <input
+                :aria-label="`${col.label}: from`"
+                type="number"
+                class="column-filter-input range-input"
+                placeholder="From"
+                :value="columnFilters.date_year_min ?? ''"
+                min="2000"
+                max="2030"
+                @input="onDateInput('date_year_min', $event.target.value)"
+              />
               <span class="range-sep">–</span>
-              <input :aria-label="`${col.label}: to`" type="number" class="column-filter-input range-input" placeholder="To" v-model="columnFilters.date_year_max" min="2000" max="2030" @input="emit('sync-date')" />
+              <input
+                :aria-label="`${col.label}: to`"
+                type="number"
+                class="column-filter-input range-input"
+                placeholder="To"
+                :value="columnFilters.date_year_max ?? ''"
+                min="2000"
+                max="2030"
+                @input="onDateInput('date_year_max', $event.target.value)"
+              />
             </div>
           </template>
 
@@ -93,7 +140,8 @@ const handleImageError = (e, originalUrl) => {
             v-else-if="col.key === 'sex'"
             :aria-label="`Filter ${col.label}`"
             class="column-filter-select"
-            v-model="columnFilters[col.key]"
+            :value="columnFilters[col.key] ?? ''"
+            @change="setFilter(col.key, $event.target.value)"
           >
             <option value="">All</option>
             <option value="male">Male</option>
@@ -104,7 +152,8 @@ const handleImageError = (e, originalUrl) => {
             v-else-if="col.key === 'goat_genome'"
             :aria-label="`Filter ${col.label}`"
             class="column-filter-select"
-            v-model="columnFilters[col.key]"
+            :value="columnFilters[col.key] ?? ''"
+            @change="setFilter(col.key, $event.target.value)"
           >
             <option value="">All</option>
             <option value="direct">Measured (this species)</option>
@@ -116,7 +165,8 @@ const handleImageError = (e, originalUrl) => {
             v-else-if="['sequencing_status', 'source', 'spatial_check', 'country', 'mimicry_ring'].includes(col.key)"
             :aria-label="`Filter ${col.label}`"
             class="column-filter-select"
-            v-model="columnFilters[col.key]"
+            :value="columnFilters[col.key] ?? ''"
+            @change="setFilter(col.key, $event.target.value)"
           >
             <option value="">All</option>
             <option v-for="val in uniqueValues(col.key)" :key="val" :value="val">{{ val }}</option>
@@ -128,7 +178,8 @@ const handleImageError = (e, originalUrl) => {
             type="text"
             class="column-filter-input"
             :placeholder="getRecordFilterPlaceholder(col.key)"
-            v-model="columnFilters[col.key]"
+            :value="columnFilters[col.key] ?? ''"
+            @input="setFilter(col.key, $event.target.value)"
           />
         </th>
       </tr>
@@ -289,8 +340,6 @@ const handleImageError = (e, originalUrl) => {
   </table>
 </template>
 
-<style scoped src="./data-table-shared.css"></style>
-
 <style scoped>
 .cell-date {
   white-space: nowrap;
@@ -398,7 +447,7 @@ const handleImageError = (e, originalUrl) => {
   font-weight: 500;
 }
 
-:global([data-mode="light"]) .mimicry-badge {
+[data-mode="light"] .mimicry-badge {
   color: #7e22ce;
 }
 

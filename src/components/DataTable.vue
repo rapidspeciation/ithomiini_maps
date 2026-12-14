@@ -1,11 +1,13 @@
 <script setup>
 import { ref, computed, watch, inject } from 'vue'
+import './table/data-table-shared.css'
 import { isSpeciesLevelRecord } from '../utils/taxonRank'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { useTableSort } from '../composables/useTableSort'
 import { useTablePagination } from '../composables/useTablePagination'
 import { useColumnResize } from '../composables/useColumnResize'
+import { provideTableColumnFilters, provideTableColumnResize } from '../composables/useTableContext'
 import { downloadTableCsv } from '../utils/tableExport'
 import { activeColumnFilters } from '../utils/tableFilters'
 import {
@@ -51,18 +53,27 @@ const openImageGallery = inject('openImageGallery')
 
 const tableView = ref('records')
 const hostPlantTableMode = ref('butterflies')
+const expandedHostButterflies = ref(new Set())
 const showColumnSettings = ref(false)
 const showColumnFilters = ref(false)
 // Phones: rows per page, CSV export, columns and the colour theme sit behind one Options button.
 const showTableOptions = ref(false)
 
-// Drag-to-resize column widths (shared across all table views, namespaced).
+const toggleHostButterflyExpanded = (butterfly) => {
+  const next = new Set(expandedHostButterflies.value)
+  if (next.has(butterfly)) next.delete(butterfly)
+  else next.add(butterfly)
+  expandedHostButterflies.value = next
+}
+
+// Drag-to-resize column widths (shared across all sub-tables via provide/inject).
 const { getWidth: getColWidth, startResize: startColResize } = useColumnResize()
 const colStyle = (ns, col) => {
   const resized = getColWidth(ns, col.key, null)
   if (resized) return { width: resized, minWidth: resized, maxWidth: resized }
   return { width: col.width }
 }
+provideTableColumnResize({ colStyle, startColResize })
 
 // Column visibility per sub-table
 const visibleColumns = ref({ ...DEFAULT_VISIBLE_RECORD_COLUMNS })
@@ -98,28 +109,14 @@ const activeButterflySpecies = computed(() => new Set(
 
 const genusDirectRanges = computed(() => buildGenusDirectRanges(activeButterflySpecies.value, store))
 
-// Column filters
+// Column filters (provided to sub-tables so they never mutate props directly)
 const columnFilters = ref({})
 const activeFilters = computed(() => activeColumnFilters(columnFilters.value, RANGE_FILTER_FIELDS))
 const activeFilterCount = computed(() => activeFilters.value.length)
 
-const uniqueValues = (key) => {
-  const vals = new Set()
-  for (const row of rawData.value) {
-    const v = key === 'spatial_check' ? getSpatialCheck(row) : row[key]
-    if (v && v !== 'Unknown') vals.add(v)
-  }
-  return [...vals].sort()
+const setFilter = (key, value) => {
+  columnFilters.value[key] = value
 }
-
-const uniqueAssemblyLevels = computed(() => {
-  const vals = new Set()
-  for (const sp of Object.values(store.goatSpecies)) {
-    const al = sp.assembly_level
-    if (al?.value && al.source === 'direct') vals.add(al.value)
-  }
-  return [...vals].sort()
-})
 
 const syncChromosomeFilter = () => {
   const min = columnFilters.value.goat_chromosome_min
@@ -144,6 +141,31 @@ const syncDateFilter = () => {
     delete columnFilters.value.observation_date
   }
 }
+
+provideTableColumnFilters({
+  columnFilters,
+  setFilter,
+  syncChromosomeFilter,
+  syncDateFilter,
+})
+
+const uniqueValues = (key) => {
+  const vals = new Set()
+  for (const row of rawData.value) {
+    const v = key === 'spatial_check' ? getSpatialCheck(row) : row[key]
+    if (v && v !== 'Unknown') vals.add(v)
+  }
+  return [...vals].sort()
+}
+
+const uniqueAssemblyLevels = computed(() => {
+  const vals = new Set()
+  for (const sp of Object.values(store.goatSpecies)) {
+    const al = sp.assembly_level
+    if (al?.value && al.source === 'direct') vals.add(al.value)
+  }
+  return [...vals].sort()
+})
 
 // 1. Records pipeline (filter -> useTableSort)
 const columnFilteredData = computed(() =>
@@ -252,7 +274,7 @@ const exportTableCsv = () => {
 </script>
 
 <template>
-  <div class="data-table-container">
+  <div class="data-table-container" :class="{ 'data-table-container--options-open': showTableOptions }">
     <TableToolbar
       variant="table"
       :options-open="showTableOptions"
@@ -271,7 +293,7 @@ const exportTableCsv = () => {
           }}
           <span v-if="activeFilterCount > 0" class="filter-indicator">(filtered)</span>
         </span>
-        <span class="page-info">
+        <span v-if="activeTableCount > 0" class="page-info">
           Page {{ currentPage }} of {{ totalPages }}
         </span>
       </template>
@@ -388,17 +410,12 @@ const exportTableCsv = () => {
         :rows="paginatedRows"
         :columns="activeColumns"
         :visible-columns="visibleColumns"
-        :column-filters="columnFilters"
         :show-column-filters="showColumnFilters"
         :sort-key="recordsSort.sortKey.value"
         :sort-direction="recordsSort.sortDirection.value"
-        :col-style="colStyle"
-        :start-col-resize="startColResize"
         :unique-values="uniqueValues"
         :genus-direct-ranges="genusDirectRanges"
         @sort="col => handleSort(recordsSort.toggleSort, col)"
-        @sync-chromosome="syncChromosomeFilter"
-        @sync-date="syncDateFilter"
         @open-gallery="openGalleryForRow"
       />
 
@@ -406,15 +423,11 @@ const exportTableCsv = () => {
         v-else-if="tableView === 'species'"
         :rows="paginatedRows"
         :columns="SPECIES_COLUMNS"
-        :column-filters="columnFilters"
         :show-column-filters="showColumnFilters"
         :sort-key="speciesSort.sortKey.value"
         :sort-direction="speciesSort.sortDirection.value"
-        :col-style="colStyle"
-        :start-col-resize="startColResize"
         :unique-assembly-levels="uniqueAssemblyLevels"
         @sort="col => handleSort(speciesSort.toggleSort, col)"
-        @sync-chromosome="syncChromosomeFilter"
       />
 
       <HostPlantButterfliesTable
@@ -422,13 +435,12 @@ const exportTableCsv = () => {
         :rows="paginatedRows"
         :columns="activeHostButterflyColumns"
         :visible-columns="visibleHostButterflyColumns"
-        :column-filters="columnFilters"
+        :expanded="expandedHostButterflies"
         :show-column-filters="showColumnFilters"
         :sort-key="hostButterflySort.sortKey.value"
         :sort-direction="hostButterflySort.sortDirection.value"
-        :col-style="colStyle"
-        :start-col-resize="startColResize"
         @sort="col => handleSort(hostButterflySort.toggleSort, col)"
+        @toggle-expand="toggleHostButterflyExpanded"
       />
 
       <HostPlantEvidenceTable
@@ -436,12 +448,9 @@ const exportTableCsv = () => {
         :rows="paginatedRows"
         :columns="activeHostEvidenceColumns"
         :visible-columns="visibleHostEvidenceColumns"
-        :column-filters="columnFilters"
         :show-column-filters="showColumnFilters"
         :sort-key="hostEvidenceSort.sortKey.value"
         :sort-direction="hostEvidenceSort.sortDirection.value"
-        :col-style="colStyle"
-        :start-col-resize="startColResize"
         @sort="col => handleSort(hostEvidenceSort.toggleSort, col)"
       />
     </div>
@@ -685,5 +694,52 @@ const exportTableCsv = () => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+@media (max-width: 768px) {
+  .page-info {
+    display: none;
+  }
+
+  .column-filter-toggle {
+    order: 1;
+    padding: 6px 10px;
+    min-height: 44px;
+  }
+
+  .table-options-toggle {
+    order: 2;
+    display: flex;
+    min-height: 44px;
+  }
+
+  .view-mode-toggle {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .view-mode-toggle button {
+    flex: 1 1 0;
+    min-height: 44px;
+  }
+
+  .table-secondary {
+    order: 5;
+    display: none;
+  }
+
+  .data-table-container--options-open .table-secondary {
+    display: flex;
+  }
+
+  .page-size-select,
+  .btn-columns,
+  .table-mode-toggle {
+    min-height: 44px;
+  }
+
+  .table-mode-toggle {
+    width: 44px;
+  }
 }
 </style>

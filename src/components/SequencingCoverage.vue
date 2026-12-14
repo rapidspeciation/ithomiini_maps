@@ -140,10 +140,10 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
         <h1 id="coverage-title"><Dna aria-hidden="true" />Sequencing</h1>
       </template>
       <template #before-export>
-        <ThemeToggleButton />
+        <ThemeToggleButton class="seq-theme-toggle" />
       </template>
       <template #after-export>
-        <div class="switch" aria-label="Sequencing data" role="group">
+        <div class="switch seq-data-switch" aria-label="Sequencing data" role="group">
           <button :aria-pressed="!reports" @click="emit('set-view','sequencing')">Map specimens</button>
           <button :aria-pressed="reports" @click="emit('set-view','reports')">ToLQC &amp; manifest</button>
         </div>
@@ -332,6 +332,7 @@ button, a { transition: background .15s; }
   background: var(--color-bg-primary);
   border-bottom: 1px solid var(--color-border);
 }
+.seq-theme-toggle { margin-left: auto; }
 h1 { font-size: 1.1rem; font-weight: 600; margin: 0; gap: 8px; }
 h1 svg { color: var(--color-accent-text); width: 22px; }
 .switch { display: flex; border: 1px solid var(--color-border-control); border-radius: 7px; overflow: hidden; }
@@ -518,6 +519,8 @@ thead { position: sticky; top: 0; z-index: 1; }
 }
 @media (max-width: 768px) {
   .coverage { margin-top: 106px; }
+  .seq-theme-toggle { min-height: 44px; min-width: 44px; }
+  .seq-data-switch { width: 100%; }
   .switch button, .detail button, .detail a, .empty button { min-height: 44px; }
   .switch button { padding: 6px 9px; }
   .overview { margin: 4px 10px; }
