@@ -792,6 +792,7 @@ const activeTab = ref(props.initialTab || 'export')
     max-width: 100%;
     border-radius: 0;
     max-height: 100vh;
+    max-height: 100dvh;
   }
 
   .data-summary {

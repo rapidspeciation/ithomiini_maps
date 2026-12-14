@@ -518,7 +518,7 @@ thead { position: sticky; top: 0; z-index: 1; }
   .columns th:not(:first-child) :deep(.sort-icon) { position: absolute; bottom: 0; }
 }
 @media (max-width: 768px) {
-  .coverage { margin-top: 106px; }
+  .coverage { margin-top: var(--phone-content-top); }
   .seq-theme-toggle { min-height: 44px; min-width: 44px; }
   .seq-data-switch { width: 100%; }
   .switch button, .detail button, .detail a, .empty button { min-height: 44px; }

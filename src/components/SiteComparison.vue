@@ -6,6 +6,8 @@ import { downloadCsv } from '../utils/tableExport'
 import LocalityMapLink from './LocalityMapLink.vue'
 import LocalitySettings from './LocalitySettings.vue'
 
+const emit = defineEmits(['collapse'])
+defineExpose({ openPanel })
 const planning = usePlanningStore()
 const expanded = computed(() => planning.showComparison && !planning.comparisonMinimized)
 const tab = ref(null)
@@ -20,6 +22,7 @@ async function collapsePanel() {
   planning.comparisonMinimized = true
   await nextTick()
   tab.value?.focus()
+  emit('collapse')
 }
 const query = ref('')
 const sortBy = ref('records')
@@ -133,8 +136,8 @@ function focus(site) {
 <style scoped>
 .site-comparison { position: absolute; top: 0; right: 0; z-index: 25; display: flex; flex-direction: column; box-sizing: border-box; width: 380px; height: 100%; color: var(--color-text-primary); background: var(--color-bg-primary); border-left: 1px solid var(--color-border); box-shadow: -4px 0 20px rgba(0,0,0,.3); overflow: hidden; font-size: .82rem; }
 .field-sites-tab { position: absolute; right: 0; top: 210px; z-index: 24; display: flex; align-items: center; justify-content: center; gap: 2px; width: 48px; height: 48px; padding: 0 6px 0 2px; border: 1px solid var(--color-border-control); border-right: 0; border-radius: 10px 0 0 10px; color: var(--color-text-primary); background: var(--color-bg-primary); box-shadow: -3px 3px 10px rgba(0,0,0,.15); }
-/* Below the map controls, which are 44 px tall on touch screens. */
-@media (max-width: 768px) { .field-sites-tab { top: 316px; } }
+/* Phones open Field sites from Map layers and tools. */
+@media (max-width: 768px) { .field-sites-tab { display: none; } }
 .field-sites-tab:hover { color: var(--color-accent-text); background: var(--color-bg-secondary); }
 .field-sites-slide-enter-active, .field-sites-slide-leave-active { transition: transform 200ms cubic-bezier(.22, 1, .36, 1); }
 .field-sites-slide-enter-from, .field-sites-slide-leave-to { transform: translateX(100%); }
@@ -180,8 +183,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .record-count { font-variant-numeric: tabular-nums; }
 .site-actions { display: flex; align-items: flex-start; flex: none; gap: 0; padding: 6px 8px; }
 @media (pointer: coarse) { .icon-button { min-width: 44px; min-height: 44px; } }
-@media (max-width: 600px) {
-  /* Starts below the Menu button and the pill row (App.vue), which covered its title. */
-  .site-comparison { top: 104px; right: 0; width: 100%; height: calc(100% - 158px); border-top: 1px solid var(--color-border); }
+@media (max-width: 768px) {
+  .site-comparison { top: var(--phone-content-top); bottom: 0; width: 100%; height: auto; border-top: 1px solid var(--color-border); }
 }
 </style>

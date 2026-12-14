@@ -653,6 +653,7 @@ onClickOutside(settingsPanelRef, (e) => {
   min-width: 280px;
   max-width: calc(100vw - 20px);
   max-height: calc(100vh - 20px);
+  max-height: calc(100dvh - 20px);
   overflow-y: auto;
 }
 

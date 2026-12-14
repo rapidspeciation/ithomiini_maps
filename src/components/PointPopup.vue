@@ -259,7 +259,7 @@ const genomeFacts = computed(() => {
   const mark = field => (isEstimated(field) ? '≈' : '')
   return [
     info.genome_size && `${mark(info.genome_size)}${store.formatGenomeSize(info.genome_size.value)}`,
-    info.chromosome_number && `2n = ${mark(info.chromosome_number)}${info.chromosome_number.value}`,
+    info.chromosome_number && `Chr ${mark(info.chromosome_number)}${info.chromosome_number.value}`,
     info.assembly_level && `${mark(info.assembly_level)}${String(info.assembly_level.value).toLowerCase()}`,
   ].filter(Boolean)
 })
@@ -672,7 +672,7 @@ const bioprojects = computed(() => {
         </div>
 
         <div v-if="goatInfo.chromosome_number" class="goat-field">
-          <span class="goat-label">2n</span>
+          <span class="goat-label">Chromosomes</span>
           <span class="goat-value" :class="{ estimated: isEstimated(goatInfo.chromosome_number) }">
             {{ goatInfo.chromosome_number.value }}
             <span v-if="isEstimated(goatInfo.chromosome_number)" class="est-badge" :title="goatSourceLabel(goatInfo.chromosome_number)">(est.)</span>
@@ -750,7 +750,7 @@ const bioprojects = computed(() => {
 /* Map popups scroll inside once they reach the room the map gives them (--popup-room, set by MapEngine's
    fitPopupToMap from the controls above and the map's bottom edge). */
 :global(.enhanced-popup .point-popup) { max-height: var(--popup-room, none); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--color-border-light) transparent; }
-:global(.enhanced-popup .point-popup.cluster-popup) { max-height: min(75vh, 650px, var(--popup-room, 100vh)); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--color-border-light) transparent; }
+:global(.enhanced-popup .point-popup.cluster-popup) { max-height: min(75vh, 650px, var(--popup-room, 100vh)); max-height: min(75dvh, 650px, var(--popup-room, 100dvh)); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--color-border-light) transparent; }
 
 /* Dock and close stay in view when a tall card scrolls: a sticky row of no height at the top of the card, at the
    same place as before (8 px from the top and right edges). The margins cancel out, so nothing below moves. The

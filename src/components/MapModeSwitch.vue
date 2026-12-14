@@ -157,8 +157,9 @@ function onKeydown(event, index) {
   outline-offset: 2px;
 }
 
-/* Phones: icon over the label, as on the pill row above. */
+/* Phones share the full width of the layers panel. */
 .map-mode-switch.is-stacked .map-mode-btn {
+  flex: 1;
   flex-direction: column;
   justify-content: center;
   gap: 2px;

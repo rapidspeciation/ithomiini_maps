@@ -36,7 +36,7 @@ export const RECORD_COLUMNS = [
   { key: 'id', label: 'ID', width: '120px' },
   { key: 'scientific_name', label: 'Species', width: '200px' },
   { key: 'subspecies', label: 'Subspecies', width: '130px' },
-  { key: 'goat_chromosome', label: '2n', width: '100px' },
+  { key: 'goat_chromosome', label: 'Chr', title: 'Chromosomes (GoaT)', width: '100px' },
   { key: 'goat_genome', label: 'GoaT', width: '100px', title: 'Species genome (GoaT) — species-level genomic data, not this individual' },
   { key: 'sex', label: 'Sex', width: '70px' },
   { key: 'mimicry_ring', label: 'Mimicry Ring', width: '120px' },
@@ -54,7 +54,7 @@ export const SPECIES_COLUMNS = [
   { key: 'scientific_name', label: 'Species', width: '200px' },
   { key: 'records', label: 'Records', width: '80px' },
   { key: 'goat_status', label: 'GoaT data basis', width: '130px', title: 'Whether species GoaT metrics are measured directly for this species or estimated from relatives' },
-  { key: 'chromosome_number', label: '2n', width: '70px' },
+  { key: 'chromosome_number', label: 'Chr', title: 'Chromosomes (GoaT)', width: '70px' },
   { key: 'haploid_number', label: 'n', width: '60px' },
   { key: 'genome_size', label: 'Genome Size', width: '120px' },
   { key: 'assembly_level', label: 'Assembly', width: '120px' },
@@ -313,7 +313,7 @@ export function getChrTooltip(scientificName, store, genusDirectRanges) {
   const genus = scientificName.split(' ')[0]
   const range = genusDirectRanges[genus] || null
   if (range) {
-    return `Estimated (${chr.aggregation_rank || 'genus'}). Genus ${genus}: 2n=${range.min}–${range.max} from ${range.count} species with direct counts`
+    return `Estimated (${chr.aggregation_rank || 'genus'}). Genus ${genus} has ${range.min}–${range.max} chromosomes from ${range.count} species with direct counts`
   }
   return `Estimated from ${chr.aggregation_rank || 'relatives'}`
 }
@@ -332,7 +332,7 @@ export function getGenomeSummary(scientificName, store, genusDirectRanges) {
   }
   if (goat.chromosome_number) {
     const cn = goat.chromosome_number
-    let chr = `2n=${cn.value}`
+    let chr = `Chr ${cn.value}`
     if (cn.source === 'direct') {
       if (cn.count) chr += ` (${cn.count} source${cn.count > 1 ? 's' : ''})`
     } else {

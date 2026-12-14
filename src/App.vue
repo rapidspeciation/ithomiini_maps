@@ -3,6 +3,9 @@ import { defineAsyncComponent, ref, shallowRef, computed, onMounted, provide, wa
 import { useDataStore } from './stores/data'
 import { usePlanningStore } from './stores/planning'
 import { useMobileLayout } from './composables/useMobileLayout'
+import { Download, Images, Map as MapIcon, Menu, Search, SlidersHorizontal, Table2, X } from 'lucide-vue-next'
+import ThemeMenu from './components/ThemeMenu.vue'
+import ThemeToggleButton from './components/ThemeToggleButton.vue'
 import Sidebar from './components/Sidebar.vue'
 import MapEngine from './components/MapEngine.vue'
 import DataTable from './components/DataTable.vue'
@@ -36,11 +39,13 @@ const commandPaletteRef = ref(null)
 // View state
 const currentView = ref('map')
 
-// «7,850 of 7,850 records» for the phone map, as in the sidebar's banner.
+// Show the denominator only when filters change the result.
 const phoneRecordCount = computed(() => {
   const total = store.allFeatures.length
   const shown = store.filteredGeoJSON?.features.length ?? 0
-  return { text: `${shown.toLocaleString()} of ${total.toLocaleString()} records`, filtered: shown < total }
+  const filtered = shown < total
+  const count = filtered ? `${shown.toLocaleString()} of ${total.toLocaleString()}` : shown.toLocaleString()
+  return { text: `${count} records`, filtered }
 })
 
 // Modal states
@@ -233,55 +238,6 @@ onMounted(async () => {
     
     <!-- Main content area -->
     <main class="main-content">
-      <!-- View Toggle (visible on mobile) -->
-      <div class="view-toggle-bar">
-        <button 
-          :class="{ active: currentView === 'map' }"
-          @click="setView('map')"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
-            <line x1="8" y1="2" x2="8" y2="18"/>
-            <line x1="16" y1="6" x2="16" y2="22"/>
-          </svg>
-          Map
-        </button>
-        <button 
-          :class="{ active: currentView === 'table' }"
-          @click="setView('table')"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-            <line x1="3" y1="9" x2="21" y2="9"/>
-            <line x1="3" y1="15" x2="21" y2="15"/>
-            <line x1="9" y1="3" x2="9" y2="21"/>
-          </svg>
-          Table
-        </button>
-        <button 
-          class="btn-gallery-mobile"
-          @click="openImageGallery"
-          title="Open Gallery"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <polyline points="21 15 16 10 5 21"/>
-          </svg>
-        </button>
-        <button 
-          class="btn-export-mobile"
-          @click="openExport"
-          title="Export Data"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-        </button>
-      </div>
-
       <!-- Loading state -->
       <div v-if="store.loading" class="loading-overlay">
         <div class="loading-content">
@@ -298,7 +254,21 @@ onMounted(async () => {
         class="view-container"
         @map-ready="onMapReady"
         @open-gallery="openImageGallery"
-      />
+      >
+        <template #phone-count>
+          <button
+            v-if="!showMobileSidebar && !showImageGallery"
+            type="button"
+            class="mobile-record-count"
+            :class="{ 'is-filtered': phoneRecordCount.filtered }"
+            :aria-label="`${phoneRecordCount.text}. Open the menu to change filters`"
+            @click="showMobileSidebar = true"
+          >
+            <SlidersHorizontal :size="15" aria-hidden="true" />
+            {{ phoneRecordCount.text }}
+          </button>
+        </template>
+      </MapEngine>
 
       <SequencingCoverage
         v-if="!store.loading && ['sequencing', 'reports'].includes(currentView)"
@@ -356,26 +326,49 @@ onMounted(async () => {
     <!-- Command Palette Dialog (Ctrl+K / Cmd+K) -->
     <CommandPaletteDialog ref="commandPaletteRef" />
 
-    <!-- Mobile: floating menu button + quick action pills -->
     <template v-if="isMobile">
-      <button
-        v-show="!showMobileSidebar"
-        class="mobile-menu-btn"
-        @click="showMobileSidebar = true"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        <span>Menu</span>
-      </button>
+      <nav v-if="!showMobileSidebar && !showImageGallery" class="mobile-quick-bar" aria-label="Atlas">
+        <button class="mobile-menu-btn" @click="showMobileSidebar = true">
+          <Menu aria-hidden="true" />Menu
+        </button>
+        <template v-if="!store.exportSettings.enabled">
+          <button :aria-pressed="currentView === 'map'" @click="setView('map')">
+            <MapIcon aria-hidden="true" />Map
+          </button>
+          <button :aria-pressed="currentView === 'table'" @click="setView('table')">
+            <Table2 aria-hidden="true" />Table
+          </button>
+          <button @click="openImageGallery()">
+            <Images aria-hidden="true" />Gallery
+          </button>
+          <button @click="commandPaletteRef?.open()">
+            <Search aria-hidden="true" />Search
+          </button>
+          <button @click="openMimicrySelector">
+            <img src="./assets/Mimicry_bttn.svg" alt="" />Mimicry
+          </button>
+        </template>
+        <template v-else>
+          <button @click="store.exportSettings.enabled = false" aria-label="Close export preview">
+            <X aria-hidden="true" />Close
+          </button>
+          <button class="download-map" @click="directExportMap">
+            <Download aria-hidden="true" />Download
+          </button>
+        </template>
+      </nav>
 
       <!-- Mobile sidebar overlay (reuses desktop Sidebar) -->
       <Transition name="mobile-sidebar">
         <div v-if="showMobileSidebar" class="mobile-sidebar-overlay" @click.self="showMobileSidebar = false">
           <aside class="mobile-sidebar-panel">
-            <!-- Close sits in the top-right corner, above the Smart Search
-                 tile; the header is padded so nothing is covered. -->
-            <button class="mobile-sidebar-close" @click="showMobileSidebar = false" aria-label="Close menu">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
+            <div class="mobile-menu-header">
+              <ThemeMenu />
+              <ThemeToggleButton class="mobile-theme-toggle" />
+              <button class="mobile-sidebar-close" @click="showMobileSidebar = false" aria-label="Close menu">
+                <X aria-hidden="true" />
+              </button>
+            </div>
             <Sidebar
               :current-view="currentView"
               @set-view="(v) => { setView(v); showMobileSidebar = false }"
@@ -389,78 +382,15 @@ onMounted(async () => {
           </aside>
         </div>
       </Transition>
-
-      <!-- Phones: how many records the map shows (the count and filters otherwise live only in the Menu) -->
-      <button
-        v-if="currentView === 'map' && !store.exportSettings.enabled && !showMobileSidebar && !showImageGallery"
-        type="button"
-        class="mobile-record-count"
-        :class="{ 'is-filtered': phoneRecordCount.filtered }"
-        :aria-label="`${phoneRecordCount.text}. Open the menu to change filters`"
-        @click="showMobileSidebar = true"
-      >
-        {{ phoneRecordCount.text }}
-      </button>
-
-      <!-- Mobile quick actions (top bar; replaces the location search row) -->
-      <div class="mobile-quick-bar" :class="{ 'mobile-quick-bar--hidden': showMobileSidebar || showImageGallery, 'mobile-quick-bar--grid': !store.exportSettings.enabled }">
-        <template v-if="!store.exportSettings.enabled">
-          <button class="mobile-pill" :class="{ 'mobile-pill--active': currentView === 'map' }" :aria-pressed="currentView === 'map'" @click="setView('map')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-            <span>Map</span>
-          </button>
-          <button class="mobile-pill" :class="{ 'mobile-pill--active': currentView === 'table' }" :aria-pressed="currentView === 'table'" @click="setView('table')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-            <span>Table</span>
-          </button>
-          <button class="mobile-pill" @click="openImageGallery">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>Gallery</span>
-          </button>
-          <button class="mobile-pill" @click="commandPaletteRef?.open()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span>Search</span>
-          </button>
-          <button class="mobile-pill" @click="openMimicrySelector">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M12 8v8m-4-4h8"/></svg>
-            <span>Mimicry</span>
-          </button>
-          <button class="mobile-pill" @click="store.exportSettings.enabled = true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Export</span>
-          </button>
-        </template>
-        <template v-else>
-          <button class="mobile-pill mobile-pill--close" @click="store.exportSettings.enabled = false" aria-label="Close export preview">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-          <button class="mobile-pill mobile-pill--primary" @click="directExportMap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Download</span>
-          </button>
-        </template>
-      </div>
     </template>
   </div>
 </template>
 
 <style>
-/* Global Reset */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html, body, #app {
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-}
-
 .app-container {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
 }
 
@@ -479,55 +409,6 @@ html, body, #app {
   min-width: 0;
   width: 100%;
   height: 100%;
-}
-
-/* View Toggle Bar (Desktop: hidden in sidebar, Mobile: visible) */
-.view-toggle-bar {
-  display: none;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
-  background: var(--color-bg-secondary);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.view-toggle-bar button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  background: var(--color-bg-tertiary);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.view-toggle-bar button:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text-secondary);
-}
-
-.view-toggle-bar button.active {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border-color: var(--color-accent);
-}
-
-.view-toggle-bar button svg {
-  width: 16px;
-  height: 16px;
-}
-
-.btn-gallery-mobile {
-  margin-left: auto;
-}
-
-.btn-export-mobile {
-  margin-left: 4px;
 }
 
 /* Loading Overlay */
@@ -620,126 +501,66 @@ html, body, #app {
 
 /* Responsive Layout */
 @media (max-width: 768px) {
-  .app-container {
-    flex-direction: column;
-  }
-
   .app-container > aside.sidebar {
     display: none;
   }
 
-  .view-toggle-bar {
-    display: none;
+  .app-container {
+    flex-direction: column;
+    --phone-top: calc(8px + env(safe-area-inset-top, 0px));
+    --phone-content-top: calc(var(--phone-top) + 60px);
+    --phone-left: calc(10px + env(safe-area-inset-left, 0px));
+    --phone-right: calc(10px + env(safe-area-inset-right, 0px));
+    /* The legend uses measured map bounds for dragging and corner snapping. */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .main-content {
-    height: 100vh;
+    min-height: 0;
   }
 
-  /* Position map top-left controls to the right of the Menu button */
-  .map-layer-controls {
-    left: 112px !important;
-    top: 10px !important;
-    margin-top: 0 !important;
-  }
-
-  /* The location geocoder is replaced by the top quick-action bar on mobile.
-     Its functionality remains available via the menu and Smart Search. */
   .location-search {
-    display: none !important;
+    display: none;
   }
 
-  /* The quick-action bar now lives at the top, so the scale bar and
-     attribution can sit at the bottom without being covered. */
-  .maplibregl-ctrl-bottom-left,
-  .maplibregl-ctrl-bottom-right {
-    bottom: 6px !important;
-  }
-
-  /* Table view: its header has real controls, so offset it below the fixed
-     top action bar (the map view floats the bar over the canvas instead). */
   .data-table-container {
-    padding-top: 104px;
-  }
-
-  /* Compact attribution so it doesn't clip */
-  .maplibregl-ctrl-attrib {
-    max-width: calc(100vw - 140px) !important;
-    font-size: 10px !important;
+    padding-top: var(--phone-content-top);
   }
 }
 
-/* Mobile menu button */
-.mobile-menu-btn {
-  position: fixed;
-  top: 8px;
-  left: 8px;
-  z-index: 200;
+.mobile-menu-header {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: var(--phone-top) 14px 8px var(--phone-left);
+  background: var(--color-bg-primary);
+}
+
+.mobile-menu-header .theme-menu-option {
   min-height: 44px;
-  padding: 8px 14px 8px 10px;
-  border: 1px solid rgb(var(--color-text-primary-rgb) / 0.12);
-  border-radius: 10px;
-  background: rgb(var(--color-bg-primary-rgb) / 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--color-text-primary);
-  font-size: 0.82rem;
-  font-weight: 600;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  cursor: pointer;
-  transition: all 0.2s;
 }
 
-.mobile-menu-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.mobile-menu-btn:active {
-  transform: scale(0.96);
-}
-
-/* Close button in the panel's top-right corner, above the Smart Search tile */
-.mobile-sidebar-close {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.mobile-sidebar-close,
+.mobile-theme-toggle {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  padding: 0;
-  border: 1px solid rgb(var(--color-text-primary-rgb) / 0.14);
-  border-radius: 10px;
-  background: rgb(var(--color-bg-primary-rgb) / 0.7);
+  border: 1px solid var(--color-border-control);
+  border-radius: 8px;
   color: var(--color-text-primary);
-  cursor: pointer;
 }
 
-.mobile-sidebar-close svg {
-  width: 20px;
-  height: 20px;
-}
-
-.mobile-sidebar-close:active {
-  transform: scale(0.96);
-}
-
-/* Pad the sidebar header on mobile so the logo and Smart Search sit below the
-   close button rather than under it. */
-.mobile-sidebar-panel .sidebar-header {
-  padding-top: 56px;
+.mobile-sidebar-close {
+  margin-left: auto;
 }
 
 /* Mobile sidebar overlay */
 .mobile-sidebar-overlay {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   z-index: 150;
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(2px);
@@ -803,134 +624,76 @@ html, body, #app {
   transform: translateX(-100%);
 }
 
-/* Phones: record count under the pill row, left of the map controls */
-.mobile-record-count {
-  position: fixed;
-  top: 110px;
-  left: 10px;
-  /* Under the Field sites and detail panels (25, 35), which open over it. */
-  z-index: 20;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid var(--color-border-control);
-  border-radius: 999px;
-  background: var(--color-bg-overlay);
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 8px var(--color-shadow-color);
-}
-
-.mobile-record-count.is-filtered {
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-/* Mobile quick action pills (top bar, horizontally scrollable) */
+/* One outlined strip, with the active view picked out in the atlas colour. */
 .mobile-quick-bar {
-  position: fixed;
-  top: 56px;
-  left: 10px;
-  right: 10px;
+  position: absolute;
+  top: var(--phone-top);
+  left: var(--phone-left);
+  right: var(--phone-right);
   z-index: 100;
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  /* The row scrolls sideways: fade its right end so cut-off pills read as «more». */
-  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  transition: opacity 0.2s, transform 0.2s;
-}
-
-.mobile-quick-bar::-webkit-scrollbar {
-  display: none;
-}
-
-/* The six view and action pills share the row equally, icon over label, so none is cut off at 360 or 390 px. */
-.mobile-quick-bar--grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
-  overflow: visible;
-  mask-image: none;
-  -webkit-mask-image: none;
-}
-
-.mobile-quick-bar--grid .mobile-pill {
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  padding: 5px 2px;
-  border-radius: 14px;
-  font-size: 0.68rem;
-}
-
-.mobile-quick-bar--grid .mobile-pill svg {
-  width: 16px;
-  height: 16px;
-}
-
-.mobile-quick-bar--grid .mobile-pill span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mobile-quick-bar--hidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-8px);
-}
-
-.mobile-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 8px 12px;
-  /* The control-edge token (3:1 and more on the page colours): the pills float on the map, which is just as light. */
+  padding: 3px;
   border: 1px solid var(--color-border-control);
-  border-radius: 999px;
-  background: rgb(var(--color-bg-primary-rgb) / 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--color-text-primary);
-  font-size: 0.78rem;
-  font-weight: 600;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.15s;
+  border-radius: 13px;
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-md);
 }
 
-.mobile-pill:active {
+.mobile-quick-bar button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 40px;
+  min-height: 44px;
+  border-radius: 9px;
+  color: var(--color-text-primary);
+  font-size: 0.7rem;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.mobile-quick-bar :is(svg, img) {
+  width: 19px;
+  height: 19px;
+}
+
+.mobile-quick-bar button:active,
+.mobile-record-count:active {
   transform: scale(0.96);
 }
 
-/* The view in use (Map or Table): accent fill and edge. After .mobile-pill, which used to win and hide it. */
-.mobile-pill.mobile-pill--active {
+.mobile-quick-bar [aria-pressed="true"],
+.mobile-quick-bar .download-map {
   background: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+.mobile-record-count {
+  position: absolute;
+  top: var(--phone-content-top);
+  left: var(--phone-left);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  background: var(--color-bg-overlay);
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-md);
+}
+
+.mobile-record-count svg,
+.mobile-record-count.is-filtered {
+  color: var(--color-accent-text);
   border-color: var(--color-accent);
-}
-
-.mobile-pill svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.mobile-pill--primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border-color: var(--color-accent);
-}
-
-.mobile-pill--close {
-  padding: 8px 10px;
 }
 </style>

@@ -1078,7 +1078,7 @@ const updateExportHeight = (value) => {
             </div>
 
             <div class="goat-filter-group">
-              <label class="goat-filter-label">Chromosome Number (2n)</label>
+              <label class="goat-filter-label">Chromosomes</label>
               <div class="chr-range-inputs">
                 <input
                   type="number"

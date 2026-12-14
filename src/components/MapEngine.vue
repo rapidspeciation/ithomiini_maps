@@ -35,11 +35,23 @@ import { useThemeStore } from '../stores/theme'
 import ThemeMenu from './ThemeMenu.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
 import MapModeSwitch from './MapModeSwitch.vue'
-import { useMediaQuery } from '@vueuse/core'
+import { Layers, MapPin, Scan, X } from 'lucide-vue-next'
+import { onClickOutside, useMediaQuery } from '@vueuse/core'
 
 const store = useDataStore()
-// Phones get the map-mode switch under the record count (App.vue), outside the toolbar row's stacking layer.
 const isPhoneLayout = useMediaQuery('(max-width: 768px)')
+const northUp = ref(true)
+const toolsOpen = ref(false)
+const toolsRef = ref(null)
+const toolsButton = ref(null)
+const siteComparison = ref(null)
+onClickOutside(toolsRef, () => { toolsOpen.value = false })
+
+function closeTools() {
+  toolsOpen.value = false
+  toolsButton.value?.focus()
+}
+
 const legendStore = useLegendStore()
 const planning = usePlanningStore()
 const themeStore = useThemeStore()
@@ -88,6 +100,7 @@ const activeDock = computed(() => {
   return null
 })
 watch(activeDock, () => nextTick(() => map.value?.resize()))
+watch([isPhoneLayout, activeDock, showEnhancedPopup], () => { toolsOpen.value = false })
 const enhancedPopupData = ref({
   popupType: 'point',
   coordinates: { lat: 0, lng: 0 },
@@ -118,7 +131,7 @@ const {
 // Keep the popup card within the map while preserving its geographic anchor.
 const fitPopupToMap = (currentPopup = popup) => {
   nextTick(() => requestAnimationFrame(() => {
-    if (!currentPopup || popup !== currentPopup || window.innerWidth <= 600) return
+    if (!currentPopup || popup !== currentPopup || isPhoneLayout.value) return
     const bounds = currentPopup.getElement().getBoundingClientRect()
     const viewport = map.value.getContainer().getBoundingClientRect()
     const overflow = (start, end, min, max) => end > max ? end - max : start < min ? start - min : 0
@@ -288,6 +301,7 @@ const { updateLayer: updateHostPlantLayer } = useHostPlantLayer(map, { onShowPop
 const {
   isDrawing: isBboxDrawing,
   enableDrawing: enableBboxDrawing,
+  cancelDrawing: cancelBboxDrawing,
   clearBoundingBox,
   recreateBboxVisualization,
   clearBboxVisualization
@@ -493,6 +507,7 @@ const initMap = () => {
     }
   })
 
+  map.value.on('rotate', () => { northUp.value = map.value.getBearing() === 0 })
   map.value.addControl(new maplibregl.NavigationControl(), 'top-right')
   map.value.addControl(new maplibregl.ScaleControl({ maxWidth: 200, unit: 'metric' }), 'bottom-right')
   map.value.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right')
@@ -1026,7 +1041,7 @@ defineExpose({ prepareExport, collectExportState, exportStateVersion })
     <div
       ref="mapContainer"
       class="map"
-      :class="{ 'map-export-preview': store.exportSettings.enabled }"
+      :class="{ 'map-export-preview': store.exportSettings.enabled, 'north-up': northUp }"
       :style="mapContainerStyle"
     >
       <div v-if="store.visualizationMode === 'heatmap' && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" title="Relative to the filtered records, not abundance">
@@ -1052,7 +1067,11 @@ defineExpose({ prepareExport, collectExportState, exportStateVersion })
       />
     </div>
 
-    <SiteComparison v-if="!store.exportSettings.enabled" />
+    <SiteComparison
+      v-if="!store.exportSettings.enabled"
+      ref="siteComparison"
+      @collapse="toolsButton?.focus()"
+    />
 
     <div v-if="showNoRecords" class="map-empty-notice" role="status">
       <span>No records match these filters.</span>
@@ -1213,7 +1232,7 @@ defineExpose({ prepareExport, collectExportState, exportStateVersion })
     </div>
 
     <!-- Bounding Box Controls -->
-    <div v-if="!store.exportSettings.enabled" class="bbox-controls">
+    <div v-if="!isPhoneLayout && !store.exportSettings.enabled" class="bbox-controls">
       <button
         v-if="!store.boundingBox"
         class="bbox-draw-btn"
@@ -1258,7 +1277,7 @@ defineExpose({ prepareExport, collectExportState, exportStateVersion })
     </div>
 
     <!-- Map Layer Controls -->
-    <div ref="mapLayerDropdownRef" class="map-layer-controls">
+    <div v-if="!isPhoneLayout" ref="mapLayerDropdownRef" class="map-layer-controls">
       <!-- Base Map Dropdown -->
       <div class="map-layer-dropdown">
         <button
@@ -1349,11 +1368,62 @@ defineExpose({ prepareExport, collectExportState, exportStateVersion })
       <ThemeToggleButton class="mode-toggle-btn" />
 
       <!-- Points / Clusters / Heatmap / Ranges -->
-      <MapModeSwitch v-if="!isPhoneLayout" class="map-mode-switch--toolbar" />
+      <MapModeSwitch class="map-mode-switch--toolbar" />
     </div>
 
-    <MapModeSwitch v-if="isPhoneLayout" stacked class="map-mode-switch--phone" />
-
+    <template v-else-if="!store.exportSettings.enabled && !activeDock && !showEnhancedPopup">
+      <button
+        v-if="isBboxDrawing"
+        class="mobile-record-count is-filtered"
+        aria-label="Cancel area selection"
+        @click="cancelBboxDrawing"
+      >
+        Drag to select an area <X :size="16" aria-hidden="true" />
+      </button>
+      <slot v-else-if="!toolsOpen" name="phone-count" />
+      <div
+        v-if="!isBboxDrawing"
+        ref="toolsRef"
+        class="map-tools"
+        @keydown.esc="closeTools"
+      >
+        <button
+          ref="toolsButton"
+          class="map-tools-button"
+          aria-label="Map layers and tools"
+          aria-controls="map-tools-panel"
+          :aria-expanded="toolsOpen"
+          @click="toolsOpen = !toolsOpen"
+        >
+          <X v-if="toolsOpen" :size="21" aria-hidden="true" />
+          <Layers v-else :size="21" aria-hidden="true" />
+        </button>
+        <section v-if="toolsOpen" id="map-tools-panel" class="map-tools-panel" aria-label="Map layers and tools">
+          <MapModeSwitch stacked />
+          <label class="basemap-choice">
+            Basemap
+            <select :value="currentStyle" @change="selectMapStyle($event.target.value)">
+              <optgroup v-for="(styles, group) in stylesByTheme" :key="group" :label="group === 'day' ? 'Day' : 'Night'">
+                <option v-for="style in styles" :key="style.key" :value="style.key">{{ style.name }}</option>
+              </optgroup>
+            </select>
+          </label>
+          <label class="overlay-toggle">
+            <input type="checkbox" :checked="showBoundaries" @change="toggleBoundaries" />
+            Country borders
+          </label>
+          <button @click="closeTools(); siteComparison.openPanel()">
+            <MapPin :size="18" aria-hidden="true" /> Field sites
+          </button>
+          <button v-if="store.boundingBox" @click="clearBoundingBox(); closeTools()">
+            <X :size="18" aria-hidden="true" /> Clear area
+          </button>
+          <button v-else @click="enableBboxDrawing(); closeTools()">
+            <Scan :size="18" aria-hidden="true" /> Select area
+          </button>
+        </section>
+      </div>
+    </template>
   </div>
 </template>
 

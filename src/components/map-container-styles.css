@@ -678,70 +678,138 @@
   font-weight: 500;
 }
 
-/* Responsive */
+/* Phone tools sit on the same rail as the native map controls. */
+.map-tools {
+  position: absolute;
+  top: var(--phone-content-top);
+  right: var(--phone-right);
+  z-index: 30;
+}
+
+.map-tools-button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  border: 1px solid var(--color-border-control);
+  color: var(--color-accent-text);
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.map-tools-button[aria-expanded="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.map-tools-panel {
+  position: absolute;
+  top: 0;
+  right: 54px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(304px, calc(100vw - var(--phone-left) - var(--phone-right) - 54px));
+  max-height: calc(100dvh - var(--phone-content-top) - env(safe-area-inset-bottom, 0px) - 12px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-control);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+}
+
+.map-tools-panel > :is(label, .map-mode-switch) {
+  grid-column: 1 / -1;
+}
+
+.map-tools-panel > button,
+.basemap-choice select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-control);
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+}
+
+.map-tools-panel > button svg {
+  color: var(--color-accent-text);
+}
+
+.basemap-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.basemap-choice select {
+  padding-inline: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.map-tools-panel .overlay-toggle {
+  min-height: 40px;
+  color: var(--color-text-primary);
+}
+
 @media (max-width: 768px) {
-  .location-search {
-    top: 56px;
-    left: 10px;
-    right: 10px;
-    width: auto;
-  }
-
-  /* Above the phone pill row (App.vue, z-index 100) so open menus are not hidden under it. */
-  .map-layer-controls {
-    top: 10px;
-    left: 10px;
-    z-index: 120;
-  }
-
-  .dropdown-trigger {
-    padding: 6px 10px;
-    font-size: 0.75rem;
-    min-height: 40px;
-  }
-
-  /* Match the comfortable touch-target height across the top controls. */
-  .mode-toggle-btn {
-    width: 40px;
-    height: 40px;
-  }
-
-  /* Collapse the basemap/theme selectors to icon-only buttons on mobile so the
-     top bar stays uncluttered. The selected name still shows inside the
-     dropdown when it is opened. */
-  .dropdown-trigger {
-    padding: 0;
-    width: 40px;
-    justify-content: center;
-  }
-
-  .dropdown-trigger > span {
-    display: none;
-  }
-
-  .dropdown-trigger .chevron {
-    display: none;
-  }
-
-  .dropdown-trigger .layer-icon {
-    width: 14px;
-    height: 14px;
-  }
-
-  .dropdown-menu {
-    min-width: 160px;
-  }
-
-  /* The custom theme/basemap row (with the light-dark toggle at its right end)
-     shares the top band with the map's own top-right controls. Drop the native
-     zoom/fullscreen controls and the bbox button below the top row and the
-     full-width search bar so nothing overlaps. */
   :deep(.maplibregl-ctrl-top-right) {
-    top: 108px;
+    top: calc(var(--phone-content-top) + 46px);
+    right: var(--phone-right);
   }
 
-  .bbox-controls {
-    top: 108px;
+  :deep(.maplibregl-ctrl-top-right .maplibregl-ctrl) {
+    margin: 8px 0 0;
+  }
+
+  :deep(.maplibregl-ctrl-group button) {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .north-up :deep(.maplibregl-ctrl-compass) {
+    display: none;
+  }
+
+  .north-up :deep(.maplibregl-ctrl-zoom-out) {
+    border-bottom: none !important;
+  }
+
+  .map:is(:fullscreen, .maplibregl-pseudo-fullscreen) :deep(.maplibregl-ctrl-top-right),
+  .export-mode :deep(.maplibregl-ctrl-top-right) {
+    top: env(safe-area-inset-top, 0px);
+  }
+
+  .map-wrapper:not(.export-mode) .density-legend {
+    bottom: 128px;
+  }
+
+  .map:is(:fullscreen, .maplibregl-pseudo-fullscreen) {
+    border-bottom: env(safe-area-inset-bottom, 0px) solid transparent;
+  }
+
+  .map-wrapper:not(.export-mode) :deep(.maplibregl-ctrl-bottom-right) {
+    padding-right: var(--phone-right);
+    padding-bottom: 10px;
+    max-width: calc(100% - 20px);
+  }
+
+  :deep(.maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale) {
+    margin-right: 0;
+  }
+
+  .export-info-badge {
+    top: var(--phone-content-top);
   }
 }
 
@@ -776,12 +844,13 @@
 
 /* Phones: every record popup (one site, a group of sites, a host plant) is a card centred on the screen. Anchored
    to the tapped point it ran off the right edge with its close button. */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   :deep(.enhanced-popup) {
     z-index: 40;
     position: fixed !important;
     left: 50vw !important;
     top: 50vh !important;
+    top: 50dvh !important;
     width: min(390px, calc(100vw - 24px)) !important;
     max-width: calc(100vw - 24px) !important;
     transform: translate(-50%, -50%) !important;
@@ -791,16 +860,14 @@
     display: none;
   }
 
-  /* The centred card would cover half of the zoom group and the area button: hide them until it closes. */
-  .map-wrapper.popup-open :deep(.maplibregl-ctrl-top-right),
-  .map-wrapper.popup-open .bbox-controls {
+  /* Keep the map rail from peeking out behind the card. */
+  .map-wrapper.popup-open :deep(.maplibregl-ctrl-top-right) {
     visibility: hidden;
   }
 
-  /* Centred on the screen, the card stays below the pill row (it ends near y 100): a taller card scrolls inside,
-     with its dock and close buttons kept at the top. */
+  /* Keep a tall card between the top controls and the map credits. */
   :deep(.enhanced-popup .point-popup) {
-    max-height: calc(100dvh - 2 * 112px);
+    max-height: calc(100dvh - 2 * max(var(--phone-content-top), 72px + env(safe-area-inset-bottom, 0px)));
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -1029,10 +1096,10 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .map-wrapper.panel-docked:not(.export-mode) .map { width: 100%; }
-  .detail-panel-dock { top: 104px; width: 100%; height: calc(100% - 158px); z-index: 35; }
-  .panel-docked .bbox-controls { right: 10px; }
+  .detail-panel-dock { top: var(--phone-content-top); bottom: 0; width: 100%; height: auto; z-index: 35; }
+  .detail-panel-btn { width: 44px; height: 44px; }
 }
 
 /* Map-mode switch (MapModeSwitch.vue). Wide maps: in the toolbar row after the light/dark button. */
@@ -1094,13 +1161,4 @@
   .export-mode .map-mode-switch--toolbar :deep(.map-mode-btn) {
     padding: 0 9px;
   }
-}
-
-/* Phones: its own row under the record count (App.vue, 110 to 142 px), left of the area-select button and the
-   zoom group. Under the record and site panels, which open over it, like the count. */
-.map-mode-switch--phone {
-  position: absolute;
-  top: 150px;
-  left: 10px;
-  z-index: 20;
 }

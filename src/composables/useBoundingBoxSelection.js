@@ -62,19 +62,24 @@ export function useBoundingBoxSelection(map) {
     })
   }
 
+  let cancelDrawing = null
   const enableDrawing = () => {
-    if (!map.value) return
+    if (!map.value || isDrawing.value) return
     isDrawing.value = true
     map.value.getCanvas().style.cursor = 'crosshair'
     map.value.dragPan.disable()
 
     let drawStart = null
 
-    const onMouseDown = (e) => {
+    const onStart = (e) => {
+      if (e.type === 'touchstart') {
+        e.preventDefault()
+        if (e.points.length !== 1) return cancelDrawing()
+      }
       drawStart = e.lngLat
     }
 
-    const onMouseMove = (e) => {
+    const onMove = (e) => {
       if (!drawStart) return
       const sw = {
         lng: Math.min(drawStart.lng, e.lngLat.lng),
@@ -87,7 +92,7 @@ export function useBoundingBoxSelection(map) {
       updateBboxVisualization(sw, ne)
     }
 
-    const onMouseUp = (e) => {
+    const onEnd = (e) => {
       if (!drawStart) return
       const sw = {
         lng: Math.min(drawStart.lng, e.lngLat.lng),
@@ -108,19 +113,36 @@ export function useBoundingBoxSelection(map) {
         clearBboxVisualization()
       }
 
-      // Cleanup handlers
-      map.value.off('mousedown', onMouseDown)
-      map.value.off('mousemove', onMouseMove)
-      map.value.off('mouseup', onMouseUp)
+      finishDrawing()
+    }
+
+    cancelDrawing = () => {
+      clearBboxVisualization()
+      finishDrawing()
+    }
+
+    const finishDrawing = () => {
+      map.value.off('touchstart', onStart)
+      map.value.off('touchmove', onMove)
+      map.value.off('touchend', onEnd)
+      map.value.off('touchcancel', cancelDrawing)
+      cancelDrawing = null
+      map.value.off('mousedown', onStart)
+      map.value.off('mousemove', onMove)
+      map.value.off('mouseup', onEnd)
       map.value.dragPan.enable()
       map.value.getCanvas().style.cursor = ''
       isDrawing.value = false
       drawStart = null
     }
 
-    map.value.on('mousedown', onMouseDown)
-    map.value.on('mousemove', onMouseMove)
-    map.value.on('mouseup', onMouseUp)
+    map.value.on('touchstart', onStart)
+    map.value.on('touchmove', onMove)
+    map.value.on('touchend', onEnd)
+    map.value.on('touchcancel', cancelDrawing)
+    map.value.on('mousedown', onStart)
+    map.value.on('mousemove', onMove)
+    map.value.on('mouseup', onEnd)
   }
 
   const clearBoundingBox = () => {
@@ -137,6 +159,7 @@ export function useBoundingBoxSelection(map) {
   return {
     isDrawing,
     enableDrawing,
+    cancelDrawing: () => cancelDrawing?.(),
     clearBoundingBox,
     recreateBboxVisualization,
     clearBboxVisualization

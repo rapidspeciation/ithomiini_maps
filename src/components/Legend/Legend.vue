@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { useLegendStore } from '../../stores/legend'
 import { useDataStore } from '../../stores/data'
 import { useElementResize } from '../../composables/useElementResize'
@@ -201,7 +202,8 @@ const legendExpanded = ref(false)
 // On phones the open legend covered about a third of the map and its labels, so it starts folded to
 // its title bar; one tap opens it. The export preview always shows it whole.
 const foldedOnPhone = ref(true)
-const isPhoneMap = computed(() => containerBounds.value.width > 0 && containerBounds.value.width <= 600)
+const phoneLayout = useMediaQuery('(max-width: 768px)')
+const isPhoneMap = computed(() => phoneLayout.value || (containerBounds.value.width > 0 && containerBounds.value.width <= 600))
 const isFolded = computed(() => isPhoneMap.value && foldedOnPhone.value && !isExportMode.value)
 function toggleFold() {
   foldedOnPhone.value = !foldedOnPhone.value
@@ -230,7 +232,7 @@ const groupList = computed(() => Object.keys(itemGroupMap.value).sort())
 
 // Should show toolbar/edit UI? On hover, and also while keyboard focus is inside the legend.
 const focusWithin = ref(false)
-const showEditUI = computed(() => (isHovered.value || hasOpenPopup.value || focusWithin.value) && !isResizing.value)
+const showEditUI = computed(() => !isFolded.value && (isHovered.value || hasOpenPopup.value || focusWithin.value) && !isResizing.value)
 // Touch screens cannot hover: Sort and the counts toggle stay in the title there.
 const noHover = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches
 function handleFocusOut(event) {
@@ -409,11 +411,8 @@ const positionStyle = computed(() => {
   if (posY.value !== null || scaleOverride.value) {
     style.top = (scaleOverride.value && corner.value === 'free' ? scaleOverride.value.y : posY.value) + 'px'
   } else {
-    // On mobile the bottom quick-action bar sits at the bottom of the screen;
-    // lift the default legend position above it so it is not hidden behind the
-    // Search/Gallery/Export buttons. (768px matches MOBILE_CONTAINER_WIDTH.)
-    const isMobile = containerBounds.value.width > 0 && containerBounds.value.width <= 768
-    style.bottom = isMobile ? 'calc(84px + env(safe-area-inset-bottom))' : '30px'
+    // Before the first measurement, leave space for the ruler and credits.
+    style.bottom = containerBounds.value.width <= 768 ? '70px' : '30px'
   }
 
   style.left = (scaleOverride.value && corner.value === 'free' ? scaleOverride.value.x : posX.value) + 'px'
@@ -678,6 +677,7 @@ defineExpose({
       'is-scaling': isScaling,
       'is-export': isExportMode,
       'is-folded': isFolded,
+      'phone-expanded': phoneLayout && !isFolded && !isExportMode && isAutoWidth,
       'toolbar-below': toolbarBelow,
       'toolbar-right': toolbarRight,
       'toolbar-inside': toolbarInside,
