@@ -533,6 +533,13 @@ def test_malformed_run_table_row_is_isolated_as_single_slug_error(tmp_path):
         refresh.read_runs("var pacbio = [];\nvar illumina = [{\"specimen\": 123, \"total_length\": 5}];\n")
     with pytest.raises(ValueError, match="Malformed pacbio yield"):
         refresh.read_runs("var pacbio = [{\"specimen\": \"ilBad1\", \"sum\": \"not-a-number\"}];\nvar illumina = [];\n")
+    with pytest.raises(ValueError, match="Malformed pacbio yield"):
+        refresh.read_runs("var pacbio = [{\"specimen\": \"ilBool1\", \"sum\": true}];\nvar illumina = [];\n")
+    with pytest.raises(ValueError, match="Malformed pacbio yield"):
+        refresh.read_runs("var pacbio = [{\"specimen\": \"ilInf1\", \"sum\": \"Infinity\"}];\nvar illumina = [];\n")
+    huge_int = "9" * 401
+    with pytest.raises(ValueError, match="Malformed pacbio yield"):
+        refresh.read_runs(f"var pacbio = [{{\"specimen\": \"ilHuge1\", \"sum\": {huge_int}}}];\nvar illumina = [];\n")
 
 
 def test_ambiguous_tolid_never_promotes_cam_and_blank_na_tolid_ignored(tmp_path):

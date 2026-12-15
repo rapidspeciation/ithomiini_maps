@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import io
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -123,10 +124,17 @@ def read_runs(html):
                     f'Malformed {platform} specimen: expected str, got {type(specimen).__name__}'
                 )
             raw_yield = row.get(field)
-            try:
-                yield_val = float(raw_yield or 0)
-            except (TypeError, ValueError) as exc:
-                raise ValueError(f'Malformed {platform} yield for {specimen}: {raw_yield!r}') from exc
+            if isinstance(raw_yield, bool):
+                raise ValueError(f'Malformed {platform} yield for {specimen}: {raw_yield!r}')
+            if raw_yield is None or raw_yield == '':
+                yield_val = 0.0
+            else:
+                try:
+                    yield_val = float(raw_yield)
+                except (TypeError, ValueError, OverflowError) as exc:
+                    raise ValueError(f'Malformed {platform} yield for {specimen}: {raw_yield!r}') from exc
+                if not math.isfinite(yield_val):
+                    raise ValueError(f'Malformed {platform} yield for {specimen}: {raw_yield!r}')
             if yield_val > 0:
                 result.setdefault(specimen, []).append(platform)
     return result

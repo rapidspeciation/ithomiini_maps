@@ -109,12 +109,18 @@ jobs:
           GBIF_EMAIL: ${{ secrets.GBIF_EMAIL }}
 
       - name: Refresh public Sanger ToLQC sequencing evidence
+        id: refresh_tolqc
         if: ${{ inputs.update_tolqc == 'true' }}
         timeout-minutes: 10
         continue-on-error: true
         run: |
           echo "🧬 Refreshing public Sanger ToLQC sequencing evidence..."
           python scripts/refresh_sequencing_evidence.py --public-refresh --warn-on-outage --cache .cache/tolqc --save-collection /tmp/sanger_collection_data.csv
+
+      - name: Warn if public ToLQC refresh failed or timed out
+        if: steps.refresh_tolqc.outcome == 'failure'
+        run: |
+          echo "::warning::Public Sanger ToLQC refresh step failed or timed out; continuing with existing scripts/sequencing_evidence.json."
 
       - name: Run data processing pipeline
         run: |
@@ -157,7 +163,7 @@ jobs:
       - name: Report branch-only dry validation
         if: steps.check_changes.outputs.changes == 'true' && github.ref != 'refs/heads/main'
         run: |
-          echo "ℹ️ Data changes were detected on ${{ github.ref }}, which is not refs/heads/main."
+          echo "ℹ️ Data changes were detected on ${GITHUB_REF}, which is not refs/heads/main."
           echo "Skipping commit, push, and site publish so non-main test runs remain dry."
 
       - name: Commit and push changes

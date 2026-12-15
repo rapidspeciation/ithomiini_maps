@@ -114,8 +114,10 @@ def resolve_genus_keys(records):
 def _fetch_genus_taxa(genus_name, genus_key):
     """Fetch ALL taxa under a genus from GBIF (paginated). Fails closed on API/truncation errors."""
     all_results = []
+    seen_keys = set()
     offset = 0
     limit = 1000
+    expected_count = None
     while True:
         data = gbif_request(GBIF_SEARCH_URL, {
             "higherTaxonKey": genus_key, "limit": limit, "offset": offset,
@@ -131,28 +133,54 @@ def _fetch_genus_taxa(genus_name, genus_key):
                 f"Malformed GBIF pagination payload for genus '{genus_name}' "
                 f"(key={genus_key}, offset={offset}): 'results' is not a list"
             )
+        returned_offset = data.get("offset")
+        if returned_offset is not None:
+            if isinstance(returned_offset, bool) or not isinstance(returned_offset, int) or returned_offset != offset:
+                raise RuntimeError(
+                    f"Inconsistent GBIF pagination offset for genus '{genus_name}' "
+                    f"(key={genus_key}): requested offset={offset}, got offset={returned_offset!r}"
+                )
+
         end_of_records = data.get("endOfRecords")
-        count = data.get("count")
+        raw_count = data.get("count")
+        count = raw_count if (isinstance(raw_count, int) and not isinstance(raw_count, bool) and raw_count >= 0) else None
+        if count is not None:
+            if expected_count is None:
+                expected_count = count
+            elif count != expected_count:
+                raise RuntimeError(
+                    f"Inconsistent GBIF pagination count for genus '{genus_name}' "
+                    f"(key={genus_key}, offset={offset}): expected count={expected_count}, got {count}"
+                )
+
+        if results:
+            page_keys = [r.get("key") for r in results if isinstance(r, dict) and r.get("key") is not None]
+            if page_keys and all(k in seen_keys for k in page_keys):
+                raise RuntimeError(
+                    f"Repeated GBIF pagination page for genus '{genus_name}' "
+                    f"(key={genus_key}, offset={offset}); refusing to save truncated cache"
+                )
+            seen_keys.update(page_keys)
 
         all_results.extend(results)
         prev_offset = offset
         offset += len(results)
 
         if end_of_records is True:
-            if isinstance(count, int) and len(all_results) < count:
+            if expected_count is not None and len(all_results) < expected_count:
                 raise RuntimeError(
                     f"Truncated GBIF pagination for genus '{genus_name}' "
-                    f"(key={genus_key}): endOfRecords=True with {len(all_results)} < count={count}"
+                    f"(key={genus_key}): endOfRecords=True with {len(all_results)} < count={expected_count}"
                 )
             break
 
         if len(results) == 0 or offset <= prev_offset:
             raise RuntimeError(
                 f"Non-progressing GBIF pagination for genus '{genus_name}' "
-                f"(key={genus_key}, offset={offset}, endOfRecords={end_of_records}, count={count})"
+                f"(key={genus_key}, offset={offset}, endOfRecords={end_of_records}, count={expected_count})"
             )
 
-        if end_of_records is None and isinstance(count, int) and offset >= count:
+        if end_of_records is None and expected_count is not None and offset >= expected_count:
             break
     return all_results
 

@@ -587,6 +587,34 @@ def test_build_taxonomy_cache_paginates_by_returned_page_size_and_rejects_trunca
         with pytest.raises(RuntimeError, match="Malformed GBIF pagination payload"):
             curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
 
+    # Repeated page returning offset=0 when offset=1 was requested -> RuntimeError!
+    single_row = [{"key": 1, "rank": "SPECIES", "canonicalName": "Mechanitis sp1", "taxonomicStatus": "ACCEPTED"}]
+
+    def fake_repeated_offset(url, params, retries=3):
+        return {"offset": 0, "limit": 1, "count": 2, "endOfRecords": params["offset"] > 0, "results": single_row}
+
+    with patch.object(curation_gbif, "gbif_request", side_effect=fake_repeated_offset):
+        with pytest.raises(RuntimeError, match="Inconsistent GBIF pagination offset"):
+            curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
+    # Empty terminal page omitting count after page 1 advertised count=2 -> RuntimeError!
+    def fake_missing_count_terminal(url, params, retries=3):
+        if params["offset"] == 0:
+            return {"offset": 0, "limit": 1, "count": 2, "endOfRecords": False, "results": single_row}
+        return {"offset": 1, "limit": 1, "endOfRecords": True, "results": []}
+
+    with patch.object(curation_gbif, "gbif_request", side_effect=fake_missing_count_terminal):
+        with pytest.raises(RuntimeError, match="Truncated GBIF pagination"):
+            curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
+    # Repeated keys even when server omits offset -> RuntimeError!
+    def fake_repeated_keys(url, params, retries=3):
+        return {"limit": 1, "count": 2, "endOfRecords": params["offset"] > 0, "results": single_row}
+
+    with patch.object(curation_gbif, "gbif_request", side_effect=fake_repeated_keys):
+        with pytest.raises(RuntimeError, match="Repeated GBIF pagination page"):
+            curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
 
 def test_load_or_build_cache_rebuilds_v1_and_reuses_v2_and_enrichment_preserves_version(tmp_path):
     cache_file = tmp_path / "gbif_taxonomy_cache.json"
