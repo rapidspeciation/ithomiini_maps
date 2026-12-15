@@ -141,8 +141,12 @@ const directExportSvg = async () => {
   }
   isExportingMap.value = true
   try {
-    const { blob, width, height } = await exportHybridSvg()
+    const { blob, width, height, stats } = await exportHybridSvg()
     downloadSvgBlob(blob, width, height)
+    if (stats?.warnings?.length) {
+      log.export.warn('Hybrid SVG export completed with warnings:', stats.warnings)
+      alert(`Hybrid SVG exported with warnings:\n• ${stats.warnings.join('\n• ')}`)
+    }
   } catch (error) {
     log.export.error('Hybrid SVG export failed:', error)
     alert('Export failed: ' + error.message)

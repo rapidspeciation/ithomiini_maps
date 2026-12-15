@@ -426,7 +426,11 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         return clusterFeature(feature, summary)
       } catch { return null }
     }))).filter(Boolean) : []
-    if (disposed || m.__wingsExportPaused > 0 || epoch !== generation || m.getSource('points-source') !== source || key !== lastKey) return
+    if (m.__wingsExportPaused > 0) {
+      if (lastKey === key) lastKey = ''
+      return
+    }
+    if (disposed || epoch !== generation || m.getSource('points-source') !== source || key !== lastKey) return
     if (m.isMoving?.()) { lastKey = ''; return }
 
     const callouts = []
@@ -477,10 +481,12 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   }
 
   function refresh() {
+    const existing = inFlightRefresh
     const task = runRefresh()
-    inFlightRefresh = task
-    task.finally(() => {
-      if (inFlightRefresh === task) inFlightRefresh = null
+    const tracked = existing ? Promise.allSettled([existing, task]).then(() => {}) : task
+    inFlightRefresh = tracked
+    tracked.finally(() => {
+      if (inFlightRefresh === tracked) inFlightRefresh = null
     })
     return task
   }

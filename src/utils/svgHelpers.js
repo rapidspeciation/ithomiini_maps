@@ -30,6 +30,14 @@ export function round3(value) {
   return Object.is(rounded, -0) ? 0 : rounded
 }
 
+/** Round affine matrix rotation/scale coefficients to 8 decimal places to prevent drift over large extents. */
+export function round8(value) {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return 0
+  const rounded = Number(num.toFixed(8))
+  return Object.is(rounded, -0) ? 0 : rounded
+}
+
 /** Escape text or attribute values for standalone XML/SVG serialization. */
 export function escapeXml(value) {
   return String(value ?? '')
@@ -230,7 +238,7 @@ export function arcPath(cx, cy, radius, startAngle, endAngle) {
 }
 
 /** Build a closed SVG subpath for one linear ring `[[x, y], ...]`. */
-export function ringPath(points) {
+function ringPath(points) {
   if (!Array.isArray(points) || points.length < 3) return ''
   const coords = points.filter(pt => Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1]))
   if (coords.length < 3) return ''

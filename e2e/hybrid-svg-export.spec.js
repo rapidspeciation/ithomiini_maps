@@ -408,7 +408,50 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
         const pt = map.project(lngLat)
         results[name] = window.__windowMetrics(pair, pt.x, pt.y, 32)
       }
-      return { results, svg, stats }
+
+      // Per-color wedge verification on the 70/20/10 pie chart (Species Alpha #0072B2, Beta #E69F00, Gamma #009E73)
+      const piePt = map.project([-76.5, -1.6])
+      const wedgeColors = {
+        wedge70_blue: [0x00, 0x72, 0xb2],
+        wedge20_orange: [0xe6, 0x9f, 0x00],
+        wedge10_green: [0x00, 0x9e, 0x73],
+      }
+      const pieWedges = {}
+      const { live, rendered, w, h, dpr } = pair
+      const pcx = piePt.x * dpr
+      const pcy = piePt.y * dpr
+      const ppad = 28 * dpr
+      for (const [wName, rgb] of Object.entries(wedgeColors)) {
+        let lc = 0, lsx = 0, lsy = 0, sc = 0, ssx = 0, ssy = 0, inter = 0, union = 0
+        const matchColor = (buf, x, y) => {
+          const i = (y * w + x) * 4
+          return Math.abs(buf.data[i] - rgb[0]) < 45 &&
+            Math.abs(buf.data[i + 1] - rgb[1]) < 45 &&
+            Math.abs(buf.data[i + 2] - rgb[2]) < 45
+        }
+        for (let y = Math.max(0, Math.floor(pcy - ppad)); y <= Math.min(h - 1, Math.ceil(pcy + ppad)); y++) {
+          for (let x = Math.max(0, Math.floor(pcx - ppad)); x <= Math.min(w - 1, Math.ceil(pcx + ppad)); x++) {
+            const a = matchColor(live, x, y)
+            const b = matchColor(rendered, x, y)
+            if (a) { lc++; lsx += x; lsy += y }
+            if (b) { sc++; ssx += x; ssy += y }
+            if (a && b) inter++
+            if (a || b) union++
+          }
+        }
+        const dx = (ssx / sc - lsx / lc) / dpr
+        const dy = (ssy / sc - lsy / lc) / dpr
+        pieWedges[wName] = {
+          liveCount: lc,
+          svgCount: sc,
+          dx: Number(dx.toFixed(3)),
+          dy: Number(dy.toFixed(3)),
+          maxErr: Number(Math.max(Math.abs(dx), Math.abs(dy)).toFixed(3)),
+          iou: union ? Number((inter / union).toFixed(4)) : 0,
+        }
+      }
+
+      return { results, pieWedges, svg, stats }
     }
 
     const zero = await runAtBearing(0)
@@ -429,6 +472,11 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
   for (const [label, m] of Object.entries(report2A.rotated.results)) {
     expect(m.maxErr, `bearing=25 ${label} maxErr=${m.maxErr}`).toBeLessThanOrEqual(0.5)
     expect(m.iou, `bearing=25 ${label} iou=${m.iou}`).toBeGreaterThanOrEqual(0.88)
+  }
+  for (const [wName, wm] of Object.entries(report2A.zero.pieWedges)) {
+    expect(wm.liveCount, `${wName} live pixels`).toBeGreaterThan(50)
+    expect(wm.maxErr, `${wName} maxErr=${wm.maxErr}`).toBeLessThanOrEqual(0.5)
+    expect(wm.iou, `${wName} iou=${wm.iou}`).toBeGreaterThanOrEqual(0.85)
   }
 
   // --- 2B. Cluster mode (bubble + outline + count + composition ring ABOVE count) ---
@@ -614,7 +662,7 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
     map.removeLayer('host-plant-layer')
     map.removeSource('host-plant-source')
 
-    // 2F: Overzoomed SDM overlay (wide continental raster viewed at z = 11 on its NW corner)
+    // 2F: Overzoomed SDM overlay (wide continental raster viewed at z = 11 on NW corner at bearing 0° AND far SE corner at bearing 25°!)
     const sdmCanvas = document.createElement('canvas')
     sdmCanvas.width = 64
     sdmCanvas.height = 64
@@ -635,6 +683,18 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
     })
     const nwPt = map.project([-82.0, 12.0])
     const sdmCornerMetrics = window.__windowMetrics(sdmPair, nwPt.x + 40, nwPt.y + 40, 60, 60, 12)
+
+    // Far/opposite SE corner under bearing=25° at z=11 (~95,000 CSS px from NW origin — tests 8-decimal matrix precision!)
+    map.jumpTo({ center: [-50.0, -18.0], zoom: 11.0, bearing: 25, pitch: 0 })
+    await new Promise(r => setTimeout(r, 300))
+    await window.testApp.mapEngineRef.waitForVisualReady()
+    const sdmRotLive = map.getCanvas().toDataURL('image/png')
+    const sdmRotExport = await window.testApp.exportHybridSvg()
+    const sdmRotPair = await window.__measureAlignment({
+      svg: sdmRotExport.svg, liveDataUrl: sdmRotLive, width: sdmRotExport.width, height: sdmRotExport.height,
+    })
+    const sePt = map.project([-50.0, -18.0])
+    const sdmRotatedFarCornerMetrics = window.__windowMetrics(sdmRotPair, sePt.x, sePt.y, 80, 80, 12)
     map.removeLayer('sdm-layer-0')
     map.removeSource('sdm-source-0')
 
@@ -704,7 +764,9 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
       hostPlantMetrics,
       hpSvg: hpExport.svg,
       sdmCornerMetrics,
+      sdmRotatedFarCornerMetrics,
       sdmSvg: sdmExport.svg,
+      sdmRotSvg: sdmRotExport.svg,
       wrapMarkerCount: wrapExport.stats.occurrenceMarkerCount,
       wrapLeftMetrics,
       wrapRightMetrics,
@@ -716,13 +778,18 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
   assertIllustratorSafeSvg(reportRest.locSvg)
   assertIllustratorSafeSvg(reportRest.hpSvg)
   assertIllustratorSafeSvg(reportRest.sdmSvg)
+  assertIllustratorSafeSvg(reportRest.sdmRotSvg)
   assertIllustratorSafeSvg(reportRest.chromeSvg)
   expect(reportRest.locCount).toBeGreaterThanOrEqual(1)
   expect(reportRest.locSvg).toContain('id="locality-labels"')
   expect(reportRest.locMarkerMetrics.maxErr).toBeLessThanOrEqual(0.5)
+  expect(reportRest.locTextMetrics).not.toBeNull()
+  expect(reportRest.locTextMetrics.maxErr).toBeLessThanOrEqual(0.5)
   expect(reportRest.hpSvg).toContain('id="host-plants"')
   expect(reportRest.hostPlantMetrics.maxErr).toBeLessThanOrEqual(0.5)
   expect(reportRest.sdmCornerMetrics.bboxErr).toBeLessThanOrEqual(1.0)
+  expect(reportRest.sdmRotatedFarCornerMetrics.bboxErr).toBeLessThanOrEqual(1.0)
+  expect(reportRest.sdmRotatedFarCornerMetrics.maxErr).toBeLessThanOrEqual(1.0)
   expect(reportRest.wrapMarkerCount).toBeGreaterThanOrEqual(2)
   expect(reportRest.wrapLeftMetrics.maxErr).toBeLessThanOrEqual(0.5)
   expect(reportRest.wrapRightMetrics.maxErr).toBeLessThanOrEqual(0.5)
@@ -733,6 +800,7 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
   // Print measured metrics cleanly for VERIFICATION.md capture
   console.log('HYBRID_SVG_METRICS=' + JSON.stringify({
     bearing0: report2A.zero.results,
+    pieWedges: report2A.zero.pieWedges,
     bearing25: report2A.rotated.results,
     cluster: report2B.metrics,
     rangeHull: report2C.hullMetrics,
@@ -740,6 +808,7 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
     localityMarker: reportRest.locMarkerMetrics,
     localityText: reportRest.locTextMetrics,
     sdmOverzoomCorner: reportRest.sdmCornerMetrics,
+    sdmRotatedFarCorner: reportRest.sdmRotatedFarCornerMetrics,
     wrappedWorldCopies: reportRest.wrapMarkerCount,
     wrappedLeft: reportRest.wrapLeftMetrics,
     wrappedRight: reportRest.wrapRightMetrics,
@@ -792,22 +861,44 @@ test('3. Failure paths, style replacement recovery, tile warning, and sequential
     await new Promise(r => setTimeout(r, 200))
     await window.testApp.mapEngineRef.waitForVisualReady()
 
-    // 3B. Simulated tile error surfaced in warnings
-    const warnResult = await window.testApp.exportHybridSvg({
-      onBeforeCapture: (m) => {
-        m.fire('error', { error: new Error('Simulated tile 503') })
-      },
-    })
+    // 3B. Simulated tile error surfaced in warnings (injected via canvas.toDataURL wrapper without production test hooks)
+    const origToDataURL = HTMLCanvasElement.prototype.toDataURL
+    let warnResult
+    {
+      let fired = false
+      HTMLCanvasElement.prototype.toDataURL = function (...args) {
+        if (!fired && this === map.getCanvas()) {
+          fired = true
+          map.fire('error', { error: new Error('Simulated tile 503') })
+        }
+        return origToDataURL.apply(this, args)
+      }
+      try {
+        warnResult = await window.testApp.exportHybridSvg()
+      } finally {
+        HTMLCanvasElement.prototype.toDataURL = origToDataURL
+      }
+    }
 
     // 3C. Forced post-mutation capture error restores pixelRatio, opacities, and pause flag
     const beforeRatio = map.getPixelRatio()
     let forcedErr = null
-    try {
-      await window.testApp.exportHybridSvg({
-        onBeforeCapture: () => { throw new Error('Forced mid-capture error') },
-      })
-    } catch (e) {
-      forcedErr = e.message
+    {
+      let thrown = false
+      HTMLCanvasElement.prototype.toDataURL = function (...args) {
+        if (!thrown && this === map.getCanvas()) {
+          thrown = true
+          throw new Error('Forced mid-capture error')
+        }
+        return origToDataURL.apply(this, args)
+      }
+      try {
+        await window.testApp.exportHybridSvg()
+      } catch (e) {
+        forcedErr = e.message
+      } finally {
+        HTMLCanvasElement.prototype.toDataURL = origToDataURL
+      }
     }
     const afterForced = {
       ratio: map.getPixelRatio(),
@@ -815,23 +906,77 @@ test('3. Failure paths, style replacement recovery, tile warning, and sequential
       pointsOpacity: map.getPaintProperty('points-layer', 'icon-opacity'),
     }
 
-    // 3D. Mid-capture style replacement restores global state without corrupting new style
-    let styleSwapErr = null
-    try {
-      await window.testApp.exportHybridSvg({
-        onBeforeCapture: (m) => {
-          m.fire('style.load')
-        },
-      })
-    } catch (e) {
-      styleSwapErr = e.message
+    // 3D. Async scientific layer added mid-capture is rejected by stability check
+    let asyncLayerErr = null
+    {
+      let injected = false
+      HTMLCanvasElement.prototype.toDataURL = function (...args) {
+        const out = origToDataURL.apply(this, args)
+        if (!injected && this === map.getCanvas()) {
+          injected = true
+          const c = document.createElement('canvas')
+          c.width = 4; c.height = 4
+          map.addSource('sdm-source-async-test', {
+            type: 'image', url: c.toDataURL('image/png'),
+            coordinates: [[-78, 0], [-75, 0], [-75, -2], [-78, -2]],
+          })
+          map.addLayer({ id: 'sdm-layer-0', type: 'raster', source: 'sdm-source-async-test' })
+        }
+        return out
+      }
+      try {
+        await window.testApp.exportHybridSvg()
+      } catch (e) {
+        asyncLayerErr = e.message
+      } finally {
+        HTMLCanvasElement.prototype.toDataURL = origToDataURL
+        if (map.getLayer('sdm-layer-0')) map.removeLayer('sdm-layer-0')
+        if (map.getSource('sdm-source-async-test')) map.removeSource('sdm-source-async-test')
+      }
     }
+
+    // 3E. Real mid-capture style replacement (setStyle diff: false) restores global state and preserves replacement style & overlays
+    let styleSwapErr = null
+    {
+      let swapped = false
+      HTMLCanvasElement.prototype.toDataURL = function (...args) {
+        const out = origToDataURL.apply(this, args)
+        if (!swapped && this === map.getCanvas()) {
+          swapped = true
+          const engineSetup = window.testApp.mapEngineRef?.$?.setupState
+          engineSetup.selectMapStyle('dark')
+        }
+        return out
+      }
+      try {
+        await window.testApp.exportHybridSvg()
+      } catch (e) {
+        styleSwapErr = e.message
+      } finally {
+        HTMLCanvasElement.prototype.toDataURL = origToDataURL
+      }
+    }
+    // Wait for replacement style ('dark') and its reconstructed data overlays to settle
+    await new Promise((resolve) => {
+      const check = () => {
+        if (map.isStyleLoaded() && map.getLayer('points-layer') && map.getPaintProperty('background', 'background-color') === '#111827') {
+          resolve()
+        } else {
+          setTimeout(check, 50)
+        }
+      }
+      check()
+    })
+    await window.testApp.mapEngineRef.waitForVisualReady()
     const afterStyleSwap = {
       ratio: map.getPixelRatio(),
       paused: map.__wingsExportPaused || 0,
+      bgColor: map.getPaintProperty('background', 'background-color'),
+      hasPointsLayer: Boolean(map.getLayer('points-layer')),
+      pointsOpacity: map.getPaintProperty('points-layer', 'icon-opacity'),
     }
 
-    // 3E. Sequential SVG -> PNG exports via withMapExport
+    // 3F. Sequential SVG -> PNG exports via withMapExport
     const svgOut = await window.testApp.exportHybridSvg()
     const pngOut = await window.testApp.renderMapImage()
 
@@ -841,6 +986,7 @@ test('3. Failure paths, style replacement recovery, tile warning, and sequential
       forcedErr,
       beforeRatio,
       afterForced,
+      asyncLayerErr,
       styleSwapErr,
       afterStyleSwap,
       svgLen: svgOut.svg.length,
@@ -854,9 +1000,13 @@ test('3. Failure paths, style replacement recovery, tile warning, and sequential
   expect(outcome.afterForced.ratio).toBe(outcome.beforeRatio)
   expect(outcome.afterForced.paused).toBe(0)
   expect(outcome.afterForced.pointsOpacity).not.toBe(0)
+  expect(outcome.asyncLayerErr).toContain('changed while exporting')
   expect(outcome.styleSwapErr).toContain('changed while exporting')
   expect(outcome.afterStyleSwap.ratio).toBe(outcome.beforeRatio)
   expect(outcome.afterStyleSwap.paused).toBe(0)
+  expect(outcome.afterStyleSwap.bgColor).toBe('#111827')
+  expect(outcome.afterStyleSwap.hasPointsLayer).toBe(true)
+  expect(outcome.afterStyleSwap.pointsOpacity).not.toBe(0)
   expect(outcome.svgLen).toBeGreaterThan(500)
   expect(outcome.pngSize).toBeGreaterThan(1000)
 })
@@ -987,68 +1137,59 @@ test('4. Heatmap transparent pass zero hillshade bleed + real basemap smoke test
     const stylesToTest = ['light', 'dark', 'satellite', 'stadia-terrain']
     const results = {}
     for (const styleKey of stylesToTest) {
-      try {
-        await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error('style timeout')), 15000)
-          const done = () => { clearTimeout(timer); map.off('idle', done); resolve() }
-          map.on('idle', done)
-          // Use MapEngine style switcher via store/button or selectMapStyle
-          const engineSetup = testApp.mapEngineRef?.$?.setupState
-          if (engineSetup?.selectMapStyle) engineSetup.selectMapStyle(styleKey)
-          else {
-            clearTimeout(timer); map.off('idle', done); resolve()
-          }
-        })
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`style timeout for ${styleKey}`)), 20000)
+        const done = () => { clearTimeout(timer); map.off('idle', done); resolve() }
+        map.on('idle', done)
+        const engineSetup = testApp.mapEngineRef?.$?.setupState
+        if (engineSetup?.selectMapStyle) engineSetup.selectMapStyle(styleKey)
+        else {
+          clearTimeout(timer); map.off('idle', done); reject(new Error('selectMapStyle unavailable'))
+        }
+      })
+      await testApp.mapEngineRef.waitForVisualReady()
+      const { svg, stats } = await testApp.exportHybridSvg()
+      const stdDev = await measureBasemapStdDev(svg)
+      let heatmapCornerAlpha = null
+      if (styleKey === 'stadia-terrain') {
+        store.visualizationMode = 'heatmap'
+        await new Promise(r => setTimeout(r, 300))
         await testApp.mapEngineRef.waitForVisualReady()
-        const { svg, stats } = await testApp.exportHybridSvg()
-        const stdDev = await measureBasemapStdDev(svg)
-        let heatmapCornerAlpha = null
-        if (styleKey === 'stadia-terrain') {
-          store.visualizationMode = 'heatmap'
-          await new Promise(r => setTimeout(r, 300))
-          await testApp.mapEngineRef.waitForVisualReady()
-          const heatOut = await testApp.exportHybridSvg()
-          const hm = heatOut.svg.match(/<g id="heatmap-overlay"[^>]*>\s*<image[^>]*xlink:href="(data:image\/png;base64,[^"]+)"/)
-          if (hm) {
-            const img = new Image()
-            img.src = hm[1]
-            await img.decode()
-            const c = document.createElement('canvas')
-            c.width = img.width; c.height = img.height
-            const ctx = c.getContext('2d')
-            ctx.drawImage(img, 0, 0)
-            heatmapCornerAlpha = ctx.getImageData(4, 4, 1, 1).data[3]
-          }
-          store.visualizationMode = 'points'
-        }
-        results[styleKey] = {
-          ok: true,
-          basemapWidth: stats.basemapWidth,
-          basemapHeight: stats.basemapHeight,
-          effectiveScale: Number(stats.effectiveScale.toFixed(2)),
-          stdDev: Number(stdDev.toFixed(2)),
-          warnings: stats.warnings,
-          heatmapCornerAlpha,
-        }
-      } catch (err) {
-        results[styleKey] = { ok: false, error: err.message }
+        const heatOut = await testApp.exportHybridSvg()
+        const hm = heatOut.svg.match(/<g id="heatmap-overlay"[^>]*>\s*<image[^>]*xlink:href="(data:image\/png;base64,[^"]+)"/)
+        if (!hm) throw new Error('Missing heatmap-overlay image on stadia-terrain')
+        const img = new Image()
+        img.src = hm[1]
+        await img.decode()
+        const c = document.createElement('canvas')
+        c.width = img.width; c.height = img.height
+        const ctx = c.getContext('2d')
+        ctx.drawImage(img, 0, 0)
+        heatmapCornerAlpha = ctx.getImageData(4, 4, 1, 1).data[3]
+        store.visualizationMode = 'points'
+      }
+      results[styleKey] = {
+        ok: true,
+        basemapWidth: stats.basemapWidth,
+        basemapHeight: stats.basemapHeight,
+        effectiveScale: Number(stats.effectiveScale.toFixed(2)),
+        stdDev: Number(stdDev.toFixed(2)),
+        warnings: stats.warnings,
+        heatmapCornerAlpha,
       }
     }
     return results
   })
 
   console.log('LIVE_BASEMAP_SMOKE=' + JSON.stringify(liveSmoke))
-  // Carto Light, Carto Dark, and Esri Satellite are publicly accessible without API key
-  for (const key of ['light', 'dark', 'satellite']) {
-    if (liveSmoke[key]?.ok) {
-      expect(liveSmoke[key].basemapWidth).toBeLessThanOrEqual(4096)
-      expect(liveSmoke[key].basemapHeight).toBeLessThanOrEqual(4096)
-      expect(liveSmoke[key].stdDev).toBeGreaterThan(8)
-    }
+  for (const key of ['light', 'dark', 'satellite', 'stadia-terrain']) {
+    expect(liveSmoke[key]?.ok, `${key} live basemap capture failed`).toBe(true)
+    expect(liveSmoke[key].basemapWidth).toBeLessThanOrEqual(4096)
+    expect(liveSmoke[key].basemapHeight).toBeLessThanOrEqual(4096)
+    expect(liveSmoke[key].stdDev).toBeGreaterThan(8)
+    expect(liveSmoke[key].warnings).toEqual([])
   }
-  if (liveSmoke['stadia-terrain']?.ok && liveSmoke['stadia-terrain'].heatmapCornerAlpha !== null) {
-    expect(liveSmoke['stadia-terrain'].heatmapCornerAlpha).toBe(0)
-  }
+  expect(liveSmoke['stadia-terrain'].heatmapCornerAlpha).toBe(0)
   expect(consoleErrors).toEqual([])
 })
 

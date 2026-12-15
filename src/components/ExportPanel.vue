@@ -40,6 +40,7 @@ const props = defineProps({
 // Export state
 const isExporting = ref(false)
 const exportSuccess = ref(false)
+const exportWarnings = ref([])
 const citationCopied = ref(false)
 
 // Get filtered data
@@ -175,14 +176,19 @@ const exportHybridSvg = async () => {
   if (!props.map) return
 
   isExporting.value = true
+  exportWarnings.value = []
   try {
-    const { blob, width, height } = await exportMapSvg(props.map, { ...store.exportSettings }, {
+    const { blob, width, height, stats } = await exportMapSvg(props.map, { ...store.exportSettings }, {
       getLocalityLabels: props.getLocalityLabels,
       waitForVisualReady: props.waitForVisualReady,
       styleKey: props.styleKey || store.basemap,
       hexMaxCount: props.hexMaxCount,
     })
     downloadSvgBlob(blob, width, height)
+    if (stats?.warnings?.length) {
+      log.export.warn('[Export] Hybrid SVG export warnings:', stats.warnings)
+      exportWarnings.value = [...stats.warnings]
+    }
     exportSuccess.value = true
     setTimeout(() => {
       isExporting.value = false
@@ -341,6 +347,10 @@ const activeTab = ref(props.initialTab || 'export')
             Export complete!
           </div>
         </Transition>
+
+        <div v-if="exportWarnings.length > 0 && activeTab === 'export'" class="warning-toast" role="status">
+          <div v-for="(warning, idx) in exportWarnings" :key="idx">{{ warning }}</div>
+        </div>
       </div>
 
       <!-- Citation Tab -->
@@ -832,6 +842,19 @@ const activeTab = ref(props.initialTab || 'export')
 .success-toast svg {
   width: 18px;
   height: 18px;
+}
+
+.warning-toast {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  background: rgb(245 158 11 / 0.14);
+  border: 1px solid rgb(245 158 11 / 0.45);
+  color: var(--color-text-primary);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 /* Transitions */

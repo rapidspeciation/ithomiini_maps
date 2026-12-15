@@ -360,6 +360,101 @@ describe('mapSvgBuilder', () => {
     expect(Number(ptCircles[1].getAttribute('r'))).toBeCloseTo(4.25, 2)
   })
 
+  it('emits 8-decimal affine matrix coefficients for rotated overzoomed SDM rasters (sub-pixel far-corner accuracy)', () => {
+    const angle = (25 * Math.PI) / 180
+    const cos = Math.cos(angle)
+    const sin = Math.sin(angle)
+    const extent = 95000
+    const tl = [-40000, -30000]
+    const tr = [tl[0] + extent * cos, tl[1] + extent * sin]
+    const bl = [tl[0] - extent * sin, tl[1] + extent * cos]
+    const br = [tl[0] + extent * cos - extent * sin, tl[1] + extent * sin + extent * cos]
+
+    const svg = buildHybridSvg({
+      width: 800,
+      height: 600,
+      bearing: 25,
+      basemapDataUrl: DUMMY_PNG,
+      layerOrder: ['sdm-layer-0'],
+      sdmLayers: [{ id: 'sdm-layer-0', speciesName: 'Tithorea harmonia', opacity: 0.7, dataUrl: DUMMY_PNG, placements: [[tl, tr, br, bl]] }],
+    })
+    const doc = assertIllustratorSafe(svg)
+    const img = doc.querySelector('#sdm-overlay image')
+    const transform = img.getAttribute('transform')
+    const match = transform.match(/^matrix\(([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)\)$/)
+    expect(match).not.toBeNull()
+    const [a, b, c, d, e, f] = match.slice(1).map(Number)
+    const w = Number(img.getAttribute('width'))
+    const h = Number(img.getAttribute('height'))
+    const mappedBrX = a * w + c * h + e
+    const mappedBrY = b * w + d * h + f
+    expect(Math.abs(mappedBrX - br[0])).toBeLessThan(0.05)
+    expect(Math.abs(mappedBrY - br[1])).toBeLessThan(0.05)
+  })
+
+  it('clips scrolled legend rows to legend-content-clip and omits completely offscreen rows', () => {
+    const svg = buildHybridSvg({
+      width: 600,
+      height: 400,
+      basemapDataUrl: DUMMY_PNG,
+      layerOrder: [],
+      chrome: {
+        legend: {
+          visible: true,
+          box: { x: 10, y: 100, width: 180, height: 100 },
+          contentBox: { x: 14, y: 104, width: 172, height: 92 },
+          background: '#ffffff',
+          border: '#d1d5db',
+          rows: [
+            {
+              type: 'item',
+              label: 'Visible species',
+              box: { x: 18, y: 110, width: 160, height: 20 },
+              textBox: { x: 34, y: 112, width: 120, height: 16 },
+              color: '#1f2933',
+              fontSize: 12,
+            },
+            {
+              type: 'item',
+              label: 'Scrolled off bottom',
+              box: { x: 18, y: 220, width: 160, height: 20 },
+              textBox: { x: 34, y: 222, width: 120, height: 16 },
+              color: '#1f2933',
+              fontSize: 12,
+            },
+          ],
+        },
+      },
+    })
+    const doc = assertIllustratorSafe(svg)
+    expect(doc.querySelector('clipPath#legend-content-clip')).not.toBeNull()
+    expect(doc.querySelector('#legend g[clip-path="url(#legend-content-clip)"]')).not.toBeNull()
+    expect(svg).toContain('Visible species')
+    expect(svg).not.toContain('Scrolled off bottom')
+  })
+
+  it('exports cluster-points-layer as vector circles in exact live Z-order below clusters', () => {
+    const svg = buildHybridSvg({
+      width: 600,
+      height: 400,
+      basemapDataUrl: DUMMY_PNG,
+      layerOrder: ['cluster-points-layer', 'clusters', 'cluster-count'],
+      clusterPoints: [
+        { x: 250, y: 190, radius: 4, fillColor: '#0072b2', fillOpacity: 0.8, strokeWidth: 1.5, strokeColor: '#ffffff', strokeOpacity: 0.9 },
+      ],
+      clusters: [
+        { clusterId: 1, x: 300, y: 200, radius: 16, individuals: 24, countText: '24' },
+      ],
+    })
+    const doc = assertIllustratorSafe(svg)
+    const ids = [...doc.documentElement.children].filter(el => el.tagName === 'g').map(el => el.getAttribute('id'))
+    expect(ids).toEqual(['basemap', 'cluster-points', 'clusters', 'cluster-counts'])
+    const circles = [...doc.querySelectorAll('#cluster-points circle')]
+    expect(circles).toHaveLength(2)
+    expect(Number(circles[0].getAttribute('r'))).toBeCloseTo(4, 2)
+    expect(Number(circles[1].getAttribute('r'))).toBeCloseTo(4.75, 2)
+  })
+
   it('rounds SDM corners cleanly on the MapLibre 8192-unit tile grid and classifies overlay IDs', () => {
     const corners = [[-82, 12], [-50, 12], [-50, -18], [-82, -18]]
     const rounded = roundSdmGeoCornersToTileGrid(corners)

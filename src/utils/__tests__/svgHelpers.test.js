@@ -9,6 +9,7 @@ import {
   polygonPath,
   polylinePath,
   round2,
+  round8,
   shapeSvgPath,
   stackedHaloText,
 } from '../svgHelpers'
@@ -19,6 +20,8 @@ describe('svgHelpers', () => {
     expect(round2(-0.0001)).toBe(0)
     expect(Object.is(round2(-0.0001), -0)).toBe(false)
     expect(round2(NaN)).toBe(0)
+    expect(round8(Math.cos(25 * Math.PI / 180))).toBe(0.90630779)
+    expect(Object.is(round8(-1e-12), -0)).toBe(false)
   })
 
   it('escapes XML special characters', () => {

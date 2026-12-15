@@ -42,6 +42,11 @@ const HOST_PLANT_COLORS = ['#16a34a', '#f59e0b', '#06b6d4', '#ef4444', '#8b5cf6'
 const HEX_STOPS = [0, 0.2, 0.4, 0.6, 0.8, 1]
 const DARK_BORDER_STYLES = new Set(['stadia-toner'])
 
+// Non-basemap layers hidden via 0-opacity during basemap capture.
+// Transient interactive layers (`points-hover`, `points-highlight`, `points-glow`,
+// `cluster-extent-dynamic*`, `collection-locality-highlight`, `bbox-selection-*`)
+// are intentionally excluded from the publication SVG; `cluster-points-layer`
+// (member dots of an expanded cluster) is exported as vector circles when visible.
 const NON_BASEMAP_LAYER_IDS = new Set([
   'points-layer',
   'points-halo',
@@ -383,10 +388,19 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
     const rect = legendEl.getBoundingClientRect()
     const renderedScale = legendEl.offsetWidth ? rect.width / legendEl.offsetWidth : 1
     const legendStyle = window.getComputedStyle(legendEl)
+    const contentEl = legendEl.querySelector('.legend-content') || legendEl
+    const contentBox = relativeRect(contentEl.getBoundingClientRect(), canvasRect)
     const rows = []
     const rowNodes = legendEl.querySelectorAll('.legend-title, .legend-group-header, .legend-item, .legend-more')
     for (const el of rowNodes) {
       if (!isElementVisible(el)) continue
+      const rowBox = relativeRect(el.getBoundingClientRect(), canvasRect)
+      if (rowBox.y + rowBox.height <= contentBox.y ||
+          rowBox.y >= contentBox.y + contentBox.height ||
+          rowBox.x + rowBox.width <= contentBox.x ||
+          rowBox.x >= contentBox.x + contentBox.width) {
+        continue
+      }
       let type = 'item'
       let textEl = el.querySelector('.legend-label') || el
       if (el.classList.contains('legend-title')) {
@@ -480,6 +494,7 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
     chrome.legend = {
       visible: true,
       box: relativeRect(rect, canvasRect),
+      contentBox,
       background: legendStyle.backgroundColor,
       border: legendStyle.borderColor,
       borderWidth: (parseFloat(legendStyle.borderTopWidth) || 1) * renderedScale,
@@ -663,8 +678,6 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     getLocalityLabels,
     styleKey,
     hexMaxCount = 0,
-    onBeforeCapture,
-    beforeRestoreHook,
   } = options
 
   const store = useDataStore()
@@ -761,9 +774,14 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
 
     const stabilitySignature = () => {
       const center = map.getCenter()
+      const currentOverlayIds = (map.getStyle()?.layers || [])
+        .map(layer => layer.id)
+        .filter(isOverlayLayerId)
+        .sort()
       return JSON.stringify({
         styleChanged,
         sameStyle: map.style === initialStyleRef,
+        overlayLayers: currentOverlayIds,
         lng: Math.round(center.lng * 1e6),
         lat: Math.round(center.lat * 1e6),
         zoom: Math.round(map.getZoom() * 1e4),
@@ -930,7 +948,44 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       }
     }
 
-    // 3. Collect Clusters & Composition Rings
+    // 3. Collect Clusters, Expanded Cluster Points & Composition Rings
+    const clusterPoints = []
+    if (map.getLayer('cluster-points-layer') && map.getLayoutProperty('cluster-points-layer', 'visibility') !== 'none') {
+      const clusterPointsGeo = collectGeojsonSourceData(map, 'cluster-points-source')
+      if (clusterPointsGeo?.features?.length) {
+        const radius = interpolateZoom([[3, 3], [6, 4], [10, 6], [14, 8]], zoom)
+        const rawFill = map.getPaintProperty('cluster-points-layer', 'circle-color')
+        const rawFillOpacity = map.getPaintProperty('cluster-points-layer', 'circle-opacity')
+        const rawStrokeWidth = map.getPaintProperty('cluster-points-layer', 'circle-stroke-width')
+        const rawStrokeColor = map.getPaintProperty('cluster-points-layer', 'circle-stroke-color')
+        const rawStrokeOpacity = map.getPaintProperty('cluster-points-layer', 'circle-stroke-opacity')
+        const fillColor = typeof rawFill === 'string' ? rawFill : '#0072b2'
+        const fillOpacity = typeof rawFillOpacity === 'number' ? rawFillOpacity : 0.8
+        const strokeWidth = typeof rawStrokeWidth === 'number' ? rawStrokeWidth : 1.5
+        const strokeColor = typeof rawStrokeColor === 'string' ? rawStrokeColor : '#ffffff'
+        const strokeOpacity = typeof rawStrokeOpacity === 'number' ? rawStrokeOpacity : 0.9
+        for (const feature of clusterPointsGeo.features) {
+          const coords = feature.geometry?.coordinates
+          if (!Array.isArray(coords) || coords.length < 2) continue
+          const offsets = worldOffsetsForLngSpan(coords[0], coords[0], viewLngRange, renderWorldCopies)
+          for (const k of offsets) {
+            const pt = map.project([coords[0] + 360 * k, coords[1]])
+            if (!pointIntersectsViewport(pt, widthCss, heightCss, radius + strokeWidth + 4)) continue
+            clusterPoints.push({
+              x: pt.x,
+              y: pt.y,
+              radius,
+              fillColor,
+              fillOpacity,
+              strokeWidth,
+              strokeColor,
+              strokeOpacity,
+            })
+          }
+        }
+      }
+    }
+
     const clusters = []
     const clusterCompositionRings = []
     if (map.getLayer('clusters')) {
@@ -1230,9 +1285,14 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       }
       if (placements.length) {
         const rawOpacity = map.getPaintProperty(layerId, 'raster-opacity')
+        const slotMatch = layerId.match(/^sdm-layer-(\d+)$/)
+        const slotIndex = slotMatch ? Number(slotMatch[1]) : i
+        const activeSdmSpecies = typeof sdmStore.hasSDMForSpecies === 'function'
+          ? (sdmStore.selectedSpecies || []).filter(sp => sdmStore.hasSDMForSpecies(sp))
+          : (sdmStore.selectedSpecies || [])
         sdmLayers.push({
           id: layerId,
-          speciesName: sdmStore.selectedSpecies?.[i] || null,
+          speciesName: activeSdmSpecies[slotIndex] || sdmStore.selectedSpecies?.[slotIndex] || null,
           opacity: typeof rawOpacity === 'number' ? rawOpacity : (sdmStore.opacity ?? 1),
           dataUrl: sourceDef.url,
           placements,
@@ -1275,10 +1335,6 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     const { pixelRatio, clampedByCanvasCap } = computePixelRatio(map, settings, widthCss, heightCss)
     map.setPixelRatio(pixelRatio)
     await waitForRenderedFrame(map)
-
-    if (typeof onBeforeCapture === 'function') {
-      await onBeforeCapture(map)
-    }
 
     let basemapDataUrl
     try {
@@ -1335,10 +1391,6 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       }
     }
 
-    if (typeof beforeRestoreHook === 'function') {
-      await beforeRestoreHook(map)
-    }
-
     assertStable()
 
     if (tileErrors.length > 0) {
@@ -1359,6 +1411,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       heatmap,
       ranges,
       rangePoints,
+      clusterPoints,
       clusters,
       clusterCompositionRings,
       countryBoundaries,

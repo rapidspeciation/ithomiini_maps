@@ -93,7 +93,7 @@ export function useClusterComposition(map) {
     removeImages(m, usedImages)
   }
 
-  async function runRefresh() {
+  async function runRefresh(existingTask) {
     const m = map.value
     if (disposed || !m?.isStyleLoaded() || m.__wingsExportPaused > 0) return
     if (store.visualizationMode !== 'clusters' || store.clusterSettings.compositionRings === false || !sites ||
@@ -113,7 +113,11 @@ export function useClusterComposition(map) {
       .filter(feature => Number.isInteger(feature.properties.cluster_id) && feature.properties.point_count > 0)
       .map(feature => [feature.properties.cluster_id, feature])).values()]
     const key = `${generation}:${clusters.map(feature => `${feature.properties.cluster_id}/${feature.properties.point_count}`).sort().join(',')}`
-    if (key === lastKey && (m.getLayer(LAYER) || pendingKey === key)) return
+    if (key === lastKey && pendingKey === key) {
+      if (existingTask) await existingTask.catch(() => {})
+      return
+    }
+    if (key === lastKey && m.getLayer(LAYER)) return
     lastKey = key
     pendingKey = key
     const epoch = generation
@@ -140,17 +144,23 @@ export function useClusterComposition(map) {
       }
     }))
     if (pendingKey === key) pendingKey = ''
-    if (disposed || m.__wingsExportPaused > 0 || epoch !== generation || key !== lastKey ||
+    if (m.__wingsExportPaused > 0) {
+      if (lastKey === key) lastKey = ''
+      return
+    }
+    if (disposed || epoch !== generation || key !== lastKey ||
         store.visualizationMode !== 'clusters' || store.clusterSettings.compositionRings === false ||
         m.getSource('points-source') !== pointSource || !m.getLayer('clusters') || !m.getLayer('cluster-count')) return
     render(m, rings.filter(Boolean))
   }
 
   function refresh() {
-    const task = runRefresh()
-    inFlightRefresh = task
-    task.finally(() => {
-      if (inFlightRefresh === task) inFlightRefresh = null
+    const existing = inFlightRefresh
+    const task = runRefresh(existing)
+    const tracked = existing ? Promise.allSettled([existing, task]).then(() => {}) : task
+    inFlightRefresh = tracked
+    tracked.finally(() => {
+      if (inFlightRefresh === tracked) inFlightRefresh = null
     })
     return task
   }

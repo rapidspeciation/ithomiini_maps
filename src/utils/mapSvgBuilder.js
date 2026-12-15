@@ -11,6 +11,7 @@ import {
   polylinePath,
   round2,
   round3,
+  round8,
   shapeSvgPath,
   stackedHaloText,
 } from './svgHelpers'
@@ -66,7 +67,7 @@ function renderSdmOverlay(sdmLayers) {
             width: round2(w),
             height: round2(h),
             preserveAspectRatio: 'none',
-            transform: `matrix(${round3(dx / w)} ${round3(dy / w)} ${round3(hx / h)} ${round3(hy / h)} ${round2(tl[0])} ${round2(tl[1])})`,
+            transform: `matrix(${round8(dx / w)} ${round8(dy / w)} ${round8(hx / h)} ${round8(hy / h)} ${round2(tl[0])} ${round2(tl[1])})`,
             opacity: opacity < 1 ? opacity : undefined,
             'xlink:href': layer.dataUrl,
           }
@@ -170,6 +171,45 @@ function renderRangePoints(rangePoints) {
   }
   if (!items.length) return ''
   return `<g id="range-points" clip-path="url(#map-viewport)">${items.join('')}</g>`
+}
+
+function renderClusterPoints(clusterPoints) {
+  if (!Array.isArray(clusterPoints) || clusterPoints.length === 0) return ''
+  const items = []
+  for (const pt of clusterPoints) {
+    const r = Number(pt.radius) || 0
+    if (r <= 0) continue
+    const cx = round2(pt.x)
+    const cy = round2(pt.y)
+    const fill = parseCssColor(pt.fillColor || '#0072b2')
+    const fillOpacity = round3(fill.opacity * (pt.fillOpacity ?? 0.8))
+    if (fillOpacity > 0) {
+      items.push(`<circle${formatAttrs({
+        cx,
+        cy,
+        r: round2(r),
+        fill: fill.hex,
+        'fill-opacity': fillOpacity < 1 ? fillOpacity : undefined,
+        stroke: 'none',
+      })}/>`)
+    }
+    const sw = Number(pt.strokeWidth) || 0
+    const stroke = parseCssColor(pt.strokeColor || '#ffffff')
+    const strokeOpacity = round3(stroke.opacity * (pt.strokeOpacity ?? 0.9))
+    if (sw > 0 && strokeOpacity > 0) {
+      items.push(`<circle${formatAttrs({
+        cx,
+        cy,
+        r: round2(outwardStrokeRadius(r, sw)),
+        fill: 'none',
+        stroke: stroke.hex,
+        'stroke-width': round2(sw),
+        'stroke-opacity': strokeOpacity < 1 ? strokeOpacity : undefined,
+      })}/>`)
+    }
+  }
+  if (!items.length) return ''
+  return `<g id="cluster-points" clip-path="url(#map-viewport)">${items.join('')}</g>`
 }
 
 function renderClusters(clusters) {
@@ -709,32 +749,38 @@ function renderTitle(title) {
   return `<g id="title">${parts.join('')}</g>`
 }
 
+function boxIntersects(a, b) {
+  if (!a || !b) return true
+  return a.x + a.width > b.x && a.x < b.x + b.width && a.y + a.height > b.y && a.y < b.y + b.height
+}
+
 function renderLegend(legend) {
   if (!legend?.visible || !legend.box) return ''
-  const { box } = legend
+  const { box, contentBox } = legend
+  const hasContentClip = Boolean(contentBox && contentBox.width > 0 && contentBox.height > 0)
   const bg = parseCssColor(legend.background || 'rgba(255, 255, 255, 0.92)')
   const border = parseCssColor(legend.border || '#d1d5db')
   const radius = round2(legend.borderRadius ?? 8)
   const borderWidth = round2(legend.borderWidth ?? 1)
-  const parts = [
-    `<rect${formatAttrs({
-      x: round2(box.x),
-      y: round2(box.y),
-      width: round2(box.width),
-      height: round2(box.height),
-      rx: radius > 0 ? radius : undefined,
-      ry: radius > 0 ? radius : undefined,
-      fill: bg.hex,
-      'fill-opacity': bg.opacity < 1 ? bg.opacity : undefined,
-      stroke: borderWidth > 0 && border.opacity > 0 ? border.hex : 'none',
-      'stroke-width': borderWidth > 0 && border.opacity > 0 ? borderWidth : undefined,
-      'stroke-opacity': borderWidth > 0 && border.opacity > 0 && border.opacity < 1 ? border.opacity : undefined,
-    })}/>`,
-  ]
+  const frameRect = `<rect${formatAttrs({
+    x: round2(box.x),
+    y: round2(box.y),
+    width: round2(box.width),
+    height: round2(box.height),
+    rx: radius > 0 ? radius : undefined,
+    ry: radius > 0 ? radius : undefined,
+    fill: bg.hex,
+    'fill-opacity': bg.opacity < 1 ? bg.opacity : undefined,
+    stroke: borderWidth > 0 && border.opacity > 0 ? border.hex : 'none',
+    'stroke-width': borderWidth > 0 && border.opacity > 0 ? borderWidth : undefined,
+    'stroke-opacity': borderWidth > 0 && border.opacity > 0 && border.opacity < 1 ? border.opacity : undefined,
+  })}/>`
 
+  const rowParts = []
   for (const row of legend.rows || []) {
+    if (hasContentClip && row.box && !boxIntersects(row.box, contentBox)) continue
     if (row.shapeBox) {
-      parts.push(renderLegendSwatch(row))
+      rowParts.push(renderLegendSwatch(row))
     }
     const textColor = parseCssColor(row.color || '#1f2933')
     const fontSize = Number(row.fontSize) || 12
@@ -745,7 +791,7 @@ function renderLegend(legend) {
       : (row.label && row.textBox ? [{ text: row.label, box: row.textBox }] : [])
     for (const line of lines) {
       if (!line.text || !line.box) continue
-      parts.push(`<text${formatAttrs({
+      rowParts.push(`<text${formatAttrs({
         x: round2(line.box.x),
         y: alphabeticBaselineY(line.box.y + line.box.height / 2, fontSize),
         'font-family': fontFamily,
@@ -760,7 +806,7 @@ function renderLegend(legend) {
     if (row.count != null && row.countBox) {
       const countColor = parseCssColor(row.countColor || '#6b7280')
       const countSize = Number(row.countFontSize) || Math.max(9, fontSize - 2)
-      parts.push(`<text${formatAttrs({
+      rowParts.push(`<text${formatAttrs({
         x: round2(row.countBox.x + row.countBox.width),
         y: alphabeticBaselineY(row.countBox.y + row.countBox.height / 2, countSize),
         'font-family': fontFamily,
@@ -775,7 +821,7 @@ function renderLegend(legend) {
       const divColor = parseCssColor(row.dividerColor)
       if (divColor.opacity > 0) {
         const yLine = round2(row.box.y + row.box.height)
-        parts.push(`<line${formatAttrs({
+        rowParts.push(`<line${formatAttrs({
           x1: round2(row.box.x),
           y1: yLine,
           x2: round2(row.box.x + row.box.width),
@@ -787,7 +833,10 @@ function renderLegend(legend) {
       }
     }
   }
-  return `<g id="legend">${parts.join('')}</g>`
+  const rowsXml = hasContentClip
+    ? `<g clip-path="url(#legend-content-clip)">${rowParts.join('')}</g>`
+    : rowParts.join('')
+  return `<g id="legend">${frameRect}${rowsXml}</g>`
 }
 
 function renderDensityLegend(density) {
@@ -1003,6 +1052,7 @@ function resolveGroupKey(layerId) {
   if (layerId === 'heatmap-layer') return 'heatmap-overlay'
   if (layerId === 'range-fill' || layerId === 'range-outline') return 'range-hulls'
   if (layerId === 'range-points') return 'range-points'
+  if (layerId === 'cluster-points-layer') return 'cluster-points'
   if (layerId === 'clusters') return 'clusters'
   if (layerId === 'cluster-count') return 'cluster-counts'
   if (layerId === 'cluster-composition-rings') return 'cluster-composition-rings'
@@ -1019,6 +1069,7 @@ const DEFAULT_LAYER_ORDER = [
   'heatmap-layer',
   'range-fill',
   'range-points',
+  'cluster-points-layer',
   'clusters',
   'country-boundaries-line',
   'collection-locality-labels',
@@ -1041,6 +1092,18 @@ export function buildHybridSvg(scene) {
     `<clipPath id="map-viewport"><rect x="0" y="0" width="${width}" height="${height}"/></clipPath>`,
   ]
 
+  const legendContentBox = scene?.chrome?.legend?.visible ? scene.chrome.legend.contentBox : null
+  if (legendContentBox && legendContentBox.width > 0 && legendContentBox.height > 0) {
+    defs.push(
+      `<clipPath id="legend-content-clip"><rect${formatAttrs({
+        x: round2(legendContentBox.x),
+        y: round2(legendContentBox.y),
+        width: round2(legendContentBox.width),
+        height: round2(legendContentBox.height),
+      })}/></clipPath>`
+    )
+  }
+
   const densityStops = scene?.chrome?.densityLegend?.gradientStops
   if (Array.isArray(densityStops) && densityStops.length > 1) {
     const stopsXml = densityStops.map((stop, index) => {
@@ -1062,6 +1125,7 @@ export function buildHybridSvg(scene) {
     'heatmap-overlay': () => renderHeatmapOverlay(scene?.heatmap, width, height),
     'range-hulls': () => renderRangeHulls(scene?.ranges),
     'range-points': () => renderRangePoints(scene?.rangePoints),
+    'cluster-points': () => renderClusterPoints(scene?.clusterPoints),
     'clusters': () => renderClusters(scene?.clusters),
     'cluster-counts': () => renderClusterCounts(scene?.clusters),
     'cluster-composition-rings': () => renderClusterCompositionRings(scene?.clusterCompositionRings),
