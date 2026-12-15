@@ -337,16 +337,45 @@ describe('useSDMLayer', () => {
     expect(layer.getSuitabilityAt(-78.5, 0.5)[0].value).toBeCloseTo(0.5, 6)
     expect(layer.getSuitabilityAt(-77.5, 0.5)[0].value).toBeCloseTo(1.0, 6)
 
-    // Direct helper check for custom GDAL_NODATA masked BEFORE scaling
+    // End-to-end GeoTIFF round-trip check for custom GDAL_NODATA tag (250) masked BEFORE scaling
+    const customNdBuf = await makeGeoTiffBuffer({
+      values: [250, 127, 254, 250],
+      width: 4,
+      height: 1,
+      dtype: 'uint8',
+      origin: [-80, 1],
+      pixelScale: [1, 1],
+      nodata: 250,
+    })
+    let lastCustomImageData = null
+    HTMLCanvasElement.prototype.getContext.mockImplementation(() => ({
+      createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }),
+      putImageData: vi.fn((imgData) => { lastCustomImageData = imgData }),
+    }))
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'customnd_sp_ensemble_core.tif': customNdBuf,
+    }))
+    const { layer: customLayer } = setup(['Customnd Sp'], { showFullExtent: false })
+    await customLayer.updateLayer()
+
+    expect(lastCustomImageData.data[0 * 4 + 3]).toBe(0)
+    expect(lastCustomImageData.data[3 * 4 + 3]).toBe(0)
+    expect(lastCustomImageData.data[1 * 4 + 3]).toBe(255)
+    expect(lastCustomImageData.data[2 * 4 + 3]).toBe(255)
+    expect(customLayer.getSuitabilityAt(-79.5, 0.5)).toBeNull()
+    expect(customLayer.getSuitabilityAt(-76.5, 0.5)).toBeNull()
+    expect(customLayer.getSuitabilityAt(-78.5, 0.5)[0].value).toBeCloseTo(0.5, 6)
+    expect(customLayer.getSuitabilityAt(-77.5, 0.5)[0].value).toBeCloseTo(1.0, 6)
+
+    // Direct helper check confirming declared custom nodata 250 masks 250 while keeping 0..254 valid
     const merged = mergeRasterBuffers({
-      values: new Uint8Array([250, 255, 127, 254]),
+      values: new Uint8Array([250, 127, 254]),
       isUint8: true,
       noData: 250,
     })
     expect(merged[0]).toBe(-9999)
-    expect(merged[1]).toBe(-9999)
-    expect(merged[2]).toBeCloseTo(0.5, 6)
-    expect(merged[3]).toBeCloseTo(1.0, 6)
+    expect(merged[1]).toBeCloseTo(0.5, 6)
+    expect(merged[2]).toBeCloseTo(1.0, 6)
     expect(detectUint8Raster(new Uint8Array(1), 1, 8)).toBe(true)
     expect(detectUint8Raster(new Float32Array(1), 3, 32)).toBe(false)
   })

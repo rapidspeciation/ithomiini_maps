@@ -71,7 +71,7 @@ export function mergeRasterBuffers(coreData, extData = null) {
     let val = NODATA_SENTINEL
 
     if (cU8) {
-      if (cRaw !== cNd && cRaw !== 255) {
+      if (cRaw !== cNd) {
         val = cRaw / UINT8_SCALE_MAX
         validCore = true
       }
@@ -83,7 +83,7 @@ export function mergeRasterBuffers(coreData, extData = null) {
     if (!validCore && eArr) {
       const eRaw = eArr[i]
       if (eU8) {
-        if (eRaw !== eNd && eRaw !== 255) {
+        if (eRaw !== eNd) {
           val = eRaw / UINT8_SCALE_MAX
         }
       } else if (!Number.isNaN(eRaw) && eRaw > -9990 && (!hasCustomENd || eRaw !== eNd)) {
@@ -229,9 +229,9 @@ export function useSDMLayer(map) {
         origin[0] + resolution[0] * width,
         origin[1],
       ]
-      const sampleFormat = typeof image.getSampleFormat === 'function' ? image.getSampleFormat() : undefined
-      const bitsPerSample = typeof image.getBitsPerSample === 'function' ? image.getBitsPerSample() : undefined
-      const noData = typeof image.getGDALNoData === 'function' ? image.getGDALNoData() : null
+      const sampleFormat = image.getSampleFormat()
+      const bitsPerSample = image.getBitsPerSample()
+      const noData = image.getGDALNoData()
       const rawValues = data[0]
       const isUint8 = detectUint8Raster(rawValues, sampleFormat, bitsPerSample)
       return { values: rawValues, width, height, bbox, isUint8, noData }

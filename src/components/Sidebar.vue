@@ -33,6 +33,16 @@ const legendStore = useLegendStore()
 const sdmStore = useSDMStore()
 const hostPlantStore = useHostPlantStore()
 const expandedSdmResponsePlots = ref(new Set())
+const SDM_ALGORITHM_LABELS = {
+  balanced_rf: 'Balanced random forest',
+  maxent: 'MaxEnt',
+  random_forest: 'Random forest',
+  gbm: 'GBM',
+}
+const formatSdmAlgorithms = (algorithms) => {
+  if (!Array.isArray(algorithms) || algorithms.length === 0) return '—'
+  return algorithms.map((alg) => SDM_ALGORITHM_LABELS[alg] || alg).join(', ')
+}
 const toggleSdmResponsePlots = (species) => {
   const next = new Set(expandedSdmResponsePlots.value)
   if (next.has(species)) next.delete(species)
@@ -1181,16 +1191,16 @@ const updateExportHeight = (value) => {
                 </div>
                 <div v-if="sdmStore.getSDMInfo(sp)" class="sdm-model-info">
                   <div class="sdm-info-grid">
-                    <span class="sdm-info-label" title="Occurrence records used to fit this species model">Records</span>
+                    <span class="sdm-info-label" title="1-km thinned occurrence records used to fit this species model">Records</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).n_records }}</span>
-                    <span class="sdm-info-label" title="Area Under the ROC Curve (0.5 = random, 1.0 = perfect fit on held-out points)">AUC (fit)</span>
+                    <span class="sdm-info-label" title="Area Under the ROC Curve from spatial block cross-validation (0.5 = random, 1.0 = perfect)">AUC (spatial CV)</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).auc }}</span>
-                    <span class="sdm-info-label" title="Continuous Boyce index (−1 to +1; higher values mean predicted suitability tracks observed presence)">Boyce index</span>
+                    <span class="sdm-info-label" title="Continuous Boyce index from spatial block cross-validation (−1 to +1; higher values mean predicted suitability tracks held-out presences)">Boyce index</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).boyce ?? '—' }}</span>
-                    <span class="sdm-info-label" title="Sample-size tier used to choose model complexity and algorithms">Model tier</span>
+                    <span class="sdm-info-label" title="Sample-size tier based on 1-km thinned occurrence records (small 10–19, medium 20–49, large 50+)">Sample tier</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).tier }}</span>
-                    <span class="sdm-info-label" title="Modelling algorithms combined in the ensemble">Algorithms</span>
-                    <span class="sdm-info-value">{{ (sdmStore.getSDMInfo(sp).algorithms_used || []).join(', ') || '—' }}</span>
+                    <span class="sdm-info-label" title="Modelling algorithm used for this species distribution model">Algorithm</span>
+                    <span class="sdm-info-value">{{ formatSdmAlgorithms(sdmStore.getSDMInfo(sp).algorithms_used) }}</span>
                   </div>
                 </div>
                 <div v-if="sdmStore.getSDMInfo(sp)?.env_summary?.length" class="sdm-env-section">
