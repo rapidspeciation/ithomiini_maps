@@ -25,6 +25,7 @@ function getBorderStyle(styleKey) {
 export function useCountryBoundaries(map, currentStyle) {
   const showBoundaries = ref(false)
   let boundariesData = null
+  let updateRun = 0
 
   const loadBoundaries = async () => {
     if (boundariesData) return boundariesData
@@ -39,14 +40,9 @@ export function useCountryBoundaries(map, currentStyle) {
     }
   }
 
-  /**
-   * @param {Object} options
-   * @param {boolean} options.fromStyleSwitch - When true, skip isStyleLoaded() check.
-   *   MapLibre's isStyleLoaded() returns false inside the style.load event because
-   *   tiles haven't loaded yet, but addSource/addLayer work fine at that point.
-   */
-  const addBoundariesLayer = async ({ fromStyleSwitch = false } = {}) => {
-    if (!map.value) return
+  const addBoundariesLayer = async () => {
+    const run = ++updateRun
+    if (!map.value?.getStyle()) return
 
     // If toggling off, just remove
     if (!showBoundaries.value) {
@@ -57,13 +53,7 @@ export function useCountryBoundaries(map, currentStyle) {
 
     // Load data BEFORE removing old layers to avoid a gap if load is slow
     const data = await loadBoundaries()
-    if (!data) return
-
-    // Verify map is still valid after async load.
-    // Skip isStyleLoaded() when called from style.load handler — MapLibre reports
-    // false there (tiles pending) but addSource/addLayer work fine.
-    if (!map.value) return
-    if (!fromStyleSwitch && !map.value.isStyleLoaded()) return
+    if (!data || !showBoundaries.value || run !== updateRun || !map.value?.getStyle()) return
 
     // Atomic remove + add: no gap where borders are missing
     removeLayerAndSource(map.value, 'country-boundaries-fill')

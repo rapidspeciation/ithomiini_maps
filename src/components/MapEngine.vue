@@ -289,7 +289,7 @@ const { currentStyle, switchStyle } = useStyleSwitcher(map, addDataLayer, {
   onStyleStart: () => invalidatePendingSDM(),
   onStyleReady: () => {
     if (showBoundaries.value) {
-      addBoundariesLayer({ fromStyleSwitch: true })
+      addBoundariesLayer()
     }
     recreateBboxVisualization()
     updateHostPlantLayer()
@@ -596,6 +596,7 @@ const debouncedAddDataLayer = (options = {}) => {
     const opts = pendingLayerOptions || {}
     pendingLayerOptions = null
     addDataLayerTimer = null
+    if (!isMapReady()) return // A pending style switch will rebuild with the latest data.
     if (performance.PERF_DEBUG) console.time('[Perf] addDataLayer')
     addDataLayer(opts)
     if (performance.PERF_DEBUG) console.timeEnd('[Perf] addDataLayer')

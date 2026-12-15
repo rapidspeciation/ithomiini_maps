@@ -214,7 +214,15 @@ export function useDataLayer(map, options = {}) {
   let dataGeneration = 0
   let clusterClickGeneration = 0
 
-  let clusterHandlersRegistered = false
+  // Delegated listeners belong to the map and survive style replacement.
+  const modeSubscriptions = []
+  const bindModeLayer = (id, click) => {
+    modeSubscriptions.push(
+      map.value.on('click', id, click),
+      map.value.on('mouseenter', id, () => { map.value.getCanvas().style.cursor = 'pointer' }),
+      map.value.on('mouseleave', id, () => { map.value.getCanvas().style.cursor = '' })
+    )
+  }
   let pointsHandlersRegistered = false
   let pointClickHandler = null
   let lastHoveredPoint = null
@@ -570,7 +578,8 @@ export function useDataLayer(map, options = {}) {
       sourceSignature !== lastSourceSignature ||
       pointLayerTypeChanged
 
-    if (rangePopup) { rangePopup.remove(); rangePopup = null }
+    for (const subscription of modeSubscriptions.splice(0)) subscription.unsubscribe()
+    if (rangePopup && !layerOptions.fromStyleSwitch) { rangePopup.remove(); rangePopup = null }
 
     if (needsSourceRebuild) {
       // Full rebuild: remove everything and recreate
@@ -697,8 +706,7 @@ export function useDataLayer(map, options = {}) {
         }
 
         // Hex click popup
-        map.value.off('click', 'range-fill')
-        map.value.on('click', 'range-fill', (e) => {
+        bindModeLayer('range-fill', (e) => {
           if (!e.features?.length) return
           const props = e.features[0].properties
 
@@ -711,13 +719,6 @@ export function useDataLayer(map, options = {}) {
               `</div>`
             )
             .addTo(map.value)
-        })
-
-        map.value.on('mouseenter', 'range-fill', () => {
-          map.value.getCanvas().style.cursor = 'pointer'
-        })
-        map.value.on('mouseleave', 'range-fill', () => {
-          map.value.getCanvas().style.cursor = ''
         })
 
       } else {
@@ -776,8 +777,7 @@ export function useDataLayer(map, options = {}) {
 
         // Hull polygon click handler
         if (rangeGeoJSON.features.length > 0) {
-          map.value.off('click', 'range-fill')
-          map.value.on('click', 'range-fill', (e) => {
+          bindModeLayer('range-fill', (e) => {
             if (!e.features?.length) return
             const props = e.features[0].properties
 
@@ -792,13 +792,6 @@ export function useDataLayer(map, options = {}) {
                 `</div>`
               )
               .addTo(map.value)
-          })
-
-          map.value.on('mouseenter', 'range-fill', () => {
-            map.value.getCanvas().style.cursor = 'pointer'
-          })
-          map.value.on('mouseleave', 'range-fill', () => {
-            map.value.getCanvas().style.cursor = ''
           })
         }
       }
@@ -950,24 +943,9 @@ export function useDataLayer(map, options = {}) {
 
     // Cluster event handlers
     if (shouldCluster) {
-      if (clusterHandlersRegistered) {
-        map.value.off('click', 'clusters')
-        map.value.off('mouseenter', 'clusters')
-        map.value.off('mouseleave', 'clusters')
-      }
-      clusterHandlersRegistered = true
-
-      map.value.on('click', 'clusters', (e) => {
+      bindModeLayer('clusters', (e) => {
         const features = map.value.queryRenderedFeatures(e.point, { layers: ['clusters'] })
         if (features.length) showClusterPopup(features[0], { extent: true })
-      })
-
-      map.value.on('mouseenter', 'clusters', () => {
-        map.value.getCanvas().style.cursor = 'pointer'
-      })
-
-      map.value.on('mouseleave', 'clusters', () => {
-        map.value.getCanvas().style.cursor = ''
       })
     }
 

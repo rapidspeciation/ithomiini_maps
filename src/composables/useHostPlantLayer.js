@@ -160,6 +160,7 @@ export function useHostPlantLayer(map, options = {}) {
       await hostPlantStore.loadOccurrences(slugs)
       if (!map.value || run !== updateRun) return
     }
+    if (!map.value.getStyle()) return // The replacement style will request a fresh update.
     const region = countries.length > 0 || bbox ? { countries, bbox } : null
     const collection = hostPlantStore.getOccurrenceCollectionForTaxa(taxa.map(taxon => taxon.slug), region)
     if (collection.features.length === 0) return
