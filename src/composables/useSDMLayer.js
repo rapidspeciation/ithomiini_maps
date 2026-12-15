@@ -25,9 +25,95 @@ function firstScientificLayer(map) {
   )?.id
 }
 
-// Nodata in the GeoTIFFs is -9999. Values 0..1 are suitability.
+// Nodata in normalized buffers is -9999 (float32 GeoTIFFs use -9999; uint8
+// GeoTIFFs store 0..254 -> suitability 0..1 with 255 / GDAL_NODATA as nodata).
 // Minimum visible threshold: values below this are transparent.
+const NODATA_SENTINEL = -9999
+const UINT8_SCALE_MAX = 254.0
 const SUITABILITY_MIN = 0.05
+
+export function detectUint8Raster(values, sampleFormat, bitsPerSample) {
+  if (values instanceof Uint8Array) return true
+  const sf = Array.isArray(sampleFormat) ? sampleFormat[0] : sampleFormat
+  const bps = Array.isArray(bitsPerSample) ? bitsPerSample[0] : bitsPerSample
+  return bps === 8 && (sf === 1 || sf == null)
+}
+
+function resolveNoDataValue(isUint8, gdalNoData) {
+  if (typeof gdalNoData === 'number' && Number.isFinite(gdalNoData)) return gdalNoData
+  return isUint8 ? 255 : NODATA_SENTINEL
+}
+
+/**
+ * Normalize and merge core + optional extension GeoTIFF sample buffers into a
+ * Float32Array of suitability values in [0, 1] with -9999 for nodata.
+ * For uint8 rasters, nodata (255 or GDAL_NODATA) is masked BEFORE scaling
+ * valid values 0..254 by 1/254. Core pixels always win over extension pixels.
+ */
+export function mergeRasterBuffers(coreData, extData = null) {
+  const len = coreData.values.length
+  const values = new Float32Array(len)
+  const cArr = coreData.values
+  const cU8 = Boolean(coreData.isUint8)
+  const cNd = resolveNoDataValue(cU8, coreData.noData)
+  const hasCustomCNd = !cU8 && typeof coreData.noData === 'number' && Number.isFinite(coreData.noData)
+
+  const eArr = extData ? extData.values : null
+  const eU8 = Boolean(extData?.isUint8)
+  const eNd = extData ? resolveNoDataValue(eU8, extData.noData) : NODATA_SENTINEL
+  const hasCustomENd = Boolean(
+    extData && !eU8 && typeof extData.noData === 'number' && Number.isFinite(extData.noData)
+  )
+
+  for (let i = 0; i < len; i++) {
+    const cRaw = cArr[i]
+    let validCore = false
+    let val = NODATA_SENTINEL
+
+    if (cU8) {
+      if (cRaw !== cNd && cRaw !== 255) {
+        val = cRaw / UINT8_SCALE_MAX
+        validCore = true
+      }
+    } else if (!Number.isNaN(cRaw) && cRaw > -9990 && (!hasCustomCNd || cRaw !== cNd)) {
+      val = cRaw
+      validCore = true
+    }
+
+    if (!validCore && eArr) {
+      const eRaw = eArr[i]
+      if (eU8) {
+        if (eRaw !== eNd && eRaw !== 255) {
+          val = eRaw / UINT8_SCALE_MAX
+        }
+      } else if (!Number.isNaN(eRaw) && eRaw > -9990 && (!hasCustomENd || eRaw !== eNd)) {
+        val = eRaw
+      }
+    }
+
+    values[i] = val
+  }
+
+  return values
+}
+
+function hasCompatibleGrid(coreData, extData) {
+  if (!extData) return false
+  if (
+    extData.width !== coreData.width ||
+    extData.height !== coreData.height ||
+    extData.values.length !== coreData.values.length
+  ) {
+    return false
+  }
+  const tol = 1e-4
+  return (
+    Math.abs(extData.bbox[0] - coreData.bbox[0]) < tol &&
+    Math.abs(extData.bbox[1] - coreData.bbox[1]) < tol &&
+    Math.abs(extData.bbox[2] - coreData.bbox[2]) < tol &&
+    Math.abs(extData.bbox[3] - coreData.bbox[3]) < tol
+  )
+}
 
 // Colourblind-safe sequential ramps. Each ramp is single-hue and increases
 // monotonically in darkness/saturation, so the low and high ends stay clearly
@@ -143,7 +229,12 @@ export function useSDMLayer(map) {
         origin[0] + resolution[0] * width,
         origin[1],
       ]
-      return { values: data[0], width, height, bbox }
+      const sampleFormat = typeof image.getSampleFormat === 'function' ? image.getSampleFormat() : undefined
+      const bitsPerSample = typeof image.getBitsPerSample === 'function' ? image.getBitsPerSample() : undefined
+      const noData = typeof image.getGDALNoData === 'function' ? image.getGDALNoData() : null
+      const rawValues = data[0]
+      const isUint8 = detectUint8Raster(rawValues, sampleFormat, bitsPerSample)
+      return { values: rawValues, width, height, bbox, isUint8, noData }
     })()
     tiffCache.set(url, pending)
     while (tiffCache.size > MAX_CACHED_TIFFS) tiffCache.delete(tiffCache.keys().next().value)
@@ -175,21 +266,16 @@ export function useSDMLayer(map) {
       }
 
       const { width, height, bbox } = coreData
-      // Merge core + extension into a single value buffer. Core wins where
-      // it has data; extension fills the rest. Both rasters share the same
-      // grid (they're co-registered by construction in step 5).
-      const values = new Float32Array(coreData.values.length)
-      for (let i = 0; i < values.length; i++) {
-        const c = coreData.values[i]
-        if (c > -9990 && !isNaN(c)) {
-          values[i] = c
-        } else if (extData) {
-          const e = extData.values[i]
-          values[i] = (e > -9990 && !isNaN(e)) ? e : -9999
-        } else {
-          values[i] = -9999
-        }
+      if (extData && !hasCompatibleGrid(coreData, extData)) {
+        log.map.warn(
+          `SDM: Ignoring mismatched extension raster for ${speciesName} ` +
+          `(core ${width}x${height} vs extension ${extData.width}x${extData.height})`
+        )
+        extData = null
       }
+      // Merge core + extension into a normalized Float32Array suitability buffer.
+      // Core wins where it has valid data; extension fills nodata pixels.
+      const values = mergeRasterBuffers(coreData, extData)
 
       // Reproject from equirectangular (EPSG:4326) to Web Mercator (EPSG:3857)
       // so the raster aligns with MapLibre's basemap. Without this, the canvas is
@@ -204,6 +290,7 @@ export function useSDMLayer(map) {
       canvas.height = outHeight
       const ctx = canvas.getContext('2d')
       const imageData = ctx.createImageData(width, outHeight)
+      const dst = imageData.data
 
       const latStep = (bbox[3] - bbox[1]) / height
       for (let outY = 0; outY < outHeight; outY++) {
@@ -212,15 +299,18 @@ export function useSDMLayer(map) {
         const mercVal = topMerc - frac * (topMerc - bottomMerc)
         const lat = (Math.atan(Math.sinh(mercVal)) * 180) / Math.PI
         const srcY = Math.min(height - 1, Math.max(0, Math.floor((bbox[3] - lat) / latStep)))
+        const srcRowOffset = srcY * width
+        const dstRowOffset = outY * width
 
         for (let x = 0; x < width; x++) {
-          const srcIdx = srcY * width + x
-          const [r, g, b, a] = colorRamp(values[srcIdx], 1)
-          const dstIdx = (outY * width + x) * 4
-          imageData.data[dstIdx] = r
-          imageData.data[dstIdx + 1] = g
-          imageData.data[dstIdx + 2] = b
-          imageData.data[dstIdx + 3] = a
+          const val = values[srcRowOffset + x]
+          if (val < SUITABILITY_MIN || val <= -9990 || Number.isNaN(val)) continue
+          const [r, g, b, a] = colorRamp(val, 1)
+          const dstIdx = (dstRowOffset + x) * 4
+          dst[dstIdx] = r
+          dst[dstIdx + 1] = g
+          dst[dstIdx + 2] = b
+          dst[dstIdx + 3] = a
         }
       }
 
@@ -352,5 +442,5 @@ export function useSDMLayer(map) {
 
   sdmStore.loadMetadata()
 
-  return { removeAllLayers, updateLayer, invalidatePending, cursorValue, cursorPos }
+  return { removeAllLayers, updateLayer, invalidatePending, getSuitabilityAt, cursorValue, cursorPos }
 }

@@ -3,8 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick, ref } from 'vue'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import * as GeoTIFF from 'geotiff'
 import { useSDMStore } from '../../stores/sdm'
-import { useSDMLayer } from '../useSDMLayer'
+import { detectUint8Raster, mergeRasterBuffers, useSDMLayer } from '../useSDMLayer'
 
 // The committed TIFFs are read and decoded for real, but once per file for the whole test file:
 // fetch still answers every request (the tests count them), and each file's bytes and rasters are reused.
@@ -62,21 +63,78 @@ function fakeMap() {
 
 const settle = async () => { await nextTick(); await new Promise(resolve => setTimeout(resolve, 0)); await nextTick() }
 
+async function makeGeoTiffBuffer({
+  values,
+  width,
+  height,
+  dtype = 'uint8',
+  origin = [-80, 2],
+  pixelScale = [1, 1],
+  nodata = dtype === 'uint8' ? 255 : -9999,
+}) {
+  const isU8 = dtype === 'uint8'
+  const typed = isU8 ? new Uint8Array(values) : new Float32Array(values)
+  const metadata = {
+    width,
+    height,
+    BitsPerSample: [isU8 ? 8 : 32],
+    SampleFormat: [isU8 ? 1 : 3],
+    ModelPixelScale: [pixelScale[0], pixelScale[1], 0],
+    ModelTiepoint: [0, 0, 0, origin[0], origin[1], 0],
+    GeographicTypeGeoKey: 4326,
+    GTModelTypeGeoKey: 2,
+    GTRasterTypeGeoKey: 1,
+  }
+  if (nodata !== null && nodata !== undefined) {
+    metadata.GDAL_NODATA = `${nodata}\0`
+  }
+  return GeoTIFF.writeArrayBuffer(typed, metadata)
+}
+
+function mockTiffFetch(urlMap) {
+  return vi.fn(async url => {
+    for (const [suffix, buffer] of Object.entries(urlMap)) {
+      if (url.endsWith(suffix)) {
+        return { ok: true, arrayBuffer: async () => buffer }
+      }
+    }
+    return { ok: false }
+  })
+}
+
 describe('useSDMLayer', () => {
+  let renderedImages
+  let imageByUrl
+
   beforeEach(() => {
+    renderedImages = []
+    imageByUrl = new Map()
+    const canvasToImage = new WeakMap()
+    let canvasSeq = 0
     setActivePinia(createPinia())
     vi.stubGlobal('fetch', vi.fn(fixtureFetch))
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({
-      createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }),
-      putImageData: vi.fn(),
-    }))
-    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,test')
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function () {
+      const canvas = this
+      return {
+        createImageData: (width, height) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
+        putImageData: vi.fn((imageData) => {
+          renderedImages.push(imageData)
+          canvasToImage.set(canvas, imageData)
+        }),
+      }
+    })
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(function () {
+      const url = `data:image/png;base64,test${++canvasSeq}`
+      if (canvasToImage.has(this)) imageByUrl.set(url, canvasToImage.get(this))
+      return url
+    })
   })
 
-  function setup(species = ['Ithomia agnosia']) {
+  function setup(species = ['Ithomia agnosia'], { showFullExtent = true } = {}) {
     const store = useSDMStore()
     store.metadata = { n_species: species.length, species: species.map(name => ({ species: name })) }
     store.selectedSpecies = species
+    store.showFullExtent = showFullExtent
     store.enabled = true
     const map = fakeMap()
     const layer = useSDMLayer(ref(map))
@@ -206,5 +264,281 @@ describe('useSDMLayer', () => {
     await layer.updateLayer() // MapEngine's onStyleIdle callback
     expect(map.getLayer('sdm-layer-0').paint['raster-opacity']).toBe(0.4)
     expect(map.getLayer('sdm-layer-1').paint['raster-opacity']).toBe(0.4)
+  })
+
+  it('masks uint8 255 nodata BEFORE scaling and scales valid 0..254 to val/254.0', async () => {
+    // Row 0 pixels (lng = -79.5, -78.5, -77.5, -76.5, -75.5 at lat = 1.5):
+    //   col 0: 255 (nodata -> transparent, excluded from getSuitabilityAt)
+    //   col 1: 0   (0.0 < 0.05 -> transparent, excluded)
+    //   col 2: 10  (10/254 ≈ 0.0394 < 0.05 -> transparent, excluded)
+    //   col 3: 127 (127/254 === 0.5 -> visible warm pixel)
+    //   col 4: 254 (254/254 === 1.0 -> max warm orange [140, 60, 0, 255])
+    const row0 = [255, 0, 10, 127, 254]
+    const row1 = [255, 255, 255, 255, 255]
+    const coreBuf = await makeGeoTiffBuffer({
+      values: [...row0, ...row1],
+      width: 5,
+      height: 2,
+      dtype: 'uint8',
+      origin: [-80, 2],
+      pixelScale: [1, 1],
+      nodata: 255,
+    })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'test_uint8_ensemble_core.tif': coreBuf,
+    }))
+
+    const { layer } = setup(['Test Uint8'], { showFullExtent: false })
+    await layer.updateLayer()
+
+    expect(renderedImages).toHaveLength(1)
+    const rgba = renderedImages[0].data
+    // col 0 (255 nodata): must be fully transparent, NOT max suitability!
+    expect(rgba[0 * 4 + 3]).toBe(0)
+    // col 1 (0 -> 0.0) and col 2 (10 -> 0.0394 < 0.05): transparent
+    expect(rgba[1 * 4 + 3]).toBe(0)
+    expect(rgba[2 * 4 + 3]).toBe(0)
+    // col 3 (127 -> 0.5): opaque warm pixel
+    expect(rgba[3 * 4 + 3]).toBe(255)
+    expect(rgba[3 * 4]).toBeGreaterThan(rgba[3 * 4 + 2])
+    // col 4 (254 -> 1.0): exact top stop of warm ramp [140, 60, 0, 255]
+    expect([rgba[4 * 4], rgba[4 * 4 + 1], rgba[4 * 4 + 2], rgba[4 * 4 + 3]]).toEqual([140, 60, 0, 255])
+
+    // Cursor suitability lookup matches exact val / 254.0 and excludes 255 & <0.05
+    expect(layer.getSuitabilityAt(-79.5, 1.5)).toBeNull()
+    expect(layer.getSuitabilityAt(-78.5, 1.5)).toBeNull()
+    expect(layer.getSuitabilityAt(-77.5, 1.5)).toBeNull()
+    const s127 = layer.getSuitabilityAt(-76.5, 1.5)
+    expect(s127).toHaveLength(1)
+    expect(s127[0].species).toBe('Test Uint8')
+    expect(s127[0].value).toBeCloseTo(0.5, 6)
+    const s254 = layer.getSuitabilityAt(-75.5, 1.5)
+    expect(s254).toHaveLength(1)
+    expect(s254[0].value).toBeCloseTo(1.0, 6)
+  })
+
+  it('defaults uint8 nodata to 255 when GDAL_NODATA tag is absent and honors custom GDAL_NODATA', async () => {
+    const noTagBuf = await makeGeoTiffBuffer({
+      values: [255, 127, 254, 255],
+      width: 4,
+      height: 1,
+      dtype: 'uint8',
+      origin: [-80, 1],
+      pixelScale: [1, 1],
+      nodata: null,
+    })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'notag_sp_ensemble_core.tif': noTagBuf,
+    }))
+    const { layer } = setup(['Notag Sp'], { showFullExtent: false })
+    await layer.updateLayer()
+
+    expect(layer.getSuitabilityAt(-79.5, 0.5)).toBeNull()
+    expect(layer.getSuitabilityAt(-78.5, 0.5)[0].value).toBeCloseTo(0.5, 6)
+    expect(layer.getSuitabilityAt(-77.5, 0.5)[0].value).toBeCloseTo(1.0, 6)
+
+    // Direct helper check for custom GDAL_NODATA masked BEFORE scaling
+    const merged = mergeRasterBuffers({
+      values: new Uint8Array([250, 255, 127, 254]),
+      isUint8: true,
+      noData: 250,
+    })
+    expect(merged[0]).toBe(-9999)
+    expect(merged[1]).toBe(-9999)
+    expect(merged[2]).toBeCloseTo(0.5, 6)
+    expect(merged[3]).toBeCloseTo(1.0, 6)
+    expect(detectUint8Raster(new Uint8Array(1), 1, 8)).toBe(true)
+    expect(detectUint8Raster(new Float32Array(1), 3, 32)).toBe(false)
+  })
+
+  it('merges uint8 core + extension so core wins on valid pixels and extension fills 255-nodata', async () => {
+    // col 0: core=200, ext=50  -> core wins (200/254)
+    // col 1: core=0,   ext=254 -> core valid 0 wins (0.0, not overwritten by ext!)
+    // col 2: core=255, ext=127 -> extension fills (127/254 === 0.5)
+    // col 3: core=255, ext=255 -> remains nodata (-9999, transparent)
+    const coreBuf = await makeGeoTiffBuffer({
+      values: [200, 0, 255, 255, 255, 255, 255, 255],
+      width: 4,
+      height: 2,
+      dtype: 'uint8',
+      origin: [-80, 2],
+      pixelScale: [1, 1],
+      nodata: 255,
+    })
+    const extBuf = await makeGeoTiffBuffer({
+      values: [50, 254, 127, 255, 255, 255, 255, 255],
+      width: 4,
+      height: 2,
+      dtype: 'uint8',
+      origin: [-80, 2],
+      pixelScale: [1, 1],
+      nodata: 255,
+    })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'merge_sp_ensemble_core.tif': coreBuf,
+      'merge_sp_ensemble_extension.tif': extBuf,
+    }))
+
+    const { store, layer } = setup(['Merge Sp'])
+    store.showFullExtent = true
+    await layer.updateLayer()
+
+    expect(layer.getSuitabilityAt(-79.5, 1.5)[0].value).toBeCloseTo(200 / 254, 5)
+    expect(layer.getSuitabilityAt(-78.5, 1.5)).toBeNull() // core 0.0 won over ext 254
+    expect(layer.getSuitabilityAt(-77.5, 1.5)[0].value).toBeCloseTo(0.5, 6) // ext filled 255
+    expect(layer.getSuitabilityAt(-76.5, 1.5)).toBeNull() // both 255
+
+    const rgba = renderedImages[0].data
+    expect(rgba[0 * 4 + 3]).toBe(255)
+    expect(rgba[1 * 4 + 3]).toBe(0)
+    expect(rgba[2 * 4 + 3]).toBe(255)
+    expect(rgba[3 * 4 + 3]).toBe(0)
+  })
+
+  it('safely ignores extension raster when dimensions do not match core', async () => {
+    const coreBuf = await makeGeoTiffBuffer({
+      values: [127, 255, 255, 255],
+      width: 2,
+      height: 2,
+      dtype: 'uint8',
+      origin: [-80, 2],
+      pixelScale: [1, 1],
+    })
+    const badExtBuf = await makeGeoTiffBuffer({
+      values: new Array(9).fill(254),
+      width: 3,
+      height: 3,
+      dtype: 'uint8',
+      origin: [-80, 2],
+      pixelScale: [1, 1],
+    })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'mismatch_sp_ensemble_core.tif': coreBuf,
+      'mismatch_sp_ensemble_extension.tif': badExtBuf,
+    }))
+
+    const { store, map, layer } = setup(['Mismatch Sp'])
+    store.showFullExtent = true
+    await layer.updateLayer()
+
+    expect(map.getLayer('sdm-layer-0')).toBeTruthy()
+    expect(layer.getSuitabilityAt(-79.5, 1.5)[0].value).toBeCloseTo(0.5, 6)
+    expect(layer.getSuitabilityAt(-78.5, 1.5)).toBeNull()
+  })
+
+  it('falls back to _ensemble.tif when _ensemble_core.tif is missing (uint8)', async () => {
+    const fallbackBuf = await makeGeoTiffBuffer({
+      values: [255, 254, 127, 10],
+      width: 4,
+      height: 1,
+      dtype: 'uint8',
+      origin: [-80, 1],
+      pixelScale: [1, 1],
+    })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'fallback_sp_ensemble.tif': fallbackBuf,
+    }))
+
+    const { map, layer } = setup(['Fallback Sp'])
+    await layer.updateLayer()
+
+    expect(map.getLayer('sdm-layer-0')).toBeTruthy()
+    expect(layer.getSuitabilityAt(-79.5, 0.5)).toBeNull()
+    expect(layer.getSuitabilityAt(-78.5, 0.5)[0].value).toBeCloseTo(1.0, 6)
+    expect(layer.getSuitabilityAt(-77.5, 0.5)[0].value).toBeCloseTo(0.5, 6)
+    expect(layer.getSuitabilityAt(-76.5, 0.5)).toBeNull()
+  })
+
+  it('renders two-species mixed uint8 (warm) + float32 (cool) overlay accurately', async () => {
+    const sp1U8Buf = await makeGeoTiffBuffer({
+      values: [254, 255, 127, 255],
+      width: 4,
+      height: 1,
+      dtype: 'uint8',
+      origin: [-80, 1],
+      pixelScale: [1, 1],
+      nodata: 255,
+    })
+    const sp2F32Buf = await makeGeoTiffBuffer({
+      values: [1.0, 0.5, -9999, 0.04],
+      width: 4,
+      height: 1,
+      dtype: 'float32',
+      origin: [-80, 1],
+      pixelScale: [1, 1],
+      nodata: -9999,
+    })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'species_alpha_ensemble_core.tif': sp1U8Buf,
+      'species_beta_ensemble_core.tif': sp2F32Buf,
+    }))
+
+    const { map, layer } = setup(['Species Alpha', 'Species Beta'], { showFullExtent: false })
+    await layer.updateLayer()
+
+    expect(map.getLayer('sdm-layer-0')).toBeTruthy()
+    expect(map.getLayer('sdm-layer-1')).toBeTruthy()
+    expect(renderedImages).toHaveLength(2)
+
+    // Slot 0 (warm orange): col 0 is 254->1.0 ([140, 60, 0, 255]), col 1 is 255 nodata (alpha 0)
+    const warmRgba = imageByUrl.get(map.getSource('sdm-source-0').url).data
+    expect([warmRgba[0], warmRgba[1], warmRgba[2], warmRgba[3]]).toEqual([140, 60, 0, 255])
+    expect(warmRgba[1 * 4 + 3]).toBe(0)
+
+    // Slot 1 (cool blue): col 0 is 1.0 ([8, 48, 107, 255]), col 2 is -9999 nodata (alpha 0), col 3 is 0.04 < 0.05 (alpha 0)
+    const coolRgba = imageByUrl.get(map.getSource('sdm-source-1').url).data
+    expect([coolRgba[0], coolRgba[1], coolRgba[2], coolRgba[3]]).toEqual([8, 48, 107, 255])
+    expect(coolRgba[2 * 4 + 3]).toBe(0)
+    expect(coolRgba[3 * 4 + 3]).toBe(0)
+
+    // Overlapping cell col 0 returns both species with exact values
+    const overlap = layer.getSuitabilityAt(-79.5, 0.5)
+    expect(overlap).toHaveLength(2)
+    expect(overlap[0]).toEqual({ species: 'Species Alpha', value: expect.closeTo(1.0, 5) })
+    expect(overlap[1]).toEqual({ species: 'Species Beta', value: expect.closeTo(1.0, 5) })
+    // col 1 only Species Beta (Species Alpha is 255 nodata)
+    const betaOnly = layer.getSuitabilityAt(-78.5, 0.5)
+    expect(betaOnly).toEqual([{ species: 'Species Beta', value: expect.closeTo(0.5, 5) }])
+    // col 2 only Species Alpha (Species Beta is -9999 nodata)
+    const alphaOnly = layer.getSuitabilityAt(-77.5, 0.5)
+    expect(alphaOnly).toEqual([{ species: 'Species Alpha', value: expect.closeTo(0.5, 5) }])
+  })
+
+  it('preserves full float32 (-9999 and NaN) backward compatibility with core + extension', async () => {
+    const coreF32 = await makeGeoTiffBuffer({
+      values: [-9999, Number.NaN, 0.75, 0.02],
+      width: 4,
+      height: 1,
+      dtype: 'float32',
+      origin: [-80, 1],
+      pixelScale: [1, 1],
+      nodata: -9999,
+    })
+    const extF32 = await makeGeoTiffBuffer({
+      values: [0.6, -9999, 0.2, 0.9],
+      width: 4,
+      height: 1,
+      dtype: 'float32',
+      origin: [-80, 1],
+      pixelScale: [1, 1],
+      nodata: -9999,
+    })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'legacy_f32_ensemble_core.tif': coreF32,
+      'legacy_f32_ensemble_extension.tif': extF32,
+    }))
+
+    const { store, layer } = setup(['Legacy F32'])
+    store.showFullExtent = true
+    await layer.updateLayer()
+
+    // col 0: core -9999 -> filled by ext 0.6
+    expect(layer.getSuitabilityAt(-79.5, 0.5)[0].value).toBeCloseTo(0.6, 5)
+    // col 1: core NaN + ext -9999 -> nodata
+    expect(layer.getSuitabilityAt(-78.5, 0.5)).toBeNull()
+    // col 2: core 0.75 wins over ext 0.2
+    expect(layer.getSuitabilityAt(-77.5, 0.5)[0].value).toBeCloseTo(0.75, 5)
+    // col 3: core 0.02 wins over ext 0.9, and 0.02 < 0.05 -> excluded/transparent
+    expect(layer.getSuitabilityAt(-76.5, 0.5)).toBeNull()
   })
 })
