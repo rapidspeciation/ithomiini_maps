@@ -1186,7 +1186,7 @@ const updateExportHeight = (value) => {
                     <span class="sdm-info-label" title="Area Under the ROC Curve (0.5 = random, 1.0 = perfect fit on held-out points)">AUC (fit)</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).auc }}</span>
                     <span class="sdm-info-label" title="Continuous Boyce index (−1 to +1; higher values mean predicted suitability tracks observed presence)">Boyce index</span>
-                    <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).boyce || '—' }}</span>
+                    <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).boyce ?? '—' }}</span>
                     <span class="sdm-info-label" title="Sample-size tier used to choose model complexity and algorithms">Model tier</span>
                     <span class="sdm-info-value">{{ sdmStore.getSDMInfo(sp).tier }}</span>
                     <span class="sdm-info-label" title="Modelling algorithms combined in the ensemble">Algorithms</span>
@@ -1274,7 +1274,7 @@ const updateExportHeight = (value) => {
             </label>
 
             <p class="filter-hint">
-              {{ sdmStore.nSpecies }} species modelled · Ensemble model
+              {{ sdmStore.nSpecies }} species modelled · {{ sdmStore.metadata?.modelling?.label || 'Ensemble model' }}
             </p>
           </div>
         </div>
