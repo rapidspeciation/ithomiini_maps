@@ -15,6 +15,9 @@ from .config import (
 
 log = logging.getLogger(__name__)
 
+CACHE_SCHEMA_VERSION = 2
+_SESSION = requests.Session()
+
 
 # ── API helpers ──────────────────────────────────────────────────────────────
 
@@ -23,7 +26,7 @@ def gbif_request(url, params, retries=MAX_RETRIES):
     for attempt in range(retries):
         try:
             time.sleep(REQUEST_DELAY)
-            resp = requests.get(url, params=params, timeout=15)
+            resp = _SESSION.get(url, params=params, timeout=15)
             if resp.status_code == 200:
                 return resp.json()
             if resp.status_code == 429 or resp.status_code >= 500:
@@ -109,7 +112,7 @@ def resolve_genus_keys(records):
 # ── Taxonomy cache ───────────────────────────────────────────────────────────
 
 def _fetch_genus_taxa(genus_name, genus_key):
-    """Fetch ALL taxa under a genus from GBIF (paginated)."""
+    """Fetch ALL taxa under a genus from GBIF (paginated). Fails closed on API errors."""
     all_results = []
     offset = 0
     limit = 1000
@@ -117,11 +120,14 @@ def _fetch_genus_taxa(genus_name, genus_key):
         data = gbif_request(GBIF_SEARCH_URL, {
             "higherTaxonKey": genus_key, "limit": limit, "offset": offset,
         })
-        if not data:
-            break
+        if data is None:
+            raise RuntimeError(
+                f"GBIF pagination failed for genus '{genus_name}' "
+                f"(key={genus_key}, offset={offset}); refusing to save truncated cache"
+            )
         all_results.extend(data.get("results", []))
         offset += limit
-        if offset >= data.get("count", 0):
+        if data.get("endOfRecords") or offset >= data.get("count", 0):
             break
     return all_results
 
@@ -147,10 +153,11 @@ def build_taxonomy_cache(genus_keys):
         taxa = _fetch_genus_taxa(genus, key)
         genus_sp = genus_ssp = genus_syn = 0
 
+        # Pass 1: index all SPECIES and SUBSPECIES (and synonyms) before wiring children.
         for taxon in taxa:
             rank = taxon.get("rank", "")
             canonical = taxon.get("canonicalName", "")
-            status = taxon.get("taxonomicStatus", "")
+            status = taxon.get("taxonomicStatus") or ""
             if not canonical or rank == "UNRANKED":
                 continue
 
@@ -165,7 +172,7 @@ def build_taxonomy_cache(genus_keys):
                 "genus": genus,
             }
             key_lower = canonical.lower()
-            is_synonym = status == "SYNONYM"
+            is_synonym = "SYNONYM" in status
 
             if rank == "SPECIES":
                 if is_synonym:
@@ -173,7 +180,8 @@ def build_taxonomy_cache(genus_keys):
                     genus_syn += 1
                 else:
                     cache["species"][key_lower] = entry
-                    cache["species_by_key"][str(entry["key"])] = entry
+                    if entry["key"] is not None:
+                        cache["species_by_key"][str(entry["key"])] = entry
                     genus_sp += 1
             elif rank == "SUBSPECIES":
                 if is_synonym:
@@ -182,17 +190,24 @@ def build_taxonomy_cache(genus_keys):
                 else:
                     cache["subspecies"][key_lower] = entry
                     genus_ssp += 1
-                    # Track children for parent species
-                    parts = canonical.split()
-                    if len(parts) >= 3:
-                        parent_lower = f"{parts[0]} {parts[1]}".lower()
-                        parent = cache["species"].get(parent_lower)
-                        if parent:
-                            pkey = str(parent["key"])
-                            cache["children"].setdefault(pkey, []).append(canonical)
 
         total_taxa += len(taxa)
         log.info(f"  -> {genus_sp} species, {genus_ssp} subspecies, {genus_syn} synonyms")
+
+    # Pass 2: link accepted subspecies to their parent species regardless of pagination order.
+    for entry in cache["subspecies"].values():
+        canonical = entry.get("canonicalName", "")
+        parts = canonical.split()
+        if len(parts) >= 3:
+            parent_lower = f"{parts[0]} {parts[1]}".lower()
+            parent = cache["species"].get(parent_lower)
+            if parent and parent.get("key") is not None:
+                pkey = str(parent["key"])
+                child_list = cache["children"].setdefault(pkey, [])
+                if canonical not in child_list:
+                    child_list.append(canonical)
+
+    cache["cache_schema_version"] = CACHE_SCHEMA_VERSION
 
     meta = cache["metadata"]
     meta["total_taxa"] = total_taxa
@@ -201,7 +216,7 @@ def build_taxonomy_cache(genus_keys):
     meta["total_synonyms"] = len(cache["synonyms"])
 
     log.info(
-        f"Cache built: {len(cache['species'])} species, "
+        f"Cache built (schema v{CACHE_SCHEMA_VERSION}): {len(cache['species'])} species, "
         f"{len(cache['subspecies'])} subspecies, "
         f"{len(cache['synonyms'])} synonyms"
     )
@@ -214,17 +229,24 @@ def load_or_build_cache(records, force_rebuild=False):
         log.info(f"Loading taxonomy cache from {TAXONOMY_CACHE_FILE}")
         with open(TAXONOMY_CACHE_FILE, encoding="utf-8") as f:
             cache = json.load(f)
-        meta = cache.get("metadata", {})
-        bulk_date = meta.get("bulk_enriched_at", "never")
-        api_date = meta.get("api_built_at", meta.get("built_at", "never"))
-        log.info(
-            f"Cache loaded: {len(cache.get('species', {}))} species, "
-            f"{len(cache.get('subspecies', {}))} subspecies, "
-            f"{len(cache.get('synonyms', {}))} synonyms"
-        )
-        log.info(f"  GBIF download enrichment: {bulk_date}")
-        log.info(f"  API fallback last updated: {api_date}")
-        return cache
+        schema_ver = cache.get("cache_schema_version", 1)
+        if schema_ver < CACHE_SCHEMA_VERSION:
+            log.info(
+                f"Taxonomy cache schema v{schema_ver} < v{CACHE_SCHEMA_VERSION}; "
+                f"rebuilding complete cache from GBIF..."
+            )
+        else:
+            meta = cache.get("metadata", {})
+            bulk_date = meta.get("bulk_enriched_at", "never")
+            api_date = meta.get("api_built_at", meta.get("built_at", "never"))
+            log.info(
+                f"Cache loaded (schema v{schema_ver}): {len(cache.get('species', {}))} species, "
+                f"{len(cache.get('subspecies', {}))} subspecies, "
+                f"{len(cache.get('synonyms', {}))} synonyms"
+            )
+            log.info(f"  GBIF download enrichment: {bulk_date}")
+            log.info(f"  API fallback last updated: {api_date}")
+            return cache
 
     log.info("Building taxonomy cache from GBIF (bulk fetch)...")
     genus_keys = resolve_genus_keys(records)

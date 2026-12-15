@@ -207,9 +207,16 @@ def _resolve_synonym(sci_name, synonym_entry, cache, result, ctx):
         _try_synonym_epithet_as_subspecies(sci_name, accepted, cache, result, ctx)
         return
 
-    # Accepted name outside cache — fetch via API
-    ctx["api_call_count"] += 1
-    acc_details = fetch_taxon(accepted_key)
+    # Accepted name outside cache — fetch via API (memoized per run; never cache None errors)
+    taxon_cache = ctx.setdefault("taxon_api_cache", {})
+    taxon_key_str = str(accepted_key)
+    if taxon_key_str in taxon_cache:
+        acc_details = taxon_cache[taxon_key_str]
+    else:
+        ctx["api_call_count"] += 1
+        acc_details = fetch_taxon(accepted_key)
+        if acc_details is not None:
+            taxon_cache[taxon_key_str] = acc_details
     if acc_details and acc_details.get("canonicalName"):
         result["accepted_name"] = _make_accepted(acc_details)
     else:
@@ -286,9 +293,15 @@ def _try_synonym_epithet_as_subspecies(sci_name, accepted, cache, result, ctx):
         )
         return
 
-    # Check 3: API lookup for the trinomial
-    ctx["api_call_count"] += 1
-    ssp_result = match_species(trinomial, rank="SUBSPECIES")
+    # Check 3: API lookup for the trinomial (memoized per run; never cache None errors)
+    trinomial_cache = ctx.setdefault("trinomial_api_cache", {})
+    if trinomial_lower in trinomial_cache:
+        ssp_result = trinomial_cache[trinomial_lower]
+    else:
+        ctx["api_call_count"] += 1
+        ssp_result = match_species(trinomial, rank="SUBSPECIES")
+        if ssp_result is not None:
+            trinomial_cache[trinomial_lower] = ssp_result
     if not ssp_result:
         result["notes"].append(
             f"Synonym epithet '{orig_parts[1]}' could not be checked as subspecies "
@@ -316,9 +329,16 @@ def _try_synonym_epithet_as_subspecies(sci_name, accepted, cache, result, ctx):
 
 
 def _resolve_via_api(sci_name, cache, result, tables, sanger_species, ctx):
-    """Fallback: match via GBIF species/match API."""
-    ctx["api_call_count"] += 1
-    api_result = match_species(sci_name, rank="SPECIES")
+    """Fallback: match via GBIF species/match API (memoized per run; never caches None)."""
+    species_cache = ctx.setdefault("species_api_cache", {})
+    sp_key = sci_name.lower()
+    if sp_key in species_cache:
+        api_result = species_cache[sp_key]
+    else:
+        ctx["api_call_count"] += 1
+        api_result = match_species(sci_name, rank="SPECIES")
+        if api_result is not None:
+            species_cache[sp_key] = api_result
     result["curation_basis"] = "GBIF API"
 
     if not api_result:
@@ -524,10 +544,29 @@ def _validate_subspecies(sci_name, ssp_cleaned, ssp_original, cache, result, ctx
         )
         return
 
-    # Parent not in cache — API fallback
+    # Skip subspecies API fallback when parent species already failed resolution
+    parent_unresolved_flags = {
+        "SPECIES_NOT_IN_BACKBONE",
+        "MATCHED_HIGHER_RANK",
+        "FUZZY_MATCH_REJECTED",
+        "GBIF_API_ERROR",
+    }
+    if parent_unresolved_flags.intersection(result.get("flags", [])):
+        result["notes"].append(
+            f"{note_prefix}Subspecies API check skipped (parent species unresolved)"
+        )
+        return
+
+    # Parent not in cache — API fallback (memoized per run; never caches None)
     trinomial_full = f"{sci_name} {ssp_cleaned}"
-    ctx["api_call_count"] += 1
-    ssp_result = match_species(trinomial_full, rank="SUBSPECIES")
+    trinomial_cache = ctx.setdefault("trinomial_api_cache", {})
+    if trinomial_lower in trinomial_cache:
+        ssp_result = trinomial_cache[trinomial_lower]
+    else:
+        ctx["api_call_count"] += 1
+        ssp_result = match_species(trinomial_full, rank="SUBSPECIES")
+        if ssp_result is not None:
+            trinomial_cache[trinomial_lower] = ssp_result
 
     if not ssp_result:
         result["flags"].append("SUBSPECIES_NOT_IN_BACKBONE")

@@ -139,15 +139,22 @@ def _levenshtein_distance(s1, s2):
     return prev[-1]
 
 
-def detect_subspecies_typos(records):
+def detect_subspecies_typos(records, accepted_subspecies=None):
     """
     Detect likely subspecies typos via frequency analysis and string similarity.
 
     Within each species, rare subspecies (count <= 5) similar to an abundant name
     (similarity >= 0.85 OR edit distance <= 1, abundant >= 3x rare) are flagged.
+    Optional `accepted_subspecies` (`set[tuple[str, str]]` of `(species, ssp)`)
+    protects valid GBIF-accepted rare subspecies from being merged as typos.
 
     Returns: {(species_lower, wrong_ssp_lower): (correct_ssp, source_note)}
     """
+    accepted_set = (
+        {(sp.lower(), ssp.lower()) for sp, ssp in accepted_subspecies}
+        if accepted_subspecies
+        else set()
+    )
     ssp_counts = {}  # {species_lower: Counter({ssp_lower: count})}
     for rec in records:
         sci_name = rec.get("scientific_name", "").strip()
@@ -173,6 +180,8 @@ def detect_subspecies_typos(records):
 
         for rare_name, rare_cnt in rare:
             if rare_name in DORE_GENUS2_SUBSPECIES.get(species, ()):
+                continue
+            if (species, rare_name) in accepted_set:
                 continue
             best_match = None
             best_sim = 0

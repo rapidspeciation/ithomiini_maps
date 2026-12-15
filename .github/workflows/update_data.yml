@@ -20,6 +20,18 @@ on:
         options:
           - 'true'
           - 'false'
+      update_tolqc:
+        description: 'Refresh public Sanger ToLQC sequencing evidence (~10-40s report fetch)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+concurrency:
+  group: update-data-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   update-data:
@@ -53,6 +65,7 @@ jobs:
       - name: Run Python tests and CLI smoke checks
         run: |
           python -m pytest -q test/
+          env -u PYTHONPATH python scripts/refresh_sequencing_evidence.py --help >/dev/null
           env -u PYTHONPATH python scripts/taxonomic_curation.py --help >/dev/null
           env -u PYTHONPATH python sdm/04_run_sdm_tuned.py --help >/dev/null
 
@@ -71,9 +84,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: public/data/gbif_taxonomy_cache.json
-          key: taxonomy-cache-${{ github.run_id }}
+          key: taxonomy-cache-v2-${{ github.run_id }}
           restore-keys: |
-            taxonomy-cache-
+            taxonomy-cache-v2-
+
+      - name: Restore ToLQC report cache
+        if: ${{ inputs.update_tolqc == 'true' }}
+        uses: actions/cache@v4
+        with:
+          path: .cache/tolqc
+          key: tolqc-cache-v1-${{ hashFiles('scripts/refresh_sequencing_evidence.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tolqc-cache-v1-${{ hashFiles('scripts/refresh_sequencing_evidence.py') }}-
 
       - name: Update GBIF data (if requested)
         if: ${{ inputs.update_gbif == 'true' }}
@@ -85,6 +107,12 @@ jobs:
           GBIF_PASSWORD: ${{ secrets.GBIF_PASSWORD }}
           GBIF_EMAIL: ${{ secrets.GBIF_EMAIL }}
 
+      - name: Refresh public Sanger ToLQC sequencing evidence
+        if: ${{ inputs.update_tolqc == 'true' }}
+        run: |
+          echo "🧬 Refreshing public Sanger ToLQC sequencing evidence..."
+          python scripts/refresh_sequencing_evidence.py --public-refresh --warn-on-outage --cache .cache/tolqc --save-collection /tmp/sanger_collection_data.csv
+
       - name: Run data processing pipeline
         run: |
           echo "📊 Processing data from all sources..."
@@ -93,6 +121,8 @@ jobs:
           GBIF_USERNAME: ${{ secrets.GBIF_USERNAME }}
           GBIF_PASSWORD: ${{ secrets.GBIF_PASSWORD }}
           GBIF_EMAIL: ${{ secrets.GBIF_EMAIL }}
+          COLLECTION_DATA_CSV: /tmp/sanger_collection_data.csv
+          REQUIRE_NONEMPTY_SOURCES: '1'
 
       - name: Run taxonomic curation
         run: |
@@ -107,20 +137,30 @@ jobs:
       - name: Check for changes
         id: check_changes
         run: |
-          if [[ -n $(git status -s public/data) ]]; then
-            echo "changes=true" >> $GITHUB_OUTPUT
-          else
+          git add -f \
+            public/data/map_points_*.json \
+            public/data/data_manifest.json \
+            public/data/gbif_citation.json \
+            public/data/taxonomic_corrections_applied.json \
+            public/data/taxonomic_curation_report.json \
+            public/data/goat_lepidoptera.json \
+            scripts/sequencing_evidence.json
+          if [[ -f public/data/gbif_taxon_key_validation.json ]]; then
+            git add -f public/data/gbif_taxon_key_validation.json
+          fi
+          if git diff --cached --quiet; then
             echo "changes=false" >> $GITHUB_OUTPUT
+          else
+            echo "changes=true" >> $GITHUB_OUTPUT
           fi
 
       - name: Commit and push changes
-        if: steps.check_changes.outputs.changes == 'true'
+        if: steps.check_changes.outputs.changes == 'true' && github.ref == 'refs/heads/main'
         run: |
           git config --global user.name "GitHub Action"
           git config --global user.email "action@github.com"
 
-          git add -f public/data/map_points_*.json public/data/data_manifest.json public/data/gbif_citation.json public/data/taxonomic_corrections_applied.json public/data/taxonomic_curation_report.json public/data/goat_lepidoptera.json
-          git commit -m "🔄 Auto-update database from Google Sheets/GBIF
+          git commit -m "🔄 Auto-update database from Google Sheets/GBIF/ToLQC
 
           Triggered by: ${{ github.actor }}
           Workflow run: ${{ github.run_id }}"
@@ -129,7 +169,7 @@ jobs:
 
       # A push made with the workflow's own token starts no other workflow: the site is published here.
       - name: Publish the site
-        if: steps.check_changes.outputs.changes == 'true'
+        if: steps.check_changes.outputs.changes == 'true' && github.ref == 'refs/heads/main'
         run: gh workflow run deploy.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}

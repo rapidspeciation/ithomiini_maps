@@ -4,6 +4,7 @@ Apply curation corrections to dataset records.
 
 import csv
 import json
+import re
 import sys
 import logging
 from pathlib import Path
@@ -12,6 +13,7 @@ from collections import Counter
 from .config import (
     DATA_FILE, PROJECT_ROOT, COLUMN_PRESETS,
 )
+from .classify import classify_subspecies
 from .corrections import detect_subspecies_typos
 from .output import (
     sanitize_for_json, write_app_outputs, write_external_output,
@@ -115,7 +117,8 @@ def load_data(input_file=None):
 # ── Apply corrections ────────────────────────────────────────────────────────
 
 def apply_corrections(records, results, correction_tables, sanger_species,
-                      input_path=None, output_file=None, preset=None):
+                      input_path=None, output_file=None, preset=None,
+                      accepted_subspecies=None):
     """
     Apply all curation corrections to the dataset and write output.
 
@@ -134,7 +137,7 @@ def apply_corrections(records, results, correction_tables, sanger_species,
         result_lookup[(original, ssp)] = r
 
     # Detect + merge subspecies typos (auto-detected + manual)
-    auto_ssp_typos = detect_subspecies_typos(records)
+    auto_ssp_typos = detect_subspecies_typos(records, accepted_subspecies=accepted_subspecies)
     manual_typos = correction_tables.get("ssp_typos", {})
     merged_ssp_typos = dict(auto_ssp_typos)
     merged_ssp_typos.update(manual_typos)  # manual wins
@@ -169,18 +172,21 @@ def apply_corrections(records, results, correction_tables, sanger_species,
             continue
 
         status = curation["status"]
+        flags = set(curation.get("flags", []))
         curated["curation_status"] = status
         curated["curated_name"] = curation.get("curated_name", sci_name)
         curated["curation_basis"] = curation.get("curation_basis")
         curated["literature_action"] = curation.get("literature_action")
 
         changed = False
+        lookup_name = sci_name
 
         # Spelling corrections
-        if "SPELLING_CORRECTED" in curation.get("flags", []):
+        if "SPELLING_CORRECTED" in flags:
             corrected = spelling.get(sci_name)
             if corrected:
                 parts = corrected.split()
+                curated["scientific_name_original"] = sci_name
                 curated["scientific_name"] = corrected
                 if len(parts) >= 2:
                     curated["genus"] = parts[0]
@@ -190,20 +196,25 @@ def apply_corrections(records, results, correction_tables, sanger_species,
                     "original": sci_name, "corrected": corrected,
                     "subspecies": subspecies, "source": "literature review",
                 })
+                lookup_name = corrected
                 changed = True
 
-        # Synonym resolution (skip if Sanger taxonomy keeps original)
-        if status == "synonym_resolved" and curation.get("accepted_name"):
+        # Synonym resolution (narrow gate: synonym_resolved OR SPELLING_CORRECTED+SYNONYM;
+        # skip if Sanger taxonomy keeps lookup_name)
+        if (
+            (status == "synonym_resolved" or {"SPELLING_CORRECTED", "SYNONYM"} <= flags)
+            and curation.get("accepted_name")
+        ):
             accepted = curation["accepted_name"]
             acc_name = accepted.get("canonicalName", "")
             acc_rank = accepted.get("rank", "")
-            if acc_name and acc_name != sci_name:
-                if sci_name.lower() in sanger_species:
+            if acc_name and acc_name != lookup_name:
+                if lookup_name.lower() in sanger_species:
                     curated["curation_basis"] = "Ref. Taxonomy"
                     corrections_log.append({
                         "type": "sanger_taxonomy_override",
-                        "original": sci_name, "gbif_wanted": acc_name,
-                        "kept": sci_name, "source": "reference taxonomy (BoA / nymphalidae.net)",
+                        "original": lookup_name, "gbif_wanted": acc_name,
+                        "kept": lookup_name, "source": "reference taxonomy (BoA / nymphalidae.net)",
                     })
                 else:
                     parts = acc_name.split()
@@ -235,7 +246,7 @@ def apply_corrections(records, results, correction_tables, sanger_species,
                     changed = True
 
         # Subspecies-as-species reclassification
-        ssp_remap = subspecies_remap.get(sci_name.lower())
+        ssp_remap = subspecies_remap.get(lookup_name.lower())
         if ssp_remap:
             correct_species, ssp_epithet, source = ssp_remap
             parts = correct_species.split()
@@ -254,22 +265,36 @@ def apply_corrections(records, results, correction_tables, sanger_species,
             })
             changed = True
 
-        # Subspecies typo corrections
-        if subspecies and not changed:
-            ssp_key = (sci_name.lower(), subspecies.lower())
-            ssp_fix = merged_ssp_typos.get(ssp_key)
+        # Dual-key subspecies typo corrections (check original species key first,
+        # then resolved species key; applies even after species-level correction)
+        ssp_val = curated.get("subspecies") or ""
+        if ssp_val:
+            ssp_fix = (
+                merged_ssp_typos.get((sci_name.lower(), ssp_val.lower()))
+                or merged_ssp_typos.get((curated.get("scientific_name", "").lower(), ssp_val.lower()))
+            )
             if ssp_fix:
                 correct_ssp, ssp_source = ssp_fix
-                curated["subspecies_original"] = subspecies
+                curated["subspecies_original"] = ssp_val
                 curated["subspecies"] = correct_ssp
                 curated["curation_basis"] = "Typo Detection"
                 corrections_log.append({
                     "type": "subspecies_typo",
-                    "species": sci_name,
-                    "original_subspecies": subspecies,
+                    "species": curated.get("scientific_name", sci_name),
+                    "original_subspecies": ssp_val,
                     "corrected_subspecies": correct_ssp, "source": ssp_source,
                 })
                 changed = True
+
+        # Unified curated_name synthesis from final resolved species + valid standard epithet
+        if status not in ("api_error", "not_found", "higher_rank_only"):
+            final_sci = curated.get("scientific_name", "")
+            final_ssp = curated.get("subspecies")
+            ssp_cat, ssp_clean = classify_subspecies(final_ssp)
+            if ssp_cat == "standard" and ssp_clean and re.fullmatch(r"[a-z][a-z-]+", ssp_clean):
+                curated["curated_name"] = f"{final_sci} {ssp_clean}"
+            else:
+                curated["curated_name"] = final_sci
 
         stats["corrected" if changed else status] += 1
         curated_records.append(curated)

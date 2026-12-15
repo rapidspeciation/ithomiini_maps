@@ -43,6 +43,7 @@ function runCliSmokeChecks(pythonBin) {
   delete smokeEnv.PYTHONPATH
 
   const scripts = [
+    'scripts/refresh_sequencing_evidence.py',
     'scripts/taxonomic_curation.py',
     'sdm/04_run_sdm.py',
     'sdm/04_run_sdm_tuned.py',

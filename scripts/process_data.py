@@ -25,6 +25,7 @@ import json
 import sys
 from pathlib import Path
 from scripts.curation.config import DORE_GENUS2_SUBSPECIES
+from scripts.sheet_config import GOOGLE_SHEET_ID, SHEET_GIDS, get_google_export_url
 from scripts.spatial_qc import GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -32,12 +33,6 @@ from scripts.spatial_qc import GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality
 # ══════════════════════════════════════════════════════════════════════════════
 
 LOCAL_EXCEL_PATH = "Dore_Ithomiini_records.xlsx"
-GOOGLE_SHEET_ID = "1QZj6YgHAJ9NmFXFPCtu-i-1NDuDmAdMF2Wogts7S2_4"
-SHEET_GIDS = {
-    "Collection_data": "900206579",
-    "Photo_links": "439406691",
-    "Taxonomy_v18Jun25": "1251116294"
-}
 OUTPUT_DIR = "public/data"
 
 # GBIF Configuration
@@ -69,13 +64,19 @@ def build_mimicry_lookup(dore_df):
     species_subspecies_rings = {}
     species_display_names = {}
     
-    for _, row in dore_df.iterrows():
-        sci_name = f"{row['Genus']} {row['Species']}".strip()
+    n_rows = len(dore_df)
+    genera = dore_df['Genus'].tolist()
+    species_col = dore_df['Species'].tolist()
+    subspecies_col = dore_df['Sub.species'].tolist() if 'Sub.species' in dore_df.columns else [None] * n_rows
+    male_col = dore_df['M.mimicry'].tolist() if 'M.mimicry' in dore_df.columns else [None] * n_rows
+    female_col = dore_df['F.mimicry'].tolist() if 'F.mimicry' in dore_df.columns else [None] * n_rows
+
+    for genus, species, subspecies, male_mim, female_mim in zip(
+        genera, species_col, subspecies_col, male_col, female_col
+    ):
+        sci_name = f"{genus} {species}".strip()
         sci_name_lower = sci_name.lower()
         species_display_names.setdefault(sci_name_lower, sci_name)
-        subspecies = row.get('Sub.species')
-        male_mim = row.get('M.mimicry')
-        female_mim = row.get('F.mimicry')
         
         # Clean subspecies
         if pd.isna(subspecies) or str(subspecies).strip() in ['nan', '', 'None']:
@@ -325,11 +326,6 @@ def normalize_sex(value):
         return None
 
 
-def get_google_export_url(gid):
-    """Generate CSV export URL for a Google Sheet tab."""
-    return f"https://docs.google.com/spreadsheets/d/{GOOGLE_SHEET_ID}/export?format=csv&gid={gid}"
-
-
 # Offline, specimen-level evidence. See refresh_sequencing_evidence.py.
 _SEQUENCING = json.loads(Path(__file__).with_name("sequencing_evidence.json").read_text())
 _MANIFEST_IDS = set(_SEQUENCING['manifest'])
@@ -533,6 +529,9 @@ REVIEWED_SYNONYMS = {
     'Napeogenes inachia sulphurina', 'Napeogenes tolosa amara',
     'Hypothyris lycaste dionaea', 'Hyposcada virginiana adelphina',
 }
+REVIEWED_SYNONYM_ORIGINALS = {
+    'Thyridia psidii aedesia': {'Thyridia aedessa'},
+}
 REVIEWED_SPELLINGS = {
     'Mechanitis lysimnia nesaea': 'neseaea',
     'Ithomia salapia aquinia': 'aquina',
@@ -571,9 +570,10 @@ def reconcile_map_record(row):
     level = provenance['assignment_level']
     if level != 'exact_subspecies_crosswalk':
         taxon = f'{name} {ssp}'
+        expected_originals = {f"{row.get('genus')} {ssp}"} | REVIEWED_SYNONYM_ORIGINALS.get(taxon, set())
         synonym = (taxon in REVIEWED_SYNONYMS
                    and row.get('curation_status') in {'synonym_resolved', 'corrected_literature'}
-                   and row.get('scientific_name_original') == f"{row.get('genus')} {ssp}")
+                   and row.get('scientific_name_original') in expected_originals)
         spelling = (taxon in REVIEWED_SPELLINGS and row.get('curation_basis') == 'Typo Detection'
                     and row.get('subspecies_original') == REVIEWED_SPELLINGS[taxon])
         if not (synonym or spelling):
@@ -709,8 +709,14 @@ def load_sanger_data():
     print(">> Loading Sanger (Google Sheets) Data...")
     
     try:
-        # Download sheets
-        df_col = pd.read_csv(get_google_export_url(SHEET_GIDS["Collection_data"]), dtype=str)
+        # Reuse local Collection_data CSV from public ToLQC refresh when present;
+        # otherwise download live from Google Sheets.
+        local_collection = os.environ.get("COLLECTION_DATA_CSV")
+        if local_collection and os.path.isfile(local_collection):
+            print(f"   Reading Collection_data from local CSV: {local_collection}")
+            df_col = pd.read_csv(local_collection, dtype=str)
+        else:
+            df_col = pd.read_csv(get_google_export_url(SHEET_GIDS["Collection_data"]), dtype=str)
         df_photo = pd.read_csv(get_google_export_url(SHEET_GIDS["Photo_links"]), dtype=str)
         print(f"   Downloaded {len(df_col)} collection records, {len(df_photo)} photo links")
         
@@ -796,9 +802,15 @@ def load_sanger_data():
         # ═══════════════════════════════════════════════════════════════════
         print("   Applying mimicry ring lookup from Dore database...")
 
-        mimicry_assignments = df_col.apply(
-            lambda row: pd.Series(get_mimicry_assignment_for_row(row)),
-            axis=1,
+        mimicry_records = [get_mimicry_assignment_for_row(r) for r in df_col.to_dict('records')]
+        mimicry_assignments = (
+            pd.DataFrame(mimicry_records, index=df_col.index)
+            if mimicry_records
+            else pd.DataFrame(
+                columns=['mimicry_ring', 'mimicry_ring_male', 'mimicry_ring_female',
+                         'assignment_level', 'confidence', 'source_taxon'],
+                index=df_col.index,
+            )
         )
         for column in ('mimicry_ring', 'mimicry_ring_male', 'mimicry_ring_female'):
             df_col[column] = mimicry_assignments.get(column)
@@ -1015,9 +1027,15 @@ def load_gbif_bulk_download():
         # ═══════════════════════════════════════════════════════════════════
         print("   Applying mimicry ring lookup from Dore database...")
 
-        mimicry_assignments = df.apply(
-            lambda row: pd.Series(get_mimicry_assignment_for_row(row)),
-            axis=1,
+        mimicry_records = [get_mimicry_assignment_for_row(r) for r in df.to_dict('records')]
+        mimicry_assignments = (
+            pd.DataFrame(mimicry_records, index=df.index)
+            if mimicry_records
+            else pd.DataFrame(
+                columns=['mimicry_ring', 'mimicry_ring_male', 'mimicry_ring_female',
+                         'assignment_level', 'confidence', 'source_taxon'],
+                index=df.index,
+            )
         )
         for column in ('mimicry_ring', 'mimicry_ring_male', 'mimicry_ring_female'):
             df[column] = mimicry_assignments.get(column)
@@ -1125,6 +1143,26 @@ def serialize_records_for_json(df):
     return records
 
 
+def validate_required_sources(df_sanger, df_gbif, require_nonempty=None):
+    """Fail loudly under REQUIRE_NONEMPTY_SOURCES=1 if Sanger or GBIF loaded empty."""
+    if require_nonempty is None:
+        require_nonempty = os.environ.get("REQUIRE_NONEMPTY_SOURCES", "").strip().lower() in {
+            "1", "true", "yes"
+        }
+    if not require_nonempty:
+        return
+    if df_sanger is None or df_sanger.empty:
+        raise RuntimeError(
+            "REQUIRE_NONEMPTY_SOURCES=1: load_sanger_data() returned empty "
+            "(Google Sheet download or local COLLECTION_DATA_CSV failed)"
+        )
+    if df_gbif is None or df_gbif.empty:
+        raise RuntimeError(
+            "REQUIRE_NONEMPTY_SOURCES=1: load_gbif_bulk_download() returned empty "
+            "(GBIF bulk cache is missing, corrupt, or empty)"
+        )
+
+
 def main():
     print("=" * 70)
     print("ITHOMIINI MAPS - DATA PROCESSING PIPELINE")
@@ -1150,24 +1188,26 @@ def main():
     # Download Sanger taxonomy reference sheet
     download_sanger_taxonomy()
 
-    # Merge local and sanger
-    all_dfs = [df for df in [df_local, df_sanger] if not df.empty]
-    
-    if not all_dfs:
-        print("\nERROR: No data loaded from any source!")
-        sys.exit(1)
-    
-    df_merged = pd.concat(all_dfs, ignore_index=True)
-    print(f"\n>> Merged dataset: {len(df_merged):,} records")
-    
     # ═══════════════════════════════════════════════════════════════════════
     # STEP 3: GBIF Data (uses mimicry lookup)
     # ═══════════════════════════════════════════════════════════════════════
-    if USE_GBIF_BULK_DOWNLOAD:
-        df_gbif = load_gbif_bulk_download()
-        if not df_gbif.empty:
-            df_merged = pd.concat([df_merged, df_gbif], ignore_index=True)
-            print(f">> After GBIF bulk merge: {len(df_merged):,} records")
+    df_gbif = load_gbif_bulk_download() if USE_GBIF_BULK_DOWNLOAD else pd.DataFrame()
+
+    validate_required_sources(df_sanger, df_gbif)
+
+    # Merge local, sanger, and GBIF
+    all_dfs = [df for df in [df_local, df_sanger] if not df.empty]
+    
+    if not all_dfs and df_gbif.empty:
+        print("\nERROR: No data loaded from any source!")
+        sys.exit(1)
+    
+    df_merged = pd.concat(all_dfs, ignore_index=True) if all_dfs else pd.DataFrame()
+    print(f"\n>> Merged dataset: {len(df_merged):,} records")
+    
+    if not df_gbif.empty:
+        df_merged = pd.concat([df_merged, df_gbif], ignore_index=True)
+        print(f">> After GBIF bulk merge: {len(df_merged):,} records")
     
     # ═══════════════════════════════════════════════════════════════════════
     # FINAL CLEANING

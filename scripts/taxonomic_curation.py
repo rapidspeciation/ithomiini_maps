@@ -138,9 +138,14 @@ def main():
 
     # Step 7: Apply corrections if requested
     if args.apply:
+        accepted_subspecies = set()
+        for trinomial in cache.get("subspecies", {}):
+            parts = trinomial.lower().split()
+            if len(parts) >= 3:
+                accepted_subspecies.add((f"{parts[0]} {parts[1]}", parts[2]))
         apply_corrections(records, results, correction_tables, sanger_species,
                           input_path=input_path, output_file=args.output,
-                          preset=preset)
+                          preset=preset, accepted_subspecies=accepted_subspecies)
 
 
 if __name__ == "__main__":

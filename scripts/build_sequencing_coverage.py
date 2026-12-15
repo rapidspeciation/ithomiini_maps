@@ -50,12 +50,15 @@ def build_coverage(review, collection, cache):
     taxa = set(names.values()) | {item[0] for item in evidence.values()}
     if not all(re.fullmatch(r'[A-Z][a-z]+ (?:[a-z]+|sp[.])', name) for name in taxa):
         raise ValueError('Review unexpected taxon text before publishing')
-    fetch_reports(taxa, cache)
+    stats = fetch_reports(taxa, cache)
     for name in sorted(taxa):
         if name.endswith(' sp.'):
             continue
         slug = name.replace(' ', '_')
-        runs = json.loads((cache / (slug + '.json')).read_text())
+        cache_file = cache / (slug + '.json')
+        if slug in stats['errors'] or not cache_file.exists():
+            raise RuntimeError(f'Missing or failed ToLQC report for {slug}')
+        runs = json.loads(cache_file.read_text())
         if runs is None:
             continue
         url = REPORTS + slug + '/'

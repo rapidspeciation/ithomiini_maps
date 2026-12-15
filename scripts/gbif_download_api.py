@@ -1091,6 +1091,10 @@ def enrich_taxonomy_cache(occurrence_path):
             print(f"   Warning: Could not load existing cache: {e}")
 
     if cache is None:
+        # Leave `cache_schema_version` unset on a cold occurrence-only cache so
+        # `curation/gbif.py:load_or_build_cache()` always runs the full v2 genus
+        # builder before treating `children` as complete. Existing schema versions
+        # loaded from disk above are preserved untouched.
         cache = {
             "metadata": {},
             "species": {},
