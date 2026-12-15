@@ -367,15 +367,15 @@ describe('useSDMLayer', () => {
     expect(customLayer.getSuitabilityAt(-78.5, 0.5)[0].value).toBeCloseTo(0.5, 6)
     expect(customLayer.getSuitabilityAt(-77.5, 0.5)[0].value).toBeCloseTo(1.0, 6)
 
-    // Direct helper check confirming declared custom nodata 250 masks 250 while keeping 0..254 valid
-    const merged = mergeRasterBuffers({
-      values: new Uint8Array([250, 127, 254]),
-      isUint8: true,
-      noData: 250,
-    })
-    expect(merged[0]).toBe(-9999)
-    expect(merged[1]).toBeCloseTo(0.5, 6)
-    expect(merged[2]).toBeCloseTo(1.0, 6)
+    // Direct helper check confirming custom nodata 250 AND reserved 255 are both masked before /254 scaling
+    const merged = mergeRasterBuffers(
+      { values: new Uint8Array([255, 250, 127, 254]), isUint8: true, noData: 250 },
+      { values: new Uint8Array([127, 255, 255, 255]), isUint8: true, noData: 250 },
+    )
+    expect(merged[0]).toBeCloseTo(0.5, 6)
+    expect(merged[1]).toBe(-9999)
+    expect(merged[2]).toBeCloseTo(0.5, 6)
+    expect(merged[3]).toBeCloseTo(1.0, 6)
     expect(detectUint8Raster(new Uint8Array(1), 1, 8)).toBe(true)
     expect(detectUint8Raster(new Float32Array(1), 3, 32)).toBe(false)
   })

@@ -71,7 +71,8 @@ export function mergeRasterBuffers(coreData, extData = null) {
     let val = NODATA_SENTINEL
 
     if (cU8) {
-      if (cRaw !== cNd) {
+      // Valid uint8 suitability spans 0..254 (scaled by 1/254); 255 is always reserved as nodata.
+      if (cRaw !== cNd && cRaw !== 255) {
         val = cRaw / UINT8_SCALE_MAX
         validCore = true
       }
@@ -83,7 +84,7 @@ export function mergeRasterBuffers(coreData, extData = null) {
     if (!validCore && eArr) {
       const eRaw = eArr[i]
       if (eU8) {
-        if (eRaw !== eNd) {
+        if (eRaw !== eNd && eRaw !== 255) {
           val = eRaw / UINT8_SCALE_MAX
         }
       } else if (!Number.isNaN(eRaw) && eRaw > -9990 && (!hasCustomENd || eRaw !== eNd)) {
