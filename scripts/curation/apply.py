@@ -137,7 +137,12 @@ def apply_corrections(records, results, correction_tables, sanger_species,
         result_lookup[(original, ssp)] = r
 
     # Detect + merge subspecies typos (auto-detected + manual)
-    auto_ssp_typos = detect_subspecies_typos(records, accepted_subspecies=accepted_subspecies)
+    accepted_set = (
+        {(sp.lower(), ssp.lower()) for sp, ssp in accepted_subspecies}
+        if accepted_subspecies
+        else set()
+    )
+    auto_ssp_typos = detect_subspecies_typos(records, accepted_subspecies=accepted_set)
     manual_typos = correction_tables.get("ssp_typos", {})
     merged_ssp_typos = dict(auto_ssp_typos)
     merged_ssp_typos.update(manual_typos)  # manual wins
@@ -266,18 +271,22 @@ def apply_corrections(records, results, correction_tables, sanger_species,
             changed = True
 
         # Dual-key subspecies typo corrections (check original species key first,
-        # then resolved species key; applies even after species-level correction)
+        # then resolved species key; applies even after species-level correction).
+        # Automatic typo rewrites never overwrite a GBIF-accepted subspecies under
+        # the resolved species, and earlier curation_basis values are preserved.
         ssp_val = curated.get("subspecies") or ""
         if ssp_val:
-            ssp_fix = (
-                merged_ssp_typos.get((sci_name.lower(), ssp_val.lower()))
-                or merged_ssp_typos.get((curated.get("scientific_name", "").lower(), ssp_val.lower()))
-            )
+            raw_key = (sci_name.lower(), ssp_val.lower())
+            resolved_key = (curated.get("scientific_name", "").lower(), ssp_val.lower())
+            ssp_fix = manual_typos.get(raw_key) or manual_typos.get(resolved_key)
+            if not ssp_fix and resolved_key not in accepted_set:
+                ssp_fix = auto_ssp_typos.get(raw_key) or auto_ssp_typos.get(resolved_key)
             if ssp_fix:
                 correct_ssp, ssp_source = ssp_fix
                 curated["subspecies_original"] = ssp_val
                 curated["subspecies"] = correct_ssp
-                curated["curation_basis"] = "Typo Detection"
+                if not changed and curated.get("curation_basis") in (None, "", "GBIF", "GBIF API"):
+                    curated["curation_basis"] = "Typo Detection"
                 corrections_log.append({
                     "type": "subspecies_typo",
                     "species": curated.get("scientific_name", sci_name),

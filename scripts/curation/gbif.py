@@ -112,7 +112,7 @@ def resolve_genus_keys(records):
 # ── Taxonomy cache ───────────────────────────────────────────────────────────
 
 def _fetch_genus_taxa(genus_name, genus_key):
-    """Fetch ALL taxa under a genus from GBIF (paginated). Fails closed on API errors."""
+    """Fetch ALL taxa under a genus from GBIF (paginated). Fails closed on API/truncation errors."""
     all_results = []
     offset = 0
     limit = 1000
@@ -120,14 +120,39 @@ def _fetch_genus_taxa(genus_name, genus_key):
         data = gbif_request(GBIF_SEARCH_URL, {
             "higherTaxonKey": genus_key, "limit": limit, "offset": offset,
         })
-        if data is None:
+        if not isinstance(data, dict):
             raise RuntimeError(
                 f"GBIF pagination failed for genus '{genus_name}' "
                 f"(key={genus_key}, offset={offset}); refusing to save truncated cache"
             )
-        all_results.extend(data.get("results", []))
-        offset += limit
-        if data.get("endOfRecords") or offset >= data.get("count", 0):
+        results = data.get("results")
+        if not isinstance(results, list):
+            raise RuntimeError(
+                f"Malformed GBIF pagination payload for genus '{genus_name}' "
+                f"(key={genus_key}, offset={offset}): 'results' is not a list"
+            )
+        end_of_records = data.get("endOfRecords")
+        count = data.get("count")
+
+        all_results.extend(results)
+        prev_offset = offset
+        offset += len(results)
+
+        if end_of_records is True:
+            if isinstance(count, int) and len(all_results) < count:
+                raise RuntimeError(
+                    f"Truncated GBIF pagination for genus '{genus_name}' "
+                    f"(key={genus_key}): endOfRecords=True with {len(all_results)} < count={count}"
+                )
+            break
+
+        if len(results) == 0 or offset <= prev_offset:
+            raise RuntimeError(
+                f"Non-progressing GBIF pagination for genus '{genus_name}' "
+                f"(key={genus_key}, offset={offset}, endOfRecords={end_of_records}, count={count})"
+            )
+
+        if end_of_records is None and isinstance(count, int) and offset >= count:
             break
     return all_results
 

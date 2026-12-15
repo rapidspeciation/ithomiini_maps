@@ -463,3 +463,117 @@ def test_legacy_build_snapshot_and_coverage_fail_closed_with_slug_name(tmp_path)
     with patch.object(refresh, "_make_session", return_value=failing_session):
         with pytest.raises(RuntimeError, match="Missing or failed ToLQC report for Godyris_duillia"):
             coverage.build_coverage(tmp_path, sheet, tmp_path / "cache_cov")
+
+
+def test_platform_and_failed_slug_entries_are_protected_before_candidate_overwrite(tmp_path):
+    collection_rows = [
+        {"ToLID": "ilMecLysi1", "SPECIES": "Mechanitis lysimnia", "CAM_ID": "CAM501"},
+        {"ToLID": "ilErrSlug1", "SPECIES": "Alpha beta", "CAM_ID": "CAM502"},
+    ]
+    existing = {
+        "manifest_snapshot": "2026-12-11T21:29:01.016Z",
+        "manifest": ["ilMecLysi1", "ilErrSlug1"],
+        "manifest_records": [],
+        "positive_yield": {
+            "ilMecLysi1": ["Mechanitis lysimnia", "https://tolqc.cog.sanger.ac.uk/pacbio/"],
+            "ilErrSlug1": ["Beta gamma", refresh.REPORTS + "Beta_gamma/"],
+        },
+    }
+    html_lysimnia = _make_html(pacbio=[{"specimen": "ilMecLysi1", "sum": 100}])
+    html_alpha = _make_html(pacbio=[{"specimen": "ilErrSlug1", "sum": 100}])
+
+    def fake_get(url, headers=None, timeout=None):
+        if "Mechanitis_lysimnia" in url:
+            return _fake_response(200, html_lysimnia)
+        if "Alpha_beta" in url:
+            return _fake_response(200, html_alpha)
+        if "Beta_gamma" in url:
+            raise requests.ConnectionError("Beta_gamma unreachable")
+        return _fake_response(404, "")
+
+    session = MagicMock()
+    session.get.side_effect = fake_get
+
+    snap, summary = refresh.refresh_public_snapshot(
+        collection_rows, existing, tmp_path / "cache", workers=1, session=session
+    )
+    # Platform-level entry preserved untouched despite matching species report candidate.
+    assert snap["positive_yield"]["ilMecLysi1"] == [
+        "Mechanitis lysimnia", "https://tolqc.cog.sanger.ac.uk/pacbio/"
+    ]
+    # Failed-slug entry preserved untouched despite matching candidate on another report.
+    assert snap["positive_yield"]["ilErrSlug1"] == [
+        "Beta gamma", refresh.REPORTS + "Beta_gamma/"
+    ]
+    assert summary["updated"] == []
+
+
+def test_malformed_run_table_row_is_isolated_as_single_slug_error(tmp_path):
+    healthy_html = _make_html(pacbio=[{"specimen": "ilOk1", "sum": 42}])
+    malformed_html = "var pacbio = [];\nvar illumina = [null];\n"
+
+    def fake_get(url, headers=None, timeout=None):
+        if "Alpha_beta" in url:
+            return _fake_response(200, healthy_html)
+        if "Broken_species" in url:
+            return _fake_response(200, malformed_html)
+        return _fake_response(404, "")
+
+    session = MagicMock()
+    session.get.side_effect = fake_get
+
+    stats = refresh.fetch_reports(
+        ["Alpha beta", "Broken species"], tmp_path, refresh=True, workers=2, session=session
+    )
+    assert stats["ok"] == 1
+    assert stats["results"]["Alpha_beta"] == {"ilOk1": ["pacbio"]}
+    assert "Broken_species" in stats["errors"]
+
+    with pytest.raises(ValueError, match="Malformed illumina specimen"):
+        refresh.read_runs("var pacbio = [];\nvar illumina = [{\"specimen\": 123, \"total_length\": 5}];\n")
+    with pytest.raises(ValueError, match="Malformed pacbio yield"):
+        refresh.read_runs("var pacbio = [{\"specimen\": \"ilBad1\", \"sum\": \"not-a-number\"}];\nvar illumina = [];\n")
+
+
+def test_ambiguous_tolid_never_promotes_cam_and_blank_na_tolid_ignored(tmp_path):
+    collection_rows = [
+        # Ambiguous ToLID (2 conflicting Sheet species) mapped from CAM_HOLD
+        {"ToLID": "ilAmbig1", "SPECIES": "Alpha beta", "CAM_ID": "CAM_HOLD"},
+        {"ToLID": "ilAmbig1", "SPECIES": "Gamma delta", "CAM_ID": "CAM_HOLD"},
+        # Unambiguous ToLID with blank and NA sibling rows sharing CAM_PROMO
+        {"ToLID": "ilValid1", "SPECIES": "Alpha beta", "CAM_ID": "CAM_PROMO"},
+        {"ToLID": "", "SPECIES": "Alpha beta", "CAM_ID": "CAM_PROMO"},
+        {"ToLID": "NA", "SPECIES": "Alpha beta", "CAM_ID": "CAM_PROMO"},
+    ]
+    existing = {
+        "manifest_snapshot": "2026-12-11T21:29:01.016Z",
+        "manifest": [],
+        "manifest_records": ["CAM_HOLD", "CAM_PROMO"],
+        "positive_yield": {
+            "ilAmbig1": ["Alpha beta", refresh.REPORTS + "Alpha_beta/"],
+        },
+    }
+    html_alpha = _make_html(pacbio=[
+        {"specimen": "ilAmbig1", "sum": 10},
+        {"specimen": "ilValid1", "sum": 10},
+    ])
+
+    def fake_get(url, headers=None, timeout=None):
+        if "Alpha_beta" in url:
+            return _fake_response(200, html_alpha)
+        return _fake_response(404, "")
+
+    session = MagicMock()
+    session.get.side_effect = fake_get
+
+    snap, summary = refresh.refresh_public_snapshot(
+        collection_rows, existing, tmp_path / "cache", workers=1, session=session
+    )
+    # Ambiguous ToLID must NOT promote CAM_HOLD out of manifest_records.
+    assert "CAM_HOLD" in snap["manifest_records"]
+    assert "ilAmbig1" not in snap["manifest"]
+    # Blank/NA rows ignored so CAM_PROMO unambiguously promotes ilValid1!
+    assert "CAM_PROMO" not in snap["manifest_records"]
+    assert "ilValid1" in snap["manifest"]
+    assert summary["promoted_cams"] == ["CAM_PROMO"]
+

@@ -31,7 +31,9 @@ REPORTS = 'https://tolqc.cog.sanger.ac.uk/meier/insects/'
 YIELD_FIELDS = {'illumina': 'total_length', 'pacbio': 'sum', 'ont': 'sum'}
 DEFAULT_WORKERS = 6
 MAX_WORKERS = 8
-USER_AGENT = 'ithomiini-maps-tolqc-refresh/1.0 (+https://github.com/franzchandi/ithomiini_maps)'
+REQUEST_TIMEOUT = (5, 20)
+COLLECTION_TIMEOUT = (5, 60)
+USER_AGENT = 'ithomiini-maps-tolqc-refresh/1.0 (+https://github.com/rapidspeciation/ithomiini_maps)'
 
 SLUG_RE = re.compile(r'[A-Z][a-z]+_[a-z]+')
 TOLID_RE = re.compile(r'il[A-Za-z]+[0-9]+')
@@ -80,6 +82,9 @@ def _make_session(workers=DEFAULT_WORKERS):
     pool_size = max(1, min(int(workers), MAX_WORKERS))
     retry = Retry(
         total=3,
+        connect=1,
+        read=1,
+        status=3,
         backoff_factor=1.0,
         status_forcelist=[429, 500, 502, 503, 504],
         allowed_methods=['GET', 'HEAD'],
@@ -91,7 +96,6 @@ def _make_session(workers=DEFAULT_WORKERS):
     )
     session = requests.Session()
     session.mount('https://', adapter)
-    session.mount('http://', adapter)
     session.headers['User-Agent'] = USER_AGENT
     return session
 
@@ -105,9 +109,26 @@ def read_runs(html):
             continue  # Older reports predate ONT.
         if not match:
             raise ValueError(f'Missing {platform} table')
-        for row in json.loads(match[1]):
-            if row.get('specimen') and float(row.get(field) or 0) > 0:
-                result.setdefault(row['specimen'], []).append(platform)
+        rows = json.loads(match[1])
+        if not isinstance(rows, list):
+            raise ValueError(f'Malformed {platform} table: expected list')
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError(f'Malformed {platform} row: expected dict, got {type(row).__name__}')
+            specimen = row.get('specimen')
+            if specimen is None or specimen == '':
+                continue
+            if not isinstance(specimen, str):
+                raise ValueError(
+                    f'Malformed {platform} specimen: expected str, got {type(specimen).__name__}'
+                )
+            raw_yield = row.get(field)
+            try:
+                yield_val = float(raw_yield or 0)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f'Malformed {platform} yield for {specimen}: {raw_yield!r}') from exc
+            if yield_val > 0:
+                result.setdefault(specimen, []).append(platform)
     return result
 
 
@@ -173,7 +194,7 @@ def _fetch_one_slug(slug, cache, session, refresh):
                 headers['If-Modified-Since'] = str(last_modified).strip()
 
     try:
-        response = session.get(url, headers=headers or None, timeout=30)
+        response = session.get(url, headers=headers or None, timeout=REQUEST_TIMEOUT)
 
         if response.status_code == 304:
             cached_runs = _read_cached_runs_dict(data_path)
@@ -183,7 +204,7 @@ def _fetch_one_slug(slug, cache, session, refresh):
                     _atomic_write_text(meta_path, json.dumps(updated_meta, sort_keys=True))
                 return ('not_modified', slug, cached_runs)
             # Cache file missing, null, or corrupt on 304 -> unconditional retry!
-            response = session.get(url, timeout=30)
+            response = session.get(url, timeout=REQUEST_TIMEOUT)
 
         if response.status_code == 404:
             _atomic_write_text(data_path, json.dumps(None))
@@ -192,7 +213,7 @@ def _fetch_one_slug(slug, cache, session, refresh):
 
         response.raise_for_status()
         runs = read_runs(response.text)
-    except (ValueError, requests.RequestException, OSError) as error:
+    except (ValueError, TypeError, AttributeError, requests.RequestException, OSError) as error:
         print(slug, error, flush=True)
         return ('error', slug, str(error))
 
@@ -308,7 +329,7 @@ def load_collection_rows(source, *, save_path=None, session=None):
         if owned_session:
             session = _make_session(workers=1)
         try:
-            response = session.get(source_str, timeout=60)
+            response = session.get(source_str, timeout=COLLECTION_TIMEOUT)
             response.raise_for_status()
             text = response.content.decode('utf-8-sig')
         finally:
@@ -351,7 +372,7 @@ def refresh_public_snapshot(
         cam = _extract_cam_id(row)
         has_meier = _has_meier_tube(row)
 
-        if cam:
+        if cam and label and label.upper() != 'NA':
             cam_all_tolids.setdefault(cam, set()).add(label)
 
         if not TOLID_RE.fullmatch(label):
@@ -446,7 +467,23 @@ def refresh_public_snapshot(
     added = []
     updated = []
 
+    # Protect platform-level entries (e.g. /pacbio/) and entries whose existing
+    # species report failed fetch before applying fetched candidate updates.
+    protected_labels = set()
+    for label, old_val in existing_positive.items():
+        if not isinstance(old_val, list) or len(old_val) < 2:
+            continue
+        old_url = old_val[1]
+        if not isinstance(old_url, str) or not old_url.startswith(REPORTS):
+            protected_labels.add(label)
+            continue
+        old_slug = old_url[len(REPORTS):].strip('/')
+        if old_slug in errors:
+            protected_labels.add(label)
+
     for label in sorted(candidates):
+        if label in protected_labels:
+            continue
         entries = sorted(set(candidates[label]))
         if label in ambiguous_tolids:
             warnings.append(
@@ -548,7 +585,12 @@ def refresh_public_snapshot(
             )
         elif len(tolids) == 1:
             tolid = next(iter(tolids))
-            if TOLID_RE.fullmatch(tolid) and tolid in positive:
+            if tolid in ambiguous_tolids:
+                warnings.append(
+                    f'AMBIGUOUS_SHEET_TOLID: {cam} maps to ambiguous ToLID {tolid} '
+                    f'({ambiguous_tolids[tolid]}); holding in manifest_records'
+                )
+            elif TOLID_RE.fullmatch(tolid) and tolid in positive:
                 manifest_records.remove(cam)
                 manifest.add(tolid)
                 promoted_cams.append(cam)
@@ -683,7 +725,7 @@ def main(argv=None):
     if args.public_refresh:
         if args.review is not None:
             parser.error('Do not pass legacy REVIEW_DIR positional arguments with --public-refresh')
-        cache_dir = args.cache_opt or args.cache_pos
+        cache_dir = args.cache_opt
         if cache_dir is None:
             parser.error('--public-refresh requires --cache CACHE_DIR')
 

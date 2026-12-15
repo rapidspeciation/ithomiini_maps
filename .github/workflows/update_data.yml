@@ -76,8 +76,9 @@ jobs:
             public/data/gbif_occurrences.json
             public/data/gbif_taxon_keys.json
             public/data/sanger_taxonomy.csv
-          key: pipeline-cache-${{ hashFiles('scripts/gbif_download_api.py', 'scripts/process_data.py') }}
+          key: pipeline-cache-${{ hashFiles('scripts/gbif_download_api.py', 'scripts/process_data.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            pipeline-cache-${{ hashFiles('scripts/gbif_download_api.py', 'scripts/process_data.py') }}-
             pipeline-cache-
 
       - name: Restore taxonomy cache
@@ -109,6 +110,8 @@ jobs:
 
       - name: Refresh public Sanger ToLQC sequencing evidence
         if: ${{ inputs.update_tolqc == 'true' }}
+        timeout-minutes: 10
+        continue-on-error: true
         run: |
           echo "🧬 Refreshing public Sanger ToLQC sequencing evidence..."
           python scripts/refresh_sequencing_evidence.py --public-refresh --warn-on-outage --cache .cache/tolqc --save-collection /tmp/sanger_collection_data.csv
@@ -145,14 +148,17 @@ jobs:
             public/data/taxonomic_curation_report.json \
             public/data/goat_lepidoptera.json \
             scripts/sequencing_evidence.json
-          if [[ -f public/data/gbif_taxon_key_validation.json ]]; then
-            git add -f public/data/gbif_taxon_key_validation.json
-          fi
           if git diff --cached --quiet; then
             echo "changes=false" >> $GITHUB_OUTPUT
           else
             echo "changes=true" >> $GITHUB_OUTPUT
           fi
+
+      - name: Report branch-only dry validation
+        if: steps.check_changes.outputs.changes == 'true' && github.ref != 'refs/heads/main'
+        run: |
+          echo "ℹ️ Data changes were detected on ${{ github.ref }}, which is not refs/heads/main."
+          echo "Skipping commit, push, and site publish so non-main test runs remain dry."
 
       - name: Commit and push changes
         if: steps.check_changes.outputs.changes == 'true' && github.ref == 'refs/heads/main'

@@ -422,6 +422,84 @@ def test_dual_key_subspecies_typo_lookup_checks_original_and_resolved_species():
     assert by_id["resolved_key"]["curated_name"] == "Newus beta doryssides"
 
 
+def test_auto_subspecies_typo_skips_accepted_resolved_subspecies_and_preserves_earlier_basis():
+    # Abundant Oldus alpha paraiya (15 rows) vs rare Oldus alpha parayia (1 row) triggers
+    # auto-detection of ('oldus alpha', 'parayia') -> 'paraiya', BUT after synonym resolution
+    # to Newus alpha, ('newus alpha', 'parayia') IS a GBIF-accepted subspecies and must NOT be rewritten!
+    abundant = [
+        {"id": f"ab_{i}", "scientific_name": "Oldus alpha", "genus": "Oldus", "species": "alpha", "subspecies": "paraiya"}
+        for i in range(15)
+    ]
+    rare_accepted = {
+        "id": "rare_ok", "scientific_name": "Oldus alpha", "genus": "Oldus", "species": "alpha", "subspecies": "parayia",
+    }
+    # Separate record with a genuine typo on a Ref. Taxonomy / GBIF Backbone record -> preserves earlier basis!
+    ref_tax_typo = {
+        "id": "ref_typo", "scientific_name": "Mechanitis messenoides", "genus": "Mechanitis",
+        "species": "messenoides", "subspecies": "decepts",
+    }
+    syn_typo = {
+        "id": "syn_typo", "scientific_name": "Oldus gamma", "genus": "Oldus",
+        "species": "gamma", "subspecies": "decepts",
+    }
+    records = abundant + [rare_accepted, ref_tax_typo, syn_typo]
+    results = [
+        {
+            "original_scientific_name": "Oldus alpha",
+            "input": {"scientific_name": "Oldus alpha", "subspecies": "paraiya"},
+            "status": "synonym_resolved",
+            "flags": ["SYNONYM"],
+            "accepted_name": {"canonicalName": "Newus alpha", "rank": "SPECIES"},
+            "curation_basis": "GBIF Synonym",
+        },
+        {
+            "original_scientific_name": "Oldus alpha",
+            "input": {"scientific_name": "Oldus alpha", "subspecies": "parayia"},
+            "status": "synonym_resolved",
+            "flags": ["SYNONYM"],
+            "accepted_name": {"canonicalName": "Newus alpha", "rank": "SPECIES"},
+            "curation_basis": "GBIF Synonym",
+        },
+        {
+            "original_scientific_name": "Mechanitis messenoides",
+            "input": {"scientific_name": "Mechanitis messenoides", "subspecies": "decepts"},
+            "status": "synonym_resolved",
+            "flags": ["SYNONYM"],
+            "accepted_name": {"canonicalName": "Mechanitis mazaeus messenoides", "rank": "SUBSPECIES"},
+            "curation_basis": "GBIF Synonym",
+        },
+        {
+            "original_scientific_name": "Oldus gamma",
+            "input": {"scientific_name": "Oldus gamma", "subspecies": "decepts"},
+            "status": "verified",
+            "flags": [],
+            "curation_basis": "GBIF Backbone",
+        },
+    ]
+    tables = _empty_tables(ssp_typos={
+        ("mechanitis messenoides", "decepts"): ("deceptus", "manual"),
+        ("oldus gamma", "decepts"): ("deceptus", "manual"),
+    })
+    curated, _ = _run_apply_in_memory(
+        records, results, tables,
+        sanger_species={"mechanitis messenoides"},
+        accepted_subspecies={("newus alpha", "parayia")},
+    )
+    by_id = {r["id"]: r for r in curated}
+
+    # Auto-typo skipped because ('newus alpha', 'parayia') is GBIF-accepted!
+    assert by_id["rare_ok"]["scientific_name"] == "Newus alpha"
+    assert by_id["rare_ok"]["subspecies"] == "parayia"
+    assert by_id["rare_ok"]["curated_name"] == "Newus alpha parayia"
+    assert "subspecies_original" not in by_id["rare_ok"]
+
+    # Earlier Ref. Taxonomy and GBIF Backbone curation_basis preserved after typo fix!
+    assert by_id["ref_typo"]["subspecies"] == "deceptus"
+    assert by_id["ref_typo"]["curation_basis"] == "Ref. Taxonomy"
+    assert by_id["syn_typo"]["subspecies"] == "deceptus"
+    assert by_id["syn_typo"]["curation_basis"] == "GBIF Backbone"
+
+
 # ── Priority 3: GBIF Cache correctness + schema v2 ──────────────────────────
 
 
@@ -459,6 +537,54 @@ def test_build_taxonomy_cache_aborts_on_pagination_error():
         None,
     ]):
         with pytest.raises(RuntimeError, match="GBIF pagination failed"):
+            curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
+
+def test_build_taxonomy_cache_paginates_by_returned_page_size_and_rejects_truncation():
+    seen_offsets = []
+    page1_results = [
+        {"key": i, "rank": "SPECIES", "canonicalName": f"Mechanitis sp{i}", "taxonomicStatus": "ACCEPTED"}
+        for i in range(1, 301)
+    ]
+    page2_results = [
+        {"key": i, "rank": "SPECIES", "canonicalName": f"Mechanitis sp{i}", "taxonomicStatus": "ACCEPTED"}
+        for i in range(301, 501)
+    ]
+
+    def fake_gbif(url, params, retries=3):
+        seen_offsets.append(params["offset"])
+        if params["offset"] == 0:
+            return {"limit": 300, "count": 500, "endOfRecords": False, "results": page1_results}
+        if params["offset"] == 300:
+            return {"limit": 300, "count": 500, "endOfRecords": True, "results": page2_results}
+        raise AssertionError(f"Unexpected offset {params['offset']}")
+
+    with patch.object(curation_gbif, "gbif_request", side_effect=fake_gbif):
+        cache = curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
+    assert seen_offsets == [0, 300]
+    assert len(cache["species"]) == 500
+    assert cache["cache_schema_version"] == 2
+
+    # Non-progressing page (empty results with endOfRecords=False) -> RuntimeError!
+    with patch.object(curation_gbif, "gbif_request", return_value={
+        "limit": 300, "count": 500, "endOfRecords": False, "results": []
+    }):
+        with pytest.raises(RuntimeError, match="Non-progressing GBIF pagination"):
+            curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
+    # Premature endOfRecords=True with fewer results than count -> RuntimeError!
+    with patch.object(curation_gbif, "gbif_request", return_value={
+        "limit": 300, "count": 500, "endOfRecords": True, "results": page2_results
+    }):
+        with pytest.raises(RuntimeError, match="Truncated GBIF pagination"):
+            curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
+    # Malformed results field (not a list) -> RuntimeError!
+    with patch.object(curation_gbif, "gbif_request", return_value={
+        "limit": 300, "count": 1, "endOfRecords": True, "results": None
+    }):
+        with pytest.raises(RuntimeError, match="Malformed GBIF pagination payload"):
             curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
 
 
