@@ -578,8 +578,8 @@ export function useDataLayer(map, options = {}) {
       sourceSignature !== lastSourceSignature ||
       pointLayerTypeChanged
 
-    for (const subscription of modeSubscriptions.splice(0)) subscription.unsubscribe()
-    if (rangePopup && !layerOptions.fromStyleSwitch) { rangePopup.remove(); rangePopup = null }
+    for (const subscription of modeSubscriptions.splice(0)) subscription?.unsubscribe?.()
+    if (rangePopup && (!layerOptions.fromStyleSwitch || !isRanges)) { rangePopup.remove(); rangePopup = null }
 
     if (needsSourceRebuild) {
       // Full rebuild: remove everything and recreate

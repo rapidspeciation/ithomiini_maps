@@ -9,15 +9,30 @@ afterEach(() => vi.useRealTimers())
 function setup() {
   vi.useFakeTimers()
   const listeners = new Map()
-  function fire(event) {
-    const pending = listeners.get(event) || []
+  const persistent = new Map()
+  function fire(event, payload) {
+    const oncePending = listeners.get(event) || []
     listeners.delete(event)
-    pending.forEach(listener => listener())
+    oncePending.forEach(listener => listener(payload))
+    const onPending = [...(persistent.get(event) || [])]
+    onPending.forEach(listener => listener(payload))
   }
   const map = shallowRef({
     once(event, listener) {
       listeners.set(event, [...(listeners.get(event) || []), listener])
     },
+    on(event, listener) {
+      persistent.set(event, [...(persistent.get(event) || []), listener])
+    },
+    off(event, listener) {
+      if (listeners.has(event)) {
+        listeners.set(event, listeners.get(event).filter(fn => fn !== listener))
+      }
+      if (persistent.has(event)) {
+        persistent.set(event, persistent.get(event).filter(fn => fn !== listener))
+      }
+    },
+    getStyle: vi.fn(() => undefined),
     setStyle: vi.fn(),
     isStyleLoaded: () => true,
   })
@@ -98,5 +113,36 @@ describe('useStyleSwitcher', () => {
     map.value = {}
     fire('style.load')
     expect(add).not.toHaveBeenCalled()
+  })
+
+  it('recovers to the previous basemap when a remote style fails before parsing', () => {
+    const { map, switchStyle, currentStyle, fire, add, setStyleChanging } = setup()
+    switchStyle('light')
+    fire('style.load')
+    fire('idle')
+    vi.advanceTimersByTime(100)
+    expect(currentStyle.value).toBe('light')
+    expect(add).toHaveBeenCalledTimes(1)
+
+    map.value.getStyle.mockReturnValue(undefined)
+    switchStyle('stadia-terrain')
+    expect(currentStyle.value).toBe('stadia-terrain')
+    fire('error', { error: new Error('network failed') })
+    expect(currentStyle.value).toBe('light')
+    expect(map.value.setStyle).toHaveBeenLastCalledWith(MAP_STYLES.light.style, { diff: false })
+
+    // If the fallback also fails, clear setStyleChanging instead of looping.
+    fire('error', { error: new Error('offline') })
+    expect(setStyleChanging).toHaveBeenLastCalledWith(false)
+    expect(map.value.setStyle).toHaveBeenCalledTimes(3)
+  })
+
+  it('ignores tile errors once the new style has parsed', () => {
+    const { map, switchStyle, currentStyle, fire } = setup()
+    switchStyle('stadia-terrain')
+    map.value.getStyle.mockReturnValue({ version: 8, layers: [] })
+    fire('error', { error: new Error('tile 404') })
+    expect(currentStyle.value).toBe('stadia-terrain')
+    expect(map.value.setStyle).toHaveBeenCalledTimes(1)
   })
 })
