@@ -1036,7 +1036,33 @@ async function collectExportState() {
   }
 }
 
-defineExpose({ prepareExport, collectExportState, exportStateVersion })
+/**
+ * Non-reframing readiness check for interactive Hybrid SVG export: waits for
+ * pending debounced data rebuilds, camera motion, locality labels, and cluster
+ * composition rings without panning, zooming, or moving the legend.
+ */
+async function waitForVisualReady({ timeoutMs = 15000 } = {}) {
+  const deadline = performance.now() + timeoutMs
+  await waitUntil(() => mapLoaded && isMapReady() && map.value.isStyleLoaded() && !addDataLayerTimer,
+    deadline, 'The map layers did not finish loading for export.')
+  await waitUntil(() => !map.value.isMoving(), deadline, 'The map did not stop moving for export.')
+  await waitForMapIdle(map.value, Math.max(1000, deadline - performance.now()))
+  await clusterComposition.refresh()
+  await clusterComposition.whenReady()
+  await localityLayer.whenReady()
+  await waitForMapIdle(map.value, Math.max(1000, deadline - performance.now()))
+  await nextFrame()
+}
+
+defineExpose({
+  prepareExport,
+  collectExportState,
+  exportStateVersion,
+  waitForVisualReady,
+  getLocalityLabels: () => localityLayer.placedLabelDetails(),
+  getCurrentStyleKey: () => currentStyle.value,
+  getHexMaxCount: () => hexMaxCount.value,
+})
 </script>
 
 <template>

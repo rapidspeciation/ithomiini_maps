@@ -25,7 +25,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['open-export', 'open-mimicry', 'open-gallery', 'open-map-export', 'export-for-r', 'set-view', 'open-global-search'])
+const emit = defineEmits(['open-export', 'open-mimicry', 'open-gallery', 'open-map-export', 'export-svg', 'export-for-r', 'set-view', 'open-global-search'])
 
 const store = useDataStore()
 const persistenceStore = usePersistenceStore()
@@ -659,6 +659,19 @@ const updateExportHeight = (value) => {
             <polyline points="21 15 16 10 5 21"/>
           </svg>
           Export Image
+        </button>
+
+        <button
+          class="btn-export-svg"
+          title="Editable vector overlays on high-DPI raster basemap for Illustrator/Inkscape"
+          @click="emit('export-svg')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+          Export Hybrid SVG
         </button>
 
         <button class="btn-export-r" @click="emit('export-for-r')">

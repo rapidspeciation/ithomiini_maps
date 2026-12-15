@@ -18,6 +18,7 @@ export function useClusterComposition(map) {
   let sites = null
   let attached = false
   let disposed = false
+  let inFlightRefresh = null
 
   function removeImages(m, keep = new Set()) {
     for (const name of registeredImages) {
@@ -92,9 +93,9 @@ export function useClusterComposition(map) {
     removeImages(m, usedImages)
   }
 
-  async function refresh() {
+  async function runRefresh() {
     const m = map.value
-    if (disposed || !m?.isStyleLoaded()) return
+    if (disposed || !m?.isStyleLoaded() || m.__wingsExportPaused > 0) return
     if (store.visualizationMode !== 'clusters' || store.clusterSettings.compositionRings === false || !sites ||
         !m.getLayer('clusters') || !m.getLayer('cluster-count')) {
       clear()
@@ -139,10 +140,23 @@ export function useClusterComposition(map) {
       }
     }))
     if (pendingKey === key) pendingKey = ''
-    if (disposed || epoch !== generation || key !== lastKey ||
+    if (disposed || m.__wingsExportPaused > 0 || epoch !== generation || key !== lastKey ||
         store.visualizationMode !== 'clusters' || store.clusterSettings.compositionRings === false ||
         m.getSource('points-source') !== pointSource || !m.getLayer('clusters') || !m.getLayer('cluster-count')) return
     render(m, rings.filter(Boolean))
+  }
+
+  function refresh() {
+    const task = runRefresh()
+    inFlightRefresh = task
+    task.finally(() => {
+      if (inFlightRefresh === task) inFlightRefresh = null
+    })
+    return task
+  }
+
+  async function whenReady() {
+    if (inFlightRefresh) await inFlightRefresh.catch(() => {})
   }
 
   function attach() {
@@ -159,5 +173,5 @@ export function useClusterComposition(map) {
     clear()
   }
 
-  return { invalidate, attach, refresh, cleanup }
+  return { invalidate, attach, refresh, whenReady, cleanup }
 }

@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { useDataStore } from '../stores/data'
 import { exportForR as exportForRUtil } from '../utils/rExport'
+import { exportMapSvg, downloadSvgBlob } from '../utils/mapSvgExport'
 import { downloadCsv, rowsToCsv } from '../utils/tableExport'
 import { log } from '../utils/logger'
 
@@ -17,6 +18,22 @@ const props = defineProps({
   initialTab: {
     type: String,
     default: 'export'
+  },
+  getLocalityLabels: {
+    type: Function,
+    default: null
+  },
+  waitForVisualReady: {
+    type: Function,
+    default: null
+  },
+  styleKey: {
+    type: String,
+    default: ''
+  },
+  hexMaxCount: {
+    type: Number,
+    default: 0
   }
 })
 
@@ -153,6 +170,31 @@ const copyCitation = (type = 'plain') => {
   setTimeout(() => { citationCopied.value = false }, 2000)
 }
 
+// Hybrid Browser SVG Export (editable vector overlays + crisp high-DPI raster basemap)
+const exportHybridSvg = async () => {
+  if (!props.map) return
+
+  isExporting.value = true
+  try {
+    const { blob, width, height } = await exportMapSvg(props.map, { ...store.exportSettings }, {
+      getLocalityLabels: props.getLocalityLabels,
+      waitForVisualReady: props.waitForVisualReady,
+      styleKey: props.styleKey || store.basemap,
+      hexMaxCount: props.hexMaxCount,
+    })
+    downloadSvgBlob(blob, width, height)
+    exportSuccess.value = true
+    setTimeout(() => {
+      isExporting.value = false
+      exportSuccess.value = false
+    }, 2000)
+  } catch (e) {
+    log.export.error('[Export] Hybrid SVG export failed:', e)
+    alert('Export failed: ' + e.message)
+    isExporting.value = false
+  }
+}
+
 // R Script Export - uses shared utility
 const exportForR = async () => {
   if (!props.map) {
@@ -252,6 +294,23 @@ const activeTab = ref(props.initialTab || 'export')
             <div class="btn-text">
               <span class="btn-title">Download GeoJSON</span>
               <span class="btn-desc">GIS/mapping format</span>
+            </div>
+          </button>
+
+          <!-- 1-Click Hybrid Browser SVG Export -->
+          <button
+            class="export-btn svg-export"
+            @click="exportHybridSvg"
+            :disabled="!map || isExporting || filteredData.length === 0"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+            <div class="btn-text">
+              <span class="btn-title">Download Hybrid SVG (Illustrator / Inkscape)</span>
+              <span class="btn-desc">Editable vector overlays on high-DPI raster basemap</span>
             </div>
           </button>
 

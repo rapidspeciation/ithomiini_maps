@@ -293,6 +293,7 @@
   height: 18px;
 }
 
+.btn-export-svg,
 .btn-export-r {
   width: 100%;
   display: flex;
@@ -311,12 +312,14 @@
   transition: all 0.2s;
 }
 
+.btn-export-svg:hover,
 .btn-export-r:hover {
   background: var(--color-bg-hover);
   border-color: var(--color-accent);
   color: var(--color-text-primary);
 }
 
+.btn-export-svg svg,
 .btn-export-r svg {
   width: 16px;
   height: 16px;

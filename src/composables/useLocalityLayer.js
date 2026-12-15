@@ -53,6 +53,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   let clusterSource
   let scheduled = false
   let frameId
+  let inFlightRefresh = null
   let lastHighlightKey = null
   const sourceContents = new Map()
   // Labels of the latest layout, as drawn (for export metadata).
@@ -368,9 +369,9 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     } }] : []))
   }
 
-  async function refresh() {
+  async function runRefresh() {
     const m = map.value
-    if (disposed || !m?.isStyleLoaded() || !m.getSource('points-source')) return
+    if (disposed || !m?.isStyleLoaded() || !m.getSource('points-source') || m.__wingsExportPaused > 0) return
     // Existing symbols remain screen-aligned while the camera moves.
     if (m.isMoving?.()) return
     const bounds = m.getBounds?.()
@@ -425,7 +426,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         return clusterFeature(feature, summary)
       } catch { return null }
     }))).filter(Boolean) : []
-    if (disposed || epoch !== generation || m.getSource('points-source') !== source || key !== lastKey) return
+    if (disposed || m.__wingsExportPaused > 0 || epoch !== generation || m.getSource('points-source') !== source || key !== lastKey) return
     if (m.isMoving?.()) { lastKey = ''; return }
 
     const callouts = []
@@ -473,6 +474,23 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     planning.setLabeledSites([...laidOut.placedLabels, ...laidOut.placedCallouts]
       .map(f => f.properties.siteId).filter(Boolean))
     await render(laidOut.placedLabels, laidOut.placedCallouts, key)
+  }
+
+  function refresh() {
+    const task = runRefresh()
+    inFlightRefresh = task
+    task.finally(() => {
+      if (inFlightRefresh === task) inFlightRefresh = null
+    })
+    return task
+  }
+
+  async function whenReady() {
+    if (scheduled) {
+      await new Promise(resolve => (typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(() => resolve()) : setTimeout(resolve, 0)))
+    }
+    if (inFlightRefresh) await inFlightRefresh.catch(() => {})
   }
 
   function labelClick(event) {
@@ -526,7 +544,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   }
 
   function scheduleRefresh() {
-    if (scheduled || disposed) return
+    if (scheduled || disposed || map.value?.__wingsExportPaused > 0) return
     scheduled = true
     const callback = () => { scheduled = false; frameId = null; refresh() }
     frameId = typeof requestAnimationFrame === 'function'
@@ -566,5 +584,23 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
       anchorKey: p.anchorKey ?? null, siteId: p.siteId ?? null,
       box: { x: p.boxLeft, y: p.boxTop, width: p.boxRight - p.boxLeft, height: p.boxBottom - p.boxTop } }))
   }
-  return { invalidate, refresh, attach, cleanup, placedLabels }
+  /** Full geometry for already-placed labels (used by Hybrid SVG export without re-running layout). */
+  function placedLabelDetails() {
+    return placed.map(({ properties: p }) => ({
+      label: p.label,
+      anchorLng: p.anchorLng,
+      anchorLat: p.anchorLat,
+      textOffset: Array.isArray(p.textOffset) ? [...p.textOffset] : [0, 0],
+      arrowLength: p.arrowLength,
+      arrowRadius: p.arrowRadius,
+      arrowRotation: p.arrowRotation,
+      arrowTheme: p.arrowTheme,
+      selected: Boolean(p.selected),
+      clusterId: p.clusterId ?? null,
+      anchorKey: p.anchorKey ?? null,
+      siteId: p.siteId ?? null,
+      box: { x: p.boxLeft, y: p.boxTop, width: p.boxRight - p.boxLeft, height: p.boxBottom - p.boxTop },
+    }))
+  }
+  return { invalidate, refresh, whenReady, attach, cleanup, placedLabels, placedLabelDetails }
 }

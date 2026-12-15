@@ -8,6 +8,7 @@ import { readClusterLeaves } from '../utils/clusterLeaves'
 import { computeClusterStats } from '../utils/clusterStats'
 import { OTHER_COLOR } from '../utils/colorPlan'
 import { drawSitePie, foldMinorSegments, groupRecordsBySite, MERGED_SIZE_CAP, pieSignature, summarizeSites } from '../utils/sites'
+import { PIE_STEPS, quantizePieSegments, resolveMergedPieSegments } from '../utils/siteQuantization'
 import { getSingleSpeciesName } from '../utils/taxonRank'
 import {
   generateColoredShapeImage,
@@ -57,7 +58,7 @@ export function buildPointColorExpression({ colorMap, colorAttribute, speciesCol
 const CLUSTER_RADII = [12, 16, 20, 25, 32]
 // Overlapping sites merge, so markers can stay legible at continental zooms.
 export const POINT_CIRCLE_SCALE_STOPS = [[3, 0.55], [6, 0.75], [10, 1], [14, 1.5]]
-const BORDER_SCALE_STOPS = [[3, 0.33], [10, 1]]
+export const BORDER_SCALE_STOPS = [[3, 0.33], [10, 1]]
 // Site icons are 32 CSS px square, so icon-size 1 renders a 16 px radius.
 const SITE_ICON_RADIUS = 16
 const clusterOutlineName = radius => `cluster-outline-${radius}`
@@ -70,7 +71,7 @@ export function buildClusterOutlineExpression() {
     500, clusterOutlineName(32)]
 }
 
-function interpolateZoom(stops, zoom) {
+export function interpolateZoom(stops, zoom) {
   const upper = stops.findIndex(([at]) => zoom <= at)
   if (upper === -1) return stops[stops.length - 1][1]
   if (upper === 0) return stops[0][1]
@@ -113,7 +114,6 @@ export function buildSiteIconSize(style, sizeFactor = SITE_SIZE) {
  */
 export const mergeRadius = style => Math.round(style.pointSize * 2)
 const MERGE_MAX_ZOOM = 16
-const PIE_STEPS = 24
 
 /** Size factor of a merged marker: markerSizeFactor(individuals, MERGED_SIZE_CAP). */
 export function mergedSizeFactorExpression(sizeByIndividuals) {
@@ -240,10 +240,8 @@ export function useDataLayer(map, options = {}) {
   const drawMissingMergedPie = event => {
     const id = event.id
     if (!mergeContext || !id?.startsWith(mergeContext.prefix) || map.value?.hasImage(id)) return
-    const segments = id.slice(mergeContext.prefix.length).split(',').map(Number)
-      .map((count, index) => ({ color: mergeContext.colors[index] || OTHER_COLOR, count }))
-      .filter(segment => segment.count > 0)
-    const folded = segments.length ? foldMinorSegments(segments) : [{ color: OTHER_COLOR, fraction: 1 }]
+    const steps = id.slice(mergeContext.prefix.length).split(',').map(Number)
+    const folded = resolveMergedPieSegments(steps, mergeContext.colors, { alreadyQuantized: true })
     map.value.addImage(id, drawSitePie(folded, mergeContext.pieStyle), { pixelRatio: 2 })
     mergedImages.add(id)
   }
@@ -270,10 +268,7 @@ export function useDataLayer(map, options = {}) {
   const addPieImage = (segments, pieStyle) => {
     const name = `site-pie:${pieSignature(segments)}:${pieStyle.stroke}:${pieStyle.strokeWidth}:${pieStyle.fillOpacity}:${pieStyle.strokeOpacity}`
     if (!map.value.hasImage(name)) {
-      const quantized = segments.map(segment => ({ ...segment, fraction: Math.max(1, Math.round(segment.fraction * 24)) }))
-      const total = quantized.reduce((sum, segment) => sum + segment.fraction, 0)
-      map.value.addImage(name, drawSitePie(quantized.map(segment => ({ ...segment, fraction: segment.fraction / total })), pieStyle),
-        { pixelRatio: 2 })
+      map.value.addImage(name, drawSitePie(quantizePieSegments(segments), pieStyle), { pixelRatio: 2 })
     }
     return name
   }

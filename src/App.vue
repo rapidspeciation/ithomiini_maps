@@ -15,6 +15,7 @@ import ImageGallery from './components/ImageGallery.vue'
 import CommandPaletteDialog from './components/sidebar/CommandPaletteDialog.vue'
 import { exportForR } from './utils/rExport'
 import { captureMapImage } from './utils/mapImageExport'
+import { exportMapSvg, downloadSvgBlob } from './utils/mapSvgExport'
 import { buildExportResult, describeURLParams } from './utils/exportMetadata'
 import { runConsistentExport } from './utils/scriptedExport'
 import { MAP_STYLES } from './utils/mapStyles'
@@ -99,6 +100,13 @@ const closeImageGallery = () => { showImageGallery.value = false }
 
 // One capture path for the Export Image button and window.ithomiiniMapsExport().
 const renderMapImage = (options) => captureMapImage(mapRef.value, { ...store.exportSettings }, options)
+const exportHybridSvg = (options = {}) => exportMapSvg(mapRef.value, { ...store.exportSettings }, {
+  waitForVisualReady: () => mapEngineRef.value?.waitForVisualReady?.(),
+  getLocalityLabels: () => mapEngineRef.value?.getLocalityLabels?.() || [],
+  styleKey: mapEngineRef.value?.getCurrentStyleKey?.() || store.basemap,
+  hexMaxCount: mapEngineRef.value?.getHexMaxCount?.() || 0,
+  ...options,
+})
 
 // Capture is serialized so concurrent clicks cannot race pixel ratio restoration.
 const isExportingMap = ref(false)
@@ -119,6 +127,24 @@ const directExportMap = async () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   } catch (error) {
     log.export.error('Image export failed:', error)
+    alert('Export failed: ' + error.message)
+  } finally {
+    isExportingMap.value = false
+  }
+}
+
+const directExportSvg = async () => {
+  if (isExportingMap.value) return
+  if (!mapRef.value || currentView.value !== 'map') {
+    alert('Open the map view before exporting Hybrid SVG.')
+    return
+  }
+  isExportingMap.value = true
+  try {
+    const { blob, width, height } = await exportHybridSvg()
+    downloadSvgBlob(blob, width, height)
+  } catch (error) {
+    log.export.error('Hybrid SVG export failed:', error)
     alert('Export failed: ' + error.message)
   } finally {
     isExportingMap.value = false
@@ -230,6 +256,7 @@ onMounted(async () => {
       @open-mimicry="openMimicrySelector"
       @open-gallery="openImageGallery"
       @open-map-export="directExportMap"
+      @export-svg="directExportSvg"
       @export-for-r="directExportForR"
       @open-global-search="commandPaletteRef?.open()"
       :current-view="currentView"
@@ -294,7 +321,15 @@ onMounted(async () => {
           class="modal-overlay"
           @click.self="closeExport"
         >
-          <ExportPanel :map="mapRef" :initial-tab="exportPanelInitialTab" @close="closeExport" />
+          <ExportPanel
+            :map="mapRef"
+            :initial-tab="exportPanelInitialTab"
+            :get-locality-labels="() => mapEngineRef?.getLocalityLabels?.() || []"
+            :wait-for-visual-ready="() => mapEngineRef?.waitForVisualReady?.()"
+            :style-key="mapEngineRef?.getCurrentStyleKey?.() || store.basemap"
+            :hex-max-count="mapEngineRef?.getHexMaxCount?.() || 0"
+            @close="closeExport"
+          />
         </div>
       </Transition>
     </Teleport>
@@ -377,6 +412,7 @@ onMounted(async () => {
               @open-mimicry="() => { openMimicrySelector(); showMobileSidebar = false }"
               @open-gallery="() => { openImageGallery(); showMobileSidebar = false }"
               @open-map-export="() => { directExportMap(); showMobileSidebar = false }"
+              @export-svg="() => { directExportSvg(); showMobileSidebar = false }"
               @export-for-r="() => { directExportForR(); showMobileSidebar = false }"
               @open-global-search="() => { showMobileSidebar = false; commandPaletteRef?.open() }"
             />
