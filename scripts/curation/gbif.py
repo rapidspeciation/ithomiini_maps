@@ -155,9 +155,9 @@ def _fetch_genus_taxa(genus_name, genus_key):
 
         if results:
             page_keys = [r.get("key") for r in results if isinstance(r, dict) and r.get("key") is not None]
-            if page_keys and all(k in seen_keys for k in page_keys):
+            if len(set(page_keys)) != len(page_keys) or any(k in seen_keys for k in page_keys):
                 raise RuntimeError(
-                    f"Repeated GBIF pagination page for genus '{genus_name}' "
+                    f"Repeated or overlapping GBIF pagination keys for genus '{genus_name}' "
                     f"(key={genus_key}, offset={offset}); refusing to save truncated cache"
                 )
             seen_keys.update(page_keys)

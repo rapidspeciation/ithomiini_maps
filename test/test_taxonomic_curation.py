@@ -612,7 +612,27 @@ def test_build_taxonomy_cache_paginates_by_returned_page_size_and_rejects_trunca
         return {"limit": 1, "count": 2, "endOfRecords": params["offset"] > 0, "results": single_row}
 
     with patch.object(curation_gbif, "gbif_request", side_effect=fake_repeated_keys):
-        with pytest.raises(RuntimeError, match="Repeated GBIF pagination page"):
+        with pytest.raises(RuntimeError, match="Repeated or overlapping GBIF pagination keys"):
+            curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
+    # Partially overlapping pages ([1, 2] then [2, 3] with count=4) -> RuntimeError!
+    row2 = {"key": 2, "rank": "SPECIES", "canonicalName": "Mechanitis sp2", "taxonomicStatus": "ACCEPTED"}
+    row3 = {"key": 3, "rank": "SPECIES", "canonicalName": "Mechanitis sp3", "taxonomicStatus": "ACCEPTED"}
+
+    def fake_partial_overlap(url, params, retries=3):
+        if params["offset"] == 0:
+            return {"offset": 0, "limit": 2, "count": 4, "endOfRecords": False, "results": [single_row[0], row2]}
+        return {"offset": 2, "limit": 2, "count": 4, "endOfRecords": True, "results": [row2, row3]}
+
+    with patch.object(curation_gbif, "gbif_request", side_effect=fake_partial_overlap):
+        with pytest.raises(RuntimeError, match="Repeated or overlapping GBIF pagination keys"):
+            curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
+
+    # Intra-page duplicate key -> RuntimeError!
+    with patch.object(curation_gbif, "gbif_request", return_value={
+        "offset": 0, "limit": 2, "count": 2, "endOfRecords": True, "results": [single_row[0], single_row[0]]
+    }):
+        with pytest.raises(RuntimeError, match="Repeated or overlapping GBIF pagination keys"):
             curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
 
 
