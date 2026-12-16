@@ -1,15 +1,29 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import { createPinia } from 'pinia'
 import ImageGallery from '../ImageGallery.vue'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
+import { resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imageProxy'
+import { resetWingBoxesForTest } from '../../composables/useWingBoxes'
+import { resetColorCalibrationForTest } from '../../composables/useColorCalibration'
+import { resetGalleryViewOptionsForTest } from '../../composables/useGalleryViewOptions'
 
 const mounted = []
+beforeEach(() => {
+  // Keep default component tests offline/deterministic; specific tests populate mocks explicitly.
+  resetWingBoxesForTest({})
+  resetColorCalibrationForTest({})
+})
 afterEach(() => {
   for (const { app, host } of mounted.splice(0)) { app.unmount(); host.remove() }
   document.body.innerHTML = ''
+  setR2ConfigForTest({ base: '', hasThumbs: false })
+  resetProxyStateForTest()
+  resetWingBoxesForTest()
+  resetColorCalibrationForTest()
+  resetGalleryViewOptionsForTest()
 })
 
 const record = (i, scientific_name, subspecies) => ({
@@ -22,7 +36,7 @@ const records = [
   ...Array.from({ length: 3 }, (_, i) => record(10 + i, 'Hypothyris euclea', 'intermedia')),
 ]
 
-async function mountGallery({ selection, features = records, supplement = [] } = {}) {
+async function mountGallery({ selection, features = records, supplement = [], sources = null } = {}) {
   const outside = document.createElement('button')
   outside.textContent = 'Expand photo'
   document.body.append(outside)
@@ -34,6 +48,10 @@ async function mountGallery({ selection, features = records, supplement = [] } =
   app.use(pinia)
   useDatasetStore(pinia).allFeatures = features
   useDatasetStore(pinia).imageSupplement = supplement
+  if (sources) {
+    sources.forEach(s => useDatasetStore(pinia).loadedSources.add(s))
+    useDataStore(pinia).filters.source = sources
+  }
   if (selection) useDataStore(pinia).gallerySelection = selection
   app.mount(host)
   mounted.push({ app, host })
@@ -165,5 +183,136 @@ describe('ImageGallery', () => {
     expect(sidebar.querySelector('.search-summary')).not.toBeNull()
     expect(sidebar.querySelector('.search-summary').textContent).toContain('Total records:')
     expect(sidebar.querySelector('.sidebar-details').textContent).toContain('Sequencing:')
+  })
+
+  it('defaults Zoom to wings and Calibrate colors to ON, applies SVG filter + wing crop, resets to wing crop, and opens lightbox on click', async () => {
+    const sampleWire = btoa(String.fromCharCode(
+      235, 224, 210,
+      196, 188, 176,
+      156, 150, 140,
+      116, 112, 105,
+      78, 76, 72,
+      44, 43, 41
+    ))
+    resetWingBoxesForTest({
+      CAM070000d: [{ box: [0.1, 0.15, 0.6, 0.65], conf: 0.95, file: 'DRIVE_FILE_0' }],
+    })
+    resetColorCalibrationForTest({
+      CAM070000d: sampleWire,
+    })
+
+    const sangerFeatures = [
+      {
+        ...record(0, 'Mechanitis messenoides', 'deceptus'),
+        image_url: 'https://wsrv.nl/?url=https://drive.google.com/uc?id=DRIVE_FILE_0&w=400&output=webp',
+      },
+      {
+        ...record(1, 'Ithomia iphianassa', null),
+        source: 'iNaturalist',
+        image_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/442585012/original.jpeg',
+      },
+    ]
+
+    const { host } = await mountGallery({
+      features: sangerFeatures,
+      sources: ['Sanger Institute', 'iNaturalist'],
+    })
+    const zoomToggle = host.querySelector('[data-testid="toggle-zoom-wings"]')
+    const colorToggle = host.querySelector('[data-testid="toggle-calibrate-colors"]')
+    expect(zoomToggle.getAttribute('aria-checked')).toBe('true')
+    expect(colorToggle.getAttribute('aria-checked')).toBe('true')
+
+    // ColorChecker SVG filter is mounted and applied to the calibrated Sanger photo
+    const img = host.querySelector('.gallery-image')
+    expect(host.querySelector('filter#atlas-cc-CAM070000d')).not.toBeNull()
+    expect(img.style.filter).toBe('url(#atlas-cc-CAM070000d)')
+
+    // Give img realistic layout geometry and trigger onload -> wing crop applies
+    Object.defineProperty(img, 'offsetWidth', { configurable: true, value: 800 })
+    Object.defineProperty(img, 'offsetHeight', { configurable: true, value: 600 })
+    const container = host.querySelector('.image-viewer')
+    Object.defineProperty(container, 'clientWidth', { configurable: true, value: 900 })
+    Object.defineProperty(container, 'clientHeight', { configurable: true, value: 640 })
+
+    img.dispatchEvent(new Event('load'))
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 10))
+
+    // Wing crop zoomed > 100%, touch-action stays pan-y, Reset disabled at base wing crop
+    const wingPct = Number(host.querySelector('.zoom-level').textContent.replace('%', ''))
+    expect(wingPct).toBeGreaterThan(150)
+    expect(img.style.touchAction).toBe('pan-y')
+    expect(host.querySelector('.reset-btn').disabled).toBe(true)
+
+    // Manual zoom in enables Reset, and Reset snaps back to the wing crop (not 100%)
+    host.querySelector('button[aria-label="Zoom in"]').click()
+    await nextTick()
+    const zoomedPct = Number(host.querySelector('.zoom-level').textContent.replace('%', ''))
+    expect(zoomedPct).toBeGreaterThan(wingPct)
+    expect(host.querySelector('.reset-btn').disabled).toBe(false)
+
+    host.querySelector('.reset-btn').click()
+    await nextTick()
+    expect(Number(host.querySelector('.zoom-level').textContent.replace('%', ''))).toBe(wingPct)
+
+    // Dragging > 6px pans without opening the lightbox
+    img.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerType: 'mouse', clientX: 100, clientY: 100 }))
+    img.dispatchEvent(new PointerEvent('pointermove', { button: 0, pointerType: 'mouse', clientX: 140, clientY: 100 }))
+    img.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 140, clientY: 100 }))
+    await nextTick()
+    expect(document.body.querySelector('.gallery-lightbox')).toBeNull()
+
+    // Clicking the photo (without dragging) opens the lightbox; Escape closes lightbox only
+    img.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerType: 'mouse', clientX: 100, clientY: 100 }))
+    img.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 100, clientY: 100 }))
+    await nextTick()
+    expect(document.body.querySelector('.gallery-lightbox')).not.toBeNull()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.body.querySelector('.gallery-lightbox')).toBeNull()
+    expect(host.querySelector('.image-gallery')).not.toBeNull()
+
+    // Toggling Calibrate colors OFF removes filter; toggling Zoom to wings OFF resets to 100%
+    colorToggle.click()
+    await nextTick()
+    expect(colorToggle.getAttribute('aria-checked')).toBe('false')
+    expect(img.style.filter).toBe('')
+
+    zoomToggle.click()
+    await nextTick()
+    expect(zoomToggle.getAttribute('aria-checked')).toBe('false')
+    expect(host.querySelector('.zoom-level').textContent).toBe('100%')
+
+    // Turning both back ON and stepping to an iNaturalist photo falls back cleanly to 100% uncalibrated
+    colorToggle.click()
+    zoomToggle.click()
+    await nextTick()
+    host.querySelector('.nav-next').click()
+    await nextTick()
+    const nextImg = host.querySelector('.gallery-image')
+    Object.defineProperty(nextImg, 'offsetWidth', { configurable: true, value: 800 })
+    Object.defineProperty(nextImg, 'offsetHeight', { configurable: true, value: 600 })
+    nextImg.dispatchEvent(new Event('load'))
+    await nextTick()
+    expect(host.querySelector('.zoom-level').textContent).toBe('100%')
+    expect(nextImg.style.filter).toBe('')
+  })
+
+  it('lists Cloudflare R2 in Photo source when R2 is enabled', async () => {
+    setR2ConfigForTest({ base: 'https://wings-media.ithomiini-ikiam.com', hasThumbs: true })
+    const { host } = await mountGallery()
+    const sidebar = host.querySelector('.gallery-sidebar')
+    sidebar.querySelector('.gallery-top-row .image-cache-btn').click()
+    await nextTick()
+    const labels = [...sidebar.querySelectorAll('#gallery-image-cache .proxy-option-name')].map(e => e.textContent)
+    expect(labels).toEqual([
+      'Automatic (recommended)',
+      'Cloudflare R2',
+      'Fast preview',
+      'Full resolution (Google Drive)',
+      'Low bandwidth',
+      'Original URL',
+    ])
   })
 })

@@ -2,7 +2,7 @@
 import { useDataStore } from '../../stores/data'
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
 import { getStatusColor } from '../../utils/constants'
-import { getTableThumbnailUrl } from '../../utils/imageProxy'
+import { getImageUrlCandidates, getTableThumbnailUrl, notifyTierFailed, notifyTierLoaded } from '../../utils/imageProxy'
 import { getCorrectionInfo, getGoatUrl } from '../../utils/goatHelpers'
 import { mimicryLabel } from '../../utils/mimicry'
 import { displayRecordId, recordIdTitle } from '../../utils/recordId'
@@ -47,11 +47,23 @@ const onDateInput = (key, value) => {
   syncDateFilter()
 }
 
+const handleImageLoad = (e) => {
+  notifyTierLoaded(e?.target?.currentSrc || e?.target?.src)
+}
+
 const handleImageError = (e, originalUrl) => {
-  if (originalUrl && !e.target.src.includes('drive.google.com')) {
-    e.target.src = originalUrl
+  const img = e?.target
+  if (!img) return
+  const failedSrc = img.currentSrc || img.src
+  notifyTierFailed(failedSrc)
+  const candidates = getImageUrlCandidates(originalUrl, { width: 120 })
+  const tried = Number(img.dataset.fallbackIdx || '0')
+  const nextIdx = candidates.findIndex((url, idx) => idx >= tried && url !== failedSrc)
+  if (nextIdx >= 0) {
+    img.dataset.fallbackIdx = String(nextIdx + 1)
+    img.src = candidates[nextIdx]
   } else {
-    e.target.style.display = 'none'
+    img.style.display = 'none'
   }
 }
 </script>
@@ -192,6 +204,7 @@ const handleImageError = (e, originalUrl) => {
               <div class="photo-wrapper" :class="{ 'other-individual': !getPhotoInfo(row).sameIndividual }" @click="emit('open-gallery', row)">
                 <img
                   :src="getTableThumbnailUrl(getPhotoInfo(row).url)"
+                  @load="handleImageLoad"
                   @error="(e) => handleImageError(e, getPhotoInfo(row).url)"
                   loading="lazy"
                   referrerpolicy="no-referrer"

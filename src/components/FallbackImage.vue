@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { notifyTierFailed } from '../utils/imageProxy'
+import { notifyTierFailed, notifyTierLoaded } from '../utils/imageProxy'
 
 const props = defineProps({
   candidates: {
@@ -20,6 +20,7 @@ const props = defineProps({
 const emit = defineEmits(['load', 'error'])
 
 const currentUrl = ref('')
+let hasLoadedCurrent = false
 let loadAttempt = 0
 let fallbackTimer = null
 let activeProbes = []
@@ -78,16 +79,23 @@ function scheduleFallbackProbe(attemptId) {
 }
 
 function startLoad() {
+  const nextPrimary = normalizedCandidates.value[0] || ''
+  if (nextPrimary && nextPrimary === currentUrl.value && hasLoadedCurrent) {
+    return
+  }
   loadAttempt += 1
+  hasLoadedCurrent = false
   clearFallbackTimer()
   clearActiveProbes()
-  currentUrl.value = normalizedCandidates.value[0] || ''
+  currentUrl.value = nextPrimary
   scheduleFallbackProbe(loadAttempt)
 }
 
 function onLoad(event) {
+  hasLoadedCurrent = true
   clearFallbackTimer()
   clearActiveProbes()
+  notifyTierLoaded(event?.target?.currentSrc || currentUrl.value)
   emit('load', event)
 }
 

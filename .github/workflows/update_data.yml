@@ -143,6 +143,16 @@ jobs:
           echo "🧬 Fetching GoaT (Genomes on a Tree) data..."
           python scripts/fetch_goat_data.py
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Refresh gallery wing boxes and ColorChecker LUTs
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/fetch_gallery_artifacts.mjs
+
       - name: Check for changes
         id: check_changes
         run: |
@@ -153,6 +163,8 @@ jobs:
             public/data/taxonomic_corrections_applied.json \
             public/data/taxonomic_curation_report.json \
             public/data/goat_lepidoptera.json \
+            public/data/wing_boxes_app.json \
+            public/data/color_luts.json \
             scripts/sequencing_evidence.json
           if git diff --cached --quiet; then
             echo "changes=false" >> $GITHUB_OUTPUT

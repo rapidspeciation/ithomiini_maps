@@ -1,24 +1,29 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  checkAllTiers,
   checkWsrvForUrl,
+  DEFAULT_R2_MEDIA_BASE,
+  effectiveProxyMode,
+  extractGoogleDriveFileId,
   getProxyState,
   getProxiedUrl,
   getDirectImageUrl,
   getImageUrlCandidates,
   getThumbnailUrl,
+  isR2Enabled,
   notifyTierFailed,
+  notifyTierLoaded,
+  resetProxyStateForTest,
+  resolveDefaultR2Config,
   setProxyMode,
+  setR2ConfigForTest,
 } from '../imageProxy'
 
 describe('imageProxy', () => {
   beforeEach(() => {
-    setProxyMode('auto')
-    getProxyState().tierStatus.value = {
-      wsrv: 'unknown',
-      lh3: 'unknown',
-      thumbnail: 'unknown',
-    }
+    setR2ConfigForTest({ base: '', hasThumbs: false })
+    resetProxyStateForTest()
   })
 
   it('proxies non-Drive images through wsrv in auto mode', () => {
@@ -152,5 +157,149 @@ describe('imageProxy', () => {
 
     expect(getProxyState().tierStatus.value.wsrv).toBe('ok')
     global.Image = previousImage
+  })
+
+  describe('Cloudflare R2 Tier-0', () => {
+    const R2_BASE = 'https://wings-media.ithomiini-ikiam.com'
+
+    it('defaults to wings-media R2 with thumbs in production/dev and disables in test or empty override', () => {
+      expect(resolveDefaultR2Config({ MODE: 'production' })).toEqual({
+        base: DEFAULT_R2_MEDIA_BASE,
+        hasThumbs: true,
+      })
+      expect(resolveDefaultR2Config({ MODE: 'development' })).toEqual({
+        base: DEFAULT_R2_MEDIA_BASE,
+        hasThumbs: true,
+      })
+      expect(resolveDefaultR2Config({ MODE: 'production', VITE_R2_MEDIA_BASE: '' })).toEqual({
+        base: '',
+        hasThumbs: false,
+      })
+      expect(resolveDefaultR2Config({ MODE: 'production', VITE_R2_MEDIA_BASE: `${R2_BASE}/`, VITE_R2_HAS_THUMBS: '0' })).toEqual({
+        base: R2_BASE,
+        hasThumbs: false,
+      })
+      expect(resolveDefaultR2Config({ MODE: 'test', VITE_R2_MEDIA_BASE: R2_BASE })).toEqual({
+        base: '',
+        hasThumbs: false,
+      })
+    })
+
+    it('serves /v1/thumb for <=400px and /v1/roi for full views when R2 is enabled', () => {
+      setR2ConfigForTest({ base: R2_BASE, hasThumbs: true })
+      const driveUrl = 'https://wsrv.nl/?url=https://drive.google.com/uc?id=FILE_ABC123&w=400&output=webp'
+
+      expect(isR2Enabled()).toBe(true)
+      expect(getThumbnailUrl(driveUrl, 400)).toBe(`${R2_BASE}/v1/thumb/FILE_ABC123.webp`)
+      expect(getProxiedUrl(driveUrl, { width: 2000 })).toBe(`${R2_BASE}/v1/roi/FILE_ABC123.webp`)
+
+      const candidates = getImageUrlCandidates(driveUrl, { width: 2000 })
+      expect(candidates[0]).toBe(`${R2_BASE}/v1/roi/FILE_ABC123.webp`)
+      expect(candidates[1]).toContain('https://wsrv.nl/')
+      expect(candidates[2]).toBe('https://lh3.googleusercontent.com/d/FILE_ABC123=w2000')
+      expect(candidates[3]).toBe('https://drive.google.com/thumbnail?id=FILE_ABC123&sz=w2000')
+    })
+
+    it('extracts Google Drive file IDs from R2 /v1/roi and /v1/thumb URLs', () => {
+      expect(extractGoogleDriveFileId(`${R2_BASE}/v1/roi/1YOHCwH9SAh_mNxenT2HgnDYQ2QwfpNt5.webp`))
+        .toBe('1YOHCwH9SAh_mNxenT2HgnDYQ2QwfpNt5')
+      expect(extractGoogleDriveFileId(`${R2_BASE}/v1/thumb/abc-123_XYZ.webp?t=1`))
+        .toBe('abc-123_XYZ')
+      expect(extractGoogleDriveFileId('https://lh3.googleusercontent.com/d/abc123=w800'))
+        .toBe('abc123')
+      expect(extractGoogleDriveFileId('https://inaturalist-open-data.s3.amazonaws.com/photos/442585012/original.jpeg'))
+        .toBeNull()
+    })
+
+    it('isolates an unsynced R2 404 to that single photo without disabling R2 for siblings', () => {
+      setR2ConfigForTest({ base: R2_BASE, hasThumbs: true })
+      const missingUrl = 'https://drive.google.com/uc?id=UNSYNCED_1'
+      const siblingUrl = 'https://drive.google.com/uc?id=SYNCED_2'
+
+      notifyTierFailed(`${R2_BASE}/v1/roi/UNSYNCED_1.webp`)
+
+      expect(getProxyState().tierStatus.value.r2).not.toBe('blocked')
+      expect(getProxiedUrl(missingUrl)).toContain('https://wsrv.nl/')
+      expect(getProxiedUrl(siblingUrl)).toBe(`${R2_BASE}/v1/roi/SYNCED_2.webp`)
+      expect(getThumbnailUrl(siblingUrl)).toBe(`${R2_BASE}/v1/thumb/SYNCED_2.webp`)
+    })
+
+    it('triggers /v1/health.webp circuit breaker after 8 consecutive R2 failures and resets on load', async () => {
+      const previousImage = global.Image
+      const probedUrls = []
+      class FailingHealthImage {
+        set src(value) {
+          this._src = value
+          probedUrls.push(value)
+          queueMicrotask(() => this.onerror?.())
+        }
+        get src() { return this._src }
+      }
+      global.Image = FailingHealthImage
+      setR2ConfigForTest({ base: R2_BASE, hasThumbs: true })
+
+      for (let i = 0; i < 7; i++) {
+        notifyTierFailed(`${R2_BASE}/v1/roi/FAIL_${i}.webp`)
+      }
+      expect(probedUrls).toHaveLength(0)
+
+      // A successful R2 load resets the consecutive failure counter
+      notifyTierLoaded(`${R2_BASE}/v1/roi/OK_1.webp`)
+      expect(getProxyState().tierStatus.value.r2).toBe('ok')
+      for (let i = 0; i < 7; i++) {
+        notifyTierFailed(`${R2_BASE}/v1/roi/FAIL_AFTER_${i}.webp`)
+      }
+      expect(probedUrls).toHaveLength(0)
+
+      // 8th consecutive failure probes /v1/health.webp and blocks R2 when health fails
+      notifyTierFailed(`${R2_BASE}/v1/roi/FAIL_AFTER_7.webp`)
+      await new Promise(resolve => setTimeout(resolve, 10))
+      expect(probedUrls.some(u => u.startsWith(`${R2_BASE}/v1/health.webp`))).toBe(true)
+      expect(getProxyState().tierStatus.value.r2).toBe('blocked')
+      expect(getProxiedUrl('https://drive.google.com/uc?id=FRESH_9')).toContain('https://wsrv.nl/')
+
+      global.Image = previousImage
+    })
+
+    it('never routes non-Drive host-plant, iNaturalist, or GBIF photos to R2', () => {
+      setR2ConfigForTest({ base: R2_BASE, hasThumbs: true })
+      const inatUrl = 'https://inaturalist-open-data.s3.amazonaws.com/photos/442585012/original.jpeg'
+      const hostUrl = 'https://d2jcv3kl45hlgi.cloudfront.net/1673d1acc62e9356a298ec4029744356.jpg'
+
+      expect(getProxiedUrl(inatUrl)).toContain('https://wsrv.nl/')
+      expect(getProxiedUrl(inatUrl)).not.toContain(R2_BASE)
+      expect(getProxiedUrl(hostUrl)).toBe(hostUrl)
+
+      setProxyMode('r2')
+      expect(getProxiedUrl(inatUrl)).toContain('https://wsrv.nl/')
+      expect(getProxiedUrl(hostUrl)).toBe(hostUrl)
+      expect(getImageUrlCandidates(inatUrl, { width: 400 })).toHaveLength(2)
+
+      // Disabling R2 transparently maps saved manual r2 mode back to auto
+      setR2ConfigForTest({ base: '', hasThumbs: false })
+      expect(effectiveProxyMode()).toBe('auto')
+    })
+
+    it('probes /v1/health.webp in checkAllTiers when R2 is enabled', async () => {
+      const previousImage = global.Image
+      const probed = []
+      class OkImage {
+        set src(value) {
+          this._src = value
+          probed.push(value)
+          setTimeout(() => this.onload?.(), 0)
+        }
+        get src() { return this._src }
+      }
+      global.Image = OkImage
+      setR2ConfigForTest({ base: R2_BASE, hasThumbs: true })
+
+      await checkAllTiers('TEST_DRIVE_ID')
+      expect(probed).toContain(`${R2_BASE}/v1/health.webp`)
+      expect(getProxyState().tierStatus.value.r2).toBe('ok')
+      expect(getProxyState().tierStatus.value.wsrv).toBe('ok')
+
+      global.Image = previousImage
+    })
   })
 })

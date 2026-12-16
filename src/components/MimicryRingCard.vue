@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { getImageUrlCandidates, getProxyState, notifyTierFailed } from '../utils/imageProxy'
+import { getImageUrlCandidates, getProxyState, notifyTierFailed, notifyTierLoaded } from '../utils/imageProxy'
 
 const props = defineProps({
   /** The mimicry ring name */
@@ -55,6 +55,10 @@ watch([() => props.currentRep, getProxyState().mode], ([rep]) => {
   candidates.value = getImageUrlCandidates(rep?.image_url, { width })
   candidateIndex.value = 0
 }, { immediate: true })
+
+function onImageLoad(event) {
+  notifyTierLoaded(event?.target?.currentSrc || currentUrl.value)
+}
 
 function onImageError(event) {
   if (event.target.getAttribute('src') !== currentUrl.value) return
@@ -111,6 +115,7 @@ const photoType = computed(() => {
             :alt="currentRep.scientific_name"
             loading="lazy"
             referrerpolicy="no-referrer"
+            @load="onImageLoad"
             @error="onImageError"
           />
         </div>

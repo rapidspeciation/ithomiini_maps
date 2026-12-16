@@ -62,6 +62,9 @@ jobs:
         run: pnpm check
         env:
           GITHUB_SHA: ${{ github.sha }}
+          # Public Cloudflare R2 media origin for Sanger specimen WebP photos (no secret).
+          VITE_R2_MEDIA_BASE: ${{ vars.VITE_R2_MEDIA_BASE || 'https://wings-media.ithomiini-ikiam.com' }}
+          VITE_R2_HAS_THUMBS: ${{ vars.VITE_R2_HAS_THUMBS || '1' }}
 
       - name: Upload artifact
         if: github.event_name != 'pull_request'

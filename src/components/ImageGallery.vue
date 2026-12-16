@@ -2,12 +2,22 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
-import { getThumbnailUrl, getImageUrlCandidates, notifyTierFailed, getProxyState, checkWsrvForUrl } from '../utils/imageProxy'
+import { getThumbnailUrl, getImageUrlCandidates, notifyTierFailed, notifyTierLoaded, getProxyState, checkWsrvForUrl } from '../utils/imageProxy'
 import { useGalleryData } from '../composables/useGalleryData'
 import { useHostPlantGalleryData } from '../composables/useHostPlantGalleryData'
+import { useGalleryViewOptions } from '../composables/useGalleryViewOptions'
+import { useWingBoxes } from '../composables/useWingBoxes'
+import { useColorCalibration } from '../composables/useColorCalibration'
+import { computeWingFrameTransform } from '../utils/wingBoxes'
+import { panzoomInteractionMode, SCALE_EPSILON, shouldPanzoomCapturePointer } from '../utils/photoInteraction'
 import GallerySidebar from './GallerySidebar.vue'
 import GalleryThumbnailStrip from './GalleryThumbnailStrip.vue'
-import Panzoom from '@panzoom/panzoom'
+import GalleryPhotoLightbox from './GalleryPhotoLightbox.vue'
+import ColorCalibrationDefs from './ColorCalibrationDefs.vue'
+import PanzoomImport from '@panzoom/panzoom'
+const createPanzoom = typeof PanzoomImport === 'function'
+  ? PanzoomImport
+  : (PanzoomImport?.default || globalThis.Panzoom)
 import { trapTabKey } from '../utils/focusTrap'
 
 const store = useDataStore()
@@ -64,8 +74,29 @@ const currentIndex = ref(0)
 const isLoading = ref(true)
 const loadError = ref(false)
 const zoomLevel = ref(1)
+const baseScale = ref(1)
+const basePan = ref({ x: 0, y: 0 })
+const currentPan = ref({ x: 0, y: 0 })
 const isPanned = ref(false)
-const canResetView = computed(() => zoomLevel.value > 1.05 || isPanned.value)
+const canResetView = computed(() =>
+  Math.abs(zoomLevel.value - baseScale.value) > SCALE_EPSILON
+  || Math.abs(currentPan.value.x - basePan.value.x) > 2
+  || Math.abs(currentPan.value.y - basePan.value.y) > 2
+)
+
+// Wing zoom & ColorChecker calibration (both ON by default for butterfly specimens)
+const { zoomWings, calibrateColors } = useGalleryViewOptions()
+const { boxMap, fileIdIndex, ensureWingBoxes, getSpecimenWingInfo } = useWingBoxes()
+const { lutMap, lutStatus, ensureColorLuts, retainColorFilter, releaseColorFilter } = useColorCalibration()
+const calibrateUnavailable = computed(() => lutStatus.value === 'empty' || lutStatus.value === 'error')
+const calibrateTitle = computed(() => {
+  if (lutStatus.value === 'loading') return 'Loading color calibration data…'
+  if (lutStatus.value === 'error') return 'Color calibration failed to load — toggle off and on to retry'
+  if (lutStatus.value === 'empty') return 'Calibration data not available yet'
+  return "Normalize exposure and white balance using each photo's ColorChecker card"
+})
+const activeColorFilterId = ref(null)
+const lightboxOpen = ref(false)
 
 // Sidebar state
 const selectedSpecies = ref(null)
@@ -89,35 +120,75 @@ const displayedImageUrl = ref('')
 // Panzoom instance
 let panzoomInstance = null
 let panzoomElement = null
+let panzoomAbortController = null
+let panzoomInitTimer = null
 let imageLoadAttempt = 0
 let directFallbackTimer = null
 let directFallbackProbes = []
 
-const updatePanState = (detail = null) => {
-  const pan = detail || panzoomInstance?.getPan?.() || {}
+const syncInteractionMode = (pz = panzoomInstance, scale = pz?.getScale?.() ?? zoomLevel.value) => {
+  if (!pz) return
+  const { disablePan, touchAction, cursor } = panzoomInteractionMode(scale, baseScale.value)
+  pz.setOptions({ disablePan, touchAction, cursor })
+  if (panzoomElement) {
+    panzoomElement.style.touchAction = touchAction
+    panzoomElement.style.cursor = cursor
+  }
+}
+
+const updatePanState = () => {
+  const pan = panzoomInstance?.getPan?.() || {}
   const x = Number(pan.x ?? 0)
   const y = Number(pan.y ?? 0)
-  isPanned.value = Math.abs(x) > 1 || Math.abs(y) > 1
+  currentPan.value = { x, y }
+  isPanned.value = Math.abs(x - basePan.value.x) > 2 || Math.abs(y - basePan.value.y) > 2
 }
 
-const handlePanzoomZoom = (e) => {
-  zoomLevel.value = e.detail.scale
-  updatePanState(e.detail)
+const handlePanzoomZoom = () => {
+  const scale = panzoomInstance?.getScale?.() ?? zoomLevel.value
+  zoomLevel.value = scale
+  updatePanState()
+  syncInteractionMode(panzoomInstance, scale)
 }
 
-const handlePanzoomPan = (e) => {
-  updatePanState(e.detail)
+const handlePanzoomPan = () => {
+  updatePanState()
+}
+
+const handlePanzoomStart = (e) => {
+  if (e.detail?.originalEvent?.pointerType === 'mouse' && panzoomInstance && !panzoomInstance.getOptions().disablePan && panzoomElement) {
+    panzoomElement.style.cursor = 'grabbing'
+  }
+}
+
+const handlePanzoomEnd = () => {
+  syncInteractionMode(panzoomInstance, panzoomInstance?.getScale?.() ?? zoomLevel.value)
 }
 
 const handlePanzoomReset = () => {
+  if ((panzoomInstance?.getScale?.() ?? 1) > 1 + SCALE_EPSILON) return
+  baseScale.value = 1
+  basePan.value = { x: 0, y: 0 }
   zoomLevel.value = 1
+  currentPan.value = { x: 0, y: 0 }
   isPanned.value = false
+  syncInteractionMode(panzoomInstance, 1)
 }
 
 const destroyPanzoom = () => {
+  if (panzoomInitTimer) {
+    clearTimeout(panzoomInitTimer)
+    panzoomInitTimer = null
+  }
+  if (panzoomAbortController) {
+    panzoomAbortController.abort()
+    panzoomAbortController = null
+  }
   if (panzoomElement) {
     panzoomElement.removeEventListener('panzoomzoom', handlePanzoomZoom)
     panzoomElement.removeEventListener('panzoompan', handlePanzoomPan)
+    panzoomElement.removeEventListener('panzoomstart', handlePanzoomStart)
+    panzoomElement.removeEventListener('panzoomend', handlePanzoomEnd)
     panzoomElement.removeEventListener('panzoomreset', handlePanzoomReset)
     panzoomElement = null
   }
@@ -415,6 +486,41 @@ const currentSpecimen = computed(() => {
   return specimensWithImages.value[currentIndex.value] || null
 })
 
+// Wing bounding box + exact dorsal/ventral photoKey for current butterfly specimen
+const currentWingInfo = computed(() => {
+  void boxMap.value
+  void fileIdIndex.value
+  if (galleryMode.value !== 'butterflies' || !currentSpecimen.value) {
+    return { photoKey: null, boxes: [] }
+  }
+  return getSpecimenWingInfo(currentSpecimen.value)
+})
+
+const imageFilterStyle = computed(() => (
+  activeColorFilterId.value ? { filter: `url(#${activeColorFilterId.value})` } : null
+))
+
+const lightboxCaption = computed(() => {
+  const s = currentSpecimen.value
+  if (!s) return ''
+  return [s.scientific_name, s.subspecies, s.id].filter(Boolean).join(' · ')
+})
+
+const releaseActiveColorFilter = () => {
+  if (activeColorFilterId.value) {
+    releaseColorFilter(activeColorFilterId.value)
+    activeColorFilterId.value = null
+  }
+}
+
+const syncActiveColorFilter = () => {
+  releaseActiveColorFilter()
+  if (galleryMode.value !== 'butterflies' || !calibrateColors.value || !lutMap.value) return
+  const key = currentWingInfo.value.photoKey
+  if (!key) return
+  activeColorFilterId.value = retainColorFilter(key)
+}
+
 const currentImageCandidates = computed(() => {
   void proxyState.mode.value
   void proxyState.tierStatus.value
@@ -451,10 +557,13 @@ const startDirectFallbackRace = (attemptId, primaryUrl, candidates) => {
   }, 3000)
 }
 
-const startImageLoad = () => {
+const startImageLoad = ({ force = false } = {}) => {
   const specimenUrl = currentSpecimen.value?.image_url || ''
   const candidates = currentImageCandidates.value
   const primaryUrl = candidates[0] || ''
+  if (!force && primaryUrl && primaryUrl === displayedImageUrl.value && !loadError.value) {
+    return
+  }
   imageLoadAttempt += 1
   const attemptId = imageLoadAttempt
   clearDirectFallbackTimer()
@@ -520,36 +629,147 @@ const goToIndex = (idx) => {
 const resetView = () => {
   isLoading.value = true
   loadError.value = false
+  baseScale.value = 1
+  basePan.value = { x: 0, y: 0 }
   zoomLevel.value = 1
+  currentPan.value = { x: 0, y: 0 }
   isPanned.value = false
-  startImageLoad()
+  startImageLoad({ force: true })
   // Reset panzoom if it exists
   if (panzoomInstance) {
     panzoomInstance.reset({ animate: false })
   }
 }
 
-// Initialize panzoom on image
+const applyWingFrame = ({ animate = false } = {}) => {
+  const pz = panzoomInstance
+  const el = imageEl.value
+  if (!pz || !el) return
+
+  if (galleryMode.value !== 'butterflies' || !zoomWings.value || !currentWingInfo.value.boxes.length) {
+    baseScale.value = 1
+    basePan.value = { x: 0, y: 0 }
+    pz.reset({ animate, silent: true })
+    zoomLevel.value = 1
+    currentPan.value = { x: 0, y: 0 }
+    isPanned.value = false
+    syncInteractionMode(pz, 1)
+    return
+  }
+
+  const imgWidth = el.offsetWidth || el.naturalWidth
+  const imgHeight = el.offsetHeight || el.naturalHeight
+  const containerWidth = imageContainer.value?.clientWidth || imgWidth
+  const containerHeight = imageContainer.value?.clientHeight || imgHeight
+  const frame = computeWingFrameTransform({
+    boxes: currentWingInfo.value.boxes,
+    imgWidth,
+    imgHeight,
+    containerWidth,
+    containerHeight,
+    maxScale: 8,
+    fit: 0.88,
+  })
+
+  if (!frame) {
+    baseScale.value = 1
+    basePan.value = { x: 0, y: 0 }
+    pz.reset({ animate, silent: true })
+    zoomLevel.value = 1
+    currentPan.value = { x: 0, y: 0 }
+    isPanned.value = false
+    syncInteractionMode(pz, 1)
+    return
+  }
+
+  baseScale.value = frame.scale
+  basePan.value = { x: frame.x, y: frame.y }
+  pz.zoom(frame.scale, { animate, silent: true })
+  // force: true — pan() is a no-op while disablePan is set, which would leave off-centre wings unframed.
+  pz.pan(frame.x, frame.y, { animate, force: true, silent: true })
+  zoomLevel.value = frame.scale
+  currentPan.value = { x: frame.x, y: frame.y }
+  isPanned.value = false
+  syncInteractionMode(pz, frame.scale)
+}
+
+// Initialize panzoom on image with touch-scroll-preserving pointer forwarding
 const initPanzoom = () => {
   if (!imageEl.value) return
 
   destroyPanzoom()
 
-  panzoomInstance = Panzoom(imageEl.value, {
-    maxScale: 5,
+  const el = imageEl.value
+  const pz = createPanzoom(el, {
+    maxScale: 8,
     minScale: 1,
-    cursor: 'grab'
+    touchAction: 'pan-y',
+    disablePan: true,
+    cursor: 'zoom-in',
+    noBind: true,
   })
+  panzoomInstance = pz
+  panzoomElement = el
+
+  const ac = new AbortController()
+  panzoomAbortController = ac
+  const { signal } = ac
+
+  const activeTouchIds = new Set()
+  let pendingFirstTouch = null
+  const onPzDown = (e) => {
+    if (e.pointerType === 'touch') {
+      activeTouchIds.add(e.pointerId)
+      if (!shouldPanzoomCapturePointer({
+        pointerType: e.pointerType,
+        scale: pz.getScale(),
+        baseScale: baseScale.value,
+        activeTouchCount: activeTouchIds.size,
+      })) {
+        pendingFirstTouch = e
+        return
+      }
+      if (pendingFirstTouch) {
+        pz.handleDown(pendingFirstTouch)
+        pendingFirstTouch = null
+      }
+    }
+    pz.handleDown(e)
+  }
+  const onPzMove = (e) => { pz.handleMove(e) }
+  const onPzUp = (e) => {
+    if (e.pointerType === 'touch') {
+      activeTouchIds.delete(e.pointerId)
+      if (activeTouchIds.size === 0) pendingFirstTouch = null
+    }
+    pz.handleUp(e)
+  }
+
+  el.addEventListener('pointerdown', onPzDown, { signal })
+  document.addEventListener('pointermove', onPzMove, { passive: true, signal })
+  document.addEventListener('pointerup', onPzUp, { passive: true, signal })
+  document.addEventListener('pointercancel', onPzUp, { passive: true, signal })
 
   // Enable wheel zoom on container
-  imageContainer.value?.addEventListener('wheel', handleWheel, { passive: false })
+  imageContainer.value?.addEventListener('wheel', handleWheel, { passive: false, signal })
 
-  // Track zoom level changes
-  panzoomElement = imageEl.value
+  // Track zoom/pan/interaction changes
   panzoomElement.addEventListener('panzoomzoom', handlePanzoomZoom)
   panzoomElement.addEventListener('panzoompan', handlePanzoomPan)
+  panzoomElement.addEventListener('panzoomstart', handlePanzoomStart)
+  panzoomElement.addEventListener('panzoomend', handlePanzoomEnd)
   panzoomElement.addEventListener('panzoomreset', handlePanzoomReset)
-  updatePanState()
+
+  applyWingFrame({ animate: false })
+
+  // @panzoom/panzoom schedules an internal setTimeout(0) pan(startX, startY) during construction;
+  // re-apply the wing crop after that timer so off-center wings stay cleanly framed.
+  panzoomInitTimer = setTimeout(() => {
+    panzoomInitTimer = null
+    if (panzoomInstance === pz && zoomWings.value) {
+      applyWingFrame({ animate: false })
+    }
+  }, 0)
 }
 
 const handleWheel = (e) => {
@@ -559,10 +779,74 @@ const handleWheel = (e) => {
   }
 }
 
+// Click-to-enlarge / lightbox gesture guard (dragging a zoomed photo pans without opening lightbox)
+let photoDownAt = null
+let photoDragged = false
+let clearPhotoDragTimer = null
+const DRAG_THRESHOLD_PX = 6
+
+const clearPhotoGesture = () => {
+  if (clearPhotoDragTimer) {
+    clearTimeout(clearPhotoDragTimer)
+    clearPhotoDragTimer = null
+  }
+  photoDownAt = null
+  photoDragged = false
+}
+
+const removePhotoGestureListeners = () => {
+  window.removeEventListener('pointerup', onPhotoPointerEnd, true)
+  window.removeEventListener('pointercancel', onPhotoPointerCancel, true)
+}
+
+const onPhotoPointerEnd = () => {
+  removePhotoGestureListeners()
+  clearPhotoDragTimer = setTimeout(clearPhotoGesture, 0)
+}
+
+const onPhotoPointerCancel = () => {
+  removePhotoGestureListeners()
+  clearPhotoGesture()
+}
+
+const onPhotoPointerDown = (e) => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return
+  clearPhotoGesture()
+  photoDownAt = { x: e.clientX, y: e.clientY }
+  window.addEventListener('pointerup', onPhotoPointerEnd, { capture: true, once: true })
+  window.addEventListener('pointercancel', onPhotoPointerCancel, { capture: true, once: true })
+}
+
+const onPhotoPointerMove = (e) => {
+  if (!photoDownAt || photoDragged) return
+  if (Math.hypot(e.clientX - photoDownAt.x, e.clientY - photoDownAt.y) > DRAG_THRESHOLD_PX) {
+    photoDragged = true
+  }
+}
+
+const openPhotoLightbox = () => {
+  if (!displayedImageUrl.value || isLoading.value || loadError.value) return
+  lightboxOpen.value = true
+}
+
+const closePhotoLightbox = () => {
+  lightboxOpen.value = false
+  nextTick(() => imageEl.value?.focus?.({ preventScroll: true }))
+}
+
+const onPhotoClick = (e) => {
+  const moved = photoDownAt ? Math.hypot(e.clientX - photoDownAt.x, e.clientY - photoDownAt.y) : 0
+  const wasDragged = photoDragged || moved > DRAG_THRESHOLD_PX
+  clearPhotoGesture()
+  if (wasDragged) return
+  openPhotoLightbox()
+}
+
 // Image loaded handler
-const onImageLoad = () => {
+const onImageLoad = (e) => {
   clearDirectFallbackTimer()
   clearDirectFallbackProbes()
+  notifyTierLoaded(e?.target?.currentSrc || displayedImageUrl.value)
   isLoading.value = false
   loadError.value = false
   nextTick(() => {
@@ -571,7 +855,7 @@ const onImageLoad = () => {
 }
 
 const onImageError = () => {
-  // In auto mode, mark the current tier as blocked and retry with next tier
+  // In auto/r2 mode, mark the failed tier (per-photo for R2) and retry with next candidate
   const currentUrl = displayedImageUrl.value
   const candidates = currentImageCandidates.value
   const currentCandidateIndex = candidates.indexOf(currentUrl)
@@ -591,11 +875,12 @@ const onImageError = () => {
     const ts = proxyState.tierStatus.value
     // Only retry if there's a tier below that isn't blocked yet
     const hasLowerTier =
+      (currentUrl.includes('/v1/') && (ts.wsrv !== 'blocked' || ts.lh3 !== 'blocked' || ts.thumbnail !== 'blocked')) ||
       (currentUrl.includes('wsrv.nl') && ts.lh3 !== 'blocked') ||
       (currentUrl.includes('lh3.google') && ts.thumbnail !== 'blocked')
     if (hasLowerTier) {
       notifyTierFailed(currentUrl)
-      startImageLoad()
+      startImageLoad({ force: true })
       return
     }
   }
@@ -608,22 +893,48 @@ const onImageError = () => {
 // Zoom controls
 const zoomIn = () => {
   if (panzoomInstance) {
-    panzoomInstance.zoomIn({ animate: true })
+    const res = panzoomInstance.zoomIn({ animate: true })
+    if (res && Number.isFinite(res.scale)) {
+      zoomLevel.value = res.scale
+      updatePanState(res)
+      syncInteractionMode(panzoomInstance, res.scale)
+    }
   }
 }
 
 const zoomOut = () => {
   if (panzoomInstance) {
-    panzoomInstance.zoomOut({ animate: true })
+    const res = panzoomInstance.zoomOut({ animate: true })
+    if (res && Number.isFinite(res.scale)) {
+      zoomLevel.value = res.scale
+      updatePanState(res)
+      syncInteractionMode(panzoomInstance, res.scale)
+    }
   }
 }
 
 const resetZoom = () => {
-  if (panzoomInstance) {
-    panzoomInstance.reset({ animate: true })
-    isPanned.value = false
-    zoomLevel.value = 1
+  if (!panzoomInstance) return
+  if (galleryMode.value === 'butterflies' && zoomWings.value && currentWingInfo.value.boxes.length) {
+    applyWingFrame({ animate: true })
+    return
   }
+  baseScale.value = 1
+  basePan.value = { x: 0, y: 0 }
+  panzoomInstance.reset({ animate: true })
+  isPanned.value = false
+  zoomLevel.value = 1
+  currentPan.value = { x: 0, y: 0 }
+  syncInteractionMode(panzoomInstance, 1)
+}
+
+const toggleZoomWings = () => {
+  zoomWings.value = !zoomWings.value
+}
+
+const toggleCalibrateColors = () => {
+  if (lutStatus.value === 'empty') return
+  calibrateColors.value = !calibrateColors.value
 }
 
 // View on map - set focus point and close gallery
@@ -646,6 +957,7 @@ const galleryRoot = ref(null)
 const closeButton = ref(null)
 let focusBeforeOpen = null
 const onKeyDown = (e) => {
+  if (lightboxOpen.value) return
   if (trapTabKey(e, galleryRoot.value)) return
   // Arrows and +/- belong to a focused field or list (species, subspecies, individual).
   if (e.target instanceof Element && e.target.closest('input, select, textarea, [role="listbox"], [role="combobox"]') && e.key !== 'Escape') return
@@ -726,11 +1038,22 @@ const initializeThumbnailStrip = () => {
 }
 
 // Setup/cleanup
+const handleWindowResize = () => {
+  if (!isLoading.value && !loadError.value && panzoomInstance && !canResetView.value) {
+    applyWingFrame({ animate: false })
+  }
+}
+
 onMounted(async () => {
   document.addEventListener('keydown', onKeyDown)
+  window.addEventListener('resize', handleWindowResize)
   // A dialog: focus moves in (to Close), stays in (onKeyDown) and goes back where it was on close.
   focusBeforeOpen = document.activeElement
   closeButton.value?.focus({ preventScroll: true })
+  if (galleryMode.value === 'butterflies') {
+    if (zoomWings.value || calibrateColors.value) ensureWingBoxes()
+    if (calibrateColors.value) ensureColorLuts()
+  }
   await ensureHostPlantGalleryData()
 
   // Fold every group first, then open the one that holds the photo being shown. (Folding on the next tick
@@ -747,12 +1070,40 @@ onMounted(async () => {
 
 onUnmounted(() => {
   document.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('resize', handleWindowResize)
+  removePhotoGestureListeners()
+  clearPhotoGesture()
+  releaseActiveColorFilter()
   if (focusBeforeOpen?.isConnected) focusBeforeOpen.focus?.({ preventScroll: true })
   imageLoadAttempt += 1
   clearDirectFallbackTimer()
   clearDirectFallbackProbes()
   destroyPanzoom()
   imageContainer.value?.removeEventListener('wheel', handleWheel)
+})
+
+watch([galleryMode, calibrateColors, currentWingInfo, lutMap], () => {
+  syncActiveColorFilter()
+}, { immediate: true })
+
+watch([galleryMode, zoomWings], ([mode, on]) => {
+  if (mode === 'butterflies' && on) ensureWingBoxes()
+  if (!isLoading.value && !loadError.value && panzoomInstance) {
+    applyWingFrame({ animate: true })
+  }
+})
+
+watch([galleryMode, calibrateColors], ([mode, on]) => {
+  if (mode === 'butterflies' && on) {
+    ensureWingBoxes()
+    ensureColorLuts()
+  }
+})
+
+watch(currentWingInfo, () => {
+  if (!isLoading.value && !loadError.value && panzoomInstance && zoomWings.value) {
+    applyWingFrame({ animate: false })
+  }
 })
 
 watch(currentImageCandidates, () => {
@@ -941,10 +1292,19 @@ watch(currentIndex, () => {
               v-show="!isLoading && !loadError"
               ref="imageEl"
               :src="displayedImageUrl"
+              :style="imageFilterStyle"
               referrerpolicy="no-referrer"
               :alt="currentSpecimen.scientific_name"
               class="gallery-image"
+              role="button"
+              tabindex="0"
+              :aria-label="`Enlarge photo: ${currentSpecimen.scientific_name || 'specimen'}`"
               decoding="async"
+              @pointerdown.capture="onPhotoPointerDown"
+              @pointermove.capture="onPhotoPointerMove"
+              @click="onPhotoClick"
+              @keydown.enter.prevent="openPhotoLightbox"
+              @keydown.space.prevent="openPhotoLightbox"
               @load="onImageLoad"
               @error="onImageError"
               draggable="false"
@@ -986,31 +1346,84 @@ watch(currentIndex, () => {
             </button>
           </div>
 
-          <!-- Zoom controls -->
+          <!-- Zoom & view controls -->
           <div class="zoom-controls">
-            <button type="button" aria-label="Zoom out" @click="zoomOut" :disabled="zoomLevel <= 1">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"/>
-                <path d="m21 21-4.3-4.3"/>
-                <line x1="8" y1="11" x2="14" y2="11"/>
-              </svg>
-            </button>
-            <span class="zoom-level">{{ Math.round(zoomLevel * 100) }}%</span>
-            <button type="button" aria-label="Zoom in" @click="zoomIn" :disabled="zoomLevel >= 5">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"/>
-                <path d="m21 21-4.3-4.3"/>
-                <line x1="11" y1="8" x2="11" y2="14"/>
-                <line x1="8" y1="11" x2="14" y2="11"/>
-              </svg>
-            </button>
-            <button @click="resetZoom" :disabled="!canResetView" class="reset-btn">
-              Reset
-            </button>
+            <div v-if="galleryMode === 'butterflies'" class="gallery-view-toggles">
+              <button
+                type="button"
+                role="switch"
+                id="gallery-zoom-wings"
+                data-testid="toggle-zoom-wings"
+                class="view-toggle-btn"
+                :class="{ active: zoomWings }"
+                :aria-checked="zoomWings"
+                title="Automatically zoom in to frame detected butterfly wings"
+                @click="toggleZoomWings"
+              >
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb" /></span>
+                <span class="toggle-label">Zoom to wings</span>
+              </button>
+              <button
+                type="button"
+                role="switch"
+                id="gallery-calibrate-colors"
+                data-testid="toggle-calibrate-colors"
+                class="view-toggle-btn"
+                :class="{
+                  active: calibrateColors,
+                  'is-loading': calibrateColors && lutStatus === 'loading',
+                  'is-unavailable': calibrateUnavailable,
+                }"
+                :disabled="lutStatus === 'empty'"
+                :aria-checked="calibrateColors"
+                :aria-busy="calibrateColors && lutStatus === 'loading' ? 'true' : undefined"
+                :aria-label="calibrateUnavailable ? `Calibrate colors (${lutStatus === 'error' ? 'unavailable, toggle to retry' : 'not available'})` : 'Calibrate colors'"
+                :title="calibrateTitle"
+                @click="toggleCalibrateColors"
+              >
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb" /></span>
+                <span class="toggle-label">Calibrate colors</span>
+              </button>
+            </div>
+            <span v-if="galleryMode === 'butterflies'" class="controls-divider" aria-hidden="true" />
+            <div class="zoom-btn-group">
+              <button type="button" aria-label="Zoom out" @click="zoomOut" :disabled="zoomLevel <= 1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </button>
+              <span class="zoom-level">{{ Math.round(zoomLevel * 100) }}%</span>
+              <button type="button" aria-label="Zoom in" @click="zoomIn" :disabled="zoomLevel >= 8">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </button>
+              <button type="button" @click="resetZoom" :disabled="!canResetView" class="reset-btn">
+                Reset
+              </button>
+            </div>
           </div>
 
         </div>
       </div>
+
+      <ColorCalibrationDefs />
+
+      <GalleryPhotoLightbox
+        :open="lightboxOpen"
+        :src="displayedImageUrl"
+        :original-url="currentSpecimen?.image_url || ''"
+        :alt="currentSpecimen?.scientific_name || ''"
+        :caption="lightboxCaption"
+        :filter-id="activeColorFilterId"
+        :can-calibrate="galleryMode === 'butterflies' && calibrateColors && Boolean(activeColorFilterId)"
+        @close="closePhotoLightbox"
+      />
 
       <GalleryThumbnailStrip
         v-if="specimensWithImages.length > 1"

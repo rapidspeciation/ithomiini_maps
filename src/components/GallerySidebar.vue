@@ -3,7 +3,7 @@ import { mimicryLabel } from '../utils/mimicry'
 import { computed, ref } from 'vue'
 import SpecimenStatus from './SpecimenStatus.vue'
 import { SANGER } from '../utils/sequencing'
-import { getProxyState, setProxyMode } from '../utils/imageProxy'
+import { effectiveProxyMode, getProxyState, isR2Enabled, setProxyMode } from '../utils/imageProxy'
 import GallerySearchSelect from './GallerySearchSelect.vue'
 import { displayRecordId } from '../utils/recordId'
 import RecordIdCopy from './RecordIdCopy.vue'
@@ -99,13 +99,18 @@ const hostButterflySummary = computed(() => {
 
 const showImageCache = ref(false)
 const proxyState = getProxyState()
-const proxyOptions = [
+const selectedProxyMode = computed(() => {
+  void proxyState.mode.value
+  return effectiveProxyMode()
+})
+const proxyOptions = computed(() => [
   { value: 'auto', label: 'Automatic (recommended)', desc: 'Picks the fastest working photo source' },
+  ...(isR2Enabled() ? [{ value: 'r2', label: 'Cloudflare R2', desc: 'Pre-encoded WebP photos from R2 CDN' }] : []),
   { value: 'wsrv', label: 'Fast preview', desc: 'Compressed & cached for quick browsing' },
   { value: 'lh3', label: 'Full resolution (Google Drive)', desc: 'Direct full-size image' },
   { value: 'thumbnail', label: 'Low bandwidth', desc: 'Smaller preview for slow connections' },
   { value: 'off', label: 'Original URL', desc: 'Direct original link, no image proxy' },
-]
+])
 function statusClass(tier) {
   const s = proxyState.tierStatus.value[tier]
   if (s === 'ok') return 'status-ok'
@@ -162,12 +167,12 @@ function statusClass(tier) {
       <label class="proxy-option" v-for="opt in proxyOptions" :key="opt.value">
         <input type="radio" name="gallery-proxy-mode"
           :value="opt.value"
-          :checked="proxyState.mode.value === opt.value"
+          :checked="selectedProxyMode === opt.value"
           @change="setProxyMode(opt.value)" />
         <div class="proxy-option-content">
           <div class="proxy-option-header">
             <span class="proxy-option-name">{{ opt.label }}</span>
-            <span v-if="opt.value !== 'auto'" class="proxy-status-dot"
+            <span v-if="opt.value !== 'auto' && opt.value !== 'off'" class="proxy-status-dot"
                   :class="statusClass(opt.value)" />
           </div>
           <small class="proxy-option-desc">{{ opt.desc }}</small>

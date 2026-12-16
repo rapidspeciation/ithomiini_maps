@@ -122,11 +122,13 @@
   max-width: 90%;
   max-height: 100%;
   object-fit: contain;
-  cursor: grab;
+  cursor: zoom-in;
+  touch-action: pan-y;
 }
 
-.gallery-image:active {
-  cursor: grabbing;
+.gallery-image:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* Loading */
@@ -201,20 +203,49 @@
   border-radius: 8px 0 0 8px;
 }
 
-/* Zoom controls */
+/* Zoom & view controls */
 .zoom-controls {
   position: absolute;
-  bottom: 20px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  justify-content: center;
+  gap: 8px 10px;
+  padding: 6px 12px;
+  width: max-content;
+  max-width: calc(100% - 220px);
   background: var(--color-scrim);
   backdrop-filter: blur(10px);
-  border-radius: 8px;
+  border-radius: 10px;
   z-index: 5;
+}
+
+@media (max-width: 1080px) {
+  .controls-divider {
+    display: none;
+  }
+}
+
+.gallery-view-toggles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.zoom-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .zoom-controls button {
@@ -229,6 +260,66 @@
   align-items: center;
   justify-content: center;
   transition: all 0.2s;
+}
+
+.zoom-controls button.view-toggle-btn {
+  width: auto;
+  height: 34px;
+  padding: 0 10px 0 8px;
+  gap: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.zoom-controls button.view-toggle-btn.active {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: var(--color-accent);
+}
+
+.zoom-controls button.view-toggle-btn.is-loading {
+  opacity: 0.72;
+}
+
+.zoom-controls button.view-toggle-btn.is-unavailable {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.toggle-track {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+  transition: background-color 0.18s ease;
+}
+
+.view-toggle-btn.active .toggle-track {
+  background: var(--color-accent);
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s ease;
+}
+
+.view-toggle-btn.active .toggle-thumb {
+  transform: translateX(12px);
+}
+
+.toggle-label {
+  line-height: 1;
 }
 
 .zoom-controls button.reset-btn {
@@ -623,13 +714,34 @@
     height: 24px;
   }
 
-  /* Phones: the name and count, then the zoom bar, sit in their own rows under the photo instead of over it. */
+  /* Phones: the name and count, then the zoom/view bar, sit in their own rows under the photo instead of over it. */
   .zoom-controls {
     position: static;
     order: 3;
     align-self: center;
     transform: none;
+    flex-wrap: wrap;
+    width: auto;
+    max-width: calc(100% - 16px);
+    gap: 6px;
+    padding: 6px 8px;
     margin: 4px 0 8px;
+  }
+
+  .controls-divider {
+    display: none;
+  }
+
+  .gallery-view-toggles {
+    width: 100%;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .zoom-controls button.view-toggle-btn {
+    height: 36px;
+    padding: 0 9px 0 7px;
+    font-size: 0.74rem;
   }
 
   .image-counter {
