@@ -71,9 +71,12 @@ function onImgLoad(e) {
 }
 
 function onImgError(e) {
-  const failed = e?.target?.currentSrc || activeSrc.value
+  const current = e?.target?.currentSrc || ''
+  const assigned = activeSrc.value || ''
+  const failed = current || assigned
+  if (current) triedUrls.add(current)
+  if (assigned) triedUrls.add(assigned)
   if (failed) {
-    triedUrls.add(failed)
     notifyTierFailed(failed)
   }
   const nextUrl = candidateSnapshot.value.find(url => url && !triedUrls.has(url))
@@ -319,9 +322,15 @@ function onKey(e) {
 .lb-stage.full {
   width: 96vw;
   height: var(--lb-h);
+  align-items: flex-start;
+  justify-content: flex-start;
   overflow: auto;
   overscroll-behavior: contain;
   cursor: grab;
+}
+
+.lb-stage.full .lb-status {
+  margin: auto;
 }
 
 .lb-stage.full:active {

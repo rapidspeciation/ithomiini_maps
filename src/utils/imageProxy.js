@@ -198,8 +198,14 @@ function probeR2Health(bustCache = false) {
       img.onerror = null
       r2ProbeInFlight = false
       if (ok) {
+        const wasBlocked = tierStatus.value.r2 === 'blocked'
         r2ConsecutiveFailures = 0
         tierStatus.value.r2 = 'ok'
+        if (wasBlocked) {
+          for (const set of failedTiersByFileId.values()) {
+            set.delete('r2')
+          }
+        }
       } else {
         tierStatus.value.r2 = 'blocked'
       }
@@ -299,15 +305,26 @@ export function checkWsrvForUrl(originalUrl) {
 // R2 ORIGIN CHECK & RUNTIME LOAD / FAILURE DETECTION
 // ═══════════════════════════════════════════════════════════════════════════
 
+const DEFAULT_R2_ORIGIN = new URL(DEFAULT_R2_MEDIA_BASE).origin
+let cachedR2BaseForOrigins = null
+let cachedAllowedR2Origins = new Set([DEFAULT_R2_ORIGIN])
+
+function getAllowedR2Origins() {
+  if (cachedR2BaseForOrigins === r2Base.value) return cachedAllowedR2Origins
+  cachedR2BaseForOrigins = r2Base.value
+  const origins = new Set([DEFAULT_R2_ORIGIN])
+  if (r2Base.value) {
+    try { origins.add(new URL(r2Base.value).origin) } catch { /* ignore */ }
+  }
+  cachedAllowedR2Origins = origins
+  return origins
+}
+
 function matchR2Url(url) {
   if (!url || typeof url !== 'string') return null
   try {
     const parsed = new URL(url)
-    const allowedOrigins = new Set([new URL(DEFAULT_R2_MEDIA_BASE).origin])
-    if (r2Base.value) {
-      try { allowedOrigins.add(new URL(r2Base.value).origin) } catch { /* ignore */ }
-    }
-    if (!allowedOrigins.has(parsed.origin)) return null
+    if (!getAllowedR2Origins().has(parsed.origin)) return null
     const photoMatch = parsed.pathname.match(/^\/v1\/(roi|thumb)\/([a-zA-Z0-9_-]+)\.webp$/)
     if (photoMatch) return { kind: photoMatch[1], fileId: photoMatch[2] }
     if (parsed.pathname === '/v1/health.webp') return { kind: 'health', fileId: null }
@@ -351,7 +368,7 @@ export function notifyTierLoaded(url) {
     tierStatus.value.r2 = 'ok'
   } else if (tier === 'wsrv') {
     wsrvProbedBlocked = false
-    if (tierStatus.value.wsrv === 'unknown') tierStatus.value.wsrv = 'ok'
+    tierStatus.value.wsrv = 'ok'
   } else if (tierStatus.value[tier] === 'unknown') {
     tierStatus.value[tier] = 'ok'
   }

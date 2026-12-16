@@ -342,12 +342,15 @@ describe('imageProxy', () => {
 
         // After 120s recovery window, next resolution triggers a background recovery probe
         healthMode = 'ok'
+        notifyTierFailed(`${R2_BASE}/v1/roi/FAILED_DURING_OUTAGE.webp`)
         await vi.advanceTimersByTimeAsync(120_100)
         getProxiedUrl('https://drive.google.com/uc?id=TRIGGER_RECOVERY')
         await vi.advanceTimersByTimeAsync(50)
 
         expect(getProxyState().tierStatus.value.r2).toBe('ok')
         expect(getProxiedUrl('https://drive.google.com/uc?id=AFTER_RECOVERY')).toBe(`${R2_BASE}/v1/roi/AFTER_RECOVERY.webp`)
+        // Recovery clears per-photo R2 outage marks so earlier failures return to R2
+        expect(getProxiedUrl('https://drive.google.com/uc?id=FAILED_DURING_OUTAGE')).toBe(`${R2_BASE}/v1/roi/FAILED_DURING_OUTAGE.webp`)
         expect(probed.filter(u => u.includes('/v1/health.webp')).length).toBeGreaterThanOrEqual(2)
       } finally {
         global.Image = previousImage

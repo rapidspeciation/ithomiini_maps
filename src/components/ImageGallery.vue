@@ -519,22 +519,23 @@ const zoomAriaLabel = computed(() => {
 
 const calibrateIndexLoading = computed(() => lutStatus.value === 'loading' || boxStatus.value === 'loading')
 const calibrateIndexFailed = computed(() => lutStatus.value === 'error' || boxStatus.value === 'error')
+const calibrateIndexEmpty = computed(() => lutStatus.value === 'empty' || boxStatus.value === 'empty')
 const calibrateUnavailableForPhoto = computed(() =>
   lutStatus.value === 'ready' && boxStatus.value === 'ready' && !hasColorLutForCurrent.value
 )
 const calibrateUnavailable = computed(() =>
-  lutStatus.value === 'empty' || calibrateIndexFailed.value || calibrateUnavailableForPhoto.value
+  calibrateIndexEmpty.value || calibrateIndexFailed.value || calibrateUnavailableForPhoto.value
 )
 const calibrateTitle = computed(() => {
   if (calibrateIndexLoading.value) return 'Loading color calibration data…'
   if (calibrateIndexFailed.value) return 'Color calibration data failed to load — toggle off and on to retry'
-  if (lutStatus.value === 'empty') return 'Calibration data not available yet'
+  if (calibrateIndexEmpty.value) return 'Calibration data not available yet'
   if (calibrateUnavailableForPhoto.value) return 'No ColorChecker data for this photo'
   return "Normalize exposure and white balance using each photo's ColorChecker card"
 })
 const calibrateAriaLabel = computed(() => {
   if (calibrateIndexFailed.value) return 'Calibrate colors (failed to load, toggle to retry)'
-  if (lutStatus.value === 'empty') return 'Calibrate colors (not available)'
+  if (calibrateIndexEmpty.value) return 'Calibrate colors (not available)'
   if (calibrateUnavailableForPhoto.value) return 'Calibrate colors (no ColorChecker data for this photo)'
   return 'Calibrate colors'
 })
@@ -574,7 +575,10 @@ const currentImageCandidates = computed(() => {
     : []
 })
 
-const startDirectFallbackRace = (attemptId, primaryUrl, candidates) => {
+let speculativeRaceWinnerUrl = ''
+let speculativeRaceSpecimenUrl = ''
+
+const startDirectFallbackRace = (attemptId, specimenUrl, primaryUrl, candidates) => {
   clearDirectFallbackTimer()
   clearDirectFallbackProbes()
   const fallbacks = candidates.filter(url => url && url !== primaryUrl)
@@ -592,7 +596,10 @@ const startDirectFallbackRace = (attemptId, primaryUrl, candidates) => {
         clearDirectFallbackProbes()
         // Speculative race win (slow network, NOT an explicit HTTP error): switch to the
         // faster candidate without calling notifyTierFailed on primaryUrl so a slow phone
-        // link never blacklists R2 for this photo.
+        // link never blacklists R2 for this photo, and remember the winner so subsequent
+        // tier-status updates don't blank the photo and restart the slow primary.
+        speculativeRaceWinnerUrl = url
+        speculativeRaceSpecimenUrl = specimenUrl
         displayedImageUrl.value = url
       }
       probe.onerror = () => {
@@ -608,9 +615,23 @@ const startImageLoad = ({ force = false } = {}) => {
   const specimenUrl = currentSpecimen.value?.image_url || ''
   const candidates = currentImageCandidates.value
   const primaryUrl = candidates[0] || ''
+  const keepRaceWinner = Boolean(
+    !force
+    && specimenUrl
+    && specimenUrl === speculativeRaceSpecimenUrl
+    && speculativeRaceWinnerUrl
+    && displayedImageUrl.value === speculativeRaceWinnerUrl
+    && !loadError.value
+    && candidates.includes(displayedImageUrl.value)
+  )
+  if (keepRaceWinner) {
+    return
+  }
   if (!force && primaryUrl && primaryUrl === displayedImageUrl.value && !loadError.value) {
     return
   }
+  speculativeRaceWinnerUrl = ''
+  speculativeRaceSpecimenUrl = ''
   imageLoadAttempt += 1
   const attemptId = imageLoadAttempt
   clearDirectFallbackTimer()
@@ -625,7 +646,7 @@ const startImageLoad = ({ force = false } = {}) => {
 
   isLoading.value = true
   loadError.value = false
-  startDirectFallbackRace(attemptId, primaryUrl, candidates)
+  startDirectFallbackRace(attemptId, specimenUrl, primaryUrl, candidates)
 }
 
 // Proxy-version counter — forces re-evaluation of thumbnail URLs in v-for

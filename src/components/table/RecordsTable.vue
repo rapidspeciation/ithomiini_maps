@@ -79,9 +79,12 @@ const handleImageLoad = (e) => {
 const handleImageError = (e, originalUrl) => {
   const state = getPhotoState(originalUrl)
   if (!state) return
-  const failedSrc = e?.target?.currentSrc || e?.target?.src || state.currentUrl
+  const domSrc = e?.target?.currentSrc || e?.target?.src || ''
+  const assignedSrc = state.currentUrl || ''
+  const failedSrc = domSrc || assignedSrc
+  if (domSrc) state.tried.add(domSrc)
+  if (assignedSrc) state.tried.add(assignedSrc)
   if (failedSrc) {
-    state.tried.add(failedSrc)
     notifyTierFailed(failedSrc)
   }
   const nextUrl = state.candidates.find(url => url && !state.tried.has(url))

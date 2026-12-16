@@ -7,7 +7,7 @@ import FallbackImage from '../FallbackImage.vue'
 import GalleryPhotoLightbox from '../GalleryPhotoLightbox.vue'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
-import { getImageUrlCandidates, getProxiedUrl, resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imageProxy'
+import { getImageUrlCandidates, getProxiedUrl, getProxyState, resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imageProxy'
 import { ensureWingBoxes, resetWingBoxesForTest } from '../../composables/useWingBoxes'
 import { resetColorCalibrationForTest } from '../../composables/useColorCalibration'
 import { resetGalleryViewOptionsForTest } from '../../composables/useGalleryViewOptions'
@@ -584,5 +584,89 @@ describe('ImageGallery', () => {
     expect(document.body.querySelector('.gallery-lightbox .lb-error')?.textContent).toContain('Failed to load photo')
     expect(document.body.querySelector('.gallery-lightbox .lb-link')?.getAttribute('href'))
       .toBe('https://drive.google.com/file/d/LB_FALLBACK_1/view')
+  })
+
+  it('keeps a speculative fallback race winner active across subsequent tier-status updates', async () => {
+    vi.useFakeTimers()
+    const previousImage = global.Image
+    class InstantFallbackImage {
+      set src(value) {
+        this._src = value
+        if (!value) return
+        setTimeout(() => this.onload?.(), 10)
+      }
+      get src() { return this._src }
+    }
+    global.Image = InstantFallbackImage
+    setR2ConfigForTest({ base: 'https://wings-media.ithomiini-ikiam.com', hasThumbs: true })
+
+    try {
+      const specimen = {
+        ...record(0, 'Hypomenitis libethris', 'libethris'),
+        image_url: 'https://drive.google.com/uc?id=RACE_FILE_1',
+      }
+      const { host } = await mountGallery({ features: [specimen] })
+      await nextTick()
+
+      const img = () => host.querySelector('.gallery-image')
+      expect(img().getAttribute('src')).toBe('https://wings-media.ithomiini-ikiam.com/v1/roi/RACE_FILE_1.webp')
+
+      // Advance past 3s stall race so wsrv wins without blacklisting R2
+      await vi.advanceTimersByTimeAsync(3_100)
+      await nextTick()
+      const winnerSrc = img().getAttribute('src')
+      expect(winnerSrc).toContain('https://wsrv.nl/')
+
+      // Photo finishes loading from winner
+      img().dispatchEvent(new Event('load'))
+      await nextTick()
+
+      // Subsequent tier-status change (e.g. lh3 probe settling) must NOT blank/reload the slow R2 URL
+      getProxyState().tierStatus.value.lh3 = 'ok'
+      await nextTick()
+      expect(img().getAttribute('src')).toBe(winnerSrc)
+    } finally {
+      global.Image = previousImage
+      vi.useRealTimers()
+    }
+  })
+
+  it('marks calibration unavailable when wing_boxes_app.json loads empty even if color LUTs are ready', async () => {
+    const fetchMock = vi.fn(async (url) => {
+      if (String(url).includes('wing_boxes_app.json')) {
+        return { ok: true, json: async () => ({}) }
+      }
+      if (String(url).includes('color_luts.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            v: 1,
+            enc: 'b64_u8_3x6',
+            luts: { CAM070000d: 'AAAzM2ZmmZnM/wAAMzNmZpmZzP8AADMzzJmZzP8=' },
+          }),
+        }
+      }
+      return { ok: false, status: 404 }
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    resetWingBoxesForTest(null)
+    resetColorCalibrationForTest(null)
+
+    try {
+      const specimen = {
+        ...record(0, 'Hypomenitis libethris', 'libethris'),
+        image_url: 'https://drive.google.com/uc?id=FILE_EMPTY_BOX',
+      }
+      const { host } = await mountGallery({ features: [specimen] })
+      await new Promise(resolve => setTimeout(resolve, 15))
+      await nextTick()
+
+      const calToggle = host.querySelector('[data-testid="toggle-calibrate-colors"]')
+      expect(calToggle).toBeTruthy()
+      expect(calToggle.classList.contains('is-unavailable')).toBe(true)
+      expect(calToggle.getAttribute('title')).toContain('not available')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
