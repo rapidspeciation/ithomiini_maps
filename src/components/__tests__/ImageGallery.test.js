@@ -9,7 +9,7 @@ import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
 import { getImageUrlCandidates, getProxiedUrl, getProxyState, resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imageProxy'
 import { ensureWingBoxes, resetWingBoxesForTest } from '../../composables/useWingBoxes'
-import { resetColorCalibrationForTest } from '../../composables/useColorCalibration'
+import { hasColorLut, resetColorCalibrationForTest } from '../../composables/useColorCalibration'
 import { resetGalleryViewOptionsForTest } from '../../composables/useGalleryViewOptions'
 
 const mounted = []
@@ -641,8 +641,8 @@ describe('ImageGallery', () => {
           ok: true,
           json: async () => ({
             v: 1,
-            enc: 'b64_u8_3x6',
-            luts: { CAM070000d: 'AAAzM2ZmmZnM/wAAMzNmZpmZzP8AADMzzJmZzP8=' },
+            enc: 'patch6x3_u8_b64',
+            p: { CAM070000d: '29zhvsHGl5qgZWVqMzU5ExQW' },
           }),
         }
       }
@@ -661,6 +661,8 @@ describe('ImageGallery', () => {
       await new Promise(resolve => setTimeout(resolve, 15))
       await nextTick()
 
+      // Verify color LUTs actually loaded ready (not empty) while wing boxes loaded empty
+      expect(hasColorLut('CAM070000d')).toBe(true)
       const calToggle = host.querySelector('[data-testid="toggle-calibrate-colors"]')
       expect(calToggle).toBeTruthy()
       expect(calToggle.classList.contains('is-unavailable')).toBe(true)
