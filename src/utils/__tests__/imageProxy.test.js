@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   checkAllTiers,
   checkWsrvForUrl,
@@ -209,6 +209,9 @@ describe('imageProxy', () => {
         .toBe('abc123')
       expect(extractGoogleDriveFileId('https://inaturalist-open-data.s3.amazonaws.com/photos/442585012/original.jpeg'))
         .toBeNull()
+      // Unrelated host using /v1/thumb/... path must NEVER be treated as R2 or Google Drive
+      expect(extractGoogleDriveFileId('https://example.org/v1/thumb/abc123.webp')).toBeNull()
+      expect(extractGoogleDriveFileId('https://example.org/v1/roi/abc123.webp')).toBeNull()
     })
 
     it('isolates an unsynced R2 404 to that single photo without disabling R2 for siblings', () => {
@@ -300,6 +303,56 @@ describe('imageProxy', () => {
       expect(getProxyState().tierStatus.value.wsrv).toBe('ok')
 
       global.Image = previousImage
+    })
+
+    it('keeps unknown-state wsrv failures per-URL without bypassing wsrv for unrelated Drive photos', () => {
+      // One external photo failing on wsrv while tierStatus.wsrv is unknown must not disable wsrv for Drive
+      notifyTierFailed('https://wsrv.nl/?url=https%3A%2F%2Fexample.org%2Fhuge.jpg&w=400&q=85&output=webp')
+      const driveUrl = 'https://drive.google.com/uc?id=UNRELATED_DRIVE_1'
+      expect(getProxiedUrl(driveUrl)).toContain('https://wsrv.nl/')
+      expect(getImageUrlCandidates(driveUrl, { width: 400 })[0]).toContain('https://wsrv.nl/')
+    })
+
+    it('times out a hung R2 health probe after 8s and recovers via periodic re-probe after 120s', async () => {
+      vi.useFakeTimers()
+      const previousImage = global.Image
+      let healthMode = 'hang'
+      const probed = []
+      class ControlledImage {
+        set src(value) {
+          this._src = value
+          if (!value) return
+          probed.push(value)
+          if (healthMode === 'ok') {
+            setTimeout(() => this.onload?.(), 10)
+          }
+          // when 'hang', never invokes onload or onerror
+        }
+        get src() { return this._src }
+      }
+      global.Image = ControlledImage
+      setR2ConfigForTest({ base: R2_BASE, hasThumbs: true })
+
+      try {
+        const probePromise = checkAllTiers()
+        await vi.advanceTimersByTimeAsync(8_100)
+        await probePromise
+        expect(getProxyState().tierStatus.value.r2).toBe('blocked')
+        expect(getProxiedUrl('https://drive.google.com/uc?id=DURING_OUTAGE')).toContain('https://wsrv.nl/')
+
+        // After 120s recovery window, next resolution triggers a background recovery probe
+        healthMode = 'ok'
+        await vi.advanceTimersByTimeAsync(120_100)
+        getProxiedUrl('https://drive.google.com/uc?id=TRIGGER_RECOVERY')
+        await vi.advanceTimersByTimeAsync(50)
+
+        expect(getProxyState().tierStatus.value.r2).toBe('ok')
+        expect(getProxiedUrl('https://drive.google.com/uc?id=AFTER_RECOVERY')).toBe(`${R2_BASE}/v1/roi/AFTER_RECOVERY.webp`)
+        expect(probed.filter(u => u.includes('/v1/health.webp')).length).toBeGreaterThanOrEqual(2)
+      } finally {
+        global.Image = previousImage
+        vi.useRealTimers()
+      }
     })
   })
 })

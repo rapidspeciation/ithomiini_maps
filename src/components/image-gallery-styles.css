@@ -285,8 +285,13 @@
 }
 
 .zoom-controls button.view-toggle-btn.is-unavailable {
-  opacity: 0.62;
+  opacity: 0.68;
   border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.view-toggle-btn.active.is-unavailable .toggle-track {
+  background: rgba(255, 255, 255, 0.38);
 }
 
 .toggle-track {

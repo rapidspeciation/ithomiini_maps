@@ -1,8 +1,9 @@
 <script setup>
+import { reactive, watch } from 'vue'
 import { useDataStore } from '../../stores/data'
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
 import { getStatusColor } from '../../utils/constants'
-import { getImageUrlCandidates, getTableThumbnailUrl, notifyTierFailed, notifyTierLoaded } from '../../utils/imageProxy'
+import { getImageUrlCandidates, getProxyState, notifyTierFailed, notifyTierLoaded } from '../../utils/imageProxy'
 import { getCorrectionInfo, getGoatUrl } from '../../utils/goatHelpers'
 import { mimicryLabel } from '../../utils/mimicry'
 import { displayRecordId, recordIdTitle } from '../../utils/recordId'
@@ -47,23 +48,48 @@ const onDateInput = (key, value) => {
   syncDateFilter()
 }
 
+const proxyState = getProxyState()
+// Snapshot candidate lists per originalUrl + proxy mode so mid-retry tier status
+// updates never shrink the list and skip a working fallback (e.g. lh3 after wsrv fails).
+const photoStates = reactive({})
+
+watch(() => proxyState.mode.value, () => {
+  for (const key of Object.keys(photoStates)) delete photoStates[key]
+})
+
+const getPhotoState = (originalUrl) => {
+  if (!originalUrl) return null
+  const key = `${proxyState.mode.value}|${originalUrl}`
+  if (!photoStates[key]) {
+    const candidates = getImageUrlCandidates(originalUrl, { width: 120 })
+    photoStates[key] = {
+      candidates,
+      tried: new Set(),
+      currentUrl: candidates[0] || '',
+      failed: candidates.length === 0,
+    }
+  }
+  return photoStates[key]
+}
+
 const handleImageLoad = (e) => {
   notifyTierLoaded(e?.target?.currentSrc || e?.target?.src)
 }
 
 const handleImageError = (e, originalUrl) => {
-  const img = e?.target
-  if (!img) return
-  const failedSrc = img.currentSrc || img.src
-  notifyTierFailed(failedSrc)
-  const candidates = getImageUrlCandidates(originalUrl, { width: 120 })
-  const tried = Number(img.dataset.fallbackIdx || '0')
-  const nextIdx = candidates.findIndex((url, idx) => idx >= tried && url !== failedSrc)
-  if (nextIdx >= 0) {
-    img.dataset.fallbackIdx = String(nextIdx + 1)
-    img.src = candidates[nextIdx]
+  const state = getPhotoState(originalUrl)
+  if (!state) return
+  const failedSrc = e?.target?.currentSrc || e?.target?.src || state.currentUrl
+  if (failedSrc) {
+    state.tried.add(failedSrc)
+    notifyTierFailed(failedSrc)
+  }
+  const nextUrl = state.candidates.find(url => url && !state.tried.has(url))
+  if (nextUrl) {
+    state.currentUrl = nextUrl
   } else {
-    img.style.display = 'none'
+    state.currentUrl = ''
+    state.failed = true
   }
 }
 </script>
@@ -203,7 +229,9 @@ const handleImageError = (e, originalUrl) => {
             <template v-if="getPhotoInfo(row)">
               <div class="photo-wrapper" :class="{ 'other-individual': !getPhotoInfo(row).sameIndividual }" @click="emit('open-gallery', row)">
                 <img
-                  :src="getTableThumbnailUrl(getPhotoInfo(row).url)"
+                  v-if="getPhotoState(getPhotoInfo(row).url)?.currentUrl && !getPhotoState(getPhotoInfo(row).url)?.failed"
+                  :key="getPhotoState(getPhotoInfo(row).url).currentUrl"
+                  :src="getPhotoState(getPhotoInfo(row).url).currentUrl"
                   @load="handleImageLoad"
                   @error="(e) => handleImageError(e, getPhotoInfo(row).url)"
                   loading="lazy"

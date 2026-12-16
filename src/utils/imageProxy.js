@@ -5,7 +5,8 @@
  *
  * Tiers for Google Drive / Sanger specimen images (in priority order):
  *   0. Cloudflare R2   — pre-encoded WebP (/v1/thumb/<id>.webp <=400px, /v1/roi/<id>.webp >400px)
- *                        with /v1/health.webp circuit breaker & per-photo 404 isolation
+ *                        with /v1/health.webp circuit breaker, 8s probe timeout, periodic recovery
+ *                        re-probe, and per-photo 404 isolation
  *   1. wsrv.nl proxy   — cached, WebP compressed
  *   2. Google CDN (lh3) — direct, highest quality
  *   3. Drive thumbnail  — direct, lower quality fallback
@@ -99,6 +100,11 @@ const tierStatus = ref({
   thumbnail: 'unknown',
 })
 
+// Set true ONLY when the startup wsrv probe fails, so a single unknown-state failure
+// (e.g. an oversized external photo failing before startup probe finishes) does not
+// bypass wsrv globally for unrelated Drive photos.
+let wsrvProbedBlocked = false
+
 const wsrvFailedUrls = new Set()
 const wsrvOversizedHosts = new Set([
   // GBIF media CDN image observed at 8736 x 11648 px; wsrv rejects it before resizing.
@@ -106,15 +112,19 @@ const wsrvOversizedHosts = new Set([
 ])
 
 // Per-photo failed-tier set (non-reactive): an unsynced 404 on R2 falls back for
-// THIS fileId alone without blocking R2 for sibling photos.
+// THIS fileId alone (conservatively across thumb/roi variants for that fileId)
+// without blocking R2 for sibling photos.
 const failedTiersByFileId = new Map()
 
-// Mid-session R2 circuit breaker: distinguishes unsynced 404 batches from a real R2 outage.
+// Mid-session R2 circuit breaker & recovery: distinguishes unsynced 404 batches from a real R2 outage.
 const R2_CIRCUIT_THRESHOLD = 8
 const R2_PROBE_DEBOUNCE_MS = 30_000
+const R2_PROBE_TIMEOUT_MS = 8_000
+const R2_RECOVERY_REPROBE_MS = 120_000
 let r2ConsecutiveFailures = 0
 let r2LastProbeAt = 0
 let r2ProbeInFlight = false
+let r2ProbeTimeoutId = null
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PUBLIC STATE API
@@ -134,8 +144,13 @@ export function setR2ConfigForTest({ base = '', hasThumbs = false } = {}) {
 }
 
 export function resetProxyStateForTest() {
+  if (r2ProbeTimeoutId) {
+    clearTimeout(r2ProbeTimeoutId)
+    r2ProbeTimeoutId = null
+  }
   proxyMode.value = 'auto'
   tierStatus.value = { r2: 'unknown', wsrv: 'unknown', lh3: 'unknown', thumbnail: 'unknown' }
+  wsrvProbedBlocked = false
   wsrvFailedUrls.clear()
   failedTiersByFileId.clear()
   r2ConsecutiveFailures = 0
@@ -164,25 +179,54 @@ function buildR2HealthUrl() {
 
 function probeR2Health(bustCache = false) {
   if (!isR2Enabled() || typeof Image === 'undefined') return Promise.resolve()
+  if (r2ProbeInFlight) return Promise.resolve()
   r2ProbeInFlight = true
   r2LastProbeAt = Date.now()
   return new Promise(resolve => {
+    let settled = false
     const img = new Image()
     img.referrerPolicy = 'no-referrer'
-    img.onload = () => {
+
+    const finish = (ok) => {
+      if (settled) return
+      settled = true
+      if (r2ProbeTimeoutId) {
+        clearTimeout(r2ProbeTimeoutId)
+        r2ProbeTimeoutId = null
+      }
+      img.onload = null
+      img.onerror = null
       r2ProbeInFlight = false
-      r2ConsecutiveFailures = 0
-      tierStatus.value.r2 = 'ok'
+      if (ok) {
+        r2ConsecutiveFailures = 0
+        tierStatus.value.r2 = 'ok'
+      } else {
+        tierStatus.value.r2 = 'blocked'
+      }
       resolve()
     }
-    img.onerror = () => {
-      r2ProbeInFlight = false
-      tierStatus.value.r2 = 'blocked'
-      resolve()
-    }
+
+    r2ProbeTimeoutId = setTimeout(() => {
+      img.src = ''
+      finish(false)
+    }, R2_PROBE_TIMEOUT_MS)
+
+    img.onload = () => finish(true)
+    img.onerror = () => finish(false)
     const base = buildR2HealthUrl()
     img.src = bustCache ? `${base}?t=${Date.now()}` : base
   })
+}
+
+function maybeScheduleR2RecoveryProbe() {
+  if (
+    isR2Enabled()
+    && tierStatus.value.r2 === 'blocked'
+    && !r2ProbeInFlight
+    && (Date.now() - r2LastProbeAt >= R2_RECOVERY_REPROBE_MS)
+  ) {
+    probeR2Health(true)
+  }
 }
 
 /**
@@ -203,8 +247,16 @@ export function checkAllTiers(testFileId) {
       probes.push(new Promise(resolve => {
         const img = new Image()
         img.referrerPolicy = 'no-referrer'
-        img.onload = () => { tierStatus.value[tier] = 'ok'; resolve() }
-        img.onerror = () => { tierStatus.value[tier] = 'blocked'; resolve() }
+        img.onload = () => {
+          tierStatus.value[tier] = 'ok'
+          if (tier === 'wsrv') wsrvProbedBlocked = false
+          resolve()
+        }
+        img.onerror = () => {
+          tierStatus.value[tier] = 'blocked'
+          if (tier === 'wsrv') wsrvProbedBlocked = true
+          resolve()
+        }
 
         let src
         if (tier === 'wsrv') src = buildWsrvUrl(testFileId, 1) + '&t=' + Date.now()
@@ -230,6 +282,7 @@ export function checkWsrvForUrl(originalUrl) {
     img.referrerPolicy = 'no-referrer'
     img.onload = () => {
       tierStatus.value.wsrv = 'ok'
+      wsrvProbedBlocked = false
       wsrvFailedUrls.delete(unwrapWsrvUrl(probeUrl))
       resolve(true)
     }
@@ -243,17 +296,30 @@ export function checkWsrvForUrl(originalUrl) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// RUNTIME LOAD / FAILURE DETECTION
+// R2 ORIGIN CHECK & RUNTIME LOAD / FAILURE DETECTION
 // ═══════════════════════════════════════════════════════════════════════════
+
+function matchR2Url(url) {
+  if (!url || typeof url !== 'string') return null
+  try {
+    const parsed = new URL(url)
+    const allowedOrigins = new Set([new URL(DEFAULT_R2_MEDIA_BASE).origin])
+    if (r2Base.value) {
+      try { allowedOrigins.add(new URL(r2Base.value).origin) } catch { /* ignore */ }
+    }
+    if (!allowedOrigins.has(parsed.origin)) return null
+    const photoMatch = parsed.pathname.match(/^\/v1\/(roi|thumb)\/([a-zA-Z0-9_-]+)\.webp$/)
+    if (photoMatch) return { kind: photoMatch[1], fileId: photoMatch[2] }
+    if (parsed.pathname === '/v1/health.webp') return { kind: 'health', fileId: null }
+    return null
+  } catch {
+    return null
+  }
+}
 
 function detectTier(url) {
   if (!url) return null
-  if (
-    (r2Base.value && url.toLowerCase().startsWith(`${r2Base.value.toLowerCase()}/v1/`))
-    || /\/v1\/(?:(?:roi|thumb)\/[a-zA-Z0-9_-]+|health)\.webp(?:$|\?)/.test(url)
-  ) {
-    return 'r2'
-  }
+  if (matchR2Url(url)) return 'r2'
   if (url.includes('wsrv.nl')) return 'wsrv'
   if (url.includes('lh3.google')) return 'lh3'
   if (url.includes('drive.google.com/thumbnail') || url.includes('drive.google')) return 'thumbnail'
@@ -283,15 +349,20 @@ export function notifyTierLoaded(url) {
   if (tier === 'r2') {
     r2ConsecutiveFailures = 0
     tierStatus.value.r2 = 'ok'
+  } else if (tier === 'wsrv') {
+    wsrvProbedBlocked = false
+    if (tierStatus.value.wsrv === 'unknown') tierStatus.value.wsrv = 'ok'
   } else if (tierStatus.value[tier] === 'unknown') {
     tierStatus.value[tier] = 'ok'
   }
 }
 
 /**
- * Called from image error handlers when an image fails to load.
+ * Called from explicit image error handlers when an image fails to load.
  * For R2: marks failed for THIS fileId only (never immediately blocks R2 globally)
  * and re-probes /v1/health.webp after >= 8 consecutive R2 failures (+30s debounce).
+ * For wsrv: records per-URL / per-photo failure without globally bypassing wsrv for
+ * unrelated Drive photos (only startup probe failure sets global wsrvProbedBlocked).
  * @param {string} url - The resolved URL that failed to load
  */
 export function notifyTierFailed(url) {
@@ -346,9 +417,9 @@ function unwrapWsrvUrl(url) {
 }
 
 /**
- * Extract a Google Drive file ID from various URL patterns, including R2
- * `/v1/(roi|thumb)/<id>.webp`, Drive uc/file/thumbnail, lh3, and wsrv-wrapped URLs.
- * Returns null for non-Drive URLs.
+ * Extract a Google Drive file ID from various URL patterns, including configured/known
+ * R2 `/v1/(roi|thumb)/<id>.webp`, Drive uc/file/thumbnail, lh3, and wsrv-wrapped URLs.
+ * Returns null for non-Drive / unrelated-host URLs.
  */
 export function extractGoogleDriveFileId(url) {
   if (!url) return null
@@ -356,9 +427,9 @@ export function extractGoogleDriveFileId(url) {
   // Unwrap wsrv.nl proxy URLs first
   const cleanUrl = unwrapWsrvUrl(url)
 
-  // R2 display/thumb WebP: /v1/roi/FILE_ID.webp or /v1/thumb/FILE_ID.webp
-  const r2Match = cleanUrl.match(/\/v1\/(?:roi|thumb)\/([a-zA-Z0-9_-]+)\.webp(?:$|\?)/)
-  if (r2Match) return r2Match[1]
+  // Configured or canonical R2 display/thumb WebP only (never unrelated origins)
+  const r2Info = matchR2Url(cleanUrl)
+  if (r2Info?.fileId) return r2Info.fileId
 
   try {
     const urlObj = new URL(cleanUrl)
@@ -504,10 +575,11 @@ function resolveUrl(originalUrl, width) {
   }
 
   if (mode === 'auto') {
+    maybeScheduleR2RecoveryProbe()
     if (isR2Enabled() && tierStatus.value.r2 !== 'blocked' && !hasPhotoFailed(fileId, 'r2')) {
       return buildR2Url(fileId, width)
     }
-    if (tierStatus.value.wsrv !== 'blocked' && !wsrvFailedForUrl && !hasPhotoFailed(fileId, 'wsrv')) {
+    if (!wsrvProbedBlocked && !wsrvFailedForUrl && !hasPhotoFailed(fileId, 'wsrv')) {
       return buildWsrvUrl(fileId, width)
     }
     if (tierStatus.value.lh3 !== 'blocked' && !hasPhotoFailed(fileId, 'lh3')) {
@@ -580,7 +652,7 @@ export function getImageUrlCandidates(originalUrl, options = {}) {
   if (isR2Enabled() && tierStatus.value.r2 !== 'blocked' && !hasPhotoFailed(fileId, 'r2')) {
     candidates.push(buildR2Url(fileId, width))
   }
-  if (tierStatus.value.wsrv !== 'blocked' && !wsrvFailedForUrl && !hasPhotoFailed(fileId, 'wsrv')) {
+  if (!wsrvProbedBlocked && !wsrvFailedForUrl && !hasPhotoFailed(fileId, 'wsrv')) {
     candidates.push(buildWsrvUrl(fileId, width))
   }
   if (tierStatus.value.lh3 !== 'blocked' && !hasPhotoFailed(fileId, 'lh3')) {

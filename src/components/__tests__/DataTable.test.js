@@ -5,9 +5,12 @@ import { createPinia } from 'pinia'
 import DataTable from '../DataTable.vue'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useHostPlantStore } from '../../stores/hostPlants'
+import { resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imageProxy'
 
 afterEach(() => {
   vi.restoreAllMocks()
+  setR2ConfigForTest({ base: '', hasThumbs: false })
+  resetProxyStateForTest()
 })
 
 it('keeps higher ranks in records but leaves them out of the species table and count', async () => {
@@ -186,6 +189,48 @@ it('preserves expanded host-plant butterfly rows when switching to Evidence rows
     host.querySelectorAll('.sub-toggle button')[0].click()
     await nextTick()
     expect(host.querySelector('.host-expanded-row')).toBeTruthy()
+  } finally {
+    app.unmount()
+  }
+})
+
+it('falls back sequentially from R2 -> wsrv -> lh3 in RecordsTable without skipping lh3', async () => {
+  setR2ConfigForTest({ base: 'https://wings-media.ithomiini-ikiam.com', hasThumbs: true })
+  const host = document.createElement('div')
+  const pinia = createPinia()
+  const app = createApp(DataTable).use(pinia).provide('openImageGallery', () => {})
+  useDatasetStore(pinia).allFeatures = [
+    {
+      id: 'CAM042388',
+      source: 'Sanger Institute',
+      lat: -2.19,
+      lng: -78.15,
+      genus: 'Hypomenitis',
+      scientific_name: 'Hypomenitis libethris',
+      taxon_rank: 'SPECIES',
+      image_url: 'https://wsrv.nl/?url=https://drive.google.com/uc?id=TABLE_FILE_1&w=400&output=webp',
+    },
+  ]
+  app.mount(host)
+  try {
+    await nextTick()
+    const img = () => host.querySelector('.photo-wrapper img')
+    expect(img().getAttribute('src')).toBe('https://wings-media.ithomiini-ikiam.com/v1/thumb/TABLE_FILE_1.webp')
+
+    // R2 fails -> wsrv
+    img().dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(img().getAttribute('src')).toContain('https://wsrv.nl/')
+
+    // wsrv fails -> lh3 (must NOT be skipped!)
+    img().dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(img().getAttribute('src')).toBe('https://lh3.googleusercontent.com/d/TABLE_FILE_1=w120')
+
+    // lh3 succeeds -> image remains visible
+    img().dispatchEvent(new Event('load'))
+    await nextTick()
+    expect(img()).not.toBeNull()
   } finally {
     app.unmount()
   }

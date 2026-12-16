@@ -5,7 +5,7 @@
 // current copy's row count keeps the existing copy intact; exits 0 so data updates
 // are never blocked by transient upstream hiccups.
 
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -14,6 +14,8 @@ export const COLOR_LUTS_URL = 'https://raw.githubusercontent.com/rapidspeciation
 
 const isProb = value => Number.isFinite(value) && value >= 0 && value <= 1
 const photoKey = key => /^(CAM\d{5,7}|M\d{4,5})\S*$/i.test(key)
+// 18 raw bytes encode to exactly 24 standard base64 characters with no padding needed.
+const BASE64_18_RE = /^[A-Za-z0-9+/]{24}$/
 
 function validBox(row) {
   const box = row?.box
@@ -21,9 +23,19 @@ function validBox(row) {
     && (row.conf === undefined || row.conf === null || isProb(row.conf))
 }
 
+function validBase6418(value) {
+  if (typeof value !== 'string' || !BASE64_18_RE.test(value)) return false
+  try {
+    return Buffer.from(value, 'base64').length === 18
+  } catch {
+    return false
+  }
+}
+
 function validLutEntry(raw) {
-  if (typeof raw === 'string') return raw.length === 24
-  return Array.isArray(raw) && typeof raw[0] === 'string' && raw[0].length === 24
+  if (typeof raw === 'string') return validBase6418(raw)
+  return Array.isArray(raw) && validBase6418(raw[0])
+    && (raw.length === 1 || (Number.isInteger(raw[1]) && raw[1] >= 0))
 }
 
 export function validateArtifact(name, doc) {
@@ -45,6 +57,8 @@ export function validateArtifact(name, doc) {
     return { doc: good, kept, dropped }
   }
   if (name === 'color_luts.json') {
+    if (doc.v !== undefined && doc.v !== 1) return { error: `unsupported version ${doc.v}` }
+    if (doc.enc !== undefined && doc.enc !== 'patch6x3_u8_b64') return { error: `unsupported encoding ${doc.enc}` }
     const p = doc.p
     if (!p || typeof p !== 'object' || Array.isArray(p)) return { error: 'missing p map' }
     const good = {}
@@ -86,6 +100,7 @@ export async function fetchGalleryArtifacts({
 
   for (const { name, url } of targets) {
     const path = join(outDir, name)
+    const tmpPath = `${path}.tmp`
     const keep = reason => {
       results[name] = { updated: false, reason }
       log(`${name}: kept existing copy (${reason})`)
@@ -103,10 +118,16 @@ export async function fetchGalleryArtifacts({
     if (checked.error) { keep(checked.error); continue }
     const before = existingRowCount(name, path)
     if (checked.kept < before / 2) { keep(`${checked.kept} rows, current copy has ${before}`); continue }
-    writeFileSync(`${path}.tmp`, JSON.stringify(checked.doc))
-    renameSync(`${path}.tmp`, path)
+    try {
+      writeFileSync(tmpPath, JSON.stringify(checked.doc))
+      renameSync(tmpPath, path)
+    } catch (error) {
+      try { unlinkSync(tmpPath) } catch { /* ignore */ }
+      keep(`write failed: ${error?.message || error}`)
+      continue
+    }
     results[name] = { updated: true, rows: checked.kept, dropped: checked.dropped }
-    log(`${name}: updated (${checked.kept} rows, was ${before})`)
+    log(`${name}: updated (${checked.kept} rows${checked.dropped ? `, ${checked.dropped} invalid dropped` : ''}, was ${before})`)
   }
   return results
 }

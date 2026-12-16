@@ -100,6 +100,44 @@ describe('wingBoxes and photoInteraction', () => {
       containerHeight: 600,
     })
     expect(closeup).toBeNull()
+
+    // Tiny wing box caps extreme automatic upscale cleanly (<= 3.5 and bounded by source pixels)
+    const tiny = computeWingFrameTransform({
+      boxes: [{ box: [0.45, 0.45, 0.55, 0.55], conf: 0.95 }],
+      imgWidth: 920,
+      imgHeight: 615,
+      naturalWidth: 2000,
+      containerWidth: 1000,
+      containerHeight: 640,
+    })
+    expect(tiny).not.toBeNull()
+    expect(tiny.scale).toBeLessThanOrEqual(2.7)
+    expect(tiny.scale).toBeGreaterThanOrEqual(2.4)
+  })
+
+  it('rejects low-confidence wing boxes (< 0.5) while keeping photoKey for ColorChecker calibration', () => {
+    const mapWithLowConf = {
+      CAM055000d: [{ box: [0.2, 0.2, 0.5, 0.5], conf: 0.32, file: 'LOW_CONF_FILE' }],
+      CAM055001d: [{ box: [0.2, 0.2, 0.5, 0.5], conf: 0.85, file: 'HIGH_CONF_FILE' }],
+    }
+    const idx = buildFileIdBoxIndex(mapWithLowConf)
+
+    const low = resolveSpecimenWingInfo(
+      { id: 'CAM055000', image_url: 'https://drive.google.com/uc?id=LOW_CONF_FILE' },
+      mapWithLowConf,
+      idx
+    )
+    expect(low.photoKey).toBe('CAM055000d')
+    expect(low.boxes).toEqual([])
+    expect(unionBox(mapWithLowConf.CAM055000d)).toBeNull()
+
+    const high = resolveSpecimenWingInfo(
+      { id: 'CAM055001', image_url: 'https://drive.google.com/uc?id=HIGH_CONF_FILE' },
+      mapWithLowConf,
+      idx
+    )
+    expect(high.photoKey).toBe('CAM055001d')
+    expect(high.boxes).toHaveLength(1)
   })
 
   it('preserves native one-finger touch scroll at neutral and automatic wing frame', () => {

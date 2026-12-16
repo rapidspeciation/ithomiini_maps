@@ -1,8 +1,9 @@
 <script setup>
 // Full-viewport specimen photo lightbox opened by clicking/tapping the photo in ImageGallery.
-// Supports click-to-toggle 1:1 natural size (centering the clicked point) with mouse drag pan,
-// native touch scroll at full size, ColorChecker calibrated/original A/B peek toggle,
-// open-original link, and Escape / backdrop close.
+// Snapshots fallback candidates on open (so mid-retry tier changes never skip candidates),
+// shows a loading spinner and explicit error fallback if every source fails, and supports
+// click-to-toggle 100% pixels with mouse drag pan, ColorChecker A/B toggle, open-original link,
+// and Escape / backdrop close.
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { extractGoogleDriveFileId, getDirectImageUrl, getImageUrlCandidates, notifyTierFailed, notifyTierLoaded } from '../utils/imageProxy'
 
@@ -23,19 +24,17 @@ const closeBtn = ref(null)
 const stage = ref(null)
 const full = ref(false)
 const peekOriginal = ref(false)
+const candidateSnapshot = ref([])
+const triedUrls = new Set()
 const activeSrc = ref('')
-const fallbackIdx = ref(0)
+const isLoading = ref(false)
+const loadError = ref(false)
 
-const candidates = computed(() => {
-  const list = props.originalUrl ? getImageUrlCandidates(props.originalUrl, { width: 2400 }) : []
-  return [...new Set([props.src, ...list].filter(Boolean))]
-})
-
-const imgFilterStyle = computed(() => (
-  props.canCalibrate && props.filterId && !peekOriginal.value
-    ? { filter: `url(#${props.filterId})` }
-    : null
-))
+const imgFilterStyle = computed(() => ({
+  filter: props.canCalibrate && props.filterId && !peekOriginal.value
+    ? `url(#${props.filterId})`
+    : '',
+}))
 
 const openOriginalHref = computed(() => {
   const fileId = extractGoogleDriveFileId(props.originalUrl || props.src)
@@ -47,8 +46,13 @@ watch(() => [props.open, props.src, props.originalUrl], ([open]) => {
   if (open) {
     full.value = false
     peekOriginal.value = false
-    fallbackIdx.value = 0
-    activeSrc.value = candidates.value[0] || ''
+    triedUrls.clear()
+    const list = props.originalUrl ? getImageUrlCandidates(props.originalUrl, { width: 2400 }) : []
+    const snap = [...new Set([props.src, ...list].filter(Boolean))]
+    candidateSnapshot.value = snap
+    activeSrc.value = snap[0] || ''
+    isLoading.value = Boolean(activeSrc.value)
+    loadError.value = !activeSrc.value
     document.addEventListener('keydown', onKey, true)
     nextTick(() => closeBtn.value?.focus({ preventScroll: true }))
   } else {
@@ -61,16 +65,26 @@ onUnmounted(() => {
 })
 
 function onImgLoad(e) {
+  isLoading.value = false
+  loadError.value = false
   notifyTierLoaded(e?.target?.currentSrc || activeSrc.value)
 }
 
 function onImgError(e) {
   const failed = e?.target?.currentSrc || activeSrc.value
-  if (failed) notifyTierFailed(failed)
-  const next = fallbackIdx.value + 1
-  if (next < candidates.value.length) {
-    fallbackIdx.value = next
-    activeSrc.value = candidates.value[next]
+  if (failed) {
+    triedUrls.add(failed)
+    notifyTierFailed(failed)
+  }
+  const nextUrl = candidateSnapshot.value.find(url => url && !triedUrls.has(url))
+  if (nextUrl) {
+    activeSrc.value = nextUrl
+    isLoading.value = true
+    loadError.value = false
+  } else {
+    activeSrc.value = ''
+    isLoading.value = false
+    loadError.value = true
   }
 }
 
@@ -163,8 +177,24 @@ function onKey(e) {
           @pointercancel="onPointerUp"
           @pointerleave="onPointerUp"
         >
+          <div v-if="isLoading" class="lb-status" role="status" aria-label="Loading photo">
+            <div class="lb-spinner" />
+          </div>
+          <div v-else-if="loadError" class="lb-status lb-error" role="alert">
+            <p>Failed to load photo</p>
+            <a
+              v-if="openOriginalHref"
+              class="lb-link"
+              :href="openOriginalHref"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open original
+            </a>
+          </div>
           <img
-            v-if="activeSrc"
+            v-if="activeSrc && !loadError"
+            v-show="!isLoading"
             :src="activeSrc"
             :alt="alt || caption || 'Specimen photo'"
             :style="imgFilterStyle"
@@ -179,23 +209,24 @@ function onKey(e) {
         <figcaption class="lb-bar">
           <span v-if="caption" class="lb-caption">{{ caption }}</span>
           <button
+            v-if="!loadError"
             type="button"
             class="lb-btn"
             :class="{ active: full }"
             :aria-pressed="full"
             @click="setFull(!full)"
           >
-            {{ full ? 'Fit to screen' : 'Full size' }}
+            {{ full ? 'Fit to screen' : '100%' }}
           </button>
           <button
-            v-if="canCalibrate && filterId"
+            v-if="canCalibrate && filterId && !loadError"
             type="button"
             class="lb-btn"
             :class="{ active: !peekOriginal }"
             :aria-pressed="!peekOriginal"
             @click="peekOriginal = !peekOriginal"
           >
-            {{ peekOriginal ? 'Original colors' : 'Calibrated' }}
+            {{ peekOriginal ? 'Color: Original' : 'Color: Calibrated' }}
           </button>
           <a
             v-if="openOriginalHref"
@@ -263,6 +294,8 @@ function onKey(e) {
 .lb-stage {
   --lb-h: calc(100vh - 7.5rem);
   display: flex;
+  align-items: center;
+  justify-content: center;
   max-width: 96vw;
   max-height: var(--lb-h);
 }
@@ -302,6 +335,31 @@ function onKey(e) {
   flex: 0 0 auto;
   border-radius: 0;
   cursor: zoom-out;
+}
+
+.lb-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 220px;
+  min-height: 160px;
+  color: #dee2e6;
+  font-size: 0.9rem;
+}
+
+.lb-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: lb-spin 0.9s linear infinite;
+}
+
+@keyframes lb-spin {
+  to { transform: rotate(360deg); }
 }
 
 .lb-bar {

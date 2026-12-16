@@ -86,15 +86,8 @@ const canResetView = computed(() =>
 
 // Wing zoom & ColorChecker calibration (both ON by default for butterfly specimens)
 const { zoomWings, calibrateColors } = useGalleryViewOptions()
-const { boxMap, fileIdIndex, ensureWingBoxes, getSpecimenWingInfo } = useWingBoxes()
-const { lutMap, lutStatus, ensureColorLuts, retainColorFilter, releaseColorFilter } = useColorCalibration()
-const calibrateUnavailable = computed(() => lutStatus.value === 'empty' || lutStatus.value === 'error')
-const calibrateTitle = computed(() => {
-  if (lutStatus.value === 'loading') return 'Loading color calibration data…'
-  if (lutStatus.value === 'error') return 'Color calibration failed to load — toggle off and on to retry'
-  if (lutStatus.value === 'empty') return 'Calibration data not available yet'
-  return "Normalize exposure and white balance using each photo's ColorChecker card"
-})
+const { boxMap, fileIdIndex, boxStatus, ensureWingBoxes, getSpecimenWingInfo } = useWingBoxes()
+const { lutMap, lutStatus, ensureColorLuts, hasColorLut, retainColorFilter, releaseColorFilter } = useColorCalibration()
 const activeColorFilterId = ref(null)
 const lightboxOpen = ref(false)
 
@@ -496,9 +489,61 @@ const currentWingInfo = computed(() => {
   return getSpecimenWingInfo(currentSpecimen.value)
 })
 
-const imageFilterStyle = computed(() => (
-  activeColorFilterId.value ? { filter: `url(#${activeColorFilterId.value})` } : null
-))
+const hasWingBoxForCurrent = computed(() => currentWingInfo.value.boxes.length > 0)
+const hasColorLutForCurrent = computed(() => {
+  void lutMap.value
+  return Boolean(currentWingInfo.value.photoKey && hasColorLut(currentWingInfo.value.photoKey))
+})
+
+const zoomIndexLoading = computed(() => boxStatus.value === 'loading')
+const zoomIndexFailed = computed(() => boxStatus.value === 'error')
+const zoomUnavailableForPhoto = computed(() =>
+  boxStatus.value === 'ready' && !hasWingBoxForCurrent.value
+)
+const zoomUnavailable = computed(() =>
+  boxStatus.value === 'empty' || zoomIndexFailed.value || zoomUnavailableForPhoto.value
+)
+const zoomTitle = computed(() => {
+  if (zoomIndexLoading.value) return 'Loading wing crop data…'
+  if (zoomIndexFailed.value) return 'Wing crop data failed to load — toggle off and on to retry'
+  if (boxStatus.value === 'empty') return 'Wing crop data not available yet'
+  if (zoomUnavailableForPhoto.value) return 'No wing box for this photo'
+  return 'Automatically zoom in to frame detected butterfly wings'
+})
+const zoomAriaLabel = computed(() => {
+  if (zoomIndexFailed.value) return 'Zoom to wings (failed to load, toggle to retry)'
+  if (boxStatus.value === 'empty') return 'Zoom to wings (not available)'
+  if (zoomUnavailableForPhoto.value) return 'Zoom to wings (no wing box for this photo)'
+  return 'Zoom to wings'
+})
+
+const calibrateIndexLoading = computed(() => lutStatus.value === 'loading' || boxStatus.value === 'loading')
+const calibrateIndexFailed = computed(() => lutStatus.value === 'error' || boxStatus.value === 'error')
+const calibrateUnavailableForPhoto = computed(() =>
+  lutStatus.value === 'ready' && boxStatus.value === 'ready' && !hasColorLutForCurrent.value
+)
+const calibrateUnavailable = computed(() =>
+  lutStatus.value === 'empty' || calibrateIndexFailed.value || calibrateUnavailableForPhoto.value
+)
+const calibrateTitle = computed(() => {
+  if (calibrateIndexLoading.value) return 'Loading color calibration data…'
+  if (calibrateIndexFailed.value) return 'Color calibration data failed to load — toggle off and on to retry'
+  if (lutStatus.value === 'empty') return 'Calibration data not available yet'
+  if (calibrateUnavailableForPhoto.value) return 'No ColorChecker data for this photo'
+  return "Normalize exposure and white balance using each photo's ColorChecker card"
+})
+const calibrateAriaLabel = computed(() => {
+  if (calibrateIndexFailed.value) return 'Calibrate colors (failed to load, toggle to retry)'
+  if (lutStatus.value === 'empty') return 'Calibrate colors (not available)'
+  if (calibrateUnavailableForPhoto.value) return 'Calibrate colors (no ColorChecker data for this photo)'
+  return 'Calibrate colors'
+})
+
+// ALWAYS return a style object (never null): binding null makes Vue remove the entire
+// style attribute on the <img>, which would wipe Panzoom's inline transform/cursor/touchAction.
+const imageFilterStyle = computed(() => ({
+  filter: activeColorFilterId.value ? `url(#${activeColorFilterId.value})` : '',
+}))
 
 const lightboxCaption = computed(() => {
   const s = currentSpecimen.value
@@ -545,7 +590,9 @@ const startDirectFallbackRace = (attemptId, primaryUrl, candidates) => {
         if (settled || attemptId !== imageLoadAttempt || !isLoading.value) return
         settled = true
         clearDirectFallbackProbes()
-        notifyTierFailed(primaryUrl)
+        // Speculative race win (slow network, NOT an explicit HTTP error): switch to the
+        // faster candidate without calling notifyTierFailed on primaryUrl so a slow phone
+        // link never blacklists R2 for this photo.
         displayedImageUrl.value = url
       }
       probe.onerror = () => {
@@ -665,9 +712,9 @@ const applyWingFrame = ({ animate = false } = {}) => {
     boxes: currentWingInfo.value.boxes,
     imgWidth,
     imgHeight,
+    naturalWidth: el.naturalWidth || 0,
     containerWidth,
     containerHeight,
-    maxScale: 8,
     fit: 0.88,
   })
 
@@ -763,10 +810,10 @@ const initPanzoom = () => {
   applyWingFrame({ animate: false })
 
   // @panzoom/panzoom schedules an internal setTimeout(0) pan(startX, startY) during construction;
-  // re-apply the wing crop after that timer so off-center wings stay cleanly framed.
+  // re-apply the wing crop after that timer so off-center wings stay cleanly framed (without overriding manual zoom).
   panzoomInitTimer = setTimeout(() => {
     panzoomInitTimer = null
-    if (panzoomInstance === pz && zoomWings.value) {
+    if (panzoomInstance === pz && zoomWings.value && !canResetView.value) {
       applyWingFrame({ animate: false })
     }
   }, 0)
@@ -896,7 +943,7 @@ const zoomIn = () => {
     const res = panzoomInstance.zoomIn({ animate: true })
     if (res && Number.isFinite(res.scale)) {
       zoomLevel.value = res.scale
-      updatePanState(res)
+      updatePanState()
       syncInteractionMode(panzoomInstance, res.scale)
     }
   }
@@ -907,7 +954,7 @@ const zoomOut = () => {
     const res = panzoomInstance.zoomOut({ animate: true })
     if (res && Number.isFinite(res.scale)) {
       zoomLevel.value = res.scale
-      updatePanState(res)
+      updatePanState()
       syncInteractionMode(panzoomInstance, res.scale)
     }
   }
@@ -1101,7 +1148,7 @@ watch([galleryMode, calibrateColors], ([mode, on]) => {
 })
 
 watch(currentWingInfo, () => {
-  if (!isLoading.value && !loadError.value && panzoomInstance && zoomWings.value) {
+  if (!isLoading.value && !loadError.value && panzoomInstance && zoomWings.value && !canResetView.value) {
     applyWingFrame({ animate: false })
   }
 })
@@ -1355,9 +1402,16 @@ watch(currentIndex, () => {
                 id="gallery-zoom-wings"
                 data-testid="toggle-zoom-wings"
                 class="view-toggle-btn"
-                :class="{ active: zoomWings }"
+                :class="{
+                  active: zoomWings,
+                  'is-loading': zoomWings && zoomIndexLoading,
+                  'is-unavailable': zoomWings && zoomUnavailable,
+                }"
+                :disabled="boxStatus === 'empty'"
                 :aria-checked="zoomWings"
-                title="Automatically zoom in to frame detected butterfly wings"
+                :aria-busy="zoomWings && zoomIndexLoading ? 'true' : undefined"
+                :aria-label="zoomAriaLabel"
+                :title="zoomTitle"
                 @click="toggleZoomWings"
               >
                 <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb" /></span>
@@ -1371,13 +1425,13 @@ watch(currentIndex, () => {
                 class="view-toggle-btn"
                 :class="{
                   active: calibrateColors,
-                  'is-loading': calibrateColors && lutStatus === 'loading',
-                  'is-unavailable': calibrateUnavailable,
+                  'is-loading': calibrateColors && calibrateIndexLoading,
+                  'is-unavailable': calibrateColors && calibrateUnavailable,
                 }"
                 :disabled="lutStatus === 'empty'"
                 :aria-checked="calibrateColors"
-                :aria-busy="calibrateColors && lutStatus === 'loading' ? 'true' : undefined"
-                :aria-label="calibrateUnavailable ? `Calibrate colors (${lutStatus === 'error' ? 'unavailable, toggle to retry' : 'not available'})` : 'Calibrate colors'"
+                :aria-busy="calibrateColors && calibrateIndexLoading ? 'true' : undefined"
+                :aria-label="calibrateAriaLabel"
                 :title="calibrateTitle"
                 @click="toggleCalibrateColors"
               >

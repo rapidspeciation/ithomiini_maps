@@ -1,12 +1,14 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import { createPinia } from 'pinia'
 import ImageGallery from '../ImageGallery.vue'
+import FallbackImage from '../FallbackImage.vue'
+import GalleryPhotoLightbox from '../GalleryPhotoLightbox.vue'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
-import { resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imageProxy'
-import { resetWingBoxesForTest } from '../../composables/useWingBoxes'
+import { getImageUrlCandidates, getProxiedUrl, resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imageProxy'
+import { ensureWingBoxes, resetWingBoxesForTest } from '../../composables/useWingBoxes'
 import { resetColorCalibrationForTest } from '../../composables/useColorCalibration'
 import { resetGalleryViewOptionsForTest } from '../../composables/useGalleryViewOptions'
 
@@ -314,5 +316,273 @@ describe('ImageGallery', () => {
       'Low bandwidth',
       'Original URL',
     ])
+  })
+
+  it('preserves Panzoom inline transform when toggling Calibrate colors ALONE off and on (at base crop and after manual zoom)', async () => {
+    const sampleWire = btoa(String.fromCharCode(
+      235, 224, 210, 196, 188, 176, 156, 150, 140, 116, 112, 105, 78, 76, 72, 44, 43, 41
+    ))
+    resetWingBoxesForTest({
+      CAM070000d: [{ box: [0.09, 0.14, 0.62, 0.60], conf: 0.95, file: 'DRIVE_FILE_0' }],
+    })
+    resetColorCalibrationForTest({ CAM070000d: sampleWire })
+
+    const { host } = await mountGallery({
+      features: [{
+        ...record(0, 'Mechanitis messenoides', 'deceptus'),
+        image_url: 'https://wsrv.nl/?url=https://drive.google.com/uc?id=DRIVE_FILE_0&w=400&output=webp',
+      }],
+    })
+    const img = host.querySelector('.gallery-image')
+    const container = host.querySelector('.image-viewer')
+    Object.defineProperty(img, 'offsetWidth', { configurable: true, value: 800 })
+    Object.defineProperty(img, 'offsetHeight', { configurable: true, value: 600 })
+    Object.defineProperty(container, 'clientWidth', { configurable: true, value: 900 })
+    Object.defineProperty(container, 'clientHeight', { configurable: true, value: 640 })
+
+    img.dispatchEvent(new Event('load'))
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 40))
+
+    const baseTransform = img.style.transform
+    expect(baseTransform).toContain('scale(')
+    expect(baseTransform).toContain('translate(')
+    expect(img.style.filter).toBe('url(#atlas-cc-CAM070000d)')
+
+    // Toggle Calibrate colors ALONE OFF -> transform MUST remain identical (never wiped!)
+    const colorToggle = host.querySelector('[data-testid="toggle-calibrate-colors"]')
+    colorToggle.click()
+    await nextTick()
+    expect(img.style.filter).toBe('')
+    expect(img.style.transform).toBe(baseTransform)
+
+    // Toggle Calibrate colors ALONE back ON -> filter returns and transform stays identical
+    colorToggle.click()
+    await nextTick()
+    expect(img.style.filter).toBe('url(#atlas-cc-CAM070000d)')
+    expect(img.style.transform).toBe(baseTransform)
+
+    // Manual zoom in -> toggle Calibrate colors OFF and ON -> zoomed transform preserved
+    host.querySelector('button[aria-label="Zoom in"]').click()
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 40))
+    const zoomedTransform = img.style.transform
+    expect(zoomedTransform).not.toBe(baseTransform)
+
+    colorToggle.click()
+    await nextTick()
+    expect(img.style.filter).toBe('')
+    expect(img.style.transform).toBe(zoomedTransform)
+
+    colorToggle.click()
+    await nextTick()
+    expect(img.style.filter).toBe('url(#atlas-cc-CAM070000d)')
+    expect(img.style.transform).toBe(zoomedTransform)
+  })
+
+  it('shows per-photo unavailable state (calibrated -> missing LUT -> calibrated) without mutating global preference, and guards late wing-box arrival', async () => {
+    const sampleWire = btoa(String.fromCharCode(
+      235, 224, 210, 196, 188, 176, 156, 150, 140, 116, 112, 105, 78, 76, 72, 44, 43, 41
+    ))
+    resetWingBoxesForTest({
+      CAM070000d: [{ box: [0.1, 0.15, 0.6, 0.65], conf: 0.95, file: 'FILE_CAL_1' }],
+      CAM070001d: [{ box: [0.1, 0.15, 0.6, 0.65], conf: 0.95, file: 'FILE_NOLUT_2' }],
+      CAM070002d: [{ box: [0.1, 0.15, 0.6, 0.65], conf: 0.95, file: 'FILE_CAL_3' }],
+    })
+    resetColorCalibrationForTest({
+      CAM070000d: sampleWire,
+      CAM070002d: sampleWire,
+    })
+
+    const { host } = await mountGallery({
+      features: [
+        { ...record(0, 'Mechanitis messenoides', 'deceptus'), image_url: 'https://drive.google.com/uc?id=FILE_CAL_1' },
+        { ...record(1, 'Mechanitis messenoides', 'deceptus'), image_url: 'https://drive.google.com/uc?id=FILE_NOLUT_2' },
+        { ...record(2, 'Mechanitis messenoides', 'deceptus'), image_url: 'https://drive.google.com/uc?id=FILE_CAL_3' },
+      ],
+    })
+    const colorToggle = host.querySelector('[data-testid="toggle-calibrate-colors"]')
+    const img = () => host.querySelector('.gallery-image')
+
+    // Photo 1: calibrated
+    expect(colorToggle.getAttribute('aria-checked')).toBe('true')
+    expect(colorToggle.classList.contains('is-unavailable')).toBe(false)
+    expect(img().style.filter).toBe('url(#atlas-cc-CAM070000d)')
+
+    // Photo 2: missing LUT -> preference stays true, switch clearly marks per-photo unavailable
+    host.querySelector('.nav-next').click()
+    await nextTick()
+    expect(colorToggle.getAttribute('aria-checked')).toBe('true')
+    expect(colorToggle.classList.contains('is-unavailable')).toBe(true)
+    expect(colorToggle.getAttribute('title')).toContain('No ColorChecker data for this photo')
+    expect(img().style.filter).toBe('')
+
+    // Photo 3: calibrated again -> automatically active without user re-toggling
+    host.querySelector('.nav-next').click()
+    await nextTick()
+    expect(colorToggle.getAttribute('aria-checked')).toBe('true')
+    expect(colorToggle.classList.contains('is-unavailable')).toBe(false)
+    expect(img().style.filter).toBe('url(#atlas-cc-CAM070002d)')
+  })
+
+  it('does not override manual zoom when late-arriving wing boxes resolve, and surfaces wing-box fetch errors', async () => {
+    resetWingBoxesForTest(null)
+    let resolveBoxes
+    const delayedLoader = () => new Promise(resolve => { resolveBoxes = resolve })
+    ensureWingBoxes(delayedLoader)
+
+    const { host } = await mountGallery({
+      features: [{ ...record(0, 'Mechanitis messenoides', 'deceptus'), image_url: 'https://drive.google.com/uc?id=LATE_FILE' }],
+    })
+    const img = host.querySelector('.gallery-image')
+    const container = host.querySelector('.image-viewer')
+    Object.defineProperty(img, 'offsetWidth', { configurable: true, value: 800 })
+    Object.defineProperty(img, 'offsetHeight', { configurable: true, value: 600 })
+    Object.defineProperty(container, 'clientWidth', { configurable: true, value: 900 })
+    Object.defineProperty(container, 'clientHeight', { configurable: true, value: 640 })
+
+    img.dispatchEvent(new Event('load'))
+    await nextTick()
+    expect(host.querySelector('.zoom-level').textContent).toBe('100%')
+
+    // User manually zooms before wing boxes finish loading
+    host.querySelector('button[aria-label="Zoom in"]').click()
+    await nextTick()
+    const manualPct = host.querySelector('.zoom-level').textContent
+    expect(Number(manualPct.replace('%', ''))).toBeGreaterThan(100)
+
+    // Late wing boxes arrive -> must NOT overwrite user's manual zoom
+    resolveBoxes({ CAM070000d: [{ box: [0.2, 0.2, 0.5, 0.5], conf: 0.95, file: 'LATE_FILE' }] })
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(host.querySelector('.zoom-level').textContent).toBe(manualPct)
+  })
+
+  it('surfaces a failed wing-box index fetch on both toggles without mutating user preference, and retries on toggle', async () => {
+    let failBoxes = true
+    const fetchMock = vi.fn(async (url) => {
+      if (String(url).includes('wing_boxes_app.json')) {
+        if (failBoxes) return { ok: false, status: 503 }
+        return {
+          ok: true,
+          json: async () => ({ CAM070000d: [{ box: [0.1, 0.15, 0.6, 0.65], conf: 0.95, file: 'ERR_FILE' }] }),
+        }
+      }
+      return { ok: true, json: async () => ({}) }
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    resetWingBoxesForTest(null)
+
+    try {
+      const { host } = await mountGallery({
+        features: [{ ...record(0, 'Mechanitis messenoides', 'deceptus'), image_url: 'https://drive.google.com/uc?id=ERR_FILE' }],
+      })
+      await new Promise(resolve => setTimeout(resolve, 15))
+      await nextTick()
+
+      const zoomToggle = host.querySelector('[data-testid="toggle-zoom-wings"]')
+      const colorToggle = host.querySelector('[data-testid="toggle-calibrate-colors"]')
+
+      expect(zoomToggle.getAttribute('aria-checked')).toBe('true')
+      expect(colorToggle.getAttribute('aria-checked')).toBe('true')
+      expect(zoomToggle.classList.contains('is-unavailable')).toBe(true)
+      expect(colorToggle.classList.contains('is-unavailable')).toBe(true)
+      expect(zoomToggle.getAttribute('title')).toContain('failed to load')
+      expect(colorToggle.getAttribute('title')).toContain('failed to load')
+
+      // Recover network and toggle Zoom to wings OFF -> ON to retry cleanly
+      failBoxes = false
+      zoomToggle.click()
+      await nextTick()
+      zoomToggle.click()
+      await new Promise(resolve => setTimeout(resolve, 15))
+      await nextTick()
+
+      expect(zoomToggle.classList.contains('is-unavailable')).toBe(false)
+      expect(zoomToggle.getAttribute('title')).not.toContain('failed to load')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('prevents offscreen lazy FallbackImage thumbnails from blacklisting their specimen R2 ROI', async () => {
+    vi.useFakeTimers()
+    const previousImage = global.Image
+    const probedUrls = []
+    class FastProbeImage {
+      set src(value) {
+        this._src = value
+        if (!value) return
+        probedUrls.push(value)
+        setTimeout(() => this.onload?.(), 10)
+      }
+      get src() { return this._src }
+    }
+    global.Image = FastProbeImage
+    setR2ConfigForTest({ base: 'https://wings-media.ithomiini-ikiam.com', hasThumbs: true })
+
+    const host = document.createElement('div')
+    document.body.append(host)
+    const driveUrl = 'https://drive.google.com/uc?id=LAZY_THUMB_SPECIMEN'
+    const app = createApp(FallbackImage, {
+      candidates: getImageUrlCandidates(driveUrl, { width: 400 }),
+      alt: 'Lazy specimen',
+      loading: 'lazy',
+    })
+    app.mount(host)
+    mounted.push({ app, host })
+
+    try {
+      // Advance well past the 3s stall timer without loading the offscreen lazy thumbnail
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(probedUrls).toHaveLength(0)
+      // Specimen's R2 ROI must NOT be blacklisted
+      expect(getProxiedUrl(driveUrl, { width: 2000 }))
+        .toBe('https://wings-media.ithomiini-ikiam.com/v1/roi/LAZY_THUMB_SPECIMEN.webp')
+    } finally {
+      global.Image = previousImage
+      vi.useRealTimers()
+    }
+  })
+
+  it('snapshots lightbox candidates so R2 -> wsrv errors cleanly fall through to lh3 and show error fallback if all fail', async () => {
+    setR2ConfigForTest({ base: 'https://wings-media.ithomiini-ikiam.com', hasThumbs: true })
+    const host = document.createElement('div')
+    document.body.append(host)
+    const driveUrl = 'https://drive.google.com/uc?id=LB_FALLBACK_1'
+    const app = createApp(GalleryPhotoLightbox, {
+      open: true,
+      src: 'https://wings-media.ithomiini-ikiam.com/v1/roi/LB_FALLBACK_1.webp',
+      originalUrl: driveUrl,
+      alt: 'Specimen',
+      caption: 'Hypomenitis libethris',
+    })
+    app.mount(host)
+    mounted.push({ app, host })
+    await nextTick()
+
+    const lbImg = () => document.body.querySelector('.gallery-lightbox img')
+    expect(lbImg().getAttribute('src')).toBe('https://wings-media.ithomiini-ikiam.com/v1/roi/LB_FALLBACK_1.webp')
+
+    // R2 fails -> wsrv
+    lbImg().dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(lbImg().getAttribute('src')).toContain('https://wsrv.nl/')
+
+    // wsrv fails -> lh3 (never skipped!)
+    lbImg().dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(lbImg().getAttribute('src')).toBe('https://lh3.googleusercontent.com/d/LB_FALLBACK_1=w2400')
+
+    // Exhaust remaining tiers -> explicit error message + Open original link
+    lbImg().dispatchEvent(new Event('error'))
+    await nextTick()
+    lbImg().dispatchEvent(new Event('error'))
+    await nextTick()
+    lbImg().dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(document.body.querySelector('.gallery-lightbox .lb-error')?.textContent).toContain('Failed to load photo')
+    expect(document.body.querySelector('.gallery-lightbox .lb-link')?.getAttribute('href'))
+      .toBe('https://drive.google.com/file/d/LB_FALLBACK_1/view')
   })
 })

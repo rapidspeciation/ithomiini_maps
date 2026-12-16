@@ -64,7 +64,9 @@ function probeFallbacks(attemptId) {
       if (settled || attemptId !== loadAttempt) return
       settled = true
       clearActiveProbes()
-      notifyTierFailed(currentUrl.value)
+      // Speculative race win (slow network, NOT an explicit HTTP error): switch to the
+      // faster candidate without calling notifyTierFailed on the pending primary URL so
+      // a slow or deferred thumbnail never blacklists its specimen's R2 ROI.
       currentUrl.value = url
     }
     img.onerror = () => notifyTierFailed(url)
@@ -74,7 +76,10 @@ function probeFallbacks(attemptId) {
 
 function scheduleFallbackProbe(attemptId) {
   clearFallbackTimer()
-  if (normalizedCandidates.value.length < 2) return
+  // Never start speculative 3s stall-race probes on offscreen `loading="lazy"` images:
+  // browsers defer requesting them until near-viewport, so a timer at mount would fire
+  // eager fallback requests before the primary image was even requested.
+  if (props.loading === 'lazy' || normalizedCandidates.value.length < 2) return
   fallbackTimer = setTimeout(() => probeFallbacks(attemptId), 3000)
 }
 

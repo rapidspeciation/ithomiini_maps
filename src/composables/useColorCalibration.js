@@ -81,6 +81,10 @@ function getTablesForEntry(entry) {
   return tables
 }
 
+export function hasColorLut(nameOrKey) {
+  return Boolean(lookupEntry(lutMap.value, nameOrKey))
+}
+
 export function retainColorFilter(nameOrKey) {
   const entry = lookupEntry(lutMap.value, nameOrKey)
   if (!entry) return null
@@ -121,5 +125,5 @@ export function resetColorCalibrationForTest(mockMap = null) {
 }
 
 export function useColorCalibration() {
-  return { lutMap, lutStatus, activeDefs, ensureColorLuts, retainColorFilter, releaseColorFilter }
+  return { lutMap, lutStatus, activeDefs, ensureColorLuts, hasColorLut, retainColorFilter, releaseColorFilter }
 }

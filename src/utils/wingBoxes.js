@@ -3,10 +3,23 @@
 import { extractGoogleDriveFileId } from './imageProxy'
 import { boxKeyFromName } from './colorCalibration'
 
-function validBox(row) {
+// Reject low-confidence wing detections so weak guesses fall back cleanly to 100% full view.
+export const MIN_WING_BOX_CONF = 0.5
+// Cap automatic wing-crop scale so tiny specimens do not upscale into blurry pixels.
+export const MAX_AUTO_WING_SCALE = 3.5
+
+function validBoxGeometry(row) {
   const box = row?.box
   return Array.isArray(box) && box.length === 4 && box.every(value => Number.isFinite(value))
     && box[0] >= 0 && box[1] >= 0 && box[2] <= 1 && box[3] <= 1 && box[0] < box[2] && box[1] < box[3]
+}
+
+function validBox(row) {
+  if (!validBoxGeometry(row)) return false
+  if (row.conf !== undefined && row.conf !== null && Number.isFinite(row.conf) && row.conf < MIN_WING_BOX_CONF) {
+    return false
+  }
+  return true
 }
 
 function clamp(value) {
@@ -46,17 +59,18 @@ export function unionBox(boxes, { padding = 0.02, aspect = null, clampToImage = 
 /**
  * Build a Map<driveFileId, { photoKey, boxes }> index from wing_boxes_app.json.
  * Exact Drive file ID matching resolves dorsal vs. ventral photos cleanly (99.8% of Sanger records).
+ * Low-confidence boxes are filtered out of `boxes` while preserving `photoKey` so ColorChecker
+ * calibration can still identify the exact dorsal/ventral photo.
  */
 export function buildFileIdBoxIndex(boxMap) {
   const index = new Map()
   if (!boxMap || typeof boxMap !== 'object') return index
   for (const [key, rows] of Object.entries(boxMap)) {
     if (!Array.isArray(rows) || !rows.length) continue
-    const valid = rows.filter(validBox)
-    if (!valid.length) continue
-    for (const row of valid) {
-      if (row.file && !index.has(row.file)) {
-        index.set(row.file, { photoKey: key, boxes: valid })
+    const usable = rows.filter(validBox)
+    for (const row of rows) {
+      if (row?.file && !index.has(row.file)) {
+        index.set(row.file, { photoKey: key, boxes: usable })
       }
     }
   }
@@ -76,7 +90,7 @@ function lookupKey(data, key) {
  * Resolve `{ photoKey, boxes }` for a Wings Atlas specimen record.
  * - Non-Drive photos (iNaturalist, GBIF, host plants) gracefully return `{ photoKey: null, boxes: [] }`.
  * - Sanger/Drive photos match by exact Drive file ID first, then explicit photo filename, then
- *   CAM_ID + 'd' (only when the box entry is not tied to a different Drive file).
+ *   CAM_ID + 'd' or 'v' fallback (only when the box entry is not locked to a different Drive file).
  */
 export function resolveSpecimenWingInfo(specimen, boxMap, fileIdIndex = null) {
   if (!specimen?.image_url || !boxMap) return { photoKey: null, boxes: [] }
@@ -114,15 +128,17 @@ export function resolveSpecimenWingInfo(specimen, boxMap, fileIdIndex = null) {
 /**
  * Compute Panzoom `{ scale, x, y }` to center and frame detected wing boxes inside the
  * gallery viewer container (Panzoom applies `scale(scale) translate(x, y)` around 50% 50%).
+ * Caps extreme automatic upscaling so small specimens remain sharp while normal wings fill the stage.
  * Returns null if no valid wing box exists or if framing would not enlarge the wings.
  */
 export function computeWingFrameTransform({
   boxes,
   imgWidth,
   imgHeight,
+  naturalWidth = 0,
   containerWidth,
   containerHeight,
-  maxScale = 8,
+  maxScale = MAX_AUTO_WING_SCALE,
   fit = 0.88,
   minGain = 1.05,
 } = {}) {
@@ -138,8 +154,15 @@ export function computeWingFrameTransform({
   const rawScale = Math.min((cw * fit) / bw, (ch * fit) / bh)
   if (!Number.isFinite(rawScale) || rawScale < minGain) return null
 
-  const safeMax = Number.isFinite(maxScale) && maxScale > 1 ? maxScale : 8
-  const scale = Math.min(safeMax, Math.max(1, rawScale))
+  const hardCap = Number.isFinite(maxScale) && maxScale > 1 ? Math.min(maxScale, MAX_AUTO_WING_SCALE) : MAX_AUTO_WING_SCALE
+  const pixelCap = naturalWidth > 0 && imgWidth > 0
+    ? Math.max(2.4, (naturalWidth / imgWidth) * 1.2)
+    : hardCap
+  const effectiveMax = Math.min(hardCap, pixelCap)
+
+  const scale = Math.min(effectiveMax, Math.max(1, rawScale))
+  if (scale < minGain) return null
+
   const cx = (u.x1 + u.x2) / 2
   const cy = (u.y1 + u.y2) / 2
 
