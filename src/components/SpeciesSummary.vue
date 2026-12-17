@@ -88,4 +88,19 @@ strong { color: var(--color-text-primary); font-size: 14px; }
 .specimen { flex: 0 0 76px; cursor: zoom-in; }
 img { width: 76px; max-height: 100px; object-fit: contain; border-radius: 4px; }
 button { margin-top: 5px; }
+.filter-tile {
+  padding: 5px 9px;
+  font-weight: 600;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+.filter-tile[aria-pressed="true"] {
+  background: rgb(var(--color-accent-rgb) / 0.12);
+  border-color: rgb(var(--color-accent-rgb) / 0.45);
+  color: var(--color-accent-text);
+}
+.filter-tile:hover, .filter-tile:focus-visible { border-color: var(--color-accent); }
 </style>

@@ -290,15 +290,13 @@ def load_or_build_cache(records, force_rebuild=False):
             )
         else:
             meta = cache.get("metadata", {})
-            bulk_date = meta.get("bulk_enriched_at", "never")
             api_date = meta.get("api_built_at", meta.get("built_at", "never"))
             log.info(
                 f"Cache loaded (schema v{schema_ver}): {len(cache.get('species', {}))} species, "
                 f"{len(cache.get('subspecies', {}))} subspecies, "
                 f"{len(cache.get('synonyms', {}))} synonyms"
             )
-            log.info(f"  GBIF download enrichment: {bulk_date}")
-            log.info(f"  API fallback last updated: {api_date}")
+            log.info(f"  Taxonomy reference last updated: {api_date}")
             return cache
 
     log.info("Building taxonomy cache from GBIF (bulk fetch)...")

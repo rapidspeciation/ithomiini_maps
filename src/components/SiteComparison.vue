@@ -9,6 +9,7 @@ import LocalitySettings from './LocalitySettings.vue'
 const emit = defineEmits(['collapse'])
 defineExpose({ openPanel })
 const planning = usePlanningStore()
+defineProps({ exportBlockReason: String })
 const expanded = computed(() => planning.showComparison && !planning.comparisonMinimized)
 const tab = ref(null)
 const collapseButton = ref(null)
@@ -127,7 +128,7 @@ function focus(site) {
     </div>
 
     <footer class="comparison-footer">
-      <button type="button" :disabled="!matchingSites.length" @click="downloadCsv('field-sites.csv', sitesToCsv(matchingSites))"><Download :size="15" aria-hidden="true" /> Export sites</button>
+      <button type="button" :disabled="!matchingSites.length || !!exportBlockReason" :title="exportBlockReason" @click="downloadCsv('field-sites.csv', sitesToCsv(matchingSites))"><Download :size="15" aria-hidden="true" /> Export sites</button>
     </footer>
   </aside>
   </Transition>

@@ -72,3 +72,24 @@ describe('source URL parameter', () => {
     expect(store.filters.source).toEqual(ALL)
   })
 })
+
+describe('shared atlas scope', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+  const detailed = 'Satyrini, Subtribe Euptychiina'
+  it.each([[[]], [[detailed]], [['Haeterini', 'Heliconiini']], [['Other Sanger taxa']], [[detailed, 'Ithomiini']]])(
+    'round trips an empty source selection and tribe list %j', tribe => {
+      const store = useFilterStore()
+      store.filters.source = []
+      store.filters.tribe = tribe
+      const params = new URLSearchParams()
+      store.appendFilterURLParams(params)
+      expect(params.get('source')).toBe('none')
+      window.history.replaceState({}, '', '/?' + params)
+      setActivePinia(createPinia())
+      const restored = useFilterStore()
+      restored.restoreFiltersFromURL()
+      window.history.replaceState({}, '', '/')
+      expect(restored.filters.source).toEqual([])
+      expect(restored.filters.tribe).toEqual(tribe)
+    })
+})

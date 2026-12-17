@@ -270,7 +270,8 @@ const activeTab = ref(props.initialTab || 'export')
           </div>
         </div>
 
-        <div class="export-options">
+        <p v-if="store.exportBlockReason" role="alert">{{ store.exportBlockReason }}</p>
+        <div v-else class="export-options">
           <button
             class="export-btn"
             @click="exportCSV"

@@ -80,7 +80,7 @@ describe('Smart Search places on phones', () => {
 
 describe('Smart Search subspecies rows', () => {
   it('names the species once when the subspecies value already starts with it', async () => {
-    const record = (scientific_name, subspecies) => ({ scientific_name, subspecies, genus: scientific_name.split(' ')[0], family: 'Nymphalidae', tribe: 'Ithomiini' })
+    const record = (scientific_name, subspecies) => ({ source: 'Sanger Institute', scientific_name, subspecies, genus: scientific_name.split(' ')[0], family: 'Nymphalidae', tribe: 'Ithomiini' })
     await mountPalette({ phone: false, features: [record('Pteronymia artena', 'Pteronymia artena artena'), record('Melinaea menophilus', 'hicetas')] })
     await type('artena')
     const row = [...document.querySelectorAll('.cmd-item')].find(el => el.textContent.includes('Subspecies'))

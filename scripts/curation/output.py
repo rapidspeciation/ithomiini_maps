@@ -4,6 +4,7 @@ corrections log, and external output formats.
 """
 
 import csv
+import gzip
 import json
 import math
 import time
@@ -145,10 +146,12 @@ def write_chunks(rows, stem, tribe, source, limit=20_000_000):
         chunk_id = f"{tribe.lower()}_{stem}_{index:03}"
         path = OUTPUT_DIR / "occurrences" / f"{chunk_id}.json"
         path.parent.mkdir(exist_ok=True)
-        path.write_bytes(b"[" + b",".join(parts) + b"]")
+        payload = b"[" + b",".join(parts) + b"]"
+        path.write_bytes(payload)
         return dict(id=chunk_id, tribe=tribe, source=source,
                     path=path.relative_to(OUTPUT_DIR).as_posix(), count=len(parts),
-                    bytes=path.stat().st_size, species_count=len(species))
+                    bytes=len(payload), species_count=len(species),
+                    gzip_bytes=len(gzip.compress(payload, compresslevel=6, mtime=0)))
 
     for row in rows:
         item = json.dumps(row, separators=(",", ":"), ensure_ascii=False,
@@ -165,6 +168,22 @@ def write_chunks(rows, stem, tribe, source, limit=20_000_000):
             species.add(row["scientific_name"])
     if parts:
         yield save()
+
+
+def tribe_taxa(source_groups):
+    """Index every searchable name, including lineages and higher ranks."""
+    index = {tribe: {"species": set(), "genus": set()} for tribe in TRIBES}
+    for rows in source_groups.values():
+        for row in rows:
+            taxa = index.get(row.get("tribe"))
+            if taxa is None:
+                continue
+            if row.get("scientific_name"):
+                taxa["species"].add(row["scientific_name"])
+            if row.get("genus"):
+                taxa["genus"].add(row["genus"])
+    return {tribe: {level: sorted(names) for level, names in taxa.items()}
+            for tribe, taxa in index.items()}
 
 
 def _write_manifest(source_groups):
@@ -197,6 +216,7 @@ def _write_manifest(source_groups):
         info["chunks"] = [c["id"] for c in chunks if c["source"] == source]
 
     manifest = dict(version=2, tribes=list(TRIBES), sources=sources, chunks=chunks,
+                    taxa=tribe_taxa(source_groups),
                     image_supplement=IMAGE_SUPPLEMENT_FILE.name,
                     generated_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
     MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n")

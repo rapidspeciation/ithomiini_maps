@@ -37,6 +37,7 @@ function mount(component = SequencingCoverage) {
     ['Greta oto', 'Tissue only', 1],
     ['Ithomia salapia', 'Unverified', 1],
   ]
+  useDatasetStore(pinia).loading = false
   useDatasetStore(pinia).allFeatures = data.flatMap(([scientific_name, sequencing_status, count], i) =>
     Array.from({ length: count }, (_, n) => ({
       id: `${i}-${n}`, source: 'Sanger Institute', lat: 1, lng: 2, scientific_name, sequencing_status,

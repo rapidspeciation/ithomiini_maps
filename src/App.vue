@@ -42,7 +42,7 @@ const currentView = ref('map')
 
 // Show the denominator only when filters change the result.
 const phoneRecordCount = computed(() => {
-  const total = store.allFeatures.length
+  const total = store.scopeCount
   const shown = store.filteredGeoJSON?.features.length ?? 0
   const filtered = shown < total
   const count = filtered ? `${shown.toLocaleString()} of ${total.toLocaleString()}` : shown.toLocaleString()
@@ -71,10 +71,12 @@ const setView = (view) => {
 
 // Modal controls
 const openExport = () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   exportPanelInitialTab.value = 'export'
   showExportPanel.value = true
 }
 const directExportForR = async () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   if (!mapRef.value) {
     alert('Map not available. Please ensure you are on the Map view.')
     return
@@ -111,6 +113,7 @@ const exportHybridSvg = (options = {}) => exportMapSvg(mapRef.value, { ...store.
 // Capture is serialized so concurrent clicks cannot race pixel ratio restoration.
 const isExportingMap = ref(false)
 const directExportMap = async () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   if (isExportingMap.value) return
   if (!mapRef.value || currentView.value !== 'map') {
     alert('Open the map view before exporting an image.')
@@ -134,6 +137,7 @@ const directExportMap = async () => {
 }
 
 const directExportSvg = async () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   if (isExportingMap.value) return
   if (!mapRef.value || currentView.value !== 'map') {
     alert('Open the map view before exporting Hybrid SVG.')
@@ -179,9 +183,11 @@ if (store.exportMode) {
 const exportForScript = async () => {
   const deadline = performance.now() + 40000
   while (store.loading || !store.allFeatures.length || store.sourceLoading.size > 0 || !mapRef.value || !mapEngineRef.value) {
+    if (store.chunkError) throw new Error(store.chunkError)
     if (performance.now() > deadline) throw new Error('The map data did not finish loading for export.')
     await new Promise(resolve => setTimeout(resolve, 50))
   }
+  if (store.exportBlockReason) throw new Error(store.exportBlockReason)
   if (currentView.value !== 'map') setView('map')
   const engine = mapEngineRef.value
   const { output, snapshot, attempts } = await runConsistentExport({
@@ -191,6 +197,7 @@ const exportForScript = async () => {
     // Every field, read together at the captured state; nothing is read after the capture.
     snapshot: async () => {
       const state = await engine.collectExportState()
+      if (store.exportBlockReason) throw new Error(store.exportBlockReason)
       const hidden = new Set(useLegendStore().hiddenItems)
       const features = (store.displayGeoJSON?.features || []).filter(f => !hidden.has(f.properties[store.colorByAttribute]))
       return buildExportResult({
@@ -212,6 +219,7 @@ const exportForScript = async () => {
       })
     },
   })
+  if (store.exportBlockReason) throw new Error(store.exportBlockReason)
   return { ...snapshot, png_base64: await blobToBase64(output.blob), width: output.width, height: output.height,
     capture_attempts: attempts }
 }

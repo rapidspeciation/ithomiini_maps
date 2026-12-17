@@ -560,6 +560,8 @@
   position: relative;
   overflow: hidden;
 }
+.source-tile.dimmed { opacity: 0.55; }
+.btn-export:disabled { opacity: 0.55; cursor: not-allowed; }
 .source-tile-content {
   position: relative;
   z-index: 1;

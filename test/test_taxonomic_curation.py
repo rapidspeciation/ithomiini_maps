@@ -1,6 +1,5 @@
 """Unit tests for Part B taxonomic curation ETL speed & accuracy improvements."""
 
-import csv
 import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -8,7 +7,6 @@ from unittest.mock import MagicMock, patch
 import pandas as pd
 import pytest
 
-from scripts import gbif_download_api
 from scripts import process_data as pipeline
 from scripts.curation import apply as curation_apply
 from scripts.curation import corrections as curation_corrections
@@ -636,7 +634,7 @@ def test_build_taxonomy_cache_paginates_by_returned_page_size_and_rejects_trunca
             curation_gbif.build_taxonomy_cache({"Mechanitis": 1})
 
 
-def test_load_or_build_cache_rebuilds_v1_and_reuses_v2_and_enrichment_preserves_version(tmp_path):
+def test_load_or_build_cache_rebuilds_v1_and_reuses_v2(tmp_path):
     cache_file = tmp_path / "gbif_taxonomy_cache.json"
     v1_cache = {"metadata": {}, "species": {}, "subspecies": {}, "synonyms": {}, "species_by_key": {}, "children": {}}
     cache_file.write_text(json.dumps(v1_cache), encoding="utf-8")
@@ -660,31 +658,6 @@ def test_load_or_build_cache_rebuilds_v1_and_reuses_v2_and_enrichment_preserves_
         loaded2 = curation_gbif.load_or_build_cache([])
         assert mock_build.call_count == 1
         assert loaded2["cache_schema_version"] == 2
-
-    # Test gbif_download_api.enrich_taxonomy_cache: cold enrichment leaves cache_schema_version unset!
-    occ_tsv = tmp_path / "occurrence.txt"
-    with open(occ_tsv, "w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerow([
-            "taxonKey", "acceptedTaxonKey", "acceptedScientificName", "taxonomicStatus",
-            "taxonRank", "genus", "specificEpithet", "infraspecificEpithet", "scientificName", "species",
-        ])
-        writer.writerow([
-            "101", "101", "Mechanitis polymnia", "ACCEPTED", "SPECIES",
-            "Mechanitis", "polymnia", "", "Mechanitis polymnia", "Mechanitis polymnia",
-        ])
-
-    cold_cache_file = tmp_path / "cold_cache.json"
-    with patch.object(gbif_download_api, "TAXONOMY_CACHE_FILE", cold_cache_file):
-        gbif_download_api.enrich_taxonomy_cache(occ_tsv)
-    cold_written = json.loads(cold_cache_file.read_text(encoding="utf-8"))
-    assert "cache_schema_version" not in cold_written
-
-    # Warm enrichment on v2 preserves cache_schema_version == 2!
-    with patch.object(gbif_download_api, "TAXONOMY_CACHE_FILE", cache_file):
-        gbif_download_api.enrich_taxonomy_cache(occ_tsv)
-    warm_written = json.loads(cache_file.read_text(encoding="utf-8"))
-    assert warm_written.get("cache_schema_version") == 2
 
 
 # ── Priority 5: Accepted-subspecies typo guard ──────────────────────────────

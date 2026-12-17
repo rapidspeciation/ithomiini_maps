@@ -67,6 +67,7 @@ const sortRows = key => {
   if (list.value.scrollTop > table.value.offsetTop) list.value.scrollTop = table.value.offsetTop
 }
 const exportCsv = () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   const name = (props.reports ? 'reports_' : 'sequencing_') + (genus.value ? 'genus' : 'species')
   downloadTableCsv(name, columns.value, sortedData.value, cellValue)
 }
@@ -135,7 +136,8 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
 
 <template>
   <section class="coverage" aria-labelledby="coverage-title">
-    <TableToolbar variant="sequencing" :export-disabled="!sortedData.length" @export="exportCsv">
+    <TableToolbar variant="sequencing" :export-disabled="!sortedData.length || !!store.exportBlockReason"
+      :export-title="store.exportBlockReason" @export="exportCsv">
       <template #leading>
         <h1 id="coverage-title"><Dna aria-hidden="true" />Sequencing</h1>
       </template>

@@ -1,6 +1,6 @@
 // Keep one flight per chunk. A rapid toggle can invalidate a response even
 // after its body has been read, so check identity again before publishing.
-export function createChunkLoader({ normalize, publish, loading, loaded, progress, onStart, onError }) {
+export function createChunkLoader({ normalize, publish, loading, loaded, progress, failedChunks, onStart, onError }) {
   const chunks = new Map()
   let generation = 0
   let selection = null
@@ -9,7 +9,7 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
   return function sync(manifest, sources, tribes) {
     const key = JSON.stringify([sources, tribes])
     if (selection === key) return settled
-    onStart()
+    failedChunks.clear()
     selection = key
     const current = ++generation
     const active = new Set(sources)
@@ -30,24 +30,31 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
       evicted = true
     }
 
-    const refresh = () => publish(wanted.flatMap(c => chunks.get(c.id)?.rows ?? []))
-    if (evicted) refresh()
+    const groups = new Map()
+    for (const c of wanted) {
+      if (!groups.has(c.source)) groups.set(c.source, [])
+      groups.get(c.source).push(c)
+    }
+
+    // Keep a single publication per selection. Never expose a partial group,
+    // including when rows are evicted during a rapid change of selection.
+    const complete = group => group.every(c => chunks.get(c.id)?.rows)
+    const refresh = () => publish([...groups.values()].filter(complete)
+      .flatMap(group => group.flatMap(c => chunks.get(c.id).rows)))
+    const pending = wanted.filter(c => !chunks.get(c.id)?.rows)
+    onStart(pending)
     loading.clear()
     for (const name of Object.keys(progress)) delete progress[name]
     for (const source of loaded) if (!manifest.sources[source]?.default) loaded.delete(source)
-
     const update = source => {
-      const group = wanted.filter(c => c.source === source)
-      const ready = group.filter(c => chunks.get(c.id)?.rows)
-      if (ready.length === group.length) {
-        loaded.add(source)
-        loading.delete(source)
-        delete progress[source]
-      } else {
-        loading.add(source)
-        progress[source] = ready.length / group.length
-      }
+      const group = groups.get(source)
+      progress[source] = group.filter(c => chunks.get(c.id)?.rows).length / group.length
     }
+    for (const source of groups.keys()) {
+      loading.add(source)
+      update(source)
+    }
+    if (evicted) refresh()
 
     async function read(c, entry) {
       const response = await fetch(`${import.meta.env.BASE_URL}data/${c.path}`, {
@@ -67,7 +74,6 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
     }
 
     settled = Promise.all(wanted.map(async c => {
-      update(c.source)
       let entry = chunks.get(c.id)
       if (!entry) {
         entry = { controller: new AbortController() }
@@ -79,14 +85,19 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
       } catch (error) {
         if (current !== generation) return
         chunks.delete(c.id)
-        selection = null
+        failedChunks.set(c.id, c.source)
         onError(error)
       }
       if (current === generation) update(c.source)
     })).then(() => {
       if (generation !== current) return
-      loading.clear()
       refresh()
+      for (const [source, group] of groups) {
+        if (complete(group)) loaded.add(source)
+        delete progress[source]
+      }
+      loading.clear()
+      if (failedChunks.size) selection = null
     })
     return settled
   }

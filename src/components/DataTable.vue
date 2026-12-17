@@ -256,6 +256,7 @@ const openGalleryForRow = (row) => {
 }
 
 const exportTableCsv = () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   if (tableView.value === 'species') {
     downloadTableCsv('species_goat', SPECIES_COLUMNS, speciesSort.sortedData.value, (sp, key) => speciesCsvValue(sp, key, store))
     return
@@ -278,7 +279,8 @@ const exportTableCsv = () => {
     <TableToolbar
       variant="table"
       :options-open="showTableOptions"
-      export-title="Download the current table as CSV (filters applied)"
+      :export-disabled="!!store.exportBlockReason"
+      :export-title="store.exportBlockReason || 'Download the current table as CSV (filters applied)'"
       @export="exportTableCsv"
     >
       <template #leading>

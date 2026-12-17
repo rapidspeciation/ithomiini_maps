@@ -127,7 +127,7 @@ const speciesEpithet = (scientificName, genus) => {
 }
 
 const allItems = computed(() => {
-  const features = store.allFeatures || []
+  const features = store.sourceRows || []
   const items = [
     ...buildOptionMap(features, 'scientific_name', 'species', 'Species',
       f => ({ family: f.family, tribe: f.tribe, genus: f.genus, scientificName: f.scientific_name }),
@@ -154,7 +154,7 @@ const VIZ_MODES = MAP_MODES
 
 const uniqueStatuses = computed(() => {
   const set = new Set()
-  for (const f of store.allFeatures || []) {
+  for (const f of store.sourceRows || []) {
     if (isValidValue(f.sequencing_status)) set.add(f.sequencing_status)
   }
   return [...set].sort()
@@ -522,7 +522,7 @@ const taxonomyLineage = computed(() => {
   const tribeFamily = new Map()
   const subspeciesToSpecies = new Map()
 
-  for (const f of store.allFeatures || []) {
+  for (const f of store.sourceRows || []) {
     const sp = f.scientific_name, gn = f.genus, tr = f.tribe, fa = f.family, ssp = f.subspecies
     if (sp && gn) speciesGenus.set(sp, gn)
     if (sp && tr) speciesTribe.set(sp, tr)

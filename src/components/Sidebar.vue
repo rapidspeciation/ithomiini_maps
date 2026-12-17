@@ -81,7 +81,7 @@ const {
 } = useCamidAutocomplete(store)
 
 // Computed: Record counts
-const totalRecords = computed(() => store.allFeatures.length)
+const totalRecords = computed(() => store.scopeCount)
 const filteredRecords = computed(() => {
   const geo = store.filteredGeoJSON
   return geo ? geo.features.length : 0
@@ -146,21 +146,8 @@ const SOURCE_TILE_ORDER = computed(() => {
   return [...known, ...rest]
 })
 
-const sourceRecordCount = (source) => {
-  const cfg = store.sourceConfig?.[source]
-  if (store.filters.tribe.length && cfg?.by_tribe) {
-    return Object.entries(cfg.by_tribe)
-      .filter(([tribe]) => store.filters.tribe.includes(tribe) ||
-        (store.filters.tribe.includes('Other Sanger taxa') && !store.manifest.tribes.includes(tribe)))
-      .reduce((sum, [, count]) => sum + count, 0)
-  }
-  if (store.filters.tribe.length && cfg?.chunks) {
-    return store.manifest.chunks
-      .filter(c => c.source === source && store.filters.tribe.includes(c.tribe))
-      .reduce((sum, c) => sum + c.count, 0)
-  }
-  return cfg?.records || 0
-}
+const sourceRecordCount = source => store.sourceCounts[source] || 0
+const outsideScope = source => source === 'Dore et al. (2022)' && !sourceRecordCount(source)
 
 const sourceIsLoading = (source) => store.sourceLoading?.has?.(source) ?? false
 const sourceIsActive = (source) => store.filters.source.includes(source)
@@ -823,7 +810,7 @@ const updateExportHeight = (value) => {
         </div>
       </div>
 
-      <!-- Data Source tiles (immediate toggle) -->
+      <!-- Tribe scope and data sources -->
       <div class="filter-section">
         <label class="section-label">Tribe</label>
         <div class="filter-tile-row" role="group" aria-label="Tribe">
@@ -861,9 +848,9 @@ const updateExportHeight = (value) => {
             type="button"
             class="filter-tile source-tile"
             :aria-pressed="sourceIsActive(source)"
-            :class="{ active: sourceIsActive(source), loading: sourceIsLoading(source) }"
+            :class="{ active: sourceIsActive(source), loading: sourceIsLoading(source), dimmed: outsideScope(source) }"
             @click="toggleSource(source)"
-            :title="sourceTooltip(source)"
+            :title="outsideScope(source) ? 'Doré records cover Ithomiini only' : sourceTooltip(source)"
           >
             <span class="source-tile-content">
               {{ SOURCE_SHORT_LABELS[source] || source }}
@@ -880,7 +867,12 @@ const updateExportHeight = (value) => {
             />
           </button>
         </div>
-        <p class="filter-hint" role="alert" v-if="store.chunkError">{{ store.chunkError }}</p>
+        <p class="filter-hint" role="status" v-if="store.loadHint">{{ store.loadHint }}</p>
+        <p class="filter-hint" role="alert" v-if="store.chunkError">
+          {{ store.chunkError }}
+          <button class="filter-tile" type="button" :disabled="!!store.sourceLoading.size"
+            @click="store.retrySelection()">Retry</button>
+        </p>
         <p class="filter-hint" v-if="store.filters.source.length === 0" style="margin-top: 6px;">
           Choose a source to show records.
         </p>
@@ -1523,7 +1515,7 @@ const updateExportHeight = (value) => {
           Share
         </button>
 
-        <button class="btn-export" @click="emit('open-export')">
+        <button class="btn-export" :disabled="!!store.exportBlockReason" :title="store.exportBlockReason" @click="emit('open-export')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>

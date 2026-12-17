@@ -1,3 +1,4 @@
+import gzip
 import json
 
 import pandas as pd
@@ -61,7 +62,12 @@ def test_published_manifest_and_file_sizes():
     assert manifest['sources']['Sanger Institute']['default']
     assert manifest['sources']['Dore et al. (2022)']['file'] == 'map_points_dore.json'
     for chunk in manifest['chunks']:
-        rows = json.loads((data / chunk['path']).read_bytes())
+        payload = (data / chunk['path']).read_bytes()
+        assert chunk['gzip_bytes'] == pytest.approx(len(gzip.compress(payload, compresslevel=6)), rel=0.05)
+        rows = json.loads(payload)
+        taxa = manifest['taxa'][chunk['tribe']]
+        for field, level in [('genus', 'genus'), ('scientific_name', 'species')]:
+            assert {row[field] for row in rows if row.get(field)} <= set(taxa[level])
         names = {row['scientific_name'] for row in rows if process_data.is_species_level_row(row)}
         assert chunk['species_count'] == len(names)
         if chunk['tribe'] != 'Ithomiini':
@@ -100,3 +106,16 @@ def test_archive_barcode_and_literal_quotes(tmp_path):
     path.write_text(header + row.replace('93N48', '93N4B'))
     with pytest.raises(ValueError):
         gbif.process_occurrence_file(path, verify_scope=True)
+
+
+def test_failed_submission_redacts_response(monkeypatch, capsys):
+    credentials = dict(GBIF_USERNAME='test_account', GBIF_PASSWORD='p+ss', GBIF_EMAIL='mail@example.org')
+    response = gbif.requests.Response()
+    response.status_code = 400
+    response._content = b'Invalid predicate for test_account mail%40example.org p%2Bss Basic abc123'
+    monkeypatch.setattr(gbif.requests, 'post', lambda *args, **kwargs: response)
+    with pytest.raises(SystemExit):
+        gbif.submit_download_request(credentials)
+    log = capsys.readouterr().out
+    assert 'Invalid predicate' in log and '400' in log
+    assert all(secret not in log for secret in [*credentials.values(), 'abc123', 'mail%40', 'p%2B'])
