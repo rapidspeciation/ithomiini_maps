@@ -2,8 +2,7 @@
 import { computed, inject } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useSDMStore } from '../stores/sdm'
-import { getImageUrlCandidates } from '../utils/imageProxy'
-import FallbackImage from './FallbackImage.vue'
+import WingPhoto from './WingPhoto.vue'
 
 const openGallery = inject('openImageGallery', null)
 const store = useDataStore()
@@ -24,7 +23,6 @@ const stats = computed(() => {
     sequenced: sanger.filter(row => row.sequencing_status === 'Sequenced').length,
     rings: rings.size,
     specimen: photo,
-    photo: photo ? getImageUrlCandidates(photo.image_url, { width: 240 }) : [],
   }
 })
 const goat = computed(() => store.getGoatForSpecies(name.value))
@@ -50,9 +48,9 @@ function toggleModel() {
 
 <template>
   <section v-if="stats.records" class="species-summary" aria-label="Species summary">
-    <button v-if="stats.photo.length" class="specimen" type="button"
+    <button v-if="stats.specimen" class="specimen" type="button"
       :aria-label="`Open ${name} specimen in gallery`" @click="showSpecimen">
-      <FallbackImage :candidates="stats.photo" :alt="name" />
+      <WingPhoto :specimen="stats.specimen" :alt="name" loading="eager" />
     </button>
     <div>
       <strong><i>{{ name }}</i></strong>
@@ -85,8 +83,14 @@ function toggleModel() {
   line-height: 1.55;
 }
 strong { color: var(--color-text-primary); font-size: 14px; }
-.specimen { flex: 0 0 76px; cursor: zoom-in; }
-img { width: 76px; max-height: 100px; object-fit: contain; border-radius: 4px; }
+.specimen {
+  flex: 0 0 34%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 5px;
+  cursor: zoom-in;
+}
+.specimen img { display: block; width: 100%; height: 100%; object-fit: contain; }
 button { margin-top: 5px; }
 .filter-tile {
   padding: 5px 9px;

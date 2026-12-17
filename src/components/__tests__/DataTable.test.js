@@ -9,6 +9,7 @@ import { resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imagePro
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   setR2ConfigForTest({ base: '', hasThumbs: false })
   resetProxyStateForTest()
 })
@@ -207,6 +208,7 @@ it('preserves expanded host-plant butterfly rows when switching to Evidence rows
 })
 
 it('falls back sequentially from R2 -> wsrv -> lh3 in RecordsTable without skipping lh3', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })))
   setR2ConfigForTest({ base: 'https://wings-media.ithomiini-ikiam.com', hasThumbs: true })
   const host = document.createElement('div')
   const pinia = createPinia()

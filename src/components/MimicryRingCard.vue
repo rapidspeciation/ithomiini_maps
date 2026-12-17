@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { getImageUrlCandidates, getProxyState, notifyTierFailed, notifyTierLoaded } from '../utils/imageProxy'
+import { getImageUrlCandidates, getProxyState } from '../utils/imageProxy'
+import WingPhoto from './WingPhoto.vue'
 
 const props = defineProps({
   /** The mimicry ring name */
@@ -45,26 +46,14 @@ const cropBox = computed(() => {
 // Snapshot the chain per photo. Marking a tier as failed can itself change
 // proxy state, so recomputing the chain mid-retry could skip a working URL.
 const candidates = ref([])
-const candidateIndex = ref(0)
-const currentUrl = computed(() => candidates.value[candidateIndex.value])
-const imageFailed = computed(() => !currentUrl.value)
+const imageFailed = ref(false)
 watch([() => props.currentRep, getProxyState().mode], ([rep]) => {
   const w = cropBox.value?.[2] || 1
   const density = Math.min(3, Math.max(2, window.devicePixelRatio || 1))
   const width = Math.round(Math.min(600 * density, Math.max(400, 180 * density / w)))
   candidates.value = getImageUrlCandidates(rep?.image_url, { width })
-  candidateIndex.value = 0
+  imageFailed.value = !candidates.value.length
 }, { immediate: true })
-
-function onImageLoad(event) {
-  notifyTierLoaded(event?.target?.currentSrc || currentUrl.value)
-}
-
-function onImageError(event) {
-  if (event.target.getAttribute('src') !== currentUrl.value) return
-  notifyTierFailed(currentUrl.value)
-  candidateIndex.value++
-}
 
 // The normalized box is square in source pixels. Scale each axis to fit
 // the square viewport, then translate the box's top-left corner to its origin.
@@ -108,15 +97,12 @@ const photoType = computed(() => {
     <div class="ring-photo-container">
       <div v-if="!imageFailed" class="ring-photo">
         <div class="photo-frame">
-          <img
-            :key="currentUrl"
-            :src="currentUrl"
-            :style="cropImgStyle"
+          <WingPhoto
+            :specimen="currentRep"
+            :candidates="candidates"
+            :fallback-style="cropImgStyle"
             :alt="currentRep.scientific_name"
-            loading="lazy"
-            referrerpolicy="no-referrer"
-            @load="onImageLoad"
-            @error="onImageError"
+            @error="imageFailed = true"
           />
         </div>
       </div>

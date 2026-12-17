@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, nextTick } from 'vue'
+import { createApp, h, nextTick } from 'vue'
 import { createPinia } from 'pinia'
+import ColorCalibrationDefs from '../ColorCalibrationDefs.vue'
 import ImageGallery from '../ImageGallery.vue'
 import FallbackImage from '../FallbackImage.vue'
 import GalleryPhotoLightbox from '../GalleryPhotoLightbox.vue'
@@ -46,7 +47,7 @@ async function mountGallery({ selection, features = records, supplement = [], so
   const host = document.createElement('div')
   document.body.append(host)
   const pinia = createPinia()
-  const app = createApp(ImageGallery, { initialMode: 'butterflies' })
+  const app = createApp(() => [h(ColorCalibrationDefs), h(ImageGallery, { initialMode: 'butterflies' })])
   app.use(pinia)
   useDatasetStore(pinia).allFeatures = features
   useDatasetStore(pinia).imageSupplement = supplement
@@ -268,7 +269,22 @@ describe('ImageGallery', () => {
     img.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerType: 'mouse', clientX: 100, clientY: 100 }))
     img.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 100, clientY: 100 }))
     await nextTick()
-    expect(document.body.querySelector('.gallery-lightbox')).not.toBeNull()
+    const lightbox = document.body.querySelector('.gallery-lightbox')
+    expect(lightbox).not.toBeNull()
+    const photo = lightbox.querySelector('img')
+    for (const [key, value] of Object.entries({ clientWidth: 800, clientHeight: 600, naturalWidth: 2400, naturalHeight: 1800 })) {
+      Object.defineProperty(photo, key, { configurable: true, value })
+    }
+    photo.dispatchEvent(new Event('load'))
+    await nextTick()
+    await nextTick()
+    expect(photo.style.filter).toBe(img.style.filter)
+    expect(photo.style.transform).toContain('scale(')
+    lightbox.querySelector('.lb-btn').click()
+    await nextTick()
+    await nextTick()
+    expect(photo.style.transform).toBe('')
+    expect(host.querySelectorAll('filter')).toHaveLength(1)
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
     await nextTick()

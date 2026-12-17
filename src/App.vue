@@ -11,6 +11,7 @@ import MapEngine from './components/MapEngine.vue'
 import DataTable from './components/DataTable.vue'
 import ExportPanel from './components/ExportPanel.vue'
 import MimicrySelector from './components/MimicrySelector.vue'
+import ColorCalibrationDefs from './components/ColorCalibrationDefs.vue'
 import ImageGallery from './components/ImageGallery.vue'
 import CommandPaletteDialog from './components/sidebar/CommandPaletteDialog.vue'
 import { exportForR } from './utils/rExport'
@@ -278,6 +279,7 @@ onMounted(async () => {
 
 <template>
   <div class="app-container">
+    <ColorCalibrationDefs />
     <!-- Sidebar with filters -->
     <Sidebar
       @open-export="openExport"

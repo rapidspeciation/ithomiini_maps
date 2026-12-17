@@ -13,6 +13,7 @@ import {
 } from '../colorCalibration'
 import {
   ensureColorLuts,
+  hasColorLut,
   releaseColorFilter,
   resetColorCalibrationForTest,
   retainColorFilter,
@@ -98,6 +99,13 @@ describe('colorCalibration', () => {
     expect(boxKeyFromName('CAM042001d.JPG')).toBe('CAM042001d')
     expect(boxKeyFromName('CAM042001v (2).JPG')).toBe('CAM042001v_2')
     expect(filterIdForKey('CAM042001d')).toBe('atlas-cc-CAM042001d')
+  })
+
+  it('reports unusable calibration as unavailable without mounting an empty SVG filter', () => {
+    resetColorCalibrationForTest({ CAM042001d: encodePatches(Array(6).fill([10, 10, 10])) })
+    expect(hasColorLut('CAM042001d')).toBe(false)
+    expect(retainColorFilter('CAM042001d')).toBeNull()
+    expect(Object.keys(useColorCalibration().activeDefs)).toEqual([])
   })
 
   it('ref-counts active SVG filter defs and retries cleanly after a transient fetch error', async () => {

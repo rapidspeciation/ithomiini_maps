@@ -11,7 +11,7 @@ export const FLAG_TOP_CROPPED = 2
 export const FLAG_TOP_PATCH_OOB = 4
 
 export function filterIdForKey(key) {
-  return `atlas-cc-${String(key || '').replace(/[^A-Za-z0-9_-]/g, '_')}`
+  return `atlas-cc-${String(key || '').replace(/[^A-Za-z0-9-]/gu, c => `_${c.codePointAt(0).toString(16)}_`)}`
 }
 
 export function boxKeyFromName(name) {

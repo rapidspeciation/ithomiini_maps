@@ -1,9 +1,10 @@
 <script setup>
 import { displayRecordId } from '../utils/recordId'
 import { nextTick, ref } from 'vue'
-import FallbackImage from './FallbackImage.vue'
+import WingPhoto from './WingPhoto.vue'
 
 const props = defineProps({
+  butterflies: Boolean,
   groupedThumbnails: {
     type: Array,
     default: () => [],
@@ -15,14 +16,6 @@ const props = defineProps({
   },
   collapsedSubspecies: {
     type: Object,
-    required: true,
-  },
-  thumbUrl: {
-    type: Function,
-    required: true,
-  },
-  thumbCandidates: {
-    type: Function,
     required: true,
   },
 })
@@ -119,9 +112,9 @@ defineExpose({
                 ? emit('toggle-species', speciesGroup.name)
                 : emit('select-individual', itemKey(speciesGroup.subspecies[0]?.individuals[0]), false)"
             >
-              <FallbackImage
+              <WingPhoto
                 v-if="speciesGroup.subspecies[0]?.individuals[0]?.image_url"
-                :candidates="thumbCandidates(speciesGroup.subspecies[0].individuals[0].image_url)"
+                :specimen="speciesGroup.subspecies[0].individuals[0]" :butterfly="butterflies"
                 :alt="speciesGroup.name"
                 loading="lazy"
               />
@@ -160,9 +153,9 @@ defineExpose({
                       ? emit('toggle-subspecies', subgroupKey(speciesGroup.name, subspGroup.name))
                       : emit('select-individual', itemKey(subspGroup.individuals[0]), false)"
                   >
-                    <FallbackImage
+                    <WingPhoto
                       v-if="subspGroup.individuals[0]?.image_url"
-                      :candidates="thumbCandidates(subspGroup.individuals[0].image_url)"
+                      :specimen="subspGroup.individuals[0]" :butterfly="butterflies"
                       :alt="subspGroup.name"
                       loading="lazy"
                     />
@@ -188,8 +181,8 @@ defineExpose({
                     :title="specimen.id"
                     @click="emit('select-individual', itemKey(specimen))"
                   >
-                    <FallbackImage
-                      :candidates="thumbCandidates(specimen.image_url)"
+                    <WingPhoto
+                      :specimen="specimen" :butterfly="butterflies"
                       :alt="specimen.id"
                       loading="lazy"
                     />
