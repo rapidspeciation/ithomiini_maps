@@ -1,6 +1,9 @@
 name: Update Database
 
 on:
+  # Weekly scheduled refresh (Monday 06:00 UTC): updates Sanger, ToLQC, curation, GoaT, and gallery artifacts; leaves heavy GBIF off
+  schedule:
+    - cron: '0 6 * * 1'
   # Manual trigger from Actions tab or via API
   workflow_dispatch:
     inputs:
@@ -90,7 +93,7 @@ jobs:
             taxonomy-cache-v2-
 
       - name: Restore ToLQC report cache
-        if: ${{ inputs.update_tolqc == 'true' }}
+        if: ${{ inputs.update_tolqc == 'true' || github.event_name == 'schedule' }}
         uses: actions/cache@v4
         with:
           path: .cache/tolqc
@@ -110,7 +113,7 @@ jobs:
 
       - name: Refresh public Sanger ToLQC sequencing evidence
         id: refresh_tolqc
-        if: ${{ inputs.update_tolqc == 'true' }}
+        if: ${{ inputs.update_tolqc == 'true' || github.event_name == 'schedule' }}
         timeout-minutes: 10
         continue-on-error: true
         run: |
