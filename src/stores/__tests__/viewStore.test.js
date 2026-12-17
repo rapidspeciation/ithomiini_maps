@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useViewStore } from '../viewStore'
+import { useDatasetStore } from '../datasetStore'
 import { useFilterStore } from '../filterStore'
 
 describe('useViewStore', () => {
@@ -58,6 +59,20 @@ describe('useViewStore', () => {
     const store = useViewStore()
 
     expect(store.colorBy).toBe('species')
+  })
+
+  it('keeps a populated species legend until a subspecies is available', async () => {
+    const store = useViewStore()
+    const dataset = useDatasetStore()
+    const name = 'Cithaerias aurora'
+    const row = { source: 'Sanger Institute', scientific_name: name, subspecies: name }
+    dataset.allFeatures = [row]
+    useFilterStore().filters.species = [name]
+    await nextTick()
+    expect(store.colorBy).toBe('species')
+    dataset.allFeatures = [row, { ...row, subspecies: 'aurora' }]
+    await nextTick()
+    expect(store.colorBy).toBe('subspecies')
   })
 
   it('colours by subspecies for one species or a subspecies filter until a level is chosen', async () => {
