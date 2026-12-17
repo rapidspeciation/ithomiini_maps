@@ -5,6 +5,7 @@ import { usePersistenceStore } from '../stores/persistence'
 import { useLegendStore } from '../stores/legend'
 import { useSDMStore } from '../stores/sdm'
 import { useHostPlantStore } from '../stores/hostPlants'
+import SpeciesSummary from './SpeciesSummary.vue'
 import FilterSelect from './FilterSelect.vue'
 import { Dna, Image as ImageIcon } from 'lucide-vue-next'
 import DateFilter from './DateFilter.vue'
@@ -121,7 +122,7 @@ const SOURCE_META = {
     tooltip: 'Doré et al. 2022 — published Neotropical Ithomiini compilation',
   },
   'iNaturalist': {
-    label: 'iNat',
+    label: 'iNaturalist',
     tooltip: 'iNaturalist (via GBIF) — citizen-science research-grade observations',
   },
   'GBIF (UNAM)': {
@@ -129,8 +130,8 @@ const SOURCE_META = {
     tooltip: 'UNAM (via GBIF) — Universidad Nacional Autónoma de México museum collection',
   },
   'GBIF (Other Institutions)': {
-    label: 'GBIF Other',
-    tooltip: 'GBIF (other institutions) — aggregated museum & herbarium records',
+    label: 'Other GBIF',
+    tooltip: 'GBIF observations and specimens outside iNaturalist and UNAM',
   },
 }
 const SOURCE_SHORT_LABELS = Object.fromEntries(
@@ -147,12 +148,30 @@ const SOURCE_TILE_ORDER = computed(() => {
 
 const sourceRecordCount = (source) => {
   const cfg = store.sourceConfig?.[source]
+  if (store.filters.tribe.length && cfg?.by_tribe) {
+    return Object.entries(cfg.by_tribe)
+      .filter(([tribe]) => store.filters.tribe.includes(tribe) ||
+        (store.filters.tribe.includes('Other Sanger taxa') && !store.manifest.tribes.includes(tribe)))
+      .reduce((sum, [, count]) => sum + count, 0)
+  }
+  if (store.filters.tribe.length && cfg?.chunks) {
+    return store.manifest.chunks
+      .filter(c => c.source === source && store.filters.tribe.includes(c.tribe))
+      .reduce((sum, c) => sum + c.count, 0)
+  }
   return cfg?.records || 0
 }
 
 const sourceIsLoading = (source) => store.sourceLoading?.has?.(source) ?? false
 const sourceIsActive = (source) => store.filters.source.includes(source)
 const sourceProgressValue = (source) => store.sourceProgress?.[source] ?? null
+
+const toggleTribe = tribe => {
+  const current = store.filters.tribe
+  store.filters.tribe = current.includes(tribe)
+    ? current.filter(value => value !== tribe)
+    : [...current, tribe]
+}
 
 const toggleSource = (source) => {
   const current = store.filters.source
@@ -633,7 +652,7 @@ const updateExportHeight = (value) => {
         </button>
         <button v-if="config.features.mimicrySelector" class="action-btn" @click="emit('open-mimicry')">
           <img src="../assets/Mimicry_bttn.svg" alt="Mimicry" class="mimicry-icon" />
-          <span>Mimicry</span>
+          <span title="Doré mimicry rings for Ithomiini">Mimicry</span>
           <span class="badge" v-if="store.filters.mimicry.length > 0">{{ store.filters.mimicry.length }}</span>
         </button>
         <button
@@ -804,6 +823,69 @@ const updateExportHeight = (value) => {
         </div>
       </div>
 
+      <!-- Data Source tiles (immediate toggle) -->
+      <div class="filter-section">
+        <label class="section-label">Tribe</label>
+        <div class="filter-tile-row" role="group" aria-label="Tribe">
+          <button type="button" class="filter-tile" :aria-pressed="!store.filters.tribe.length"
+            :class="{ active: !store.filters.tribe.length }"
+            @click="store.filters.tribe = []">All</button>
+          <button v-for="tribe in [...(store.manifest?.tribes || []), 'Other Sanger taxa']" :key="tribe" type="button"
+            class="filter-tile" :aria-pressed="store.filters.tribe.includes(tribe)"
+            :class="{ active: store.filters.tribe.includes(tribe) }"
+            @click="toggleTribe(tribe)">{{ tribe }}</button>
+        </div>
+        <p class="filter-hint" style="margin-bottom: 12px">Doré records, mimicry rings and distribution models cover Ithomiini.</p>
+        <div class="source-header">
+          <label class="section-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+            </svg>
+            Data Source
+          </label>
+          <button
+            type="button"
+            class="source-bulk-link"
+            @click="toggleAllGbif"
+            :title="gbifAllSelected ? 'Deselect all GBIF sources' : 'Select all GBIF sources'"
+          >
+            {{ gbifAllSelected ? '− All GBIF' : '+ All GBIF' }}
+          </button>
+        </div>
+        <div class="source-tile-row">
+          <button
+            v-for="source in SOURCE_TILE_ORDER"
+            :key="source"
+            type="button"
+            class="filter-tile source-tile"
+            :aria-pressed="sourceIsActive(source)"
+            :class="{ active: sourceIsActive(source), loading: sourceIsLoading(source) }"
+            @click="toggleSource(source)"
+            :title="sourceTooltip(source)"
+          >
+            <span class="source-tile-content">
+              {{ SOURCE_SHORT_LABELS[source] || source }}
+              <span v-if="sourceRecordCount(source) > 0" class="filter-tile-count">
+                {{ sourceRecordCount(source) >= 1000
+                    ? (sourceRecordCount(source) / 1000).toFixed(1) + 'k'
+                    : sourceRecordCount(source) }}
+              </span>
+            </span>
+            <span
+              v-if="sourceProgressValue(source) !== null"
+              class="source-tile-progress"
+              :style="{ transform: `scaleX(${sourceProgressValue(source)})` }"
+            />
+          </button>
+        </div>
+        <p class="filter-hint" role="alert" v-if="store.chunkError">{{ store.chunkError }}</p>
+        <p class="filter-hint" v-if="store.filters.source.length === 0" style="margin-top: 6px;">
+          Choose a source to show records.
+        </p>
+      </div>
+
       <!-- FILTERS: unified taxonomy + other filters with tile selectors -->
       <div class="filter-section">
         <label class="section-label">
@@ -855,8 +937,9 @@ const updateExportHeight = (value) => {
               :multiple="true"
               :show-count="true"
             />
+            <SpeciesSummary v-if="level.key === 'species' && store.filters.species.length === 1" />
             <FilterSelect
-              v-else-if="level.key === 'subspecies' && enabledTaxonomyLevels.has(level.key)"
+              v-if="level.key === 'subspecies' && enabledTaxonomyLevels.has(level.key)"
               :label="level.label"
               v-model="store.filters.subspecies"
               :options="store.subspeciesOptionGroups"
@@ -867,7 +950,7 @@ const updateExportHeight = (value) => {
               :show-count="true"
             />
             <FilterSelect
-              v-else-if="enabledTaxonomyLevels.has(level.key)"
+              v-else-if="!['species','sex'].includes(level.key) && enabledTaxonomyLevels.has(level.key)"
               :label="level.label"
               v-model="store.filters[level.storeKey]"
               :options="store[level.optionsKey]"
@@ -1284,7 +1367,7 @@ const updateExportHeight = (value) => {
             </label>
 
             <p class="filter-hint">
-              {{ sdmStore.nSpecies }} species modelled · {{ sdmStore.metadata?.modelling?.label || 'Ensemble model' }}
+              {{ sdmStore.nSpecies }} Ithomiini species modelled · {{ sdmStore.metadata?.modelling?.label || 'Ensemble model' }}
             </p>
           </div>
         </div>
@@ -1385,56 +1468,6 @@ const updateExportHeight = (value) => {
 
           </div>
         </div>
-      </div>
-
-      <!-- Data Source tiles (immediate toggle) -->
-      <div class="filter-section">
-        <div class="source-header">
-          <label class="section-label">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <ellipse cx="12" cy="5" rx="9" ry="3"/>
-              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
-            </svg>
-            Data Source
-          </label>
-          <button
-            type="button"
-            class="source-bulk-link"
-            @click="toggleAllGbif"
-            :title="gbifAllSelected ? 'Deselect all GBIF sources' : 'Select all GBIF sources'"
-          >
-            {{ gbifAllSelected ? '− All GBIF' : '+ All GBIF' }}
-          </button>
-        </div>
-        <div class="source-tile-row">
-          <button
-            v-for="source in SOURCE_TILE_ORDER"
-            :key="source"
-            type="button"
-            class="filter-tile source-tile"
-            :class="{ active: sourceIsActive(source), loading: sourceIsLoading(source) }"
-            @click="toggleSource(source)"
-            :title="sourceTooltip(source)"
-          >
-            <span class="source-tile-content">
-              {{ SOURCE_SHORT_LABELS[source] || source }}
-              <span v-if="sourceRecordCount(source) > 0" class="filter-tile-count">
-                {{ sourceRecordCount(source) >= 1000
-                    ? (sourceRecordCount(source) / 1000).toFixed(1) + 'k'
-                    : sourceRecordCount(source) }}
-              </span>
-            </span>
-            <span
-              v-if="sourceProgressValue(source) !== null"
-              class="source-tile-progress"
-              :style="{ transform: `scaleX(${sourceProgressValue(source)})` }"
-            />
-          </button>
-        </div>
-        <p class="filter-hint" v-if="store.filters.source.length === 0" style="margin-top: 6px;">
-          No sources selected — showing all data
-        </p>
       </div>
 
       <!-- Map-specific Settings (Scatter, Clustering, Legend, Point Style) -->

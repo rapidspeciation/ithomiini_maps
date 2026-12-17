@@ -70,7 +70,11 @@ const isHostGalleryLoading = computed(() =>
 )
 
 // Gallery state
-const currentIndex = ref(0)
+// Start the requested photo immediately so opening from a species card
+// does not start and cancel an unrelated full-resolution image download.
+const currentIndex = ref(requested?.photoUrl && galleryMode.value === 'butterflies'
+  ? Math.max(0, specimensWithImages.value.findIndex(matchesPhoto))
+  : 0)
 const isLoading = ref(true)
 const loadError = ref(false)
 const zoomLevel = ref(1)

@@ -99,6 +99,13 @@ export const useFilterStore = defineStore('filters', () => {
   const filters = ref(defaultFilters())
 
   const loadSourcesForFilters = async () => {
+    if (datasetStore.manifest?.version === 2) {
+      const f = filters.value
+      // An OR with another active taxonomic level can match outside this tribe.
+      const wider = ['tribe', 'genus', 'species', 'subspecies'].some(level =>
+        f[level].length && f.taxonomyCombinators[level] === 'OR')
+      return datasetStore.loadSelection([...f.source], wider ? [] : [...f.tribe])
+    }
     const needed = filters.value.source.filter(source => !datasetStore.loadedSources.has(source))
     if (needed.length <= 1) {
       await Promise.all(needed.map(source => datasetStore.loadSource(source)))
@@ -161,6 +168,19 @@ export const useFilterStore = defineStore('filters', () => {
     boundingBox.value = null
   }
 
+  // Other Sanger taxa includes specimens without a resolved tribe. Keep
+  // original labels intact for the detailed taxonomy filter and exports.
+  const selectedTribes = computed(() => {
+    const selected = new Set(filters.value.tribe)
+    if (selected.has('Other Sanger taxa')) {
+      const atlas = new Set(datasetStore.manifest?.tribes)
+      for (const row of datasetStore.allFeatures) {
+        if (row.source === 'Sanger Institute' && !atlas.has(row.tribe)) selected.add(row.tribe)
+      }
+    }
+    return selected
+  })
+
   const getFilteredSubset = (upToLevel) => {
     let data = datasetStore.allFeatures
 
@@ -172,7 +192,7 @@ export const useFilterStore = defineStore('filters', () => {
       data = data.filter(item => filters.value.family.includes(item.family))
     }
     if (upToLevel >= 2 && filters.value.tribe.length > 0) {
-      data = data.filter(item => filters.value.tribe.includes(item.tribe))
+      data = data.filter(item => selectedTribes.value.has(item.tribe))
     }
     if (upToLevel >= 3 && filters.value.genus.length > 0) {
       data = data.filter(item => filters.value.genus.includes(item.genus))
@@ -188,7 +208,11 @@ export const useFilterStore = defineStore('filters', () => {
     Array.from(new Set(data.map(item => item[field]).filter(isValidValue))).sort()
 
   const uniqueFamilies = computed(() => uniqueValuesOf(datasetStore.allFeatures, 'family'))
-  const uniqueTribes = computed(() => uniqueValuesOf(getFilteredSubset(1), 'tribe'))
+  const uniqueTribes = computed(() => {
+    const options = uniqueValuesOf(getFilteredSubset(1), 'tribe')
+    const atlas = datasetStore.manifest?.tribes
+    return atlas ? [...new Set([...atlas, 'Other Sanger taxa', ...options])] : options
+  })
   // Search includes recorded names (including Doré lineages) regardless of counting rank.
   const uniqueGenera = computed(() =>
     uniqueValuesOf(getFilteredSubset(2), 'genus').filter(genus => !['MISSING', 'NOT_FOUND'].includes(genus))
@@ -292,7 +316,7 @@ export const useFilterStore = defineStore('filters', () => {
     let data = datasetStore.allFeatures
 
     if (filters.value.family.length > 0) data = data.filter(item => filters.value.family.includes(item.family))
-    if (filters.value.tribe.length > 0) data = data.filter(item => filters.value.tribe.includes(item.tribe))
+    if (filters.value.tribe.length > 0) data = data.filter(item => selectedTribes.value.has(item.tribe))
     if (filters.value.genus.length > 0) data = data.filter(item => filters.value.genus.includes(item.genus))
     if (filters.value.species.length > 0) data = data.filter(item => filters.value.species.includes(item.scientific_name))
     if (filters.value.subspecies.length > 0) {
@@ -356,16 +380,11 @@ export const useFilterStore = defineStore('filters', () => {
   // Taxonomy filters are purely additive — users manage their own filter state
   // via the active-filters UI; no auto-cascade on change to avoid surprising removals.
 
-  watch(() => filters.value.source, async (selectedSources) => {
-    const needed = selectedSources.filter(source => !datasetStore.loadedSources.has(source))
-    if (needed.length <= 1) {
-      for (const source of needed) await datasetStore.loadSource(source)
-    } else {
-      await Promise.all(needed.map(source => datasetStore.loadSource(source, { batch: true })))
-    }
-  }, { deep: true })
+  watch(() => [filters.value.source, filters.value.tribe, filters.value.taxonomyCombinators,
+    filters.value.genus, filters.value.species, filters.value.subspecies],
+  loadSourcesForFilters, { deep: true })
 
-  const _featureCache = new Map()
+  const _featureCache = new WeakMap()
   const getFeatureWrapper = (item) => {
     let cached = _featureCache.get(item)
     if (!cached) {
@@ -394,7 +413,7 @@ export const useFilterStore = defineStore('filters', () => {
     }
 
     const familySet = filters.value.family.length > 0 ? new Set(filters.value.family) : null
-    const tribeSet = filters.value.tribe.length > 0 ? new Set(filters.value.tribe) : null
+    const tribeSet = filters.value.tribe.length > 0 ? selectedTribes.value : null
     const genusSet = filters.value.genus.length > 0 ? new Set(filters.value.genus) : null
     const speciesSet = filters.value.species.length > 0 ? new Set(filters.value.species) : null
     const subspeciesSet = filters.value.subspecies.length > 0 ? new Set(filters.value.subspecies) : null
@@ -444,7 +463,7 @@ export const useFilterStore = defineStore('filters', () => {
       }
       if (mimicrySet && !mimicrySet.has(item.mimicry_ring)) return false
       if (statusSet && !statusSet.has(item.sequencing_status)) return false
-      if (sourceSet && !sourceSet.has(item.source)) return false
+      if (sourceSet ? !sourceSet.has(item.source) : datasetStore.manifest?.version === 2) return false
       if (countrySet && !countrySet.has(item.country)) return false
       if (collectionLocationSet && !collectionLocationSet.has(item.collection_location)) return false
       if (f.sex !== 'all') {

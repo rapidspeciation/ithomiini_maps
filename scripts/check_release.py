@@ -1,0 +1,58 @@
+"""Check tracked atlas data or the final static build before publication."""
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+
+def validate(root):
+    data = root / 'data'
+    manifest = json.loads((data / 'data_manifest.json').read_text())
+    assert manifest['version'] == 2
+    assert set(manifest['tribes']) == {'Ithomiini', 'Heliconiini', 'Haeterini'}
+    citation = json.loads((data / 'gbif_citation.json').read_text())
+    validation = json.loads((data / 'gbif_taxon_key_validation.json').read_text())
+    assert validation['download'] == citation['download_key']
+    assert sum(row['raw_records'] for row in validation['validation']) == citation['total_records']
+    totals = Counter()
+    by_tribe = Counter()
+    ids, paths = set(), set()
+    for chunk in manifest['chunks']:
+        path = data / chunk['path']
+        assert chunk['id'] not in ids and path not in paths
+        ids.add(chunk['id'])
+        paths.add(path)
+        assert path.stat().st_size == chunk['bytes'] <= 20_000_000
+        assert chunk['tribe'] in manifest['tribes']
+        rows = json.loads(path.read_bytes())
+        assert len(rows) == chunk['count'] > 0
+        assert 0 <= chunk['species_count'] <= len(rows)
+        assert all(row['tribe'] == chunk['tribe'] and row['source'] == chunk['source']
+                   for row in rows), path
+        totals[chunk['source']] += len(rows)
+        by_tribe[chunk['tribe']] += len(rows)
+    assert set(by_tribe) == set(manifest['tribes'])
+    for row in validation['validation']:
+        assert 0 < by_tribe[row['tribe']] <= row['raw_records']
+    assert paths == set((data / 'occurrences').glob('*.json'))
+    for source, info in manifest['sources'].items():
+        if 'file' in info:
+            totals[source] = len(json.loads((data / info['file']).read_bytes()))
+        else:
+            assert info['chunks'] == [c['id'] for c in manifest['chunks'] if c['source'] == source]
+        assert totals[source] == info['records'], source
+    assert set(totals) == set(manifest['sources'])
+    caches = {'gbif_occurrences.json', 'map_points.json', 'gbif_taxonomy_cache.json',
+              'gbif_taxon_keys.json', 'sanger_taxonomy.csv', 'host_plant_occurrences.json'}
+    for path in data.rglob('*.json'):
+        if path.name not in caches:
+            assert path.stat().st_size <= 25_000_000, path
+    if root.name == 'dist':
+        files = [p for p in root.rglob('*') if p.is_file()]
+        assert not any(p.name in caches for p in files)
+        assert sum(p.stat().st_size for p in files) <= 750_000_000
+    print(dict(totals))
+
+
+if __name__ == '__main__':
+    validate(Path(sys.argv[1]))

@@ -409,10 +409,10 @@ const activeTab = ref(props.initialTab || 'export')
               <path d="M12 16v-4"/>
               <path d="M12 8h.01"/>
             </svg>
-            Data Source Citation
+            GBIF download before spatial screening
           </label>
           <div class="gbif-citation-box">
-            <p class="gbif-citation-text">{{ store.gbifCitation.citation_text }}</p>
+            <p class="gbif-citation-text">Neotropical Ithomiini, Heliconiini and Haeterini · {{ store.gbifCitation.citation_text }}</p>
             <a
               v-if="store.gbifCitation.doi_url"
               :href="store.gbifCitation.doi_url"
@@ -431,6 +431,10 @@ const activeTab = ref(props.initialTab || 'export')
               <div class="stat">
                 <span class="stat-value">{{ store.gbifCitation.dataset_breakdown?.iNaturalist?.toLocaleString() || 0 }}</span>
                 <span class="stat-label">iNaturalist</span>
+              </div>
+              <div class="stat">
+                <span class="stat-value">{{ store.gbifCitation.dataset_breakdown?.UNAM?.toLocaleString() || 0 }}</span>
+                <span class="stat-label">UNAM</span>
               </div>
               <div class="stat">
                 <span class="stat-value">{{ store.gbifCitation.dataset_breakdown?.['Other GBIF']?.toLocaleString() || 0 }}</span>

@@ -1,31 +1,280 @@
 {
+  "version": 2,
+  "tribes": [
+    "Ithomiini",
+    "Heliconiini",
+    "Haeterini"
+  ],
   "sources": {
     "Sanger Institute": {
+      "records": 8736,
+      "default": true,
       "file": "map_points_sanger.json",
-      "records": 7850,
-      "default": true
+      "by_tribe": {
+        "Ithomiini": 6841,
+        "Unassigned": 227,
+        "Haeterini": 181,
+        "Arctiini": 25,
+        "Melitaeini": 94,
+        "Mesosemiini": 12,
+        "Heliconiini": 705,
+        "Danaini": 37,
+        "Pierini": 85,
+        "Limenitidini": 31,
+        "Nymphidiini": 20,
+        "Victorinini": 11,
+        "Acraeini": 56,
+        "Helicopini": 9,
+        "Eumaeini": 5,
+        "Riodinini": 52,
+        "Satyrini, Subtribe Euptychiina": 44,
+        "Nymphalini": 16,
+        "Anaeini": 62,
+        "Preponini": 20,
+        "Callicorini": 21,
+        "Coliadini": 4,
+        "Euremini": 2,
+        "Symmachiini": 3,
+        "Brassolini": 18,
+        "Biblidini": 3,
+        "Eubagini": 1,
+        "Epicaliini": 31,
+        "Ageroniini": 18,
+        "Eurybiini": 9,
+        "Satyrini": 9,
+        "Calydnini": 9,
+        "Emesidini": 6,
+        "Euselasiini": 6,
+        "Epiphilini": 20,
+        "Eunicini": 6,
+        "Cyrestini": 2,
+        "Morphini": 12,
+        "Coeini": 6,
+        "Junoniini": 4,
+        "Satyrini, Subtribe Pronophilina": 6,
+        "Satyrini, Subtribe Coenonymphina": 3,
+        "Oecophyllembiini": 4
+      }
     },
     "GBIF (UNAM)": {
-      "file": "map_points_gbif_unam.json",
-      "records": 21562,
-      "default": false
+      "records": 55510,
+      "default": false,
+      "chunks": [
+        "ithomiini_gbif_unam_001",
+        "ithomiini_gbif_unam_002",
+        "heliconiini_gbif_unam_001",
+        "heliconiini_gbif_unam_002",
+        "haeterini_gbif_unam_001"
+      ]
     },
     "GBIF (Other Institutions)": {
-      "file": "map_points_gbif_other.json",
-      "records": 26956,
-      "default": false
+      "records": 76209,
+      "default": false,
+      "chunks": [
+        "ithomiini_gbif_other_001",
+        "ithomiini_gbif_other_002",
+        "heliconiini_gbif_other_001",
+        "heliconiini_gbif_other_002",
+        "haeterini_gbif_other_001"
+      ]
     },
     "Dore et al. (2022)": {
-      "file": "map_points_dore.json",
       "records": 28927,
-      "default": false
+      "default": false,
+      "file": "map_points_dore.json",
+      "by_tribe": {
+        "Ithomiini": 28927
+      }
     },
     "iNaturalist": {
-      "file": "map_points_inaturalist.json",
-      "records": 20424,
-      "default": false
+      "records": 135342,
+      "default": false,
+      "chunks": [
+        "ithomiini_inaturalist_001",
+        "ithomiini_inaturalist_002",
+        "heliconiini_inaturalist_001",
+        "heliconiini_inaturalist_002",
+        "heliconiini_inaturalist_003",
+        "heliconiini_inaturalist_004",
+        "heliconiini_inaturalist_005",
+        "heliconiini_inaturalist_006",
+        "haeterini_inaturalist_001"
+      ]
     }
   },
+  "chunks": [
+    {
+      "id": "ithomiini_gbif_unam_001",
+      "tribe": "Ithomiini",
+      "source": "GBIF (UNAM)",
+      "path": "occurrences/ithomiini_gbif_unam_001.json",
+      "count": 21637,
+      "bytes": 19999790,
+      "species_count": 32
+    },
+    {
+      "id": "ithomiini_gbif_unam_002",
+      "tribe": "Ithomiini",
+      "source": "GBIF (UNAM)",
+      "path": "occurrences/ithomiini_gbif_unam_002.json",
+      "count": 72,
+      "bytes": 68162,
+      "species_count": 8
+    },
+    {
+      "id": "heliconiini_gbif_unam_001",
+      "tribe": "Heliconiini",
+      "source": "GBIF (UNAM)",
+      "path": "occurrences/heliconiini_gbif_unam_001.json",
+      "count": 21372,
+      "bytes": 19999562,
+      "species_count": 24
+    },
+    {
+      "id": "heliconiini_gbif_unam_002",
+      "tribe": "Heliconiini",
+      "source": "GBIF (UNAM)",
+      "path": "occurrences/heliconiini_gbif_unam_002.json",
+      "count": 12182,
+      "bytes": 11293274,
+      "species_count": 24
+    },
+    {
+      "id": "haeterini_gbif_unam_001",
+      "tribe": "Haeterini",
+      "source": "GBIF (UNAM)",
+      "path": "occurrences/haeterini_gbif_unam_001.json",
+      "count": 247,
+      "bytes": 230554,
+      "species_count": 1
+    },
+    {
+      "id": "ithomiini_gbif_other_001",
+      "tribe": "Ithomiini",
+      "source": "GBIF (Other Institutions)",
+      "path": "occurrences/ithomiini_gbif_other_001.json",
+      "count": 21732,
+      "bytes": 20000000,
+      "species_count": 340
+    },
+    {
+      "id": "ithomiini_gbif_other_002",
+      "tribe": "Ithomiini",
+      "source": "GBIF (Other Institutions)",
+      "path": "occurrences/ithomiini_gbif_other_002.json",
+      "count": 10341,
+      "bytes": 9525477,
+      "species_count": 292
+    },
+    {
+      "id": "heliconiini_gbif_other_001",
+      "tribe": "Heliconiini",
+      "source": "GBIF (Other Institutions)",
+      "path": "occurrences/heliconiini_gbif_other_001.json",
+      "count": 21733,
+      "bytes": 19999461,
+      "species_count": 87
+    },
+    {
+      "id": "heliconiini_gbif_other_002",
+      "tribe": "Heliconiini",
+      "source": "GBIF (Other Institutions)",
+      "path": "occurrences/heliconiini_gbif_other_002.json",
+      "count": 19141,
+      "bytes": 17776611,
+      "species_count": 97
+    },
+    {
+      "id": "haeterini_gbif_other_001",
+      "tribe": "Haeterini",
+      "source": "GBIF (Other Institutions)",
+      "path": "occurrences/haeterini_gbif_other_001.json",
+      "count": 3262,
+      "bytes": 3021936,
+      "species_count": 34
+    },
+    {
+      "id": "ithomiini_inaturalist_001",
+      "tribe": "Ithomiini",
+      "source": "iNaturalist",
+      "path": "occurrences/ithomiini_inaturalist_001.json",
+      "count": 20501,
+      "bytes": 19999015,
+      "species_count": 212
+    },
+    {
+      "id": "ithomiini_inaturalist_002",
+      "tribe": "Ithomiini",
+      "source": "iNaturalist",
+      "path": "occurrences/ithomiini_inaturalist_002.json",
+      "count": 5270,
+      "bytes": 5147398,
+      "species_count": 173
+    },
+    {
+      "id": "heliconiini_inaturalist_001",
+      "tribe": "Heliconiini",
+      "source": "iNaturalist",
+      "path": "occurrences/heliconiini_inaturalist_001.json",
+      "count": 20475,
+      "bytes": 19999998,
+      "species_count": 67
+    },
+    {
+      "id": "heliconiini_inaturalist_002",
+      "tribe": "Heliconiini",
+      "source": "iNaturalist",
+      "path": "occurrences/heliconiini_inaturalist_002.json",
+      "count": 20464,
+      "bytes": 19999061,
+      "species_count": 66
+    },
+    {
+      "id": "heliconiini_inaturalist_003",
+      "tribe": "Heliconiini",
+      "source": "iNaturalist",
+      "path": "occurrences/heliconiini_inaturalist_003.json",
+      "count": 20457,
+      "bytes": 19999301,
+      "species_count": 66
+    },
+    {
+      "id": "heliconiini_inaturalist_004",
+      "tribe": "Heliconiini",
+      "source": "iNaturalist",
+      "path": "occurrences/heliconiini_inaturalist_004.json",
+      "count": 20470,
+      "bytes": 19999499,
+      "species_count": 72
+    },
+    {
+      "id": "heliconiini_inaturalist_005",
+      "tribe": "Heliconiini",
+      "source": "iNaturalist",
+      "path": "occurrences/heliconiini_inaturalist_005.json",
+      "count": 20467,
+      "bytes": 19999806,
+      "species_count": 67
+    },
+    {
+      "id": "heliconiini_inaturalist_006",
+      "tribe": "Heliconiini",
+      "source": "iNaturalist",
+      "path": "occurrences/heliconiini_inaturalist_006.json",
+      "count": 738,
+      "bytes": 720636,
+      "species_count": 38
+    },
+    {
+      "id": "haeterini_inaturalist_001",
+      "tribe": "Haeterini",
+      "source": "iNaturalist",
+      "path": "occurrences/haeterini_inaturalist_001.json",
+      "count": 6500,
+      "bytes": 6284503,
+      "species_count": 27
+    }
+  ],
   "image_supplement": "map_points_images.json",
-  "generated_at": "2026-12-13T17:58:33Z"
+  "generated_at": "2026-12-17T22:13:07Z"
 }

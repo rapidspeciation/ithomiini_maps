@@ -652,7 +652,13 @@ def score_candidate(im: Image.Image, det: dict[str, Any], crop_info: dict[str, A
 # ---------------------------------------------------------------------------
 def load_all_records() -> list[dict[str, Any]]:
     recs = []
-    for fn in DATA_FILES:
+    manifest = json.loads((DATA_DIR / 'data_manifest.json').read_text())
+    files = DATA_FILES
+    if manifest.get('version') == 2:
+        files = [v['file'] for v in manifest['sources'].values() if 'file' in v]
+        files.extend(c['path'] for c in manifest['chunks'] if c['tribe'] == 'Ithomiini')
+        files.append(manifest['image_supplement'])
+    for fn in files:
         p = DATA_DIR / fn
         with p.open() as f:
             for r in json.load(f):

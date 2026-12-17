@@ -1,3 +1,4 @@
+import { createChunkLoader } from './atlasChunks'
 import { defineStore } from 'pinia'
 import { ref, shallowRef, triggerRef, markRaw, reactive, computed } from 'vue'
 import { normalizeCountryName } from '../utils/clusterStats'
@@ -103,6 +104,28 @@ export const useDatasetStore = defineStore('dataset', () => {
     markRaw(item)
   }
 
+  const chunkError = ref('')
+  let baseRows = []
+  const syncChunks = createChunkLoader({
+    normalize: normalizeLoadedItem,
+    loading: sourceLoading,
+    loaded: loadedSources,
+    progress: sourceProgress,
+    publish: rows => {
+      allFeatures.value = baseRows.concat(rows)
+      rebuildPhotoLookups()
+    },
+    onStart: () => { chunkError.value = '' },
+    onError: error => {
+      chunkError.value = 'Some records failed to load. Toggle the source to retry.'
+      log.data.error(error)
+    },
+  })
+
+  const loadSelection = (sources, tribes) => {
+    return syncChunks(manifest.value, sources, tribes)
+  }
+
   const loadMapData = async () => {
     loading.value = true
     try {
@@ -140,6 +163,7 @@ export const useDatasetStore = defineStore('dataset', () => {
 
       for (const item of defaultData) normalizeLoadedItem(item, defaultSource)
 
+      baseRows = defaultData
       allFeatures.value = defaultData
       triggerRef(allFeatures)
 
@@ -272,6 +296,8 @@ export const useDatasetStore = defineStore('dataset', () => {
     getChromosomeNumber,
     formatGenomeSize,
     chromosomeRange,
+    chunkError,
+    loadSelection,
     loadMapData,
     loadSource,
   }

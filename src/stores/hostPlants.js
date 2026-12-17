@@ -95,7 +95,14 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     return response.json()
   }
 
-  async function loadMetadata() {
+  // The map and sidebar can mount in the same tick. Share the pending read.
+  let pendingMetadata
+  function loadMetadata() {
+    pendingMetadata ??= fetchMetadata().finally(() => { pendingMetadata = null })
+    return pendingMetadata
+  }
+
+  async function fetchMetadata() {
     if (manifest.value && associations.value.length > 0) return
     loading.value = true
     try {

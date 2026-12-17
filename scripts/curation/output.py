@@ -12,6 +12,8 @@ from collections import Counter
 from pathlib import Path
 
 from scripts.country_utils import standardize_country
+from scripts.gbif_download_api import TRIBES
+from scripts.spatial_qc import SANGER_SOURCE, DORE_SOURCE
 
 from .config import (
     OUTPUT_DIR, SOURCE_DATA_FILES, IMAGE_SUPPLEMENT_FILE,
@@ -50,37 +52,11 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
         if 'country' in rec:
             rec['country'] = standardize_country(rec['country'])
 
-    # Group records by source
     source_groups = {}
     for rec in curated_records:
-        source = rec.get("source", "Unknown")
-        source_groups.setdefault(source, []).append(rec)
-
-    # Merge records mapped to the same output file (e.g. legacy "GBIF" → same
-    # file as "GBIF (Other Institutions)"). Write one file per unique filename.
-    file_groups = {}  # filename → (canonical source name, [records])
-    for source, source_recs in source_groups.items():
-        filename = SOURCE_DATA_FILES.get(source)
-        if not filename:
-            log.warning(f"Unknown source '{source}' ({len(source_recs)} records) - skipped")
-            continue
-        if filename in file_groups:
-            file_groups[filename][1].extend(source_recs)
-        else:
-            file_groups[filename] = (source, source_recs)
-
-    # Write each unique output file
-    # Also rebuild source_groups with canonical names for the manifest
-    canonical_groups = {}
-    for filename, (canonical_source, recs) in file_groups.items():
-        filepath = OUTPUT_DIR / filename
-        with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(recs, f, separators=(",", ":"), default=str, ensure_ascii=False)
-        log.info(f"  {canonical_source}: {len(recs)} records -> {filepath.name}")
-        canonical_groups[canonical_source] = recs
-
-    # Use canonical groups for downstream (image supplement, manifest)
-    source_groups = canonical_groups
+        if rec["source"] == "GBIF":
+            rec["source"] = "GBIF (Other Institutions)"
+        source_groups.setdefault(rec["source"], []).append(rec)
 
     # Generate image supplement
     _write_image_supplement(curated_records, source_groups)
@@ -157,29 +133,77 @@ def _write_image_supplement(curated_records, source_groups):
              f"(species gaps: {len(filled_species)}, ring gaps: {len(filled_rings)})")
 
 
-def _write_manifest(source_groups):
-    """Write data_manifest.json so the app knows available sources and files."""
-    # Skip the legacy "GBIF" alias — it shares a file with "GBIF (Other Institutions)"
-    SKIP_SOURCES = {"GBIF"}
+def write_chunks(rows, stem, tribe, source, limit=20_000_000):
+    """Split at record boundaries, counting UTF-8 bytes including punctuation."""
+    from scripts.process_data import is_species_level_row
 
-    sources = {}
-    for source_name, filename in SOURCE_DATA_FILES.items():
-        if source_name in SKIP_SOURCES:
+    parts, species = [], set()
+    size = 2
+    index = 1
+
+    def save():
+        chunk_id = f"{tribe.lower()}_{stem}_{index:03}"
+        path = OUTPUT_DIR / "occurrences" / f"{chunk_id}.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(b"[" + b",".join(parts) + b"]")
+        return dict(id=chunk_id, tribe=tribe, source=source,
+                    path=path.relative_to(OUTPUT_DIR).as_posix(), count=len(parts),
+                    bytes=path.stat().st_size, species_count=len(species))
+
+    for row in rows:
+        item = json.dumps(row, separators=(",", ":"), ensure_ascii=False,
+                          allow_nan=False, default=str).encode()
+        if len(item) + 2 > limit:
+            raise ValueError("Single record exceeds chunk budget")
+        if parts and size + 1 + len(item) > limit:
+            yield save()
+            parts, species, size = [], set(), 2
+            index += 1
+        size += len(item) + bool(parts)
+        parts.append(item)
+        if is_species_level_row(row):
+            species.add(row["scientific_name"])
+    if parts:
+        yield save()
+
+
+def _write_manifest(source_groups):
+    """Version 2 retains single-file metadata for Sanger and Doré."""
+    if set(source_groups) - SOURCE_DATA_FILES.keys():
+        raise ValueError("Unrecognized source")
+    chunks, sources = [], {}
+    for source, filename in SOURCE_DATA_FILES.items():
+        if source == "GBIF":
             continue
-        recs = source_groups.get(source_name, [])
-        sources[source_name] = {
-            "file": filename,
-            "records": len(recs),
-            "default": source_name == "Sanger Institute",
-        }
-    manifest = {
-        "sources": sources,
-        "image_supplement": IMAGE_SUPPLEMENT_FILE.name,
-        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    }
-    with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2)
-    log.info(f"  Manifest: {MANIFEST_FILE.name}")
+        rows = source_groups.get(source, [])
+        info = sources[source] = dict(records=len(rows), default=source == SANGER_SOURCE)
+        if source in (SANGER_SOURCE, DORE_SOURCE):
+            info["file"] = filename
+            info["by_tribe"] = Counter(row.get("tribe") or "Unassigned" for row in rows)
+            path = OUTPUT_DIR / filename
+            path.write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False,
+                                       allow_nan=False, default=str), encoding="utf-8")
+            if path.stat().st_size > 25_000_000:
+                raise ValueError(f"{filename} exceeds file budget")
+            continue
+        grouped = {tribe: [] for tribe in TRIBES}
+        for row in rows:
+            if row.get("tribe") not in grouped:
+                raise ValueError(f"Unresolved external tribe for GBIF {row.get('id')}")
+            grouped[row["tribe"]].append(row)
+        stem = Path(filename).stem.removeprefix("map_points_")
+        for tribe, group in grouped.items():
+            chunks.extend(write_chunks(group, stem, tribe, source))
+        info["chunks"] = [c["id"] for c in chunks if c["source"] == source]
+
+    manifest = dict(version=2, tribes=list(TRIBES), sources=sources, chunks=chunks,
+                    image_supplement=IMAGE_SUPPLEMENT_FILE.name,
+                    generated_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n")
+    current = {OUTPUT_DIR / c["path"] for c in chunks}
+    for path in (OUTPUT_DIR / "occurrences").glob("*.json"):
+        if path not in current:
+            path.unlink()
 
 
 def write_corrections_log(corrections_log, records, stats,

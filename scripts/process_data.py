@@ -506,7 +506,7 @@ def get_mimicry_for_row(row):
 
 def get_mimicry_assignment_for_row(row):
     """Look up mimicry ring and assignment provenance for a DataFrame row."""
-    if not is_species_level_row(row):
+    if row.get('tribe') not in (None, 'Ithomiini') or not is_species_level_row(row):
         return {
             'mimicry_ring': 'Unknown',
             'assignment_level': 'unassigned',
@@ -704,6 +704,34 @@ def load_local_data():
         return pd.DataFrame()
 
 
+# Exact accepted Catalogue of Life matches for missing collection labels.
+# Keep the usage keys alongside the names for future checklist review.
+COL_COLLECTION_MATCHES = {
+    "Cithaerias aurora": ("VLVY", "Nymphalidae", "Haeterini"),
+    "Melinaea ludovica": ("3ZFF9", "Nymphalidae", "Ithomiini"),
+    "Eresia quintilla": ("6GH4S", "Nymphalidae", "Melitaeini"),
+    "Eresia mimas": ("6GH56", "Nymphalidae", "Melitaeini"),
+    "Notophyson heliconides": ("47XRH", "Erebidae", "Arctiini"),
+    "Dysschema buckleyi": ("6DSH5", "Erebidae", "Arctiini"),
+    "Dioptis pallene": ("36BRG", "Notodontidae", None),
+    "Dioptis charon": ("36BR3", "Notodontidae", None),
+    "Agyrtidia uranophila": ("BBVG", "Erebidae", None),
+    "Gazera heliconioides": ("3FG3S", "Castniidae", None),
+}
+
+
+def resolve_collection_taxonomy(frame):
+    """Only fill missing labels on audited exact matches, preserving other taxa."""
+    for field in ("family", "tribe"):
+        frame[field] = frame[field].replace({"NOT_FOUND": None, "NA": None})
+    for name, (_, family, tribe) in COL_COLLECTION_MATCHES.items():
+        match = frame["scientific_name"].eq(name)
+        for field, label in [("family", family), ("tribe", tribe), ("genus", name.split()[0])]:
+            missing = frame[field].isna() | frame[field].isin(["NOT_FOUND", "Unknown"])
+            if label:
+                frame.loc[match & missing, field] = label
+
+
 def load_sanger_data():
     """Load and process the Sanger Institute Google Sheets data."""
     print(">> Loading Sanger (Google Sheets) Data...")
@@ -764,6 +792,8 @@ def load_sanger_data():
         # Scientific name (full binomial from SPECIES column)
         df_col['scientific_name'] = df_col.get('SPECIES', pd.Series(['Unknown species'] * len(df_col)))
         df_col['scientific_name'] = df_col['scientific_name'].fillna('Unknown species')
+
+        resolve_collection_taxonomy(df_col)
 
         # Extract species epithet from scientific name
         df_col['species'] = df_col['scientific_name'].apply(
@@ -1270,6 +1300,9 @@ def main():
     env_root = Path(__file__).parent.parent / 'sdm' / 'data' / 'env_variables'
     quality = compute_gbif_quality_flags(df_merged)
     spatial = compute_spatial_qc(df_merged, env_root=env_root)
+
+    if os.environ.get('REQUIRE_GSHHS') and not spatial['ocean_mask_label'].startswith('GSHHS'):
+        raise RuntimeError('Full-resolution GSHHS mask required for release')
 
     high_uncert = quality['high_uncertainty']
     bad_locality = quality['no_specific_locality']
