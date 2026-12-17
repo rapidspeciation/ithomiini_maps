@@ -119,9 +119,18 @@ const directExportMap = async () => {
     alert('Open the map view before exporting an image.')
     return
   }
+  const startVersion = storeChanges
   isExportingMap.value = true
   try {
     const { blob, width, height, format } = await renderMapImage()
+    if (store.exportBlockReason) {
+      alert(store.exportBlockReason)
+      return
+    }
+    if (storeChanges !== startVersion) {
+      alert('The map selection changed while exporting. Please wait for the view to finish updating and try again.')
+      return
+    }
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.download = `wings_atlas_map_${width}x${height}_${Date.now()}.${format}`
@@ -143,9 +152,18 @@ const directExportSvg = async () => {
     alert('Open the map view before exporting Hybrid SVG.')
     return
   }
+  const startVersion = storeChanges
   isExportingMap.value = true
   try {
     const { blob, width, height, stats } = await exportHybridSvg()
+    if (store.exportBlockReason) {
+      alert(store.exportBlockReason)
+      return
+    }
+    if (storeChanges !== startVersion) {
+      alert('The map selection changed while exporting. Please wait for the view to finish updating and try again.')
+      return
+    }
     downloadSvgBlob(blob, width, height)
     if (stats?.warnings?.length) {
       log.export.warn('Hybrid SVG export completed with warnings:', stats.warnings)
@@ -173,12 +191,12 @@ const blobToBase64 = blob => new Promise((resolve, reject) => {
 const linkParams = describeURLParams(window.location.search, { styleKeys: Object.keys(MAP_STYLES) })
 let pendingExport = null
 // Store state the picture depends on; any change bumps the counter (sync, so a change
-// and its undo during one capture still count).
+// and its undo during one capture still count for both scripted and manual exports).
 let storeChanges = 0
-if (store.exportMode) {
+{
   const legendStore = useLegendStore()
   watch(() => [store.displayGeoJSON, store.colorPlan, store.colorBy, store.colorByAttribute, store.basemap,
-    JSON.stringify(store.filters), legendStore.hiddenItems.join('\u0000')], () => { storeChanges++ }, { flush: 'sync' })
+    store.exportBlockReason, JSON.stringify(store.filters), legendStore.hiddenItems.join('\u0000')], () => { storeChanges++ }, { flush: 'sync' })
 }
 const exportForScript = async () => {
   const deadline = performance.now() + 40000
