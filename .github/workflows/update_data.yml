@@ -89,7 +89,11 @@ jobs:
         run: |
           pip install geopandas
           if [ ! -f sdm/data/env_variables/gshhs_f_neotropics/gshhs_f_neotropics.shp ]; then
-            curl --fail --location --retry 3 https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip -o /tmp/gshhg.zip
+            # Some hosted runners cannot reach SOEST. Both sources publish the same pinned ZIP.
+            if ! curl -fsSL --connect-timeout 15 --max-time 300 --retry 1 https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip -o /tmp/gshhg.zip; then
+              echo 'SOEST unavailable, using the GSHHG project release'
+              curl -fsSL --connect-timeout 15 --max-time 300 --retry 3 https://github.com/GenericMappingTools/gshhg-gmt/releases/download/2.3.7/gshhg-shp-2.3.7.zip -o /tmp/gshhg.zip
+            fi
             echo '8dbbe7e071e77e9e75f2d639239099ebca8d5c16d6a07df8169729d49f15cf41  /tmp/gshhg.zip' | sha256sum -c -
             python scripts/prepare_shoreline.py /tmp/gshhg.zip
           fi
