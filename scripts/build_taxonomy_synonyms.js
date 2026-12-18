@@ -20,6 +20,7 @@ const sourceFiles = new Set()
 for (const source of Object.values(manifest?.sources || {})) {
   if (source?.file) sourceFiles.add(source.file)
 }
+for (const chunk of manifest?.chunks || []) sourceFiles.add(chunk.path)
 if (sourceFiles.size === 0) {
   for (const file of fs.readdirSync(dataDir)) {
     if (/^map_points_.*\.json$/.test(file)) sourceFiles.add(file)

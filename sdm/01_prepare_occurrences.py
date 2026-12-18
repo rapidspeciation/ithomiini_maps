@@ -32,6 +32,13 @@ def load_occurrence_records():
         "map_points_gbif_other.json",
         "map_points_gbif_unam.json",
     ]
+    manifest = data_dir / "data_manifest.json"
+    if manifest.exists():
+        config_data = json.loads(manifest.read_text())
+        if config_data.get("version") == 2:
+            sdm_sources = ["map_points_sanger.json"] + [
+                c["path"] for c in config_data["chunks"] if c["tribe"] == "Ithomiini"
+            ]
     for json_file in sdm_sources:
         fpath = data_dir / json_file
         if fpath.exists():

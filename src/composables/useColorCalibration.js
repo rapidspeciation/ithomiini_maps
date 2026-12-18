@@ -4,7 +4,7 @@ import { boxKeyFromName, decodeWireEntryToSvgTables, filterIdForKey } from '../u
 const BASE = import.meta.env?.BASE_URL ?? '/'
 
 // Module-wide lazy color calibration registry.
-// Fetches public/data/color_luts.json ONLY when calibrateColors is ON in the Gallery,
+// Fetches public/data/color_luts.json on demand for any calibrated specimen view,
 // keeps the raw map in shallowRef (never proxied), caches decoded SVG tableValues
 // in a bounded LRU Map, and mounts only ref-counted active <filter> nodes.
 const MAX_TABLE_CACHE = 400
@@ -82,7 +82,8 @@ function getTablesForEntry(entry) {
 }
 
 export function hasColorLut(nameOrKey) {
-  return Boolean(lookupEntry(lutMap.value, nameOrKey))
+  const entry = lookupEntry(lutMap.value, nameOrKey)
+  return Boolean(entry && getTablesForEntry(entry))
 }
 
 export function retainColorFilter(nameOrKey) {

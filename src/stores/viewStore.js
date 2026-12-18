@@ -53,7 +53,14 @@ export const useViewStore = defineStore('view', () => {
   const colorByChosen = ref(!!storedColorBy)
   const automaticColorBy = computed(() => {
     const { species = [], subspecies = [] } = filterStore.filters
-    return species.length === 1 || subspecies.length > 0 ? 'subspecies' : 'species'
+    if (subspecies.length) return 'subspecies'
+    if (species.length !== 1) return 'species'
+    // A missing subspecies is normalized to the binomial at load time.
+    // Avoid an empty legend if all visible records are species-level only.
+    const features = filteredGeoJSONRef.value?.features
+    if (features?.length && !features.some(({ properties: row }) =>
+      row.subspecies && row.subspecies !== row.scientific_name)) return 'species'
+    return 'subspecies'
   })
   // A colour level from a link (or any in export mode) applies to this visit only.
   let colorByFromLink = false

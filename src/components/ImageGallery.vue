@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
-import { getThumbnailUrl, getImageUrlCandidates, notifyTierFailed, notifyTierLoaded, getProxyState, checkWsrvForUrl } from '../utils/imageProxy'
+import { getImageUrlCandidates, notifyTierFailed, notifyTierLoaded, getProxyState, checkWsrvForUrl } from '../utils/imageProxy'
 import { useGalleryData } from '../composables/useGalleryData'
 import { useHostPlantGalleryData } from '../composables/useHostPlantGalleryData'
 import { useGalleryViewOptions } from '../composables/useGalleryViewOptions'
@@ -13,7 +13,7 @@ import { panzoomInteractionMode, SCALE_EPSILON, shouldPanzoomCapturePointer } fr
 import GallerySidebar from './GallerySidebar.vue'
 import GalleryThumbnailStrip from './GalleryThumbnailStrip.vue'
 import GalleryPhotoLightbox from './GalleryPhotoLightbox.vue'
-import ColorCalibrationDefs from './ColorCalibrationDefs.vue'
+import { useWingPhoto } from '../composables/useWingPhoto'
 import PanzoomImport from '@panzoom/panzoom'
 const createPanzoom = typeof PanzoomImport === 'function'
   ? PanzoomImport
@@ -70,7 +70,11 @@ const isHostGalleryLoading = computed(() =>
 )
 
 // Gallery state
-const currentIndex = ref(0)
+// Start the requested photo immediately so opening from a species card
+// does not start and cancel an unrelated full-resolution image download.
+const currentIndex = ref(requested?.photoUrl && galleryMode.value === 'butterflies'
+  ? Math.max(0, specimensWithImages.value.findIndex(matchesPhoto))
+  : 0)
 const isLoading = ref(true)
 const loadError = ref(false)
 const zoomLevel = ref(1)
@@ -86,9 +90,8 @@ const canResetView = computed(() =>
 
 // Wing zoom & ColorChecker calibration (both ON by default for butterfly specimens)
 const { zoomWings, calibrateColors } = useGalleryViewOptions()
-const { boxMap, fileIdIndex, boxStatus, ensureWingBoxes, getSpecimenWingInfo } = useWingBoxes()
-const { lutMap, lutStatus, ensureColorLuts, hasColorLut, retainColorFilter, releaseColorFilter } = useColorCalibration()
-const activeColorFilterId = ref(null)
+const { boxStatus } = useWingBoxes()
+const { lutStatus, hasColorLut } = useColorCalibration()
 const lightboxOpen = ref(false)
 
 // Sidebar state
@@ -480,18 +483,12 @@ const currentSpecimen = computed(() => {
 })
 
 // Wing bounding box + exact dorsal/ventral photoKey for current butterfly specimen
-const currentWingInfo = computed(() => {
-  void boxMap.value
-  void fileIdIndex.value
-  if (galleryMode.value !== 'butterflies' || !currentSpecimen.value) {
-    return { photoKey: null, boxes: [] }
-  }
-  return getSpecimenWingInfo(currentSpecimen.value)
-})
+const { info: currentWingInfo, filterId: activeColorFilterId } = useWingPhoto(
+  () => galleryMode.value === 'butterflies' ? currentSpecimen.value : null,
+)
 
 const hasWingBoxForCurrent = computed(() => currentWingInfo.value.boxes.length > 0)
 const hasColorLutForCurrent = computed(() => {
-  void lutMap.value
   return Boolean(currentWingInfo.value.photoKey && hasColorLut(currentWingInfo.value.photoKey))
 })
 
@@ -551,21 +548,6 @@ const lightboxCaption = computed(() => {
   if (!s) return ''
   return [s.scientific_name, s.subspecies, s.id].filter(Boolean).join(' · ')
 })
-
-const releaseActiveColorFilter = () => {
-  if (activeColorFilterId.value) {
-    releaseColorFilter(activeColorFilterId.value)
-    activeColorFilterId.value = null
-  }
-}
-
-const syncActiveColorFilter = () => {
-  releaseActiveColorFilter()
-  if (galleryMode.value !== 'butterflies' || !calibrateColors.value || !lutMap.value) return
-  const key = currentWingInfo.value.photoKey
-  if (!key) return
-  activeColorFilterId.value = retainColorFilter(key)
-}
 
 const currentImageCandidates = computed(() => {
   void proxyState.mode.value
@@ -647,27 +629,6 @@ const startImageLoad = ({ force = false } = {}) => {
   isLoading.value = true
   loadError.value = false
   startDirectFallbackRace(attemptId, specimenUrl, primaryUrl, candidates)
-}
-
-// Proxy-version counter — forces re-evaluation of thumbnail URLs in v-for
-const proxyVersion = computed(() =>
-  `${proxyState.mode.value}-${JSON.stringify(proxyState.tierStatus.value)}`
-)
-
-// Thumbnail URL helper — reactive wrapper for use in v-for templates
-const resolvedThumbUrl = (url) => {
-  void proxyVersion.value
-  return getThumbnailUrl(url)
-}
-
-const thumbCandidateCache = new Map()
-const resolvedThumbCandidates = (url) => {
-  const version = proxyVersion.value
-  const key = `${version}|${url}`
-  if (!thumbCandidateCache.has(key)) {
-    thumbCandidateCache.set(key, getImageUrlCandidates(url, { width: 400 }))
-  }
-  return thumbCandidateCache.get(key)
 }
 
 // Navigation
@@ -1118,10 +1079,6 @@ onMounted(async () => {
   // A dialog: focus moves in (to Close), stays in (onKeyDown) and goes back where it was on close.
   focusBeforeOpen = document.activeElement
   closeButton.value?.focus({ preventScroll: true })
-  if (galleryMode.value === 'butterflies') {
-    if (zoomWings.value || calibrateColors.value) ensureWingBoxes()
-    if (calibrateColors.value) ensureColorLuts()
-  }
   await ensureHostPlantGalleryData()
 
   // Fold every group first, then open the one that holds the photo being shown. (Folding on the next tick
@@ -1141,7 +1098,6 @@ onUnmounted(() => {
   window.removeEventListener('resize', handleWindowResize)
   removePhotoGestureListeners()
   clearPhotoGesture()
-  releaseActiveColorFilter()
   if (focusBeforeOpen?.isConnected) focusBeforeOpen.focus?.({ preventScroll: true })
   imageLoadAttempt += 1
   clearDirectFallbackTimer()
@@ -1150,21 +1106,9 @@ onUnmounted(() => {
   imageContainer.value?.removeEventListener('wheel', handleWheel)
 })
 
-watch([galleryMode, calibrateColors, currentWingInfo, lutMap], () => {
-  syncActiveColorFilter()
-}, { immediate: true })
-
-watch([galleryMode, zoomWings], ([mode, on]) => {
-  if (mode === 'butterflies' && on) ensureWingBoxes()
+watch([galleryMode, zoomWings], () => {
   if (!isLoading.value && !loadError.value && panzoomInstance) {
     applyWingFrame({ animate: true })
-  }
-})
-
-watch([galleryMode, calibrateColors], ([mode, on]) => {
-  if (mode === 'butterflies' && on) {
-    ensureWingBoxes()
-    ensureColorLuts()
   }
 })
 
@@ -1487,14 +1431,13 @@ watch(currentIndex, () => {
         </div>
       </div>
 
-      <ColorCalibrationDefs />
-
       <GalleryPhotoLightbox
         :open="lightboxOpen"
         :src="displayedImageUrl"
         :original-url="currentSpecimen?.image_url || ''"
         :alt="currentSpecimen?.scientific_name || ''"
         :caption="lightboxCaption"
+        :boxes="zoomWings ? currentWingInfo.boxes : []"
         :filter-id="activeColorFilterId"
         :can-calibrate="galleryMode === 'butterflies' && calibrateColors && Boolean(activeColorFilterId)"
         @close="closePhotoLightbox"
@@ -1503,12 +1446,11 @@ watch(currentIndex, () => {
       <GalleryThumbnailStrip
         v-if="specimensWithImages.length > 1"
         ref="thumbnailStripRef"
+        :butterflies="galleryMode === 'butterflies'"
         :grouped-thumbnails="groupedThumbnails"
         :current-item="currentSpecimen"
         :collapsed-species="collapsedSpecies"
         :collapsed-subspecies="collapsedSubspecies"
-        :thumb-url="resolvedThumbUrl"
-        :thumb-candidates="resolvedThumbCandidates"
         @toggle-species="toggleSpeciesCollapse"
         @toggle-subspecies="toggleSubspeciesCollapse"
         @select-individual="selectIndividual"

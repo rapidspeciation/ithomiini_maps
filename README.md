@@ -1,6 +1,6 @@
-# Ithomiini Distribution Maps
+# Wings Atlas
 
-Interactive mapping tool for Ithomiini butterfly research. Visualize specimen distributions, sequencing status, and mimicry patterns across South America.
+Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapped Sanger/Ikiam collection. Sanger loads first. Select tribes before enabling iNaturalist, UNAM or Other GBIF to limit downloads. Doré records, mimicry rings and 226 fitted distribution models cover Ithomiini.
 
 ## 🔗 [Live Application](https://rapidspeciation.github.io/ithomiini_maps/)
 
@@ -60,8 +60,7 @@ Interactive mapping tool for Ithomiini butterfly research. Visualize specimen di
 3. **GBIF**: External occurrence enrichment (includes iNaturalist data)
 
 ### 🌍 Species Distribution Models
-- **148 species** modelled using MaxEnt + Random Forest + XGBoost ensemble
-- **Tiered approach**: Algorithm selection based on sample size (MaxEnt-only for rare species, full ensemble for well-sampled species)
+- The atlas retains the published balanced random forest models for 226 Ithomiini species. The occurrence refresh leaves those predictions unchanged.
 - **Interactive visualization**: Toggle predicted distributions on the map with suitability heatmaps, response curves, and confidence ratings
 - **Full methodology**: See [`sdm/SDM_METHODS.md`](sdm/SDM_METHODS.md) for detailed pipeline documentation
 
@@ -113,18 +112,21 @@ python -m pip install --no-deps -e .
 # Download GBIF data (run this first if you need GBIF records)
 python scripts/gbif_download_api.py
 
-# Run data processing pipeline
-python scripts/process_data.py
+# Use the pinned GSHHG 2.3.7 archive and checksum from update_data.yml
+pip install geopandas
+python scripts/prepare_shoreline.py /tmp/gshhg.zip
+REQUIRE_GSHHS=1 REQUIRE_NONEMPTY_SOURCES=1 python scripts/process_data.py
+python scripts/taxonomic_curation.py --apply
+python scripts/check_release.py public
+npm run build
+python scripts/check_release.py dist
 ```
 
-### GBIF Data Download
+### GBIF data and refreshes
 
-The `gbif_download.py` script downloads ALL Ithomiini occurrences from GBIF:
-- Properly parses species names (removes author citations)
-- Extracts subspecies from `infraspecificEpithet` field
-- Filters out BOLD sequence IDs and invalid entries
-- Includes `basisOfRecord` for quality filtering (Research Grade equivalent)
-- Downloads images where available
+The [GBIF Download API](https://techdocs.gbif.org/en/data-use/api-downloads) supports Catalogue of Life keys on both the predicate and output. Use `--keys-only` to inspect the exact query. The default reuses the pinned download when its query matches. Use `--force` only to submit a new request with GBIF credentials. The scheduled workflow restores the pinned records from cache or downloads the existing archive by key.
+
+Manifest version 2 lists sources and external chunks. The single Sanger and Doré files retain their original names. Each GBIF chunk holds one tribe and source, with at most 20 million UTF-8 bytes. Unknown external classifications stop the release. Unranked barcode clusters with only a known tribe stay at tribe level. The build excludes intermediate caches, including the combined map file.
 
 ## Deployment
 
@@ -147,10 +149,10 @@ ithomiini_maps/
 │   ├── deploy.yml          # Auto-deploy to GitHub Pages
 │   └── update_data.yml     # Manual data refresh
 ├── public/data/
-│   ├── map_points.json     # Processed occurrence data
-│   └── gbif_occurrences.json  # Downloaded GBIF data (generated)
+│   ├── data_manifest.json  # Sources and chunk metadata
+│   └── occurrences/        # GBIF records by tribe and source
 ├── scripts/
-│   ├── gbif_download.py    # Download all GBIF Ithomiini records
+│   ├── gbif_download_api.py # Three-tribe GBIF download
 │   ├── process_data.py     # ETL pipeline with mimicry lookup
 │   └── requirements.txt    # Python dependencies
 ├── src/

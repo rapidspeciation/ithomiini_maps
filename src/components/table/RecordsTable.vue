@@ -1,9 +1,8 @@
 <script setup>
-import { reactive, watch } from 'vue'
+import WingPhoto from '../WingPhoto.vue'
 import { useDataStore } from '../../stores/data'
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
 import { getStatusColor } from '../../utils/constants'
-import { getImageUrlCandidates, getProxyState, notifyTierFailed, notifyTierLoaded } from '../../utils/imageProxy'
 import { getCorrectionInfo, getGoatUrl } from '../../utils/goatHelpers'
 import { mimicryLabel } from '../../utils/mimicry'
 import { displayRecordId, recordIdTitle } from '../../utils/recordId'
@@ -48,52 +47,9 @@ const onDateInput = (key, value) => {
   syncDateFilter()
 }
 
-const proxyState = getProxyState()
-// Snapshot candidate lists per originalUrl + proxy mode so mid-retry tier status
-// updates never shrink the list and skip a working fallback (e.g. lh3 after wsrv fails).
-const photoStates = reactive({})
-
-watch(() => proxyState.mode.value, () => {
-  for (const key of Object.keys(photoStates)) delete photoStates[key]
-})
-
-const getPhotoState = (originalUrl) => {
-  if (!originalUrl) return null
-  const key = `${proxyState.mode.value}|${originalUrl}`
-  if (!photoStates[key]) {
-    const candidates = getImageUrlCandidates(originalUrl, { width: 120 })
-    photoStates[key] = {
-      candidates,
-      tried: new Set(),
-      currentUrl: candidates[0] || '',
-      failed: candidates.length === 0,
-    }
-  }
-  return photoStates[key]
-}
-
-const handleImageLoad = (e) => {
-  notifyTierLoaded(e?.target?.currentSrc || e?.target?.src)
-}
-
-const handleImageError = (e, originalUrl) => {
-  const state = getPhotoState(originalUrl)
-  if (!state) return
-  const domSrc = e?.target?.currentSrc || e?.target?.src || ''
-  const assignedSrc = state.currentUrl || ''
-  const failedSrc = domSrc || assignedSrc
-  if (domSrc) state.tried.add(domSrc)
-  if (assignedSrc) state.tried.add(assignedSrc)
-  if (failedSrc) {
-    notifyTierFailed(failedSrc)
-  }
-  const nextUrl = state.candidates.find(url => url && !state.tried.has(url))
-  if (nextUrl) {
-    state.currentUrl = nextUrl
-  } else {
-    state.currentUrl = ''
-    state.failed = true
-  }
+function picturedSpecimen(row) {
+  const photo = getPhotoInfo(row)
+  return photo.sameIndividual ? row : { id: photo.fromId, image_url: photo.url }
 }
 </script>
 
@@ -231,14 +187,10 @@ const handleImageError = (e, originalUrl) => {
           <div class="photo-cell">
             <template v-if="getPhotoInfo(row)">
               <div class="photo-wrapper" :class="{ 'other-individual': !getPhotoInfo(row).sameIndividual }" @click="emit('open-gallery', row)">
-                <img
-                  v-if="getPhotoState(getPhotoInfo(row).url)?.currentUrl && !getPhotoState(getPhotoInfo(row).url)?.failed"
-                  :key="getPhotoState(getPhotoInfo(row).url).currentUrl"
-                  :src="getPhotoState(getPhotoInfo(row).url).currentUrl"
-                  @load="handleImageLoad"
-                  @error="(e) => handleImageError(e, getPhotoInfo(row).url)"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
+                <WingPhoto
+                  :specimen="picturedSpecimen(row)"
+                  :width="120"
+                  :alt="row.scientific_name"
                   :title="getPhotoInfo(row).sameIndividual ? 'Photo of this individual' : 'Another specimen of this species'"
                 />
                 <span v-if="!getPhotoInfo(row).sameIndividual" class="other-indicator">

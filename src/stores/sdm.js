@@ -41,7 +41,14 @@ export const useSDMStore = defineStore('sdm', () => {
   })
 
   // Actions
-  async function loadMetadata() {
+  // The map and sidebar can mount in the same tick. Share the pending read.
+  let pendingMetadata
+  function loadMetadata() {
+    pendingMetadata ??= fetchMetadata().finally(() => { pendingMetadata = null })
+    return pendingMetadata
+  }
+
+  async function fetchMetadata() {
     if (metadata.value) return
     loading.value = true
     try {

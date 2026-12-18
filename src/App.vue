@@ -11,6 +11,7 @@ import MapEngine from './components/MapEngine.vue'
 import DataTable from './components/DataTable.vue'
 import ExportPanel from './components/ExportPanel.vue'
 import MimicrySelector from './components/MimicrySelector.vue'
+import ColorCalibrationDefs from './components/ColorCalibrationDefs.vue'
 import ImageGallery from './components/ImageGallery.vue'
 import CommandPaletteDialog from './components/sidebar/CommandPaletteDialog.vue'
 import { exportForR } from './utils/rExport'
@@ -42,7 +43,7 @@ const currentView = ref('map')
 
 // Show the denominator only when filters change the result.
 const phoneRecordCount = computed(() => {
-  const total = store.allFeatures.length
+  const total = store.scopeCount
   const shown = store.filteredGeoJSON?.features.length ?? 0
   const filtered = shown < total
   const count = filtered ? `${shown.toLocaleString()} of ${total.toLocaleString()}` : shown.toLocaleString()
@@ -71,10 +72,12 @@ const setView = (view) => {
 
 // Modal controls
 const openExport = () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   exportPanelInitialTab.value = 'export'
   showExportPanel.value = true
 }
 const directExportForR = async () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   if (!mapRef.value) {
     alert('Map not available. Please ensure you are on the Map view.')
     return
@@ -111,14 +114,24 @@ const exportHybridSvg = (options = {}) => exportMapSvg(mapRef.value, { ...store.
 // Capture is serialized so concurrent clicks cannot race pixel ratio restoration.
 const isExportingMap = ref(false)
 const directExportMap = async () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   if (isExportingMap.value) return
   if (!mapRef.value || currentView.value !== 'map') {
     alert('Open the map view before exporting an image.')
     return
   }
+  const startVersion = storeChanges
   isExportingMap.value = true
   try {
     const { blob, width, height, format } = await renderMapImage()
+    if (store.exportBlockReason) {
+      alert(store.exportBlockReason)
+      return
+    }
+    if (storeChanges !== startVersion) {
+      alert('The map selection changed while exporting. Please wait for the view to finish updating and try again.')
+      return
+    }
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.download = `wings_atlas_map_${width}x${height}_${Date.now()}.${format}`
@@ -134,14 +147,24 @@ const directExportMap = async () => {
 }
 
 const directExportSvg = async () => {
+  if (store.exportBlockReason) return alert(store.exportBlockReason)
   if (isExportingMap.value) return
   if (!mapRef.value || currentView.value !== 'map') {
     alert('Open the map view before exporting Hybrid SVG.')
     return
   }
+  const startVersion = storeChanges
   isExportingMap.value = true
   try {
     const { blob, width, height, stats } = await exportHybridSvg()
+    if (store.exportBlockReason) {
+      alert(store.exportBlockReason)
+      return
+    }
+    if (storeChanges !== startVersion) {
+      alert('The map selection changed while exporting. Please wait for the view to finish updating and try again.')
+      return
+    }
     downloadSvgBlob(blob, width, height)
     if (stats?.warnings?.length) {
       log.export.warn('Hybrid SVG export completed with warnings:', stats.warnings)
@@ -169,19 +192,21 @@ const blobToBase64 = blob => new Promise((resolve, reject) => {
 const linkParams = describeURLParams(window.location.search, { styleKeys: Object.keys(MAP_STYLES) })
 let pendingExport = null
 // Store state the picture depends on; any change bumps the counter (sync, so a change
-// and its undo during one capture still count).
+// and its undo during one capture still count for both scripted and manual exports).
 let storeChanges = 0
-if (store.exportMode) {
+{
   const legendStore = useLegendStore()
   watch(() => [store.displayGeoJSON, store.colorPlan, store.colorBy, store.colorByAttribute, store.basemap,
-    JSON.stringify(store.filters), legendStore.hiddenItems.join('\u0000')], () => { storeChanges++ }, { flush: 'sync' })
+    store.exportBlockReason, JSON.stringify(store.filters), legendStore.hiddenItems.join('\u0000')], () => { storeChanges++ }, { flush: 'sync' })
 }
 const exportForScript = async () => {
   const deadline = performance.now() + 40000
   while (store.loading || !store.allFeatures.length || store.sourceLoading.size > 0 || !mapRef.value || !mapEngineRef.value) {
+    if (store.chunkError) throw new Error(store.chunkError)
     if (performance.now() > deadline) throw new Error('The map data did not finish loading for export.')
     await new Promise(resolve => setTimeout(resolve, 50))
   }
+  if (store.exportBlockReason) throw new Error(store.exportBlockReason)
   if (currentView.value !== 'map') setView('map')
   const engine = mapEngineRef.value
   const { output, snapshot, attempts } = await runConsistentExport({
@@ -191,6 +216,7 @@ const exportForScript = async () => {
     // Every field, read together at the captured state; nothing is read after the capture.
     snapshot: async () => {
       const state = await engine.collectExportState()
+      if (store.exportBlockReason) throw new Error(store.exportBlockReason)
       const hidden = new Set(useLegendStore().hiddenItems)
       const features = (store.displayGeoJSON?.features || []).filter(f => !hidden.has(f.properties[store.colorByAttribute]))
       return buildExportResult({
@@ -212,6 +238,7 @@ const exportForScript = async () => {
       })
     },
   })
+  if (store.exportBlockReason) throw new Error(store.exportBlockReason)
   return { ...snapshot, png_base64: await blobToBase64(output.blob), width: output.width, height: output.height,
     capture_attempts: attempts }
 }
@@ -252,6 +279,7 @@ onMounted(async () => {
 
 <template>
   <div class="app-container">
+    <ColorCalibrationDefs />
     <!-- Sidebar with filters -->
     <Sidebar
       @open-export="openExport"

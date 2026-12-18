@@ -66,14 +66,17 @@ jobs:
           VITE_R2_MEDIA_BASE: ${{ vars.VITE_R2_MEDIA_BASE || 'https://wings-media.ithomiini-ikiam.com' }}
           VITE_R2_HAS_THUMBS: ${{ vars.VITE_R2_HAS_THUMBS || '1' }}
 
+      - name: Check chunk integrity and Pages budget
+        run: python scripts/check_release.py dist
+
       - name: Upload artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: './dist'
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       pages: write

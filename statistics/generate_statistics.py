@@ -210,7 +210,7 @@ def compute_curation_stats(all_records):
 def compute_file_sizes():
     """Compute data file sizes for data efficiency section."""
     sizes = {}
-    for f in DATA_DIR.glob("map_points_*.json"):
+    for f in [*DATA_DIR.glob("map_points_*.json"), *(DATA_DIR / "occurrences").glob("*.json")]:
         sizes[f.name] = os.path.getsize(f)
 
     # Also check built JS/CSS
@@ -341,13 +341,10 @@ def main():
     source_stats = []
 
     for source_name, source_info in manifest["sources"].items():
-        filepath = DATA_DIR / source_info["file"]
-        if not filepath.exists():
-            print(f"  WARNING: {filepath} not found, skipping {source_name}")
-            continue
-
-        print(f"  Loading {source_name} from {source_info['file']}...")
-        records = load_json(filepath)
+        files = ([source_info["file"]] if "file" in source_info else
+                 [c["path"] for c in manifest["chunks"] if c["source"] == source_name])
+        records = [row for name in files for row in load_json(DATA_DIR / name)]
+        print(f"  Loaded {source_name} from {len(files)} file(s)")
         print(f"    -> {len(records):,} records")
 
         # Standardize country names before computing stats

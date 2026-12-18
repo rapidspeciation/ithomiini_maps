@@ -1,24 +1,8 @@
 #!/usr/bin/env python3
 """
-GBIF Ithomiini Download API Script
-===================================
-Downloads ALL Ithomiini occurrences from GBIF using the async Download API.
-
-This provides:
-- Complete, citable datasets with DOI
-- Research-grade quality filters
-- Separation of iNaturalist records as distinct source
-- Proper observation URLs for each record
-
-Usage:
-    python scripts/gbif_download_api.py           # Normal run (uses cache if recent)
-    python scripts/gbif_download_api.py --force   # Force new download
-    python scripts/gbif_download_api.py --keys-only  # Just get taxon keys
-
-Output:
-    public/data/gbif_occurrences.json  - Occurrence data
-    public/data/gbif_citation.json     - Citation/DOI info
-    public/data/gbif_taxon_keys.json   - Cached taxon keys
+Download Neotropical Ithomiini, Heliconiini and Haeterini from GBIF.
+Use --download-key to reproduce a published release without credentials.
+Use --force to request a new DOI. --keys-only prints the exact query.
 """
 
 import requests
@@ -29,7 +13,7 @@ import zipfile
 import csv
 import re
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -47,12 +31,7 @@ TEMP_DIR = PROJECT_ROOT / "temp_gbif_download"
 
 OUTPUT_FILE = OUTPUT_DIR / "gbif_occurrences.json"
 CITATION_FILE = OUTPUT_DIR / "gbif_citation.json"
-TAXON_KEYS_FILE = OUTPUT_DIR / "gbif_taxon_keys.json"
 TAXON_KEY_VALIDATION_FILE = OUTPUT_DIR / "gbif_taxon_key_validation.json"
-TAXONOMY_CACHE_FILE = OUTPUT_DIR / "gbif_taxonomy_cache.json"
-
-# Cache duration - skip new download if data is less than this old
-CACHE_HOURS = 24
 
 # Polling interval for download status
 POLL_INTERVAL_SECONDS = 30
@@ -212,169 +191,28 @@ def validate_cached_taxon_keys(cached_genera, configured_genera):
     return pruned, validation
 
 
-def get_all_taxon_keys(use_cache=True):
-    """Get taxon keys for all Ithomiini genera."""
-    # Try to load from cache
-    if use_cache and TAXON_KEYS_FILE.exists():
-        try:
-            with open(TAXON_KEYS_FILE, 'r') as f:
-                cached = json.load(f)
-            if cached.get('genera') and len(cached['genera']) > 0:
-                genera, validation = validate_cached_taxon_keys(cached['genera'], ITHOMIINI_GENERA)
-                missing = [row for row in validation if row['reason'] == 'missing_from_cache']
-                extras = [row for row in validation if row['reason'] == 'not_in_configured_download_list']
-                if not missing:
-                    if extras or len(genera) != len(cached['genera']):
-                        cache_data = {
-                            'created': cached.get('created') or datetime.now().isoformat(),
-                            'genera': genera,
-                        }
-                        with open(TAXON_KEYS_FILE, 'w') as f:
-                            json.dump(cache_data, f, indent=2)
-                    with open(TAXON_KEY_VALIDATION_FILE, 'w') as f:
-                        json.dump({
-                            'generated': datetime.now().isoformat(),
-                            'source': 'cache',
-                            'validation': validation,
-                        }, f, indent=2)
-                    print(f"Loaded {len(genera)} configured taxon keys from cache")
-                    if extras:
-                        print(f"Pruned {len(extras)} stale cached taxon key(s) not in configured list")
-                    return genera
-                print(f"Cache missing {len(missing)} configured genera; refreshing taxon keys")
-        except Exception as e:
-            print(f"Cache load failed: {e}")
-
-    print(f"Looking up taxon keys for {len(ITHOMIINI_GENERA)} genera...")
-    genera_keys = {}
-    validation = []
-
-    for i, genus in enumerate(ITHOMIINI_GENERA, 1):
-        print(f"  [{i}/{len(ITHOMIINI_GENERA)}] {genus}...", end=" ")
-        key, validation_row = get_genus_taxon_key(genus)
-        validation.append(validation_row)
-        if key:
-            genera_keys[genus] = key
-            print(f"key={key}")
-        else:
-            print(f"skipped ({validation_row.get('reason', 'not found')})")
-        time.sleep(0.2)  # Be polite
-
-    # Save to cache
-    cache_data = {
-        'created': datetime.now().isoformat(),
-        'genera': genera_keys
-    }
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    with open(TAXON_KEYS_FILE, 'w') as f:
-        json.dump(cache_data, f, indent=2)
-    with open(TAXON_KEY_VALIDATION_FILE, 'w') as f:
-        json.dump({
-            'generated': datetime.now().isoformat(),
-            'source': 'gbif_species_match',
-            'validation': validation,
-        }, f, indent=2)
-
-    print(f"\nFound {len(genera_keys)} genera with taxon keys")
-    return genera_keys
-
-
 # ═══════════════════════════════════════════════════════════════════
 # DOWNLOAD API
 # ═══════════════════════════════════════════════════════════════════
 
-def find_recent_download(credentials, taxon_keys, max_age_hours=24):
-    """Check GBIF account for a recent completed download with matching taxon keys.
-
-    Returns download info dict if found, None otherwise.
-    """
-    print("\nChecking for recent completed downloads on GBIF account...", flush=True)
-    username = credentials['GBIF_USERNAME']
-    url = f"https://api.gbif.org/v1/occurrence/download/user/{username}"
-
-    try:
-        response = requests.get(
-            url,
-            params={"limit": 10, "offset": 0},
-            auth=(username, credentials['GBIF_PASSWORD']),
-            timeout=30
-        )
-        response.raise_for_status()
-        data = response.json()
-
-        current_keys = set(str(v) for v in taxon_keys.values())
-
-        for dl in data.get('results', []):
-            status = dl.get('status')
-            if status != 'SUCCEEDED':
-                continue
-
-            # Check age
-            created = dl.get('created')
-            if created:
-                try:
-                    # GBIF returns ISO format like "2026-03-12T13:25:00.000+00:00"
-                    created_str = created.split('.')[0]  # strip milliseconds
-                    dt = datetime.strptime(created_str, '%Y-%m-%dT%H:%M:%S')
-                    age_hours = (datetime.utcnow() - dt).total_seconds() / 3600
-                    if age_hours > max_age_hours:
-                        continue
-                except Exception:
-                    continue
-
-            # Check if taxon keys match
-            predicate = dl.get('request', {}).get('predicate', {})
-            dl_keys = _extract_taxon_keys_from_predicate(predicate)
-            if dl_keys and dl_keys == current_keys:
-                dl_key = dl.get('key')
-                print(f"  Found matching download: {dl_key} ({age_hours:.1f}h old)", flush=True)
-                return dl
-
-        print("  No matching recent download found", flush=True)
-        return None
-
-    except Exception as e:
-        print(f"  Could not check recent downloads: {e}", flush=True)
-        return None
+CHECKLIST = "7ddf754f-d193-4cc9-b351-99906754a03b"
+TRIBES = {"Ithomiini": "93N4B", "Heliconiini": "93N48", "Haeterini": "93N47"}
 
 
-def _extract_taxon_keys_from_predicate(predicate):
-    """Extract TAXON_KEY values from a GBIF download predicate."""
-    if not predicate:
-        return None
-
-    pred_type = predicate.get('type', '')
-
-    if pred_type == 'in' and predicate.get('key') == 'TAXON_KEY':
-        return set(str(v) for v in predicate.get('values', []))
-
-    # Recurse into compound predicates
-    for sub in predicate.get('predicates', []):
-        result = _extract_taxon_keys_from_predicate(sub)
-        if result:
-            return result
-
-    # Check nested predicate (e.g. "not" type)
-    nested = predicate.get('predicate')
-    if nested:
-        return _extract_taxon_keys_from_predicate(nested)
-
-    return None
-
-
-def submit_download_request(credentials, taxon_keys):
-    """Submit async download request to GBIF."""
-    print("\nSubmitting download request to GBIF...")
-
-    # Build predicate
+def atlas_request():
+    """Pin both filtering and output taxonomy to Catalogue of Life."""
     predicate = {
         "type": "and",
         "predicates": [
-            # Taxon filter - all Ithomiini genera
+            {"type": "greaterThanOrEquals", "key": "DECIMAL_LATITUDE", "value": "-40"},
+            {"type": "lessThanOrEquals", "key": "DECIMAL_LATITUDE", "value": "25"},
+            {"type": "greaterThanOrEquals", "key": "DECIMAL_LONGITUDE", "value": "-120"},
+            {"type": "lessThanOrEquals", "key": "DECIMAL_LONGITUDE", "value": "-30"},
             {
                 "type": "in",
                 "key": "TAXON_KEY",
-                "values": list(taxon_keys.values())
+                "checklistKey": CHECKLIST,
+                "values": list(TRIBES.values())
             },
             # Quality filters
             {"type": "equals", "key": "HAS_COORDINATE", "value": "true"},
@@ -392,12 +230,39 @@ def submit_download_request(credentials, taxon_keys):
         ]
     }
 
+    return {"format": "DWCA", "checklistKey": CHECKLIST, "predicate": predicate}
+
+
+def validate_atlas_request(request):
+    """Reject a legacy or differently scoped DOI before fetching the archive."""
+    expected = atlas_request()
+    actual = {key: request.get(key) for key in expected}
+    # GBIF serializes the PRESENT predicate as DETECTED in download metadata.
+    if actual != expected:
+        for clause in expected['predicate']['predicates']:
+            if clause.get('key') == 'OCCURRENCE_STATUS':
+                clause['value'] = 'DETECTED'
+        if actual != expected:
+            raise ValueError("Download does not match the three-tribe atlas query")
+
+
+def _submission_error(text, credentials):
+    """Keep GBIF validation details without echoing account data or auth headers."""
+    from urllib.parse import unquote
+
+    text = unquote(text)
+    text = re.sub(r"(?i)\b(?:Basic|Bearer)\s+\S+", "[redacted]", text)
+    for value in sorted(filter(None, credentials.values()), key=len, reverse=True):
+        for form in (value, json.dumps(value)[1:-1], unquote(value)):
+            text = re.sub(re.escape(form), "[redacted]", text, flags=re.I)
+    return " ".join(text.split())[:500]
+
+
+def submit_download_request(credentials):
     request_body = {
+        **atlas_request(),
         "creator": credentials['GBIF_USERNAME'],
-        "notificationAddresses": [credentials['GBIF_EMAIL']],
-        "sendNotification": True,
-        "format": "DWCA",
-        "predicate": predicate
+        "sendNotification": False,
     }
 
     url = "https://api.gbif.org/v1/occurrence/download/request"
@@ -419,8 +284,8 @@ def submit_download_request(credentials, taxon_keys):
     except requests.exceptions.HTTPError as e:
         print(f"ERROR: Failed to submit download request")
         print(f"Status: {e.response.status_code}")
-        print(f"Response: {e.response.text}")
-        # TODO: ideally raise an exception instead of sys.exit() in a utility function
+
+        print("GBIF response:", _submission_error(e.response.text, credentials))
         sys.exit(1)
 
 
@@ -472,13 +337,13 @@ def download_and_extract(download_info):
 
     # Create temp directory
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
-    extract_dir = TEMP_DIR / "extracted"
+    extract_dir = TEMP_DIR / download_info['key']
     occurrence_file = extract_dir / "occurrence.txt"
     if occurrence_file.exists():
         print(f"  Reusing existing extracted download: {extract_dir}")
         return extract_dir
 
-    zip_path = TEMP_DIR / "gbif_download.zip"
+    zip_path = TEMP_DIR / (download_info['key'] + '.zip')
 
     # Download with progress, reusing an already-complete local ZIP when available.
     should_download = True
@@ -519,7 +384,7 @@ def download_and_extract(download_info):
 
     # Extract
     print("  Extracting...")
-    extract_dir = TEMP_DIR / "extracted"
+    extract_dir = TEMP_DIR / download_info['key']
     extract_dir.mkdir(parents=True, exist_ok=True)
 
     with zipfile.ZipFile(zip_path, 'r') as zf:
@@ -719,6 +584,11 @@ def _extract_taxonomy_fields(row):
     if genus:
         return f"{genus} sp.", genus, 'sp.', 'GENUS', False
 
+    # Some unranked barcode clusters have a verified tribe but no genus.
+    # Keep them searchable at their most specific named rank.
+    if taxon_rank == 'UNRANKED' and row.get('tribe') in TRIBES:
+        return row['tribe'], 'Unknown', '(tribe)', 'TRIBE', False
+
     uninomial = _clean_uninomial(row.get('scientificName'), authorship=authorship)
     if uninomial:
         if uninomial in _ITHOMIINI_GENERA_SET:
@@ -748,7 +618,7 @@ def load_multimedia_lookup(extract_dir):
     count = 0
 
     with open(multimedia_path, 'r', encoding='utf-8') as f:
-        reader = csv.DictReader(f, delimiter='\t')
+        reader = csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
 
         for row in reader:
             count += 1
@@ -847,7 +717,7 @@ def get_collection_location(record):
     return None
 
 
-def process_occurrence_file(occurrence_path, multimedia_lookup=None):
+def process_occurrence_file(occurrence_path, multimedia_lookup=None, *, verify_scope=False):
     """Process the DWCA occurrence.txt file into our format."""
     print(f"\nProcessing {occurrence_path}...")
 
@@ -863,9 +733,14 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
 
     # DWCA uses tab-separated values
     with open(occurrence_path, 'r', encoding='utf-8') as f:
-        reader = csv.DictReader(f, delimiter='\t')
+        reader = csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
 
         for row in reader:
+            if verify_scope and (not row.get('tribeKey') or
+                                 TRIBES.get(row.get('tribe')) != row['tribeKey'] or
+                                 row.get('family') != 'Nymphalidae'):
+                raise ValueError(f"Unexpected CoL classification for GBIF {row.get('gbifID')}")
+
             # Skip records without coordinates
             lat = row.get('decimalLatitude')
             lng = row.get('decimalLongitude')
@@ -945,8 +820,8 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
                 'subspecies': subspecies,
                 'subspecies_source': subspecies_source,
                 'taxon_rank': taxon_rank,
-                'family': row.get('family') or (None if taxon_rank in _ABOVE_FAMILY_RANKS else 'Nymphalidae'),
-                'tribe': row.get('tribe') or (None if taxon_rank in _ABOVE_TRIBE_RANKS else 'Ithomiini'),
+                'family': row.get('family') or None,
+                'tribe': row.get('tribe') or None,
                 'lat': lat,
                 'lng': lng,
                 'country': standardize_country(row.get('country') or row.get('countryCode')),
@@ -978,9 +853,25 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None):
     else:
         print(f"  Skipped: {skipped:,} (missing coordinates or invalid)")
     print(f"  With images: {with_images:,}")
-    print(f"  Sources: iNaturalist={source_counts['iNaturalist']:,}, GBIF={source_counts['GBIF']:,}")
+    print(f"  Sources: {dict(source_counts)}")
 
     return records, source_counts
+
+
+def save_tribe_validation(download_info, records):
+    """Record observed DWCA assignments and the exact checklist behind them."""
+    counts = Counter(row["tribe"] for row in records)
+    if set(counts) != set(TRIBES) or len(records) != download_info["totalRecords"]:
+        raise ValueError("Incomplete GBIF tribe coverage")
+    TAXON_KEY_VALIDATION_FILE.write_text(json.dumps({
+        "source": "GBIF DWCA tribe / tribeKey",
+        "checklistKey": CHECKLIST,
+        "download": download_info["key"],
+        "validation": [
+            {"tribe": tribe, "tribeKey": key, "raw_records": counts[tribe]}
+            for tribe, key in TRIBES.items()
+        ],
+    }, indent=2) + "\n")
 
 
 def save_citation(download_info, source_counts, total_records):
@@ -1008,9 +899,11 @@ def save_citation(download_info, source_counts, total_records):
         'citation_text': f"GBIF Occurrence Download https://doi.org/{doi} accessed via GBIF.org on {date_str}",
         'dataset_breakdown': {
             'iNaturalist': source_counts.get('iNaturalist', 0),
-            'Other GBIF': source_counts.get('GBIF', 0)
+            'UNAM': source_counts.get('GBIF (UNAM)', 0),
+            'Other GBIF': source_counts.get('GBIF (Other Institutions)', 0)
         },
-        'filters_applied': 'Ithomiini genera, coordinates present, no geospatial issues, present occurrences, excludes fossils/living specimens'
+        'query': atlas_request(),
+        'filters_applied': 'CoL Ithomiini, Heliconiini and Haeterini, latitude -40 to 25, longitude -120 to -30, coordinates present, no geospatial issues, present occurrences, excludes fossils/living specimens'
     }
 
     with open(CITATION_FILE, 'w') as f:
@@ -1019,214 +912,6 @@ def save_citation(download_info, source_counts, total_records):
     print(f"\nCitation saved to {CITATION_FILE}")
     print(f"  DOI: {doi}")
     print(f"  Citation: {citation['citation_text']}")
-
-
-def should_use_cache(taxon_keys):
-    """Check if we should use cached data instead of new download.
-
-    Reuses cache if:
-    1. The output file and citation exist
-    2. The download is less than CACHE_HOURS old
-    3. The taxon keys (query) haven't changed
-    """
-    if not CITATION_FILE.exists() or not OUTPUT_FILE.exists():
-        return False
-
-    try:
-        with open(CITATION_FILE, 'r') as f:
-            citation = json.load(f)
-
-        download_date = citation.get('download_date')
-        if not download_date:
-            return False
-
-        dt = datetime.strptime(download_date, '%Y-%m-%d')
-        age = datetime.now() - dt
-        age_hours = age.total_seconds() / 3600
-
-        if age_hours >= CACHE_HOURS:
-            print(f"Cache is {age_hours:.1f}h old, exceeds {CACHE_HOURS}h threshold")
-            return False
-
-        # Check if the query (taxon keys) changed
-        if TAXON_KEYS_FILE.exists():
-            with open(TAXON_KEYS_FILE, 'r') as f:
-                cached_keys_data = json.load(f)
-            cached_keys = set(str(v) for v in cached_keys_data.get('genera', {}).values())
-            current_keys = set(str(v) for v in taxon_keys.values())
-            if cached_keys != current_keys:
-                print(f"Taxon keys changed ({len(cached_keys)} -> {len(current_keys)}), downloading fresh data")
-                return False
-
-        print(f"Cache is {age_hours:.1f}h old (threshold: {CACHE_HOURS}h), query unchanged - reusing cached data")
-        return True
-
-    except Exception as e:
-        print(f"Error checking cache: {e}")
-        return False
-
-
-def enrich_taxonomy_cache(occurrence_path):
-    """
-    Extract taxonomy data from DWCA occurrence.txt and merge into the
-    taxonomy cache. The DWCA contains pre-resolved taxonomy from GBIF
-    (taxonKey, acceptedTaxonKey, taxonomicStatus, etc.), so we can
-    populate the cache without making API calls.
-
-    Updates metadata with 'bulk_enriched_at' date for the GBIF download
-    portion. Names resolved via API fallback retain their own date.
-    """
-    print("\n>> Enriching taxonomy cache from GBIF download...")
-
-    # Load existing cache or start fresh
-    cache = None
-    if TAXONOMY_CACHE_FILE.exists():
-        try:
-            with open(TAXONOMY_CACHE_FILE) as f:
-                cache = json.load(f)
-            print(f"   Loaded existing cache: {len(cache.get('species', {}))} species, "
-                  f"{len(cache.get('subspecies', {}))} subspecies, "
-                  f"{len(cache.get('synonyms', {}))} synonyms")
-        except Exception as e:
-            print(f"   Warning: Could not load existing cache: {e}")
-
-    if cache is None:
-        # Leave `cache_schema_version` unset on a cold occurrence-only cache so
-        # `curation/gbif.py:load_or_build_cache()` always runs the full v2 genus
-        # builder before treating `children` as complete. Existing schema versions
-        # loaded from disk above are preserved untouched.
-        cache = {
-            "metadata": {},
-            "species": {},
-            "subspecies": {},
-            "synonyms": {},
-            "species_by_key": {},
-            "children": {},
-        }
-
-    species = cache.setdefault("species", {})
-    subspecies = cache.setdefault("subspecies", {})
-    synonyms = cache.setdefault("synonyms", {})
-    species_by_key = cache.setdefault("species_by_key", {})
-    children = cache.setdefault("children", {})
-
-    added_species = 0
-    added_subspecies = 0
-    added_synonyms = 0
-    seen = set()
-
-    with open(occurrence_path, 'r', encoding='utf-8') as f:
-        reader = csv.DictReader(f, delimiter='\t')
-
-        for row in reader:
-            # DWCA taxonomy fields
-            taxon_key = row.get('taxonKey') or row.get('speciesKey')
-            accepted_key = row.get('acceptedTaxonKey')
-            accepted_name = row.get('acceptedScientificName', '')
-            taxonomic_status = row.get('taxonomicStatus', '')
-            taxon_rank = row.get('taxonRank', '')
-            genus = row.get('genus', '') or ''
-            species_epithet = row.get('specificEpithet', '') or ''
-            infraspecific = row.get('infraspecificEpithet', '') or ''
-            scientific_name_raw = row.get('scientificName', '')
-            species_name = row.get('species', '')
-
-            if not genus or not species_epithet:
-                continue
-
-            canonical = f"{genus} {species_epithet}"
-            canonical_lower = canonical.lower()
-
-            # Build trinomial if subspecies present
-            trinomial = None
-            trinomial_lower = None
-            if infraspecific and infraspecific.strip():
-                infraspecific = infraspecific.strip()
-                trinomial = f"{genus} {species_epithet} {infraspecific}"
-                trinomial_lower = trinomial.lower()
-
-            # Clean accepted name (remove author citation)
-            if accepted_name:
-                accepted_name = re.sub(r'\s*\([A-Z][a-zA-Z&\s.\-]+,?\s*\d{4}\)', '', accepted_name)
-                accepted_name = re.sub(r'\s+[A-Z][a-zA-Z&\s.\-]+,\s*\d{4}$', '', accepted_name)
-                accepted_name = ' '.join(accepted_name.split())
-
-            is_synonym = taxonomic_status in ('SYNONYM', 'HETEROTYPIC_SYNONYM',
-                                               'HOMOTYPIC_SYNONYM', 'PROPARTE_SYNONYM')
-
-            # ── Species-level entry ──
-            if canonical_lower not in seen:
-                seen.add(canonical_lower)
-
-                entry = {
-                    "key": int(taxon_key) if taxon_key and taxon_key.isdigit() else None,
-                    "canonicalName": canonical,
-                    "scientificName": scientific_name_raw,
-                    "status": taxonomic_status or "ACCEPTED",
-                    "acceptedKey": int(accepted_key) if accepted_key and accepted_key.isdigit() else None,
-                    "acceptedName": accepted_name or "",
-                    "rank": "SPECIES",
-                    "genus": genus,
-                }
-
-                if is_synonym:
-                    if canonical_lower not in synonyms:
-                        synonyms[canonical_lower] = entry
-                        added_synonyms += 1
-                elif canonical_lower not in species:
-                    species[canonical_lower] = entry
-                    if entry["key"]:
-                        species_by_key[str(entry["key"])] = entry
-                    added_species += 1
-
-            # ── Subspecies-level entry ──
-            if trinomial_lower and trinomial_lower not in seen:
-                seen.add(trinomial_lower)
-
-                ssp_entry = {
-                    "key": int(taxon_key) if taxon_key and taxon_key.isdigit() else None,
-                    "canonicalName": trinomial,
-                    "scientificName": scientific_name_raw,
-                    "status": taxonomic_status or "ACCEPTED",
-                    "acceptedKey": int(accepted_key) if accepted_key and accepted_key.isdigit() else None,
-                    "acceptedName": accepted_name or "",
-                    "rank": "SUBSPECIES",
-                    "genus": genus,
-                }
-
-                if is_synonym:
-                    if trinomial_lower not in synonyms:
-                        synonyms[trinomial_lower] = ssp_entry
-                        added_synonyms += 1
-                elif trinomial_lower not in subspecies:
-                    subspecies[trinomial_lower] = ssp_entry
-                    added_subspecies += 1
-                    # Track parent-child relationship
-                    parent = species.get(canonical_lower)
-                    if parent and parent.get("key"):
-                        pkey = str(parent["key"])
-                        existing_children = children.get(pkey, [])
-                        if trinomial not in existing_children:
-                            children.setdefault(pkey, []).append(trinomial)
-
-    # Update metadata
-    now_utc = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
-    meta = cache.setdefault("metadata", {})
-    meta["bulk_enriched_at"] = now_utc
-    meta["total_species"] = len(species)
-    meta["total_subspecies"] = len(subspecies)
-    meta["total_synonyms"] = len(synonyms)
-
-    # Save
-    with open(TAXONOMY_CACHE_FILE, 'w') as f:
-        json.dump(cache, f, indent=2, default=str)
-
-    print(f"   Added from GBIF download: {added_species} species, "
-          f"{added_subspecies} subspecies, {added_synonyms} synonyms")
-    print(f"   Cache totals: {len(species)} species, "
-          f"{len(subspecies)} subspecies, {len(synonyms)} synonyms")
-    print(f"   Bulk enriched at: {now_utc}")
-    print(f"   Saved to {TAXONOMY_CACHE_FILE}")
 
 
 def cleanup_temp():
@@ -1246,27 +931,25 @@ def cleanup_temp():
 # ═══════════════════════════════════════════════════════════════════
 
 def main():
-    parser = argparse.ArgumentParser(description='Download Ithomiini occurrences from GBIF')
+    parser = argparse.ArgumentParser(description='Download Neotropical butterfly occurrences from GBIF')
     parser.add_argument('--force', action='store_true', help='Force new download, ignore cache')
     parser.add_argument('--keys-only', action='store_true', help='Only get taxon keys, do not download')
     parser.add_argument('--download-key', help='Reprocess an existing, completed GBIF download (no credentials needed)')
     args = parser.parse_args()
 
     print("=" * 70)
-    print("GBIF ITHOMIINI DOWNLOAD (Download API)")
+    print("GBIF THREE-TRIBE DOWNLOAD (Download API)")
     print(f"Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 70)
 
-    # Get taxon keys
-    taxon_keys = get_all_taxon_keys(use_cache=True)
-
-    if not taxon_keys:
-        print("ERROR: No taxon keys found")
-        sys.exit(1)
-
     if args.keys_only:
-        print("\n--keys-only specified, exiting")
+        print(json.dumps(atlas_request(), indent=2))
         return
+
+    if not args.force and not args.download_key and CITATION_FILE.exists():
+        citation = json.loads(CITATION_FILE.read_text())
+        if citation.get("query") == atlas_request():
+            args.download_key = citation["download_key"]
 
     if args.download_key:
         # Published downloads are public: reprocess one reproducibly.
@@ -1279,24 +962,10 @@ def main():
     else:
         # Load credentials only for actual occurrence downloads.
         credentials = load_credentials()
-        print(f"Credentials loaded for: {credentials['GBIF_USERNAME']}")
+        download_key = submit_download_request(credentials)
+        download_info = wait_for_download(download_key, credentials)
 
-        # Check cache (needs taxon_keys to verify query hasn't changed)
-        if not args.force:
-            if should_use_cache(taxon_keys):
-                print("\nUsing cached data. Use --force to download fresh data.")
-                return
-
-        # Check for a recent completed download on GBIF account (e.g. from a timed-out run)
-        download_info = find_recent_download(credentials, taxon_keys)
-
-        if not download_info:
-            # Submit new download request
-            download_key = submit_download_request(credentials, taxon_keys)
-
-            # Wait for completion
-            download_info = wait_for_download(download_key, credentials)
-
+    validate_atlas_request(download_info['request'])
     # Download and extract
     extract_dir = download_and_extract(download_info)
 
@@ -1305,14 +974,14 @@ def main():
 
     # Process occurrence data
     occurrence_file = extract_dir / "occurrence.txt"
-    records, source_counts = process_occurrence_file(occurrence_file, multimedia_lookup)
+    records, source_counts = process_occurrence_file(occurrence_file, multimedia_lookup, verify_scope=True)
 
     if not records:
         print("ERROR: No records processed")
         sys.exit(1)
 
-    # Enrich taxonomy cache from DWCA data
-    enrich_taxonomy_cache(occurrence_file)
+    if len(records) != download_info['totalRecords']:
+        raise ValueError('Incomplete archive or unparsed occurrence records')
 
     # Clean up extracted files now to free disk space
     cleanup_temp()
@@ -1327,6 +996,7 @@ def main():
     print(f"File size: {file_size:.2f} MB")
 
     # Save citation
+    save_tribe_validation(download_info, records)
     save_citation(download_info, source_counts, len(records))
 
     # Statistics
@@ -1337,7 +1007,7 @@ def main():
     # By source
     print(f"\nBy Source:")
     print(f"  iNaturalist: {source_counts['iNaturalist']:,}")
-    print(f"  Other GBIF: {source_counts['GBIF']:,}")
+    print(dict(source_counts))
 
     # By basis of record
     basis_counts = {}

@@ -1,13 +1,79 @@
 {
-  "doi": "10.15468/dl.bjrqhj",
-  "doi_url": "https://doi.org/10.15468/dl.bjrqhj",
-  "download_key": "0008934-260423192947929",
-  "download_date": "2026-04-26",
-  "total_records": 70399,
-  "citation_text": "GBIF Occurrence Download https://doi.org/10.15468/dl.bjrqhj accessed via GBIF.org on 2026-04-26",
+  "doi": "10.15468/dl.kmaz7q",
+  "doi_url": "https://doi.org/10.15468/dl.kmaz7q",
+  "download_key": "0007348-261214114630708",
+  "download_date": "2026-12-17",
+  "total_records": 270779,
+  "citation_text": "GBIF Occurrence Download https://doi.org/10.15468/dl.kmaz7q accessed via GBIF.org on 2026-12-17",
   "dataset_breakdown": {
-    "iNaturalist": 20528,
-    "Other GBIF": 0
+    "iNaturalist": 136133,
+    "UNAM": 55514,
+    "Other GBIF": 79132
   },
-  "filters_applied": "Ithomiini genera, coordinates present, no geospatial issues, present occurrences, excludes fossils/living specimens"
+  "query": {
+    "format": "DWCA",
+    "checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+    "predicate": {
+      "type": "and",
+      "predicates": [
+        {
+          "type": "greaterThanOrEquals",
+          "key": "DECIMAL_LATITUDE",
+          "value": "-40"
+        },
+        {
+          "type": "lessThanOrEquals",
+          "key": "DECIMAL_LATITUDE",
+          "value": "25"
+        },
+        {
+          "type": "greaterThanOrEquals",
+          "key": "DECIMAL_LONGITUDE",
+          "value": "-120"
+        },
+        {
+          "type": "lessThanOrEquals",
+          "key": "DECIMAL_LONGITUDE",
+          "value": "-30"
+        },
+        {
+          "type": "in",
+          "key": "TAXON_KEY",
+          "checklistKey": "7ddf754f-d193-4cc9-b351-99906754a03b",
+          "values": [
+            "93N4B",
+            "93N48",
+            "93N47"
+          ]
+        },
+        {
+          "type": "equals",
+          "key": "HAS_COORDINATE",
+          "value": "true"
+        },
+        {
+          "type": "equals",
+          "key": "HAS_GEOSPATIAL_ISSUE",
+          "value": "false"
+        },
+        {
+          "type": "equals",
+          "key": "OCCURRENCE_STATUS",
+          "value": "PRESENT"
+        },
+        {
+          "type": "not",
+          "predicate": {
+            "type": "in",
+            "key": "BASIS_OF_RECORD",
+            "values": [
+              "FOSSIL_SPECIMEN",
+              "LIVING_SPECIMEN"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "filters_applied": "CoL Ithomiini, Heliconiini and Haeterini, latitude -40 to 25, longitude -120 to -30, coordinates present, no geospatial issues, present occurrences, excludes fossils/living specimens"
 }

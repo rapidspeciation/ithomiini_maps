@@ -39,7 +39,7 @@ concurrency:
 jobs:
   update-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 60  # GBIF download (~25min) + processing + curation
+    timeout-minutes: 120  # Allow for GBIF queueing and cold taxonomy caches
 
     permissions:
       contents: write  # Needed to commit changes
@@ -72,25 +72,39 @@ jobs:
           env -u PYTHONPATH python scripts/taxonomic_curation.py --help >/dev/null
           env -u PYTHONPATH python sdm/04_run_sdm_tuned.py --help >/dev/null
 
-      - name: Restore pipeline cache
+      - name: Restore pinned three-tribe data
+        if: inputs.update_gbif != 'true'
         uses: actions/cache@v4
         with:
-          path: |
-            public/data/gbif_occurrences.json
-            public/data/gbif_taxon_keys.json
-            public/data/sanger_taxonomy.csv
-          key: pipeline-cache-${{ hashFiles('scripts/gbif_download_api.py', 'scripts/process_data.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            pipeline-cache-${{ hashFiles('scripts/gbif_download_api.py', 'scripts/process_data.py') }}-
-            pipeline-cache-
+          path: public/data/gbif_occurrences.json
+          key: atlas-v2-${{ hashFiles('public/data/gbif_citation.json', 'scripts/gbif_download_api.py') }}
+
+      - name: Restore regional shorelines
+        uses: actions/cache@v4
+        with:
+          path: sdm/data/env_variables/gshhs_f_neotropics
+          key: gshhs-237-${{ hashFiles('scripts/prepare_shoreline.py') }}
+
+      - name: Prepare full-resolution shoreline for spatial QC
+        run: |
+          pip install geopandas
+          if [ ! -f sdm/data/env_variables/gshhs_f_neotropics/gshhs_f_neotropics.shp ]; then
+            # Some hosted runners cannot reach SOEST. Both sources publish the same pinned ZIP.
+            if ! curl -fsSL --connect-timeout 15 --max-time 300 --retry 1 https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip -o /tmp/gshhg.zip; then
+              echo 'SOEST unavailable, using the GSHHG project release'
+              curl -fsSL --connect-timeout 15 --max-time 300 --retry 3 https://github.com/GenericMappingTools/gshhg-gmt/releases/download/2.3.7/gshhg-shp-2.3.7.zip -o /tmp/gshhg.zip
+            fi
+            echo '8dbbe7e071e77e9e75f2d639239099ebca8d5c16d6a07df8169729d49f15cf41  /tmp/gshhg.zip' | sha256sum -c -
+            python scripts/prepare_shoreline.py /tmp/gshhg.zip
+          fi
 
       - name: Restore taxonomy cache
         uses: actions/cache@v4
         with:
           path: public/data/gbif_taxonomy_cache.json
-          key: taxonomy-cache-v2-${{ github.run_id }}
+          key: taxonomy-cache-v3-${{ github.run_id }}
           restore-keys: |
-            taxonomy-cache-v2-
+            taxonomy-cache-v3-
 
       - name: Restore ToLQC report cache
         if: ${{ inputs.update_tolqc == 'true' || github.event_name == 'schedule' }}
@@ -101,11 +115,18 @@ jobs:
           restore-keys: |
             tolqc-cache-v1-${{ hashFiles('scripts/refresh_sequencing_evidence.py') }}-
 
+      - name: Rehydrate the published GBIF download on cache miss
+        if: inputs.update_gbif != 'true'
+        run: |
+          if [ ! -s public/data/gbif_occurrences.json ]; then
+            python scripts/gbif_download_api.py --download-key "$(jq -er .download_key public/data/gbif_citation.json)"
+          fi
+
       - name: Update GBIF data (if requested)
         if: ${{ inputs.update_gbif == 'true' }}
         run: |
           echo "🌐 Downloading fresh GBIF/iNaturalist data..."
-          python scripts/gbif_download_api.py
+          python scripts/gbif_download_api.py --force
         env:
           GBIF_USERNAME: ${{ secrets.GBIF_USERNAME }}
           GBIF_PASSWORD: ${{ secrets.GBIF_PASSWORD }}
@@ -134,6 +155,7 @@ jobs:
           GBIF_PASSWORD: ${{ secrets.GBIF_PASSWORD }}
           GBIF_EMAIL: ${{ secrets.GBIF_EMAIL }}
           COLLECTION_DATA_CSV: /tmp/sanger_collection_data.csv
+          REQUIRE_GSHHS: '1'
           REQUIRE_NONEMPTY_SOURCES: '1'
 
       - name: Run taxonomic curation
@@ -157,12 +179,17 @@ jobs:
         timeout-minutes: 5
         run: node scripts/fetch_gallery_artifacts.mjs
 
+      - name: Validate release chunks
+        run: python scripts/check_release.py public
+
       - name: Check for changes
         id: check_changes
         run: |
+          git add -A -f public/data/occurrences
           git add -f \
             public/data/map_points_*.json \
             public/data/data_manifest.json \
+            public/data/gbif_taxon_key_validation.json \
             public/data/gbif_citation.json \
             public/data/taxonomic_corrections_applied.json \
             public/data/taxonomic_curation_report.json \

@@ -9,7 +9,6 @@ import { mimicryLabel } from '../utils/mimicry'
 import { computed, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { useDataStore } from '../stores/data'
-import { getImageUrlCandidates } from '../utils/imageProxy'
 import { dateDisplayParts } from '../utils/dateHelpers'
 import SpecimenStatus from './SpecimenStatus.vue'
 import { SANGER } from '../utils/sequencing'
@@ -19,7 +18,7 @@ import { computeClusterStats, countUniqueIndividuals } from '../utils/clusterSta
 import { countDistinctSpecies } from '../utils/taxonRank'
 import { groupCollectionSites, recordedPointsForFeatures } from '../utils/collectionSites'
 import LocalityMapLink from './LocalityMapLink.vue'
-import FallbackImage from './FallbackImage.vue'
+import WingPhoto from './WingPhoto.vue'
 import RecordIdCopy from './RecordIdCopy.vue'
 import { displayRecordId } from '../utils/recordId'
 
@@ -102,8 +101,9 @@ const currentPhoto = computed(() => {
 
 // The popup photo tries the same sources as the gallery and table; when every one fails the box says "No photo"
 // and stops offering the gallery.
-const photoCandidates = computed(() =>
-  currentPhoto.value?.url ? getImageUrlCandidates(currentPhoto.value.url, { width: 800 }) : [])
+const picturedSpecimen = computed(() => currentPhoto.value?.sameIndividual
+  ? currentIndividual.value
+  : { image_url: currentPhoto.value?.url, id: currentPhoto.value?.fromId })
 const photoFailed = ref(false)
 watch(() => currentPhoto.value?.url, () => { photoFailed.value = false })
 const hasPhoto = computed(() => Boolean(currentPhoto.value?.url) && !photoFailed.value)
@@ -377,9 +377,9 @@ const bioprojects = computed(() => {
     <div v-if="!showSummary" class="popup-layout" :class="{ 'popup-layout--no-crumbs': !hasSummary }">
       <!-- Photo: beside the details on narrow screens, across the card on laptops (grid areas below) -->
       <div class="photo-container" :class="{ 'photo-openable': hasPhoto }" @click="hasPhoto && openGallery(true)">
-        <FallbackImage
+        <WingPhoto
           v-if="hasPhoto"
-          :candidates="photoCandidates"
+          :specimen="picturedSpecimen" :width="800"
           :alt="String(currentPhoto?.fromId ?? currentIndividual?.id ?? 'Specimen')"
           loading="lazy"
           @error="photoFailed = true"
@@ -829,7 +829,7 @@ const bioprojects = computed(() => {
   object-fit: cover;
 }
 
-/* Laptops: the specimen sheet (wings, label, ruler) spans the card and is shown whole, readable without a click. */
+/* Laptops: the specimen preview spans the card. */
 @media (min-width: 1024px) {
   .popup-layout {
     grid-template-rows: auto auto;

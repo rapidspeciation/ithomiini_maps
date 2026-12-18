@@ -5,6 +5,7 @@
 // click-to-toggle 100% pixels with mouse drag pan, ColorChecker A/B toggle, open-original link,
 // and Escape / backdrop close.
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { useWingFrame } from '../composables/useWingPhoto'
 import { extractGoogleDriveFileId, getDirectImageUrl, getImageUrlCandidates, notifyTierFailed, notifyTierLoaded } from '../utils/imageProxy'
 
 const props = defineProps({
@@ -13,6 +14,7 @@ const props = defineProps({
   originalUrl: { type: String, default: '' },
   alt: { type: String, default: '' },
   caption: { type: String, default: '' },
+  boxes: { type: Array, default: () => [] },
   filterId: { type: String, default: null },
   canCalibrate: { type: Boolean, default: false },
 })
@@ -30,7 +32,11 @@ const activeSrc = ref('')
 const isLoading = ref(false)
 const loadError = ref(false)
 
+const photo = ref(null)
+const showTray = ref(false)
+const frame = useWingFrame(photo, () => full.value || showTray.value || isLoading.value ? null : props.boxes)
 const imgFilterStyle = computed(() => ({
+  transform: frame.value,
   filter: props.canCalibrate && props.filterId && !peekOriginal.value
     ? `url(#${props.filterId})`
     : '',
@@ -46,6 +52,7 @@ watch(() => [props.open, props.src, props.originalUrl], ([open]) => {
   if (open) {
     full.value = false
     peekOriginal.value = false
+    showTray.value = false
     triedUrls.clear()
     const list = props.originalUrl ? getImageUrlCandidates(props.originalUrl, { width: 2400 }) : []
     const snap = [...new Set([props.src, ...list].filter(Boolean))]
@@ -197,6 +204,7 @@ function onKey(e) {
           </div>
           <img
             v-if="activeSrc && !loadError"
+            ref="photo"
             v-show="!isLoading"
             :src="activeSrc"
             :alt="alt || caption || 'Specimen photo'"
@@ -211,6 +219,14 @@ function onKey(e) {
 
         <figcaption class="lb-bar">
           <span v-if="caption" class="lb-caption">{{ caption }}</span>
+          <button
+            v-if="boxes.length && !full && !loadError"
+            type="button" class="lb-btn"
+            :aria-pressed="!showTray"
+            @click="showTray = !showTray"
+          >
+            {{ showTray ? 'Zoom to wings' : 'Show full photo' }}
+          </button>
           <button
             v-if="!loadError"
             type="button"
@@ -295,6 +311,7 @@ function onKey(e) {
 }
 
 .lb-stage {
+  overflow: hidden;
   --lb-h: calc(100vh - 7.5rem);
   display: flex;
   align-items: center;

@@ -1,3 +1,4 @@
+import { cpSync } from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { defineConfig } from 'vite'
@@ -21,7 +22,22 @@ function sourceRevision() {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), tailwindcss()],
+  plugins: [vue(), tailwindcss(), {
+    name: 'atlas-public-assets',
+    apply: 'build',
+    writeBundle({ dir }) {
+      const privateFiles = new Set([
+        'map_points.json', 'map_points_curated.json', 'full_dataset.json',
+        'gbif_occurrences.json', 'gbif_taxon_keys.json', 'gbif_taxonomy_cache.json',
+        'sanger_taxonomy.csv', 'host_plant_occurrences.json',
+        'map_points_gbif_other.json', 'map_points_gbif_unam.json', 'map_points_inaturalist.json',
+      ])
+      cpSync(path.resolve(__dirname, 'public'), dir, {
+        recursive: true,
+        filter: file => !privateFiles.has(path.basename(file)),
+      })
+    },
+  }],
 
   resolve: {
     alias: {
@@ -35,6 +51,7 @@ export default defineConfig({
   
   // Build optimization
   build: {
+    copyPublicDir: false,
     // Generate source maps for debugging
     sourcemap: false,
     

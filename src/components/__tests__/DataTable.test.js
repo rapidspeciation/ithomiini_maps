@@ -9,6 +9,7 @@ import { resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imagePro
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   setR2ConfigForTest({ base: '', hasThumbs: false })
   resetProxyStateForTest()
 })
@@ -91,7 +92,19 @@ it('paginates with accessible nav, hides page info when empty, sorts species, an
     countryCheckbox.dispatchEvent(new Event('change'))
     await nextTick()
 
-    host.querySelector('.table-toolbar__export').click()
+    const dataset = useDatasetStore(pinia)
+    dataset.loading = false
+    dataset.failedChunks.set('part1', 'iNaturalist')
+    await nextTick()
+    const exportButton = host.querySelector('.table-toolbar__export')
+    expect(exportButton.disabled).toBe(true)
+    expect(exportButton.title).toMatch(/Retry/)
+    exportButton.click()
+    expect(download).not.toHaveBeenCalled()
+    dataset.failedChunks.clear()
+    await nextTick()
+    expect(exportButton.disabled).toBe(false)
+    exportButton.click()
     await nextTick()
     expect(download.mock.instances[0].download).toMatch(/^ithomiini_records_.*\.csv$/)
     const recordsCsv = await blob.mock.calls[0][0].text()
@@ -195,6 +208,7 @@ it('preserves expanded host-plant butterfly rows when switching to Evidence rows
 })
 
 it('falls back sequentially from R2 -> wsrv -> lh3 in RecordsTable without skipping lh3', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })))
   setR2ConfigForTest({ base: 'https://wings-media.ithomiini-ikiam.com', hasThumbs: true })
   const host = document.createElement('div')
   const pinia = createPinia()

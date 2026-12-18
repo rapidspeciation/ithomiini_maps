@@ -1,6 +1,7 @@
 import { defineStore, storeToRefs } from 'pinia'
 import { useDatasetStore } from './datasetStore'
 import { useFilterStore } from './filterStore'
+import { useSDMStore } from './sdm'
 import { useViewStore } from './viewStore'
 
 export const useDataStore = defineStore('data', () => {
@@ -18,6 +19,9 @@ export const useDataStore = defineStore('data', () => {
   const resetAllFilters = () => {
     filters.resetAllFilters()
     view.resetVisualizationState()
+    const sdm = useSDMStore()
+    sdm.selectedSpecies = []
+    sdm.enabled = false
   }
 
   return {
@@ -29,6 +33,7 @@ export const useDataStore = defineStore('data', () => {
     DEFAULT_RANGE_SETTINGS: view.DEFAULT_RANGE_SETTINGS,
 
     loadMapData,
+    retrySelection: filters.loadSourcesForFilters,
     resetAllFilters,
     setColorBy: view.setColorBy,
     getPhotoForItem: dataset.getPhotoForItem,

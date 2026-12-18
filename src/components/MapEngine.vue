@@ -1099,6 +1099,7 @@ defineExpose({
     <SiteComparison
       v-if="!store.exportSettings.enabled"
       ref="siteComparison"
+      :export-block-reason="store.exportBlockReason"
       @collapse="toolsButton?.focus()"
     />
 
