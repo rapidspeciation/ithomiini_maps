@@ -1,23 +1,135 @@
 {
-  "applied_at": "2026-12-17 22:13:07 UTC",
+  "applied_at": "2026-12-18 00:52:02 UTC",
   "total_records": 304724,
   "stats": {
-    "verified_nominotypical": 16225,
-    "subspecies_unresolved": 38148,
-    "undescribed": 2267,
-    "verified": 218189,
+    "verified_nominotypical": 16219,
+    "subspecies_unresolved": 38114,
+    "undescribed": 2252,
+    "verified": 218030,
+    "synonym_resolved": 4685,
     "corrected": 3065,
     "verified_literature": 1953,
     "higher_rank_only": 630,
-    "synonym_resolved": 4471,
     "not_curated": 19126,
     "not_found": 30,
     "non_standard_subspecies": 273,
     "subspecies_synonym": 347
   },
-  "total_corrections": 7542,
+  "total_corrections": 7756,
   "corrections": [
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Athesis vitrala",
+      "gbif_wanted": "Roswellia acrisione vitrala",
+      "kept": "Athesis vitrala",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "subspecies_typo",
       "species": "Callithomia hezia",
       "original_subspecies": "phagesina",
@@ -5051,6 +5163,916 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
@@ -5226,6 +6248,48 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Episcada striposis",
       "gbif_wanted": "Episcada clausina striposis",
       "kept": "Episcada striposis",
@@ -6315,12 +7379,159 @@
       "original_subspecies": "parayia",
       "corrected_subspecies": "paraiya",
       "source": "Reakirt 1866; Wikispecies; Lamas 2004"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -6363,6 +7574,27 @@
       "original": "Cithaerias aurorina",
       "gbif_wanted": "Cithaerias aurora",
       "kept": "Cithaerias aurorina",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -6378,6 +7610,27 @@
       "original_subspecies": "jaranilla",
       "corrected_subspecies": "janarilla",
       "source": "Hewitson 1863; Butterflies of America"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
@@ -7102,6 +8355,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
@@ -7126,6 +8386,13 @@
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -7847,6 +9114,13 @@
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -8323,6 +9597,13 @@
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -10875,142 +12156,23 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Lycorea halia",
-      "gbif_wanted": "Lycorea cleobaea halia",
-      "kept": "Lycorea halia",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Lycorea halia",
-      "gbif_wanted": "Lycorea cleobaea halia",
-      "kept": "Lycorea halia",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Lycorea halia",
-      "gbif_wanted": "Lycorea cleobaea halia",
-      "kept": "Lycorea halia",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -11053,6 +12215,181 @@
       "original": "Lycorea halia",
       "gbif_wanted": "Lycorea cleobaea halia",
       "kept": "Lycorea halia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Lycorea halia",
+      "gbif_wanted": "Lycorea cleobaea halia",
+      "kept": "Lycorea halia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Lycorea halia",
+      "gbif_wanted": "Lycorea cleobaea halia",
+      "kept": "Lycorea halia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Lycorea halia",
+      "gbif_wanted": "Lycorea cleobaea halia",
+      "kept": "Lycorea halia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -13479,6 +14816,62 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Melinaea isocomma",
       "gbif_wanted": "Melinaea maenius isocomma",
       "kept": "Melinaea isocomma",
@@ -13601,6 +14994,13 @@
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Scada reckia",
+      "gbif_wanted": "Heteroscada reckia",
+      "kept": "Scada reckia",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20592,6 +21992,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria diatonica",
       "gbif_wanted": "Philaethria dido diatonica",
       "kept": "Philaethria diatonica",
@@ -27233,6 +28640,13 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta perdistincta",
+      "gbif_wanted": "Euptoieta claudia perdistincta",
+      "kept": "Euptoieta perdistincta",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
@@ -30817,6 +32231,13 @@
       "accepted": "Heliconius erato",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -36838,6 +38259,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria diatonica",
       "gbif_wanted": "Philaethria dido diatonica",
       "kept": "Philaethria diatonica",
@@ -36904,6 +38332,13 @@
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -37555,6 +38990,13 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -40439,6 +41881,13 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta perdistincta",
+      "gbif_wanted": "Euptoieta claudia perdistincta",
+      "kept": "Euptoieta perdistincta",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
@@ -43782,6 +45231,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
@@ -46414,6 +47870,13 @@
       "accepted": "Heliconius erato",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta perdistincta",
+      "gbif_wanted": "Euptoieta claudia perdistincta",
+      "kept": "Euptoieta perdistincta",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
@@ -49485,6 +50948,13 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Dircenna lonera",
       "accepted": "Dircenna relata",
@@ -49604,6 +51074,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
@@ -49796,6 +51273,13 @@
       "original_subspecies": "doryssides",
       "corrected_subspecies": "dorissides",
       "source": "Staudinger [1884]; funet (missp. note); Butterflies of America"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -49928,6 +51412,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
@@ -50028,6 +51519,13 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Euptoieta thekla",
+      "gbif_wanted": "Euptoieta claudia thekla",
+      "kept": "Euptoieta thekla",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {

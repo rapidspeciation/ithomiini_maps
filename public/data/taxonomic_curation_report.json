@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-17 22:12:59 UTC",
+    "generated_at": "2026-12-18 00:51:53 UTC",
     "gbif_api": "https://api.gbif.org/v1",
     "backbone": "GBIF Backbone Taxonomy",
     "higher_constraints": {
@@ -11,15 +11,15 @@
       "family": "Nymphalidae"
     },
     "cache_stats": {
-      "api_built_at": "2026-12-17 18:43:35 UTC",
+      "api_built_at": "2026-12-18 00:49:24 UTC",
       "source": "GBIF Backbone Taxonomy via species/search API",
-      "genera_fetched": 183,
-      "total_taxa": 15818,
-      "total_species": 3129,
-      "total_subspecies": 3942,
-      "total_synonyms": 6695
+      "genera_fetched": 202,
+      "total_taxa": 17352,
+      "total_species": 3399,
+      "total_subspecies": 4381,
+      "total_synonyms": 7372
     },
-    "api_fallback_calls": 434
+    "api_fallback_calls": 378
   },
   "quality_assessment": {
     "total_records": 304724,
@@ -154,13 +154,13 @@
   "curation_summary": {
     "total_curated": 3226,
     "statuses": {
-      "verified_nominotypical": 206,
-      "subspecies_unresolved": 852,
-      "undescribed": 371,
-      "verified": 1314,
+      "verified_nominotypical": 205,
+      "subspecies_unresolved": 849,
+      "undescribed": 369,
+      "verified": 1306,
+      "synonym_resolved": 163,
       "verified_literature": 209,
       "higher_rank_only": 39,
-      "synonym_resolved": 149,
       "not_found": 5,
       "non_standard_subspecies": 72,
       "subspecies_synonym": 6,
@@ -168,20 +168,20 @@
     },
     "flags": {
       "NOMINOTYPICAL": 400,
-      "SUBSPECIES_NOT_IN_BACKBONE": 884,
+      "SUBSPECIES_NOT_IN_BACKBONE": 892,
       "UNDESCRIBED_SUBSPECIES": 425,
+      "SYNONYM": 164,
       "SANGER_TAXONOMY_VERIFIED": 207,
       "SUBSPECIES_FUZZY": 15,
       "SUBSPECIES_FUZZY_FALSE_POSITIVE": 4,
-      "SUBSPECIES_MATCHED_HIGHER": 105,
+      "SUBSPECIES_MATCHED_HIGHER": 95,
       "MATCHED_HIGHER_RANK": 39,
-      "SYNONYM": 150,
       "SYNONYM_EPITHET_UNCONFIRMED": 48,
+      "SUBSPECIES_SYNONYM": 13,
       "FUZZY_MATCH_REJECTED": 5,
       "FREE_TEXT_SUBSPECIES": 49,
       "FORM_NAME": 19,
       "SLASH_ALTERNATIVE": 9,
-      "SUBSPECIES_SYNONYM": 8,
       "QUESTION_MARK_SUBSPECIES": 5,
       "SPELLING_CORRECTED": 1,
       "SYNONYM_EPITHET_AS_SUBSPECIES": 1,
@@ -1247,31 +1247,33 @@
       "original_scientific_name": "Athesis vitrala",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "SYNONYM",
         "gbifKey": 12104473,
         "canonicalName": "Athesis vitrala",
         "scientificName": "Athesis vitrala Kaye, 1918",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": null,
       "accepted_name": {
-        "key": 12104473,
-        "canonicalName": "Athesis vitrala",
-        "scientificName": "Athesis vitrala Kaye, 1918",
-        "status": "SYNONYM",
-        "rank": "SPECIES"
+        "key": 6230068,
+        "canonicalName": "Roswellia acrisione vitrala",
+        "scientificName": "Roswellia acrisione vitrala (Kaye, 1918)",
+        "status": "ACCEPTED",
+        "rank": "SUBSPECIES"
       },
       "recognized_subspecies": [],
-      "curated_name": "Athesis vitrala",
-      "curation_basis": "GBIF API",
+      "curated_name": "Roswellia acrisione vitrala",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified",
-      "flags": [],
-      "notes": []
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM"
+      ],
+      "notes": [
+        "SYNONYM: 'Athesis vitrala' -> accepted: 'Roswellia acrisione vitrala' (outside cache, key=6230068)"
+      ]
     },
     {
       "input": {
@@ -79640,42 +79642,80 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "SYNONYM",
         "gbifKey": 12103378,
         "canonicalName": "Scada reckia ethica",
         "scientificName": "Scada reckia ethica",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": true
       },
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia ethica",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia ethica",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified",
-      "flags": [],
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM",
+        "SUBSPECIES_SYNONYM"
+      ],
       "notes": [
-        "Subspecies 'ethica' found via API (not in local cache)."
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
+        "Subspecies synonym: 'ethica' -> 'Heteroscada reckia H\u00fcbner, 1806'"
       ]
     },
     {
@@ -79691,42 +79731,80 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "SYNONYM",
         "gbifKey": 12165230,
         "canonicalName": "Scada reckia junina",
         "scientificName": "Scada reckia junina",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": true
       },
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia junina",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia junina",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified",
-      "flags": [],
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM",
+        "SUBSPECIES_SYNONYM"
+      ],
       "notes": [
-        "Subspecies 'junina' found via API (not in local cache)."
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
+        "Subspecies synonym: 'junina' -> 'Heteroscada reckia H\u00fcbner, 1806'"
       ]
     },
     {
@@ -79742,44 +79820,71 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
-      "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "SYNONYM",
-        "gbifKey": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
-      },
+      "subspecies_match": null,
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia labyrintha",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia labyrintha",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "subspecies_unresolved",
+      "status": "synonym_resolved",
       "flags": [
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SYNONYM",
+        "SUBSPECIES_NOT_IN_BACKBONE"
       ],
       "notes": [
-        "Subspecies 'labyrintha' matched only at species level."
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
+        "Subspecies 'labyrintha' not in GBIF backbone (parent species cached, children list checked)."
       ]
     },
     {
@@ -79795,44 +79900,79 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "SYNONYM",
-        "gbifKey": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
+        "matchType": "EXACT",
+        "source": "children_crossref",
+        "status": "ACCEPTED",
+        "gbifKey": null,
+        "canonicalName": "Scada reckia majuscula",
+        "scientificName": "",
+        "rank": "SUBSPECIES",
+        "synonym": false
       },
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia majuscula",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia majuscula",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "subspecies_unresolved",
+      "status": "synonym_resolved",
       "flags": [
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SYNONYM"
       ],
       "notes": [
-        "Subspecies 'majuscula' matched only at species level."
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
+        "Subspecies 'majuscula' confirmed via children list."
       ]
     },
     {
@@ -79848,33 +79988,70 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": null,
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "undescribed",
+      "status": "synonym_resolved",
       "flags": [
+        "SYNONYM",
         "UNDESCRIBED_SUBSPECIES"
       ],
       "notes": [
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
         "Undescribed subspecies marker: 'n. ssp. [1]'"
       ]
     },
@@ -79891,33 +80068,70 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": null,
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "undescribed",
+      "status": "synonym_resolved",
       "flags": [
+        "SYNONYM",
         "UNDESCRIBED_SUBSPECIES"
       ],
       "notes": [
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
         "Undescribed subspecies marker: 'n. ssp. [4]'"
       ]
     },
@@ -79934,44 +80148,79 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "SYNONYM",
-        "gbifKey": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
+        "matchType": "EXACT",
+        "source": "children_crossref",
+        "status": "ACCEPTED",
+        "gbifKey": null,
+        "canonicalName": "Scada reckia ortygia",
+        "scientificName": "",
+        "rank": "SUBSPECIES",
+        "synonym": false
       },
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia ortygia",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia ortygia",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "subspecies_unresolved",
+      "status": "synonym_resolved",
       "flags": [
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SYNONYM"
       ],
       "notes": [
-        "Subspecies 'ortygia' matched only at species level."
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
+        "Subspecies 'ortygia' confirmed via children list."
       ]
     },
     {
@@ -79987,42 +80236,80 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "SYNONYM",
         "gbifKey": 9498626,
         "canonicalName": "Scada reckia philemon",
         "scientificName": "Scada reckia philemon (Felder & Felder, 1865)",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": true
       },
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia philemon",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia philemon",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified",
-      "flags": [],
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM",
+        "SUBSPECIES_SYNONYM"
+      ],
       "notes": [
-        "Subspecies 'philemon' found via API (not in local cache)."
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
+        "Subspecies synonym: 'philemon' -> 'Heteroscada reckia philemon (C.Felder & R.Felder, 1865)'"
       ]
     },
     {
@@ -80038,45 +80325,82 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "SYNONYM",
         "gbifKey": 12009165,
         "canonicalName": "Scada reckia reckia",
         "scientificName": "Scada reckia reckia",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": true
       },
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia reckia",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia reckia",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified_nominotypical",
+      "status": "synonym_resolved",
       "flags": [
-        "NOMINOTYPICAL"
+        "SYNONYM",
+        "NOMINOTYPICAL",
+        "SUBSPECIES_SYNONYM"
       ],
       "notes": [
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
         "Nominotypical subspecies: 'reckia' (matches species epithet 'reckia').",
-        "Subspecies 'reckia' found via API (not in local cache)."
+        "Subspecies synonym: 'reckia' -> 'Heteroscada reckia H\u00fcbner, 1806'"
       ]
     },
     {
@@ -80092,42 +80416,80 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "SYNONYM",
         "gbifKey": 12121548,
         "canonicalName": "Scada reckia theaphia",
         "scientificName": "Scada reckia theaphia",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": true
       },
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia theaphia",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia theaphia",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified",
-      "flags": [],
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM",
+        "SUBSPECIES_SYNONYM"
+      ],
       "notes": [
-        "Subspecies 'theaphia' found via API (not in local cache)."
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'",
+        "Subspecies synonym: 'theaphia' -> 'Heteroscada reckia H\u00fcbner, 1806'"
       ]
     },
     {
@@ -90819,31 +91181,70 @@
       "original_scientific_name": "Scada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
-        "status": "SYNONYM",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
         "gbifKey": 9460103,
         "canonicalName": "Scada reckia",
         "scientificName": "Scada reckia (H\u00fcbner, 1808)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": null,
       "accepted_name": {
-        "key": 9460103,
-        "canonicalName": "Scada reckia",
-        "scientificName": "Scada reckia (H\u00fcbner, 1808)",
-        "status": "SYNONYM",
+        "key": 1901859,
+        "canonicalName": "Heteroscada reckia",
+        "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
+        "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
-      "curated_name": "Scada reckia",
-      "curation_basis": "GBIF API",
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heteroscada reckia",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified",
-      "flags": [],
-      "notes": []
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM"
+      ],
+      "notes": [
+        "SYNONYM: 'Scada reckia' -> accepted: 'Heteroscada reckia'"
+      ]
     },
     {
       "input": {
@@ -130044,15 +130445,13 @@
       "original_scientific_name": "Gazera heliconioides",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 5141558,
         "canonicalName": "Gazera heliconioides",
         "scientificName": "Gazera heliconioides Herrich-Sch\u00e4ffer, 1853",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=30; rank=6; status=1; score=147; nextMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -130062,9 +130461,26 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Gazera heliconioides omissus",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Gazera heliconioides fassli",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Gazera heliconioides heliconioides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Gazera heliconioides micha",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Gazera heliconioides",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "non_standard_subspecies",
       "flags": [
@@ -131758,15 +132174,13 @@
       "original_scientific_name": "Dysschema buckleyi",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 5117565,
         "canonicalName": "Dysschema buckleyi",
         "scientificName": "Dysschema buckleyi Druce, 1910",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=30; rank=6; status=1; score=147; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -131778,7 +132192,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Dysschema buckleyi",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -134404,15 +134818,13 @@
       "original_scientific_name": "Dioptis pallene",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1826978,
         "canonicalName": "Dioptis pallene",
         "scientificName": "Dioptis pallene Druce, 1893",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=30; rank=6; status=1; score=147; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -134424,7 +134836,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Dioptis pallene",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -134885,15 +135297,13 @@
       "original_scientific_name": "Notophyson heliconides",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1808823,
         "canonicalName": "Notophyson heliconides",
         "scientificName": "Notophyson heliconides Swainson, 1833",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=30; rank=6; status=1; score=147; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -134905,7 +135315,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Notophyson heliconides",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -134965,15 +135375,13 @@
       "original_scientific_name": "Dioptis charon",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1826980,
         "canonicalName": "Dioptis charon",
         "scientificName": "Dioptis charon Druce, 1893",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=30; rank=6; status=1; score=147; nextMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -134985,7 +135393,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Dioptis charon",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -135119,15 +135527,13 @@
       "original_scientific_name": "Agyrtidia uranophila",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1813487,
         "canonicalName": "Agyrtidia uranophila",
         "scientificName": "Agyrtidia uranophila Walker, 1866",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=30; rank=6; status=1; score=147; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -135139,7 +135545,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Agyrtidia uranophila",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -138254,15 +138660,13 @@
       "original_scientific_name": "Euptoieta hegesia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894329,
         "canonicalName": "Euptoieta hegesia",
         "scientificName": "Euptoieta hegesia (Cramer, 1779)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -138272,9 +138676,26 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta hegesia meridiania",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia watsoni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hoffmanni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hegesia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta hegesia",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -140906,26 +141327,23 @@
       "original_scientific_name": "Euptoieta hegesia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894329,
         "canonicalName": "Euptoieta hegesia",
         "scientificName": "Euptoieta hegesia (Cramer, 1779)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 4299603,
         "canonicalName": "Euptoieta hegesia meridiania",
         "scientificName": "Euptoieta hegesia meridiania Stichel, 1938",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1894329,
@@ -140934,14 +141352,31 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta hegesia meridiania",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia watsoni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hoffmanni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hegesia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta hegesia meridiania",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'meridiania' found via API (not in local cache)."
+        "Subspecies 'meridiania' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -141600,26 +142035,23 @@
       "original_scientific_name": "Euptoieta hegesia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894329,
         "canonicalName": "Euptoieta hegesia",
         "scientificName": "Euptoieta hegesia (Cramer, 1779)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 6227012,
         "canonicalName": "Euptoieta hegesia hoffmanni",
         "scientificName": "Euptoieta hegesia hoffmanni Comstock, 1944",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1894329,
@@ -141628,14 +142060,31 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta hegesia meridiania",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia watsoni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hoffmanni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hegesia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta hegesia hoffmanni",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'hoffmanni' found via API (not in local cache)."
+        "Subspecies 'hoffmanni' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -143353,26 +143802,23 @@
       "original_scientific_name": "Speyeria nokomis",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1905242,
         "canonicalName": "Speyeria nokomis",
         "scientificName": "Speyeria nokomis (Edwards, 1862)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 4299469,
         "canonicalName": "Speyeria nokomis coerulescens",
         "scientificName": "Speyeria nokomis coerulescens (W.Holland, 1900)",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1905242,
@@ -143381,14 +143827,47 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Speyeria nokomis carsonensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis apacheana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis coerulescens",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis wenona",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis caerulescens",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis valesinoalba",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis nigrocaerulea",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis nokomis",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Speyeria nokomis coerulescens",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'coerulescens' found via API (not in local cache)."
+        "Subspecies 'coerulescens' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -145615,27 +146094,15 @@
       "original_scientific_name": "Euptoieta claudia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894342,
         "canonicalName": "Euptoieta claudia",
         "scientificName": "Euptoieta claudia (Cramer, 1775)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
-      "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "ACCEPTED",
-        "gbifKey": 1894342,
-        "canonicalName": "Euptoieta claudia",
-        "scientificName": "Euptoieta claudia (Cramer, 1775)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
-      },
+      "subspecies_match": null,
       "accepted_name": {
         "key": 1894342,
         "canonicalName": "Euptoieta claudia",
@@ -145643,16 +146110,41 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta claudia perdistincta",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia thekla",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia fumosa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia sunides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia albiclaudia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia claudia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta claudia daunius",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "subspecies_unresolved",
       "flags": [
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SUBSPECIES_NOT_IN_BACKBONE"
       ],
       "notes": [
-        "Subspecies 'daunius' matched only at species level."
+        "Subspecies 'daunius' not in GBIF backbone (parent species cached, children list checked)."
       ]
     },
     {
@@ -147129,15 +147621,13 @@
       "original_scientific_name": "Euptoieta bogotana",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894340,
         "canonicalName": "Euptoieta bogotana",
         "scientificName": "Euptoieta bogotana Staudinger, 1885",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -147147,9 +147637,18 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta bogotana poasina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta bogotana bogotana",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta bogotana",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -147168,15 +147667,13 @@
       "original_scientific_name": "Placidula euryanassa",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1907718,
         "canonicalName": "Placidula euryanassa",
         "scientificName": "Placidula euryanassa C.Felder & R.Felder, 1860",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; nextMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -147188,7 +147685,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Placidula euryanassa",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -147512,26 +148009,23 @@
       "original_scientific_name": "Roswellia acrisione",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1915501,
         "canonicalName": "Roswellia acrisione",
         "scientificName": "Roswellia acrisione Doubleday, 1869",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 7207316,
         "canonicalName": "Roswellia acrisione acrisione",
         "scientificName": "Roswellia acrisione acrisione",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1915501,
@@ -147540,9 +148034,22 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Roswellia acrisione vitrala",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Roswellia acrisione deflavata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Roswellia acrisione acrisione",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Roswellia acrisione acrisione",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified_nominotypical",
       "flags": [
@@ -147550,7 +148057,7 @@
       ],
       "notes": [
         "Nominotypical subspecies: 'acrisione' (matches species epithet 'acrisione').",
-        "Subspecies 'acrisione' found via API (not in local cache)."
+        "Subspecies 'acrisione' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -150265,15 +150772,13 @@
       "original_scientific_name": "Prittwitzia hymenaea",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1906563,
         "canonicalName": "Prittwitzia hymenaea",
         "scientificName": "Prittwitzia hymenaea (Prittwitz, 1865)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -150283,9 +150788,30 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Prittwitzia hymenaea nebula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Prittwitzia hymenaea centralis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Prittwitzia hymenaea stratonicis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Prittwitzia hymenaea caucana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Prittwitzia hymenaea hymenaea",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Prittwitzia hymenaea",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -150949,26 +151475,23 @@
       "original_scientific_name": "Miraleria cymothoe",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1895214,
         "canonicalName": "Miraleria cymothoe",
         "scientificName": "Miraleria cymothoe (Hewitson, 1854)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 7206836,
         "canonicalName": "Miraleria cymothoe cymothoe",
         "scientificName": "Miraleria cymothoe cymothoe",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1895214,
@@ -150977,9 +151500,22 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Miraleria cymothoe sylvella",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Miraleria cymothoe flavomaculata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Miraleria cymothoe cymothoe",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Miraleria cymothoe cymothoe",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified_nominotypical",
       "flags": [
@@ -150987,7 +151523,7 @@
       ],
       "notes": [
         "Nominotypical subspecies: 'cymothoe' (matches species epithet 'cymothoe').",
-        "Subspecies 'cymothoe' found via API (not in local cache)."
+        "Subspecies 'cymothoe' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -151307,26 +151843,23 @@
       "original_scientific_name": "Dygoris dircenna",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1907387,
         "canonicalName": "Dygoris dircenna",
         "scientificName": "Dygoris dircenna (C.Felder & R.Felder, 1865)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 6234286,
         "canonicalName": "Dygoris dircenna pastazana",
         "scientificName": "Dygoris dircenna pastazana Fox, 1945",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1907387,
@@ -151335,14 +151868,31 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Dygoris dircenna pittheis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dygoris dircenna pastazana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dygoris dircenna barrettii",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dygoris dircenna dircenna",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Dygoris dircenna pastazana",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'pastazana' found via API (not in local cache)."
+        "Subspecies 'pastazana' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -153302,15 +153852,13 @@
       "original_scientific_name": "Euptoieta hortensia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894349,
         "canonicalName": "Euptoieta hortensia",
         "scientificName": "Euptoieta hortensia (Blanchard, 1852)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -153320,9 +153868,18 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta hortensia ramirezi",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hortensia hortensia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta hortensia",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -153882,15 +154439,13 @@
       "original_scientific_name": "Euptoieta claudia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894342,
         "canonicalName": "Euptoieta claudia",
         "scientificName": "Euptoieta claudia (Cramer, 1775)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -153900,9 +154455,34 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta claudia perdistincta",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia thekla",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia fumosa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia sunides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia albiclaudia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia claudia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta claudia",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -154164,26 +154744,23 @@
       "original_scientific_name": "Euptoieta hegesia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894329,
         "canonicalName": "Euptoieta hegesia",
         "scientificName": "Euptoieta hegesia (Cramer, 1779)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 7207520,
         "canonicalName": "Euptoieta hegesia hegesia",
         "scientificName": "Euptoieta hegesia hegesia",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1894329,
@@ -154192,9 +154769,26 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta hegesia meridiania",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia watsoni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hoffmanni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hegesia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta hegesia hegesia",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified_nominotypical",
       "flags": [
@@ -154202,7 +154796,7 @@
       ],
       "notes": [
         "Nominotypical subspecies: 'hegesia' (matches species epithet 'hegesia').",
-        "Subspecies 'hegesia' found via API (not in local cache)."
+        "Subspecies 'hegesia' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -159266,15 +159860,13 @@
       "original_scientific_name": "Heteroscada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1901859,
         "canonicalName": "Heteroscada reckia",
         "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -159284,9 +159876,46 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Heteroscada reckia",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -160396,15 +161025,13 @@
       "original_scientific_name": "Miraleria cymothoe",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1895214,
         "canonicalName": "Miraleria cymothoe",
         "scientificName": "Miraleria cymothoe (Hewitson, 1854)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -160414,9 +161041,22 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Miraleria cymothoe sylvella",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Miraleria cymothoe flavomaculata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Miraleria cymothoe cymothoe",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Miraleria cymothoe",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -170920,27 +171560,15 @@
       "original_scientific_name": "Garsauritis xanthostola",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1895427,
         "canonicalName": "Garsauritis xanthostola",
         "scientificName": "Garsauritis xanthostola (Bates, 1862)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; nextMatch=5"
+        "synonym": false
       },
-      "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "ACCEPTED",
-        "gbifKey": 1895427,
-        "canonicalName": "Garsauritis xanthostola",
-        "scientificName": "Garsauritis xanthostola (Bates, 1862)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
-      },
+      "subspecies_match": null,
       "accepted_name": {
         "key": 1895427,
         "canonicalName": "Garsauritis xanthostola",
@@ -170948,16 +171576,25 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Garsauritis xanthostola desmora",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Garsauritis xanthostola xanthostola",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Garsauritis xanthostola bellatula",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "subspecies_unresolved",
       "flags": [
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SUBSPECIES_NOT_IN_BACKBONE"
       ],
       "notes": [
-        "Subspecies 'bellatula' matched only at species level."
+        "Subspecies 'bellatula' not in GBIF backbone (parent species cached, children list checked)."
       ]
     },
     {
@@ -171056,15 +171693,13 @@
       "original_scientific_name": "Dygoris dircenna",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1907387,
         "canonicalName": "Dygoris dircenna",
         "scientificName": "Dygoris dircenna (C.Felder & R.Felder, 1865)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -171074,9 +171709,26 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Dygoris dircenna pittheis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dygoris dircenna pastazana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dygoris dircenna barrettii",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dygoris dircenna dircenna",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Dygoris dircenna",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -171095,15 +171747,13 @@
       "original_scientific_name": "Rhodussa cantobrica",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1917816,
         "canonicalName": "Rhodussa cantobrica",
         "scientificName": "Rhodussa cantobrica (Hewitson, 1876)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -171113,9 +171763,26 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Rhodussa cantobrica carvalhoi",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Rhodussa cantobrica nundina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Rhodussa cantobrica pamina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Rhodussa cantobrica cantobrica",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Rhodussa cantobrica",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -173012,26 +173679,23 @@
       "original_scientific_name": "Rhodussa cantobrica",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1917816,
         "canonicalName": "Rhodussa cantobrica",
         "scientificName": "Rhodussa cantobrica (Hewitson, 1876)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 6227030,
         "canonicalName": "Rhodussa cantobrica pamina",
         "scientificName": "Rhodussa cantobrica pamina (Haensch, 1905)",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1917816,
@@ -173040,14 +173704,31 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Rhodussa cantobrica carvalhoi",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Rhodussa cantobrica nundina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Rhodussa cantobrica pamina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Rhodussa cantobrica cantobrica",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Rhodussa cantobrica pamina",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'pamina' found via API (not in local cache)."
+        "Subspecies 'pamina' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -174032,15 +174713,13 @@
       "original_scientific_name": "Garsauritis xanthostola",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1895427,
         "canonicalName": "Garsauritis xanthostola",
         "scientificName": "Garsauritis xanthostola (Bates, 1862)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; nextMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -174050,9 +174729,18 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Garsauritis xanthostola desmora",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Garsauritis xanthostola xanthostola",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Garsauritis xanthostola",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -174198,26 +174886,23 @@
       "original_scientific_name": "Miraleria cymothoe",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1895214,
         "canonicalName": "Miraleria cymothoe",
         "scientificName": "Miraleria cymothoe (Hewitson, 1854)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 6227712,
         "canonicalName": "Miraleria cymothoe sylvella",
         "scientificName": "Miraleria cymothoe sylvella (Hewitson, 1868)",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1895214,
@@ -174226,14 +174911,27 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Miraleria cymothoe sylvella",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Miraleria cymothoe flavomaculata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Miraleria cymothoe cymothoe",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Miraleria cymothoe sylvella",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'sylvella' found via API (not in local cache)."
+        "Subspecies 'sylvella' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -174809,15 +175507,13 @@
       "original_scientific_name": "Ceratiscada hymen",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1908604,
         "canonicalName": "Ceratiscada hymen",
         "scientificName": "Ceratiscada hymen Haensch, 1905",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -174829,7 +175525,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Ceratiscada hymen",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -176426,15 +177122,13 @@
       "original_scientific_name": "Ceratiscada canaria",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1908606,
         "canonicalName": "Ceratiscada canaria",
         "scientificName": "Ceratiscada canaria Brown & d'Almeida, 1970",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -176446,7 +177140,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Ceratiscada canaria",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -178153,15 +178847,13 @@
       "original_scientific_name": "Argynnis paphia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1909398,
         "canonicalName": "Argynnis paphia",
         "scientificName": "Argynnis paphia (Linnaeus, 1758)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; nextMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -178171,9 +178863,102 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Argynnis paphia geisha",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia formosicola",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia nigricans",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia pelopioides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia transversa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia zariquieyi",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia butleri",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia kerkirana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia magnata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia neopaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia revelata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia tsushimana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia argyrea",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia delila",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia immaculata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia paphioides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia thalassata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia valesina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia calidegenita",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia dives",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia fascinata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia magnifica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Argynnis paphia megalegoria",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Argynnis paphia",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -178233,27 +179018,15 @@
       "original_scientific_name": "Euptoieta claudia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894342,
         "canonicalName": "Euptoieta claudia",
         "scientificName": "Euptoieta claudia (Cramer, 1775)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
-      "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "ACCEPTED",
-        "gbifKey": 1894342,
-        "canonicalName": "Euptoieta claudia",
-        "scientificName": "Euptoieta claudia (Cramer, 1775)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
-      },
+      "subspecies_match": null,
       "accepted_name": {
         "key": 1894342,
         "canonicalName": "Euptoieta claudia",
@@ -178261,16 +179034,41 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta claudia perdistincta",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia thekla",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia fumosa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia sunides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia albiclaudia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia claudia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta claudia hortensia",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "subspecies_unresolved",
       "flags": [
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SUBSPECIES_NOT_IN_BACKBONE"
       ],
       "notes": [
-        "Subspecies 'hortensia' matched only at species level."
+        "Subspecies 'hortensia' not in GBIF backbone (parent species cached, children list checked)."
       ]
     },
     {
@@ -180735,26 +181533,23 @@
       "original_scientific_name": "Heteroscada reckia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1901859,
         "canonicalName": "Heteroscada reckia",
         "scientificName": "Heteroscada reckia H\u00fcbner, 1806",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 6226718,
         "canonicalName": "Heteroscada reckia philemon",
         "scientificName": "Heteroscada reckia philemon (C.Felder & R.Felder, 1865)",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1901859,
@@ -180763,14 +181558,51 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Heteroscada reckia ethica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia huascara",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia ortygia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia junina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia theaphia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia majuscula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia philemon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia lamidia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heteroscada reckia reckia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Heteroscada reckia philemon",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'philemon' found via API (not in local cache)."
+        "Subspecies 'philemon' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -181173,27 +182005,15 @@
       "original_scientific_name": "Euptoieta claudia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894342,
         "canonicalName": "Euptoieta claudia",
         "scientificName": "Euptoieta claudia (Cramer, 1775)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
-      "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "ACCEPTED",
-        "gbifKey": 1894342,
-        "canonicalName": "Euptoieta claudia",
-        "scientificName": "Euptoieta claudia (Cramer, 1775)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
-      },
+      "subspecies_match": null,
       "accepted_name": {
         "key": 1894342,
         "canonicalName": "Euptoieta claudia",
@@ -181201,16 +182021,41 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta claudia perdistincta",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia thekla",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia fumosa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia sunides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia albiclaudia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia claudia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta claudia dodgei",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "subspecies_unresolved",
       "flags": [
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SUBSPECIES_NOT_IN_BACKBONE"
       ],
       "notes": [
-        "Subspecies 'dodgei' matched only at species level."
+        "Subspecies 'dodgei' not in GBIF backbone (parent species cached, children list checked)."
       ]
     },
     {
@@ -182052,31 +182897,33 @@
       "original_scientific_name": "Euptoieta thekla",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "SYNONYM",
         "gbifKey": 1894346,
         "canonicalName": "Euptoieta thekla",
         "scientificName": "Euptoieta thekla Hall, 1919",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": null,
       "accepted_name": {
-        "key": 1894346,
-        "canonicalName": "Euptoieta thekla",
-        "scientificName": "Euptoieta thekla Hall, 1919",
-        "status": "SYNONYM",
-        "rank": "SPECIES"
+        "key": 6227006,
+        "canonicalName": "Euptoieta claudia thekla",
+        "scientificName": "Euptoieta claudia thekla Hall, 1919",
+        "status": "ACCEPTED",
+        "rank": "SUBSPECIES"
       },
       "recognized_subspecies": [],
-      "curated_name": "Euptoieta thekla",
-      "curation_basis": "GBIF API",
+      "curated_name": "Euptoieta claudia thekla",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified",
-      "flags": [],
-      "notes": []
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM"
+      ],
+      "notes": [
+        "SYNONYM: 'Euptoieta thekla' -> accepted: 'Euptoieta claudia thekla' (outside cache, key=6227006)"
+      ]
     },
     {
       "input": {
@@ -185709,26 +186556,23 @@
       "original_scientific_name": "Euptoieta hegesia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894329,
         "canonicalName": "Euptoieta hegesia",
         "scientificName": "Euptoieta hegesia (Cramer, 1779)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 6227011,
         "canonicalName": "Euptoieta hegesia watsoni",
         "scientificName": "Euptoieta hegesia watsoni Comstock, 1944",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1894329,
@@ -185737,14 +186581,31 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta hegesia meridiania",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia watsoni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hoffmanni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta hegesia hegesia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta hegesia watsoni",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'watsoni' found via API (not in local cache)."
+        "Subspecies 'watsoni' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -186617,15 +187478,13 @@
       "original_scientific_name": "Speyeria nokomis",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1905242,
         "canonicalName": "Speyeria nokomis",
         "scientificName": "Speyeria nokomis (Edwards, 1862)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -186635,9 +187494,42 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Speyeria nokomis carsonensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis apacheana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis coerulescens",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis wenona",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis caerulescens",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis valesinoalba",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis nigrocaerulea",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis nokomis",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Speyeria nokomis",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -189173,31 +190065,33 @@
       "original_scientific_name": "Euptoieta perdistincta",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "SYNONYM",
         "gbifKey": 1894337,
         "canonicalName": "Euptoieta perdistincta",
         "scientificName": "Euptoieta perdistincta Hall, 1930",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=0; score=166; singleMatch=5"
+        "synonym": true
       },
       "subspecies_match": null,
       "accepted_name": {
-        "key": 1894337,
-        "canonicalName": "Euptoieta perdistincta",
-        "scientificName": "Euptoieta perdistincta Hall, 1930",
-        "status": "SYNONYM",
-        "rank": "SPECIES"
+        "key": 6227005,
+        "canonicalName": "Euptoieta claudia perdistincta",
+        "scientificName": "Euptoieta claudia perdistincta Hall, 1930",
+        "status": "ACCEPTED",
+        "rank": "SUBSPECIES"
       },
       "recognized_subspecies": [],
-      "curated_name": "Euptoieta perdistincta",
-      "curation_basis": "GBIF API",
+      "curated_name": "Euptoieta claudia perdistincta",
+      "curation_basis": "GBIF Synonym",
       "literature_action": null,
-      "status": "verified",
-      "flags": [],
-      "notes": []
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM"
+      ],
+      "notes": [
+        "SYNONYM: 'Euptoieta perdistincta' -> accepted: 'Euptoieta claudia perdistincta' (outside cache, key=6227005)"
+      ]
     },
     {
       "input": {
@@ -190386,26 +191280,23 @@
       "original_scientific_name": "Euptoieta claudia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894342,
         "canonicalName": "Euptoieta claudia",
         "scientificName": "Euptoieta claudia (Cramer, 1775)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 7207523,
         "canonicalName": "Euptoieta claudia claudia",
         "scientificName": "Euptoieta claudia claudia",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1894342,
@@ -190414,9 +191305,34 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta claudia perdistincta",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia thekla",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia fumosa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia sunides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia albiclaudia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia claudia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta claudia claudia",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified_nominotypical",
       "flags": [
@@ -190424,7 +191340,7 @@
       ],
       "notes": [
         "Nominotypical subspecies: 'claudia' (matches species epithet 'claudia').",
-        "Subspecies 'claudia' found via API (not in local cache)."
+        "Subspecies 'claudia' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -193679,15 +194595,13 @@
       "original_scientific_name": "Issoria cytheris",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1905400,
         "canonicalName": "Issoria cytheris",
         "scientificName": "Issoria cytheris (Drury, 1773)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -193697,9 +194611,22 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Issoria cytheris falklandica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Issoria cytheris valdiviana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Issoria cytheris cytheris",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Issoria cytheris",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -195745,27 +196672,15 @@
       "original_scientific_name": "Issoria inca",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1905390,
         "canonicalName": "Issoria inca",
         "scientificName": "Issoria inca (Staudinger, 1894)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; nextMatch=5"
+        "synonym": false
       },
-      "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "ACCEPTED",
-        "gbifKey": 1905390,
-        "canonicalName": "Issoria inca",
-        "scientificName": "Issoria inca (Staudinger, 1894)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
-      },
+      "subspecies_match": null,
       "accepted_name": {
         "key": 1905390,
         "canonicalName": "Issoria inca",
@@ -195775,16 +196690,16 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Issoria inca inca",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "subspecies_unresolved",
       "flags": [
         "NOMINOTYPICAL",
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SUBSPECIES_NOT_IN_BACKBONE"
       ],
       "notes": [
         "Nominotypical subspecies: 'inca' (matches species epithet 'inca').",
-        "Subspecies 'inca' matched only at species level."
+        "Subspecies 'inca' not in GBIF backbone (parent species cached, children list checked)."
       ]
     },
     {
@@ -196775,15 +197690,13 @@
       "original_scientific_name": "Speyeria aphrodite",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1905301,
         "canonicalName": "Speyeria aphrodite",
         "scientificName": "Speyeria aphrodite (Fabricius, 1787)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; nextMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -196793,9 +197706,50 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Speyeria aphrodite columbia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite alcestis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite byblis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite winni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite whitehousei",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite ethne",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite cullasaja",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite colombia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite mayae",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria aphrodite aphrodite",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Speyeria aphrodite",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -197097,15 +198051,13 @@
       "original_scientific_name": "Issoria hanningtoni",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1905421,
         "canonicalName": "Issoria hanningtoni",
         "scientificName": "Issoria hanningtoni (Elwes, 1889)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -197115,9 +198067,22 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Issoria hanningtoni imatonga",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Issoria hanningtoni jeanneli",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Issoria hanningtoni hanningtoni",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Issoria hanningtoni",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -199283,27 +200248,15 @@
       "original_scientific_name": "Ceratiscada hymen",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1908604,
         "canonicalName": "Ceratiscada hymen",
         "scientificName": "Ceratiscada hymen Haensch, 1905",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
-      "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "ACCEPTED",
-        "gbifKey": 1908604,
-        "canonicalName": "Ceratiscada hymen",
-        "scientificName": "Ceratiscada hymen Haensch, 1905",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
-      },
+      "subspecies_match": null,
       "accepted_name": {
         "key": 1908604,
         "canonicalName": "Ceratiscada hymen",
@@ -199313,16 +200266,16 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Ceratiscada hymen hymen",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "subspecies_unresolved",
       "flags": [
         "NOMINOTYPICAL",
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SUBSPECIES_NOT_IN_BACKBONE"
       ],
       "notes": [
         "Nominotypical subspecies: 'hymen' (matches species epithet 'hymen').",
-        "Subspecies 'hymen' matched only at species level."
+        "Subspecies 'hymen' not in GBIF backbone (parent species cached, children list checked)."
       ]
     },
     {
@@ -199978,15 +200931,13 @@
       "original_scientific_name": "Speyeria egleis",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1905257,
         "canonicalName": "Speyeria egleis",
         "scientificName": "Speyeria egleis (Behr, 1862)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; nextMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -199996,9 +200947,70 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Speyeria egleis toiyabe",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis utahensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis albrighti",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis oweni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis yolaboli",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis reidi",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis secreta",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis tehachapina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis mattooni",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis moecki",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis linda",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis macdunnoughi",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis atossa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis clemencei",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria egleis egleis",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Speyeria egleis",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -203549,26 +204561,23 @@
       "original_scientific_name": "Euptoieta claudia",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1894342,
         "canonicalName": "Euptoieta claudia",
         "scientificName": "Euptoieta claudia (Cramer, 1775)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 6227008,
         "canonicalName": "Euptoieta claudia sunides",
         "scientificName": "Euptoieta claudia sunides Hewitson",
         "rank": "SUBSPECIES",
-        "synonym": false,
-        "confidence": 100
+        "synonym": false
       },
       "accepted_name": {
         "key": 1894342,
@@ -203577,14 +204586,39 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Euptoieta claudia perdistincta",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia thekla",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia fumosa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia sunides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia albiclaudia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Euptoieta claudia claudia",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Euptoieta claudia sunides",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
       "notes": [
-        "Subspecies 'sunides' found via API (not in local cache)."
+        "Subspecies 'sunides' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -203641,27 +204675,15 @@
       "original_scientific_name": "Speyeria nokomis",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "ACCEPTED",
         "gbifKey": 1905242,
         "canonicalName": "Speyeria nokomis",
         "scientificName": "Speyeria nokomis (Edwards, 1862)",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=1; score=167; singleMatch=5"
+        "synonym": false
       },
-      "subspecies_match": {
-        "matchType": "HIGHERRANK",
-        "source": "api_fallback",
-        "status": "ACCEPTED",
-        "gbifKey": 1905242,
-        "canonicalName": "Speyeria nokomis",
-        "scientificName": "Speyeria nokomis (Edwards, 1862)",
-        "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100
-      },
+      "subspecies_match": null,
       "accepted_name": {
         "key": 1905242,
         "canonicalName": "Speyeria nokomis",
@@ -203669,16 +204691,49 @@
         "status": "ACCEPTED",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [],
+      "recognized_subspecies": [
+        {
+          "name": "Speyeria nokomis carsonensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis apacheana",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis coerulescens",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis wenona",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis caerulescens",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis valesinoalba",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis nigrocaerulea",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Speyeria nokomis nokomis",
+          "status": "ACCEPTED"
+        }
+      ],
       "curated_name": "Speyeria nokomis melaena",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "subspecies_unresolved",
       "flags": [
-        "SUBSPECIES_MATCHED_HIGHER"
+        "SUBSPECIES_NOT_IN_BACKBONE"
       ],
       "notes": [
-        "Subspecies 'melaena' matched only at species level."
+        "Subspecies 'melaena' not in GBIF backbone (parent species cached, children list checked)."
       ]
     },
     {
