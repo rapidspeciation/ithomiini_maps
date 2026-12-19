@@ -15,6 +15,7 @@ import re
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 from scripts.country_utils import standardize_country
@@ -514,7 +515,88 @@ def clean_scientific_name(name, authorship=None):
     return f"{genus_tok} {species_tok}"
 
 
+_RECOVERY_RANKS = {'GENUS', 'SUBGENUS', 'TRIBE'}
+# CoL interpreted genus -> publisher genera seen with verified names in
+# 0007348-261214114630708. Don't accept arbitrary cross-genus disagreements.
+_VERBATIM_GENERA = {
+    'Dione': {'Agraulis'},
+    'Heliconius': {'Laparus', 'Neruda'},
+    'Issoria': {'Yramea'},
+    'Placidula': {'Placidina'},
+}
+_HIGHER_MATCH = re.compile(r'(?:^|[;,|\s])TAXON_MATCH_HIGHERRANK(?:$|[;,|\s])')
+# Accept only complete names, optionally with a conventional dated citation.
+# An unverified third epithet never becomes a subspecies or enters fuzzy matching.
+_VERBATIM_NAME = re.compile(
+    r'([A-Z][a-z]+) ([a-z][a-z-]+)'
+    r'(?: (?:s(?:ub)?sp\.? )?([a-z][a-z-]+))?'
+    r"(?: \(?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ. &’'-]*,? ?\[?(?:1[789]|20)\d{2}\]?\)?)?"
+)
+
+
+@lru_cache(maxsize=1)
+def _recovery_reference():
+    """Load names independently verified for GBIF download 0007348-261214114630708.
+
+    The refresh downloads Sanger taxonomy after importing GBIF. Pin exact
+    binomials and trinomials here, with CoL tribe and corroborating sources.
+    BoA/Sanger = Taxonomy_v18Jun25 species, Doré = original workbook,
+    Atlas = old or current name in taxonomy_name_corrections.json,
+    GBIF = accepted Backbone entry (optional suffix is a usage key).
+    Extend only after checking new names against these references.
+    """
+    path = Path(__file__).with_name('curation') / 'verified_verbatim_names.csv'
+    with path.open(encoding='utf-8', newline='') as f:
+        return {r['name']: r['tribe'] for r in csv.DictReader(f) if r['references']}
+
+
+def _recover_higher_match(row):
+    if (row.get('taxonRank') or '').strip().upper() not in _RECOVERY_RANKS:
+        return None
+    if not any(_HIGHER_MATCH.search(row.get(key) or '') for key in ('taxonomicIssue', 'issue')):
+        return None
+    name = ' '.join((row.get('verbatimScientificName') or '').split())
+    if len(name) >= 2 and name[0] == name[-1] == '"':
+        name = name[1:-1]
+    if re.search(r'\b(?:BOLD|BIN|cf|aff|indet|sp|spp)\b', name, re.IGNORECASE):
+        return None
+    match = _VERBATIM_NAME.fullmatch(name)
+    if not match:
+        return None
+    genus, species, sub = match.groups()
+    interpreted = (row.get('genus') or '').strip()
+    if interpreted and genus != interpreted and genus not in _VERBATIM_GENERA.get(interpreted, ()):
+        return None
+    if any(token in _AUTHOR_PARTICLES or token in _NON_SPECIES_QUALIFIERS
+           or token in {'spec', 'near', 'hybrid', 'complex', 'group', 'sensu'}
+           for token in (species, sub)):
+        return None
+    reference = _recovery_reference()
+    binomial = f'{genus} {species}'
+    tribe = reference.get(binomial)
+    if not tribe or (row.get('tribe') and row['tribe'] != tribe):
+        return None
+    if not sub or reference.get(f'{binomial} {sub}') != tribe:
+        sub = None
+    return binomial, genus, species, sub
+
+
 def _extract_taxonomy_fields(row):
+    """Return the original five-field interface for callers without subspecies."""
+    return _resolve_taxonomy(row)[0]
+
+
+def _resolve_taxonomy(row):
+    """Return taxonomy and a separately verified verbatim subspecies, if any."""
+    recovered = _recover_higher_match(row)
+    if recovered:
+        name, genus, epithet, sub = recovered
+        rank = 'SUBSPECIES' if sub else 'SPECIES'
+        return (name, genus, epithet, rank, True), sub
+    return _interpreted_taxonomy_fields(row), None
+
+
+def _interpreted_taxonomy_fields(row):
     """Extract (scientific_name, genus, species_epithet, taxon_rank, allow_subspecies) cleanly.
 
     Never parses authorship as a species epithet, never invents a species, and preserves
@@ -530,7 +612,7 @@ def _extract_taxonomy_fields(row):
     raw_species_ep = str(row.get('specificEpithet') or '').strip()
     species_epithet = raw_species_ep if _is_valid_species_epithet(raw_species_ep) else ''
 
-    # 1. Explicit genus / higher-than-species ranks: never parse species or subspecies.
+    # 1. Preserve unresolved ranks.
     if taxon_rank in _GENUS_RANKS:
         resolved_genus = genus or _clean_uninomial(row.get('scientificName'), authorship=authorship) or ''
         if resolved_genus:
@@ -759,7 +841,8 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None, *, verify_s
                 continue
 
             # Extract taxonomy (preserving genus-only and higher-rank records without inventing species)
-            scientific_name, genus, species_epithet, taxon_rank, allow_subspecies = _extract_taxonomy_fields(row)
+            fields, verified_subspecies = _resolve_taxonomy(row)
+            scientific_name, genus, species_epithet, taxon_rank, allow_subspecies = fields
             if not scientific_name:
                 skipped += 1
                 skip_reasons['unparseable_taxonomy'] += 1
@@ -781,7 +864,12 @@ def process_occurrence_file(occurrence_path, multimedia_lookup=None, *, verify_s
             # publisher reported, anchored to the interpreted genus and species.
             # Prefer verbatimScientificName first so GBIF's species-rank
             # scientificName authorship never masks or poisons verbatim labels.
-            if allow_subspecies and not subspecies and genus and species_epithet:
+            if allow_subspecies and (row.get('taxonRank') or '').strip().upper() in _RECOVERY_RANKS:
+                # Ignore interpreted infraspecific fields on downgraded rows.
+                # The ordinary verbatim parser below is intentionally less strict.
+                subspecies = verified_subspecies
+                subspecies_source = 'verbatim_name' if subspecies else None
+            elif allow_subspecies and not subspecies and genus and species_epithet:
                 binomial = f"{genus} {species_epithet}"
                 subspecies = parse_verbatim_subspecies(
                     row.get('verbatimScientificName'),

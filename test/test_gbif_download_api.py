@@ -164,6 +164,51 @@ class OccurrenceImportTests(unittest.TestCase):
             with self.subTest(accepted=raw):
                 self.assertEqual(gbif_download_api.clean_scientific_name(raw), expected)
 
+    def test_higher_match_requires_verified_verbatim_and_explicit_issue(self):
+        flag = 'TAXON_MATCH_HIGHERRANK'
+        row = dict(taxonRank='GENUS', genus='Oleria', tribe='Ithomiini',
+                   taxonomicIssue='OTHER;' + flag, verbatimScientificName='Oleria paula')
+        extract = gbif_download_api._extract_taxonomy_fields
+        expected = ('Oleria paula', 'Oleria', 'paula', 'SPECIES', True)
+        self.assertEqual(extract(row), expected)
+        for rank in ('SUBGENUS', 'TRIBE'):
+            self.assertEqual(extract(dict(row, taxonRank=rank, genus='', issue=flag,
+                                          taxonomicIssue='OTHER')), expected)
+        self.assertEqual(extract(dict(row, genus='Melinaea', verbatimScientificName='Melinaea lilis')),
+                         ('Melinaea lilis', 'Melinaea', 'lilis', 'SPECIES', True))
+        subgenus = dict(row, genus='Dione', tribe='Heliconiini', taxonRank='SUBGENUS',
+                        verbatimScientificName='Agraulis vanillae')
+        self.assertEqual(extract(subgenus), ('Agraulis vanillae', 'Agraulis', 'vanillae', 'SPECIES', True))
+        for change in [{'taxonomicIssue': ''}, {'taxonomicIssue': flag + '_OTHER'},
+                       {'tribe': 'Haeterini'}, {'genus': 'Ithomia'},
+                       {'taxonRank': 'FAMILY', 'family': 'Nymphalidae'}]:
+            self.assertFalse(extract(dict(row, **change))[-1])
+        for name in ('Oleria sp.', 'Epityches de la Torre', 'Oleria fakename',
+                     'Oleria aff. paula', 'Oleria cf. paula', 'Oleria paula cf.',
+                     'Oleria indet.', 'BOLD:AAA1234', 'Oleria paula BOLD:AAA1234',
+                     'Oleria paula x onega', 'Oleria paula DHJ01', 'Oleria paula?',
+                     'Oleria paula BOLD 1980', 'Oleria paula (Cf. Smith, 1890)'):
+            genus = name.split()[0] if not name.startswith('BOLD') else 'Oleria'
+            with self.subTest(name=name):
+                self.assertEqual(extract(dict(row, genus=genus, verbatimScientificName=name)),
+                                 (genus + ' sp.', genus, 'sp.', 'GENUS', False))
+
+    def test_higher_match_subspecies_requires_separate_evidence(self):
+        columns = ['gbifID', 'decimalLatitude', 'decimalLongitude', 'taxonRank',
+                   'issue', 'verbatimScientificName', 'infraspecificEpithet']
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'occurrence.txt'
+            with path.open('w', newline='') as f:
+                writer = csv.writer(f, delimiter='\t', quoting=csv.QUOTE_NONE, quotechar=None)
+                writer.writerow(columns)
+                for i, name in enumerate(['"Melinaea lilis subsp. flavicans (Bates, 1862)"',
+                                          'Melinaea lilis fakename', 'Oleria paula Weymer, 1883']):
+                    writer.writerow([i, 0, -75, 'GENUS', 'TAXON_MATCH_HIGHERRANK', name, 'junk'])
+            rows, _ = gbif_download_api.process_occurrence_file(path)
+        self.assertEqual([(r['taxon_rank'], r['subspecies'], r['subspecies_source']) for r in rows],
+                         [('SUBSPECIES', 'flavicans', 'verbatim_name'),
+                          ('SPECIES', None, None), ('SPECIES', None, None)])
+
     def test_import_preserves_genus_only_and_higher_rank_without_author_as_species(self):
         columns = [
             'gbifID', 'decimalLatitude', 'decimalLongitude', 'countryCode',

@@ -108,20 +108,20 @@
       "tribe": "Ithomiini",
       "source": "GBIF (UNAM)",
       "path": "occurrences/ithomiini_gbif_unam_001.json",
-      "count": 21637,
-      "bytes": 19999790,
-      "species_count": 32,
-      "gzip_bytes": 1275200
+      "count": 21210,
+      "bytes": 19999116,
+      "species_count": 36,
+      "gzip_bytes": 1265896
     },
     {
       "id": "ithomiini_gbif_unam_002",
       "tribe": "Ithomiini",
       "source": "GBIF (UNAM)",
       "path": "occurrences/ithomiini_gbif_unam_002.json",
-      "count": 72,
-      "bytes": 68162,
-      "species_count": 8,
-      "gzip_bytes": 4261
+      "count": 499,
+      "bytes": 467898,
+      "species_count": 31,
+      "gzip_bytes": 30016
     },
     {
       "id": "heliconiini_gbif_unam_001",
@@ -129,9 +129,9 @@
       "source": "GBIF (UNAM)",
       "path": "occurrences/heliconiini_gbif_unam_001.json",
       "count": 21386,
-      "bytes": 19999248,
-      "species_count": 24,
-      "gzip_bytes": 1216268
+      "bytes": 19999325,
+      "species_count": 25,
+      "gzip_bytes": 1216269
     },
     {
       "id": "heliconiini_gbif_unam_002",
@@ -139,9 +139,9 @@
       "source": "GBIF (UNAM)",
       "path": "occurrences/heliconiini_gbif_unam_002.json",
       "count": 12168,
-      "bytes": 11273360,
-      "species_count": 24,
-      "gzip_bytes": 589458
+      "bytes": 11278519,
+      "species_count": 25,
+      "gzip_bytes": 589398
     },
     {
       "id": "haeterini_gbif_unam_001",
@@ -158,40 +158,40 @@
       "tribe": "Ithomiini",
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/ithomiini_gbif_other_001.json",
-      "count": 21733,
-      "bytes": 19999775,
-      "species_count": 341,
-      "gzip_bytes": 1059929
+      "count": 21506,
+      "bytes": 19999454,
+      "species_count": 397,
+      "gzip_bytes": 1066584
     },
     {
       "id": "ithomiini_gbif_other_002",
       "tribe": "Ithomiini",
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/ithomiini_gbif_other_002.json",
-      "count": 10340,
-      "bytes": 9524186,
-      "species_count": 291,
-      "gzip_bytes": 620928
+      "count": 10567,
+      "bytes": 9863048,
+      "species_count": 371,
+      "gzip_bytes": 649459
     },
     {
       "id": "heliconiini_gbif_other_001",
       "tribe": "Heliconiini",
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/heliconiini_gbif_other_001.json",
-      "count": 21739,
-      "bytes": 19999410,
-      "species_count": 87,
-      "gzip_bytes": 1113796
+      "count": 21641,
+      "bytes": 19999915,
+      "species_count": 94,
+      "gzip_bytes": 1112649
     },
     {
       "id": "heliconiini_gbif_other_002",
       "tribe": "Heliconiini",
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/heliconiini_gbif_other_002.json",
-      "count": 19135,
-      "bytes": 17766519,
-      "species_count": 97,
-      "gzip_bytes": 1018233
+      "count": 19233,
+      "bytes": 17882351,
+      "species_count": 107,
+      "gzip_bytes": 1025422
     },
     {
       "id": "haeterini_gbif_other_001",
@@ -199,89 +199,89 @@
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/haeterini_gbif_other_001.json",
       "count": 3262,
-      "bytes": 3021936,
-      "species_count": 34,
-      "gzip_bytes": 158382
+      "bytes": 3027016,
+      "species_count": 35,
+      "gzip_bytes": 158710
     },
     {
       "id": "ithomiini_inaturalist_001",
       "tribe": "Ithomiini",
       "source": "iNaturalist",
       "path": "occurrences/ithomiini_inaturalist_001.json",
-      "count": 20502,
-      "bytes": 19999640,
-      "species_count": 212,
-      "gzip_bytes": 1988268
+      "count": 20148,
+      "bytes": 19999528,
+      "species_count": 276,
+      "gzip_bytes": 1998727
     },
     {
       "id": "ithomiini_inaturalist_002",
       "tribe": "Ithomiini",
       "source": "iNaturalist",
       "path": "occurrences/ithomiini_inaturalist_002.json",
-      "count": 5269,
-      "bytes": 5146277,
-      "species_count": 173,
-      "gzip_bytes": 511656
+      "count": 5623,
+      "bytes": 5587017,
+      "species_count": 226,
+      "gzip_bytes": 558524
     },
     {
       "id": "heliconiini_inaturalist_001",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_001.json",
-      "count": 20483,
-      "bytes": 19999946,
-      "species_count": 67,
-      "gzip_bytes": 1844864
+      "count": 20467,
+      "bytes": 19999056,
+      "species_count": 75,
+      "gzip_bytes": 1844710
     },
     {
       "id": "heliconiini_inaturalist_002",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_002.json",
-      "count": 20473,
-      "bytes": 19999801,
-      "species_count": 66,
-      "gzip_bytes": 1847066
+      "count": 20458,
+      "bytes": 19999139,
+      "species_count": 75,
+      "gzip_bytes": 1846933
     },
     {
       "id": "heliconiini_inaturalist_003",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_003.json",
-      "count": 20466,
-      "bytes": 19999614,
-      "species_count": 66,
-      "gzip_bytes": 1844268
+      "count": 20450,
+      "bytes": 19999315,
+      "species_count": 74,
+      "gzip_bytes": 1844302
     },
     {
       "id": "heliconiini_inaturalist_004",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_004.json",
-      "count": 20478,
-      "bytes": 19999808,
-      "species_count": 72,
-      "gzip_bytes": 1843499
+      "count": 20461,
+      "bytes": 19999162,
+      "species_count": 80,
+      "gzip_bytes": 1843293
     },
     {
       "id": "heliconiini_inaturalist_005",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_005.json",
-      "count": 20475,
-      "bytes": 19999194,
-      "species_count": 67,
-      "gzip_bytes": 1844918
+      "count": 20458,
+      "bytes": 19999864,
+      "species_count": 78,
+      "gzip_bytes": 1845219
     },
     {
       "id": "heliconiini_inaturalist_006",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_006.json",
-      "count": 696,
-      "bytes": 679447,
-      "species_count": 38,
-      "gzip_bytes": 63483
+      "count": 777,
+      "bytes": 759264,
+      "species_count": 43,
+      "gzip_bytes": 70879
     },
     {
       "id": "haeterini_inaturalist_001",
@@ -289,9 +289,9 @@
       "source": "iNaturalist",
       "path": "occurrences/haeterini_inaturalist_001.json",
       "count": 6500,
-      "bytes": 6284503,
-      "species_count": 27,
-      "gzip_bytes": 532412
+      "bytes": 6304188,
+      "species_count": 28,
+      "gzip_bytes": 533670
     }
   ],
   "taxa": {
@@ -336,6 +336,7 @@
         "Dircenna adina",
         "Dircenna chiriquensis",
         "Dircenna dero",
+        "Dircenna euchytma",
         "Dircenna jemina",
         "Dircenna klugii",
         "Dircenna loreta",
@@ -350,6 +351,7 @@
         "Elzunia humboldt",
         "Elzunia humboldtii",
         "Elzunia pavonii",
+        "Elzunia regalis",
         "Elzunia sp.",
         "Episcada apuleia",
         "Episcada cabensis",
@@ -379,6 +381,7 @@
         "Episcada vitrea",
         "Episcada zajciwi",
         "Epityches eupompe",
+        "Epityches ferra",
         "Epityches sp.",
         "Eutresis dilucida",
         "Eutresis hypereia",
@@ -424,6 +427,8 @@
         "Greta oto",
         "Greta polissena",
         "Greta sp.",
+        "Greta theudelinda",
+        "Greta umbrana",
         "Haenschia derama",
         "Haenschia sidonia",
         "Heterosais edessa",
@@ -476,6 +481,7 @@
         "Hypoleria orolina",
         "Hypoleria plisthenes",
         "Hypoleria proxima",
+        "Hypoleria rhene",
         "Hypoleria sarepta",
         "Hypoleria sp.",
         "Hypoleria vanilia",
@@ -559,9 +565,11 @@
         "Ithomia epona",
         "Ithomia galata",
         "Ithomia heraldica",
+        "Ithomia hippocrenis",
         "Ithomia hyala",
         "Ithomia hymettia",
         "Ithomia iphianassa",
+        "Ithomia jacunda",
         "Ithomia jucunda",
         "Ithomia lagusa",
         "Ithomia leila",
@@ -583,6 +591,7 @@
         "Mcclungia cymo",
         "Mcclungia salonina",
         "Mcclungia sp.",
+        "Mechanitis doryssus",
         "Mechanitis lysimnia",
         "Mechanitis mazaeus",
         "Mechanitis menapis",
@@ -687,6 +696,7 @@
         "Oleria modesta",
         "Oleria nsp",
         "Oleria nsp1",
+        "Oleria olerioides",
         "Oleria onega",
         "Oleria padilla",
         "Oleria paula",
@@ -727,6 +737,7 @@
         "Pachacutia germaini",
         "Pachacutia mantura",
         "Pagyris cymothoe",
+        "Pagyris euryanassa",
         "Pagyris priscilla",
         "Pagyris sp.",
         "Pagyris ulla",
@@ -842,12 +853,15 @@
         "Scada kusa",
         "Scada reckia",
         "Scada sp.",
+        "Scada xanthina",
         "Scada zemira",
         "Scada zibia",
         "Thyridia psidii",
         "Thyridia sp.",
         "Tithorea harmonia",
+        "Tithorea helicaon",
         "Tithorea pacifica",
+        "Tithorea pinthias",
         "Tithorea sp.",
         "Tithorea tarricina",
         "Veladyris cytharista",
@@ -925,12 +939,15 @@
     },
     "Heliconiini": {
       "species": [
+        "Agraulis vanillae",
         "Argynnis paphia",
         "Argynnis sp.",
         "Brenthis sp.",
         "Dione dodona",
         "Dione forbesi",
+        "Dione galapagensis",
         "Dione glycera",
+        "Dione huascuma",
         "Dione incarnata",
         "Dione insularis",
         "Dione juno",
@@ -952,23 +969,28 @@
         "Eueides dianasa",
         "Eueides eanes",
         "Eueides edias",
+        "Eueides emsleyi",
         "Eueides heliconioides",
         "Eueides isabella",
         "Eueides lampeto",
         "Eueides libitina",
         "Eueides lineata",
         "Eueides lybia",
+        "Eueides olympia",
         "Eueides pavana",
         "Eueides procula",
         "Eueides sp.",
         "Eueides tales",
         "Eueides vibilia",
+        "Eueides vulgiformis",
         "Euptoieta bogotana",
         "Euptoieta claudia",
         "Euptoieta hegesia",
         "Euptoieta hortensia",
         "Euptoieta perdistincta",
+        "Euptoieta poasina",
         "Euptoieta sp.",
+        "Euptoieta sunides",
         "Euptoieta thekla",
         "Heliconiini",
         "Heliconius aglaope",
@@ -998,6 +1020,7 @@
         "Heliconius erato",
         "Heliconius eratosignis",
         "Heliconius ethilla",
+        "Heliconius fulgius",
         "Heliconius godmani",
         "Heliconius hecale",
         "Heliconius hecalesia",
@@ -1043,6 +1066,7 @@
         "Issoria inca",
         "Issoria sp.",
         "Laparus doris",
+        "Neruda metis",
         "Philaethria andrei",
         "Philaethria diatonica",
         "Philaethria dido",
@@ -1052,14 +1076,21 @@
         "Philaethria sp.",
         "Philaethria wernickei",
         "Podotricha euchroia",
+        "Podotricha judith",
         "Podotricha sp.",
         "Podotricha telesiphe",
         "Speyeria aphrodite",
         "Speyeria egleis",
         "Speyeria nokomis",
-        "Speyeria sp."
+        "Speyeria sp.",
+        "Yramea cytheris",
+        "Yramea inca",
+        "Yramea lathonioides",
+        "Yramea modesta",
+        "Yramea sobrina"
       ],
       "genus": [
+        "Agraulis",
         "Argynnis",
         "Brenthis",
         "Dione",
@@ -1070,10 +1101,12 @@
         "Heliconius",
         "Issoria",
         "Laparus",
+        "Neruda",
         "Philaethria",
         "Podotricha",
         "Speyeria",
-        "Unknown"
+        "Unknown",
+        "Yramea"
       ]
     },
     "Haeterini": {
@@ -1118,6 +1151,7 @@
         "Pierella sp.",
         "Pierella stollei",
         "Pseudohaetera hypaesia",
+        "Pseudohaetera mimica",
         "Pseudohaetera sp."
       ],
       "genus": [
@@ -1131,5 +1165,5 @@
     }
   },
   "image_supplement": "map_points_images.json",
-  "generated_at": "2026-12-18T00:52:02Z"
+  "generated_at": "2026-12-19T04:20:37Z"
 }

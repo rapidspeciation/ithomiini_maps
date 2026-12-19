@@ -5,6 +5,12 @@ import { useGalleryViewOptions } from './useGalleryViewOptions'
 import { ensureWingBoxes, getSpecimenWingInfo } from './useWingBoxes'
 import { ensureColorLuts, retainColorFilter, releaseColorFilter, useColorCalibration } from './useColorCalibration'
 
+// Keep the primary URL on the gallery record for selection and navigation.
+export function ventralPhoto(specimen) {
+  const url = specimen?.ventral_image_url
+  return url && url !== specimen.image_url ? { id: specimen.id, image_url: url } : null
+}
+
 // Match the pictured file, even when a record borrows another individual's photo.
 // Lazy thumbnails only retain SVG definitions once the browser loads the image.
 export function useWingPhoto(specimen, visible = () => true) {

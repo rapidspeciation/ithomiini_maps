@@ -128,3 +128,20 @@ it('does not guess a crop or color correction for a missing file, even with a ma
   expect(img.style.filter).toBe('')
   expect(filterIdForKey('A B')).not.toBe(filterIdForKey('A_B'))
 })
+
+it('releases the old side filter and frames the replacement file independently', async () => {
+  resetColorCalibrationForTest({ ...luts, CAM071930d: '1tjcuLvAkZOaYGBlMDI2ExMV' })
+  resetWingBoxesForTest({ ...boxes, CAM071930d: [{ box: [0.1, 0.2, 0.8, 0.9], file: 'DORSAL' }] })
+  const row = ref({ ...specimen, image_url: 'https://drive.google.com/uc?id=DORSAL' })
+  mount(() => h(WingPhoto, { specimen: row.value }))
+  const dorsal = host.querySelector('img')
+  await load(dorsal)
+  expect(dorsal.style.filter).toBe('url(#atlas-cc-CAM071930d)')
+  row.value = specimen
+  await nextTick()
+  const ventral = host.querySelector('img')
+  await load(ventral)
+  expect(ventral.style.transform).not.toBe(dorsal.style.transform)
+  expect(ventral.style.filter).toBe('url(#atlas-cc-CAM071930v)')
+  expect(host.querySelector('#atlas-cc-CAM071930d')).toBeNull()
+})

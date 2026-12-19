@@ -1,21 +1,21 @@
 {
-  "applied_at": "2026-12-18 00:52:02 UTC",
+  "applied_at": "2026-12-19 04:20:37 UTC",
   "total_records": 304724,
   "stats": {
-    "verified_nominotypical": 16219,
-    "subspecies_unresolved": 38114,
+    "verified_nominotypical": 16435,
+    "subspecies_unresolved": 41273,
     "undescribed": 2252,
-    "verified": 218030,
-    "synonym_resolved": 4685,
+    "verified": 223362,
+    "synonym_resolved": 5247,
     "corrected": 3065,
-    "verified_literature": 1953,
-    "higher_rank_only": 630,
-    "not_curated": 19126,
+    "verified_literature": 4061,
+    "higher_rank_only": 633,
+    "not_curated": 7746,
     "not_found": 30,
     "non_standard_subspecies": 273,
     "subspecies_synonym": 347
   },
-  "total_corrections": 7756,
+  "total_corrections": 8318,
   "corrections": [
     {
       "type": "sanger_taxonomy_override",
@@ -15130,6 +15130,27 @@
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Pteronymia aetta",
       "accepted": "Pteronymia aletta",
@@ -15400,6 +15421,13 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Mechanitis isthmicus",
       "accepted": "Mechanitis polymnia",
@@ -15412,6 +15440,13 @@
       "accepted": "Mechanitis polymnia",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
@@ -15483,11 +15518,11 @@
       "source": "Staudinger [1884]; funet (missp. note); Butterflies of America"
     },
     {
-      "type": "synonym_resolution",
-      "original": "Mechanitis isthmicus",
-      "accepted": "Mechanitis polymnia",
-      "subspecies": "",
-      "source": "GBIF backbone"
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -15502,6 +15537,48 @@
       "accepted": "Mechanitis polymnia",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "synonym_resolution",
+      "original": "Mechanitis isthmicus",
+      "accepted": "Mechanitis polymnia",
+      "subspecies": "",
+      "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -15579,11 +15656,25 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Mechanitis nessaea",
       "accepted": "Mechanitis lysimnia",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
@@ -15655,6 +15746,20 @@
       "accepted_rank": "SUBSPECIES",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -17289,6 +17394,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
@@ -17856,9 +17968,23 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -17870,93 +17996,23 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Methona curvifascia",
-      "gbif_wanted": "Methona confusa curvifascia",
-      "kept": "Methona curvifascia",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Methona curvifascia",
-      "gbif_wanted": "Methona confusa curvifascia",
-      "kept": "Methona curvifascia",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -18017,9 +18073,191 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Methona curvifascia",
+      "gbif_wanted": "Methona confusa curvifascia",
+      "kept": "Methona curvifascia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Methona curvifascia",
+      "gbif_wanted": "Methona confusa curvifascia",
+      "kept": "Methona curvifascia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -18083,6 +18321,13 @@
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -18181,6 +18426,20 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
@@ -18191,6 +18450,279 @@
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Methona curvifascia",
+      "gbif_wanted": "Methona confusa curvifascia",
+      "kept": "Methona curvifascia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Mechanitis messenoides",
+      "gbif_wanted": "Mechanitis mazaeus messenoides",
+      "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Methona curvifascia",
+      "gbif_wanted": "Methona confusa curvifascia",
+      "kept": "Methona curvifascia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -18286,9 +18818,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -18307,9 +18839,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -18328,156 +18860,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Methona curvifascia",
-      "gbif_wanted": "Methona confusa curvifascia",
-      "kept": "Methona curvifascia",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Methona curvifascia",
-      "gbif_wanted": "Methona confusa curvifascia",
-      "kept": "Methona curvifascia",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Mechanitis messenoides",
-      "gbif_wanted": "Mechanitis mazaeus messenoides",
-      "kept": "Mechanitis messenoides",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -18646,6 +19031,223 @@
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20323,9 +20925,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Philaethria wernickei",
-      "gbif_wanted": "Philaethria dido wernickei",
-      "kept": "Philaethria wernickei",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20340,6 +20942,20 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Philaethria wernickei",
+      "gbif_wanted": "Philaethria dido wernickei",
+      "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20638,9 +21254,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Philaethria wernickei",
-      "gbif_wanted": "Philaethria dido wernickei",
-      "kept": "Philaethria wernickei",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20659,9 +21275,16 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Philaethria wernickei",
-      "gbif_wanted": "Philaethria dido wernickei",
-      "kept": "Philaethria wernickei",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20673,9 +21296,156 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Philaethria wernickei",
+      "gbif_wanted": "Philaethria dido wernickei",
+      "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Philaethria wernickei",
+      "gbif_wanted": "Philaethria dido wernickei",
+      "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20687,9 +21457,51 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20722,9 +21534,30 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Philaethria wernickei",
+      "gbif_wanted": "Philaethria dido wernickei",
+      "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20750,9 +21583,65 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Philaethria wernickei",
+      "gbif_wanted": "Philaethria dido wernickei",
+      "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Philaethria wernickei",
+      "gbif_wanted": "Philaethria dido wernickei",
+      "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20771,9 +21660,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Philaethria wernickei",
-      "gbif_wanted": "Philaethria dido wernickei",
-      "kept": "Philaethria wernickei",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20785,16 +21674,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Philaethria wernickei",
-      "gbif_wanted": "Philaethria dido wernickei",
-      "kept": "Philaethria wernickei",
-      "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "sanger_taxonomy_override",
-      "original": "Philaethria wernickei",
-      "gbif_wanted": "Philaethria dido wernickei",
-      "kept": "Philaethria wernickei",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20869,6 +21751,69 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
@@ -20883,6 +21828,34 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
@@ -20893,6 +21866,27 @@
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20904,9 +21898,65 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Pierella lucia",
-      "gbif_wanted": "Pierella astyoche",
-      "kept": "Pierella lucia",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20918,9 +21968,128 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Pierella hyalinus",
-      "gbif_wanted": "Pierella dracontis",
-      "kept": "Pierella hyalinus",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella lucia",
+      "gbif_wanted": "Pierella astyoche",
+      "kept": "Pierella lucia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20932,9 +22101,72 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20942,6 +22174,76 @@
       "original": "Cithaerias andromeda",
       "gbif_wanted": "Cithaerias pireta",
       "kept": "Cithaerias andromeda",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20953,9 +22255,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Pierella hyalinus",
-      "gbif_wanted": "Pierella dracontis",
-      "kept": "Pierella hyalinus",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20963,6 +22265,76 @@
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20974,6 +22346,20 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Cithaerias andromeda",
       "gbif_wanted": "Cithaerias pireta",
       "kept": "Cithaerias andromeda",
@@ -20981,9 +22367,30 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Pierella lamia",
-      "gbif_wanted": "Pierella rhea",
-      "kept": "Pierella lamia",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -20991,6 +22398,104 @@
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella lamia",
+      "gbif_wanted": "Pierella rhea",
+      "kept": "Pierella lamia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21002,9 +22507,16 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Pierella hyalinus",
-      "gbif_wanted": "Pierella dracontis",
-      "kept": "Pierella hyalinus",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21016,9 +22528,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Pierella hyalinus",
-      "gbif_wanted": "Pierella dracontis",
-      "kept": "Pierella hyalinus",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21030,9 +22542,212 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21044,9 +22759,156 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21065,9 +22927,58 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21079,9 +22990,142 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21100,9 +23144,16 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Pierella hyalinus",
-      "gbif_wanted": "Pierella dracontis",
-      "kept": "Pierella hyalinus",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21114,9 +23165,79 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21135,6 +23256,41 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
@@ -21142,6 +23298,55 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
@@ -21152,6 +23357,13 @@
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21163,6 +23375,62 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
@@ -21170,9 +23438,65 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Cithaerias andromeda",
       "gbif_wanted": "Cithaerias pireta",
       "kept": "Cithaerias andromeda",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21184,6 +23508,20 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
@@ -21191,9 +23529,44 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Pierella hyalinus",
-      "gbif_wanted": "Pierella dracontis",
-      "kept": "Pierella hyalinus",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21205,9 +23578,450 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -21219,9 +24033,79 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Cithaerias andromeda",
       "gbif_wanted": "Cithaerias pireta",
       "kept": "Cithaerias andromeda",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -49236,6 +52120,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
@@ -49257,9 +52148,9 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Philaethria wernickei",
-      "gbif_wanted": "Philaethria dido wernickei",
-      "kept": "Philaethria wernickei",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -49267,6 +52158,34 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Philaethria wernickei",
+      "gbif_wanted": "Philaethria dido wernickei",
+      "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -49274,6 +52193,13 @@
       "original": "Cithaerias andromeda",
       "gbif_wanted": "Cithaerias pireta",
       "kept": "Cithaerias andromeda",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -50068,6 +52994,13 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -50287,6 +53220,13 @@
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
@@ -50305,6 +53245,13 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -50483,6 +53430,13 @@
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
@@ -50658,6 +53612,13 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
@@ -50669,6 +53630,13 @@
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -50736,6 +53704,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
@@ -50834,6 +53809,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Episcada striposis",
       "gbif_wanted": "Episcada clausina striposis",
       "kept": "Episcada striposis",
@@ -50861,6 +53843,13 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
@@ -50872,6 +53861,13 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -50949,6 +53945,20 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Euptoieta thekla",
       "gbif_wanted": "Euptoieta claudia thekla",
       "kept": "Euptoieta thekla",
@@ -50974,6 +53984,13 @@
       "accepted": "Heliconius erato",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
@@ -51007,6 +54024,13 @@
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
@@ -51022,17 +54046,10 @@
     },
     {
       "type": "sanger_taxonomy_override",
-      "original": "Philaethria wernickei",
-      "gbif_wanted": "Philaethria dido wernickei",
-      "kept": "Philaethria wernickei",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
-    },
-    {
-      "type": "synonym_resolution",
-      "original": "Heliconius eratophylla",
-      "accepted": "Heliconius erato",
-      "subspecies": "",
-      "source": "GBIF backbone"
     },
     {
       "type": "sanger_taxonomy_override",
@@ -51047,6 +54064,41 @@
       "accepted": "Heliconius erato",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Philaethria wernickei",
+      "gbif_wanted": "Philaethria dido wernickei",
+      "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "synonym_resolution",
+      "original": "Heliconius eratophylla",
+      "accepted": "Heliconius erato",
+      "subspecies": "",
+      "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -51133,6 +54185,27 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
@@ -51157,6 +54230,20 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -51227,6 +54314,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
@@ -51259,6 +54353,20 @@
       "original_subspecies": "doryssides",
       "corrected_subspecies": "dorissides",
       "source": "Staudinger [1884]; funet (missp. note); Butterflies of America"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
@@ -51273,6 +54381,13 @@
       "original_subspecies": "doryssides",
       "corrected_subspecies": "dorissides",
       "source": "Staudinger [1884]; funet (missp. note); Butterflies of America"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "sanger_taxonomy_override",
@@ -51318,6 +54433,27 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lucia",
       "gbif_wanted": "Pierella astyoche",
       "kept": "Pierella lucia",
@@ -51346,6 +54482,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
@@ -51363,6 +54506,13 @@
       "original": "Pierella hyalinus",
       "gbif_wanted": "Pierella dracontis",
       "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -51457,7 +54607,7 @@
       "species": "Greta andromica",
       "original_subspecies": "trifenestrata",
       "corrected_subspecies": "trifenestra",
-      "source": "auto-detected (sim=0.92, edit_dist=2, counts: 1 vs 7)"
+      "source": "auto-detected (sim=0.92, edit_dist=2, counts: 1 vs 25)"
     },
     {
       "type": "synonym_resolution",
@@ -51509,6 +54659,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Heliconius astraea",
       "gbif_wanted": "Heliconius egeria astraea",
       "kept": "Heliconius astraea",
@@ -51526,6 +54683,13 @@
       "original": "Euptoieta thekla",
       "gbif_wanted": "Euptoieta claudia thekla",
       "kept": "Euptoieta thekla",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -51551,6 +54715,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
@@ -51589,6 +54760,34 @@
       "original": "Philaethria wernickei",
       "gbif_wanted": "Philaethria dido wernickei",
       "kept": "Philaethria wernickei",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -51641,6 +54840,13 @@
       "original": "Pierella lamia",
       "gbif_wanted": "Pierella rhea",
       "kept": "Pierella lamia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -51798,6 +55004,13 @@
       "original": "Mechanitis messenoides",
       "gbif_wanted": "Mechanitis mazaeus messenoides",
       "kept": "Mechanitis messenoides",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -52497,6 +55710,69 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
@@ -52710,6 +55986,104 @@
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "subspecies_typo",
       "species": "Mechanitis lysimnia",
       "original_subspecies": "neseaea",
@@ -52717,17 +56091,10 @@
       "source": "Hubner [1820]; Butterflies of America; Wikispecies"
     },
     {
-      "type": "synonym_resolution",
-      "original": "Heliconius eratophylla",
-      "accepted": "Heliconius erato",
-      "subspecies": "",
-      "source": "GBIF backbone"
-    },
-    {
       "type": "sanger_taxonomy_override",
-      "original": "Cithaerias andromeda",
-      "gbif_wanted": "Cithaerias pireta",
-      "kept": "Cithaerias andromeda",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
@@ -52738,11 +56105,221 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Cithaerias andromeda",
+      "gbif_wanted": "Cithaerias pireta",
+      "kept": "Cithaerias andromeda",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "synonym_resolution",
+      "original": "Heliconius eratophylla",
+      "accepted": "Heliconius erato",
+      "subspecies": "",
+      "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -52762,11 +56339,11 @@
       "source": "GBIF backbone"
     },
     {
-      "type": "synonym_resolution",
-      "original": "Heliconius eratophylla",
-      "accepted": "Heliconius erato",
-      "subspecies": "",
-      "source": "GBIF backbone"
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -52776,11 +56353,144 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "synonym_resolution",
       "original": "Heliconius eratophylla",
       "accepted": "Heliconius erato",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "synonym_resolution",
+      "original": "Heliconius eratophylla",
+      "accepted": "Heliconius erato",
+      "subspecies": "",
+      "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -53503,6 +57213,13 @@
       "accepted": "Heliconius erato",
       "subspecies": "",
       "source": "GBIF backbone"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
     },
     {
       "type": "synonym_resolution",
@@ -54600,6 +58317,48 @@
       "source": "GBIF backbone"
     },
     {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
       "type": "subspecies_typo",
       "species": "Episcada polita",
       "original_subspecies": "cabensis",
@@ -54965,6 +58724,13 @@
     },
     {
       "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
       "original": "Cithaerias andromeda",
       "gbif_wanted": "Cithaerias pireta",
       "kept": "Cithaerias andromeda",
@@ -55234,6 +59000,174 @@
       "original": "Dryas lucia",
       "gbif_wanted": "Dryas iulia lucia",
       "kept": "Dryas lucia",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Pierella hyalinus",
+      "gbif_wanted": "Pierella dracontis",
+      "kept": "Pierella hyalinus",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Eueides aliphera",
+      "gbif_wanted": "Heliconius aliphera",
+      "kept": "Eueides aliphera",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
+      "source": "reference taxonomy (BoA / nymphalidae.net)"
+    },
+    {
+      "type": "sanger_taxonomy_override",
+      "original": "Agraulis vanillae",
+      "gbif_wanted": "Dione vanillae",
+      "kept": "Agraulis vanillae",
       "source": "reference taxonomy (BoA / nymphalidae.net)"
     }
   ],

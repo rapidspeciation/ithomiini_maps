@@ -13,7 +13,8 @@ import { panzoomInteractionMode, SCALE_EPSILON, shouldPanzoomCapturePointer } fr
 import GallerySidebar from './GallerySidebar.vue'
 import GalleryThumbnailStrip from './GalleryThumbnailStrip.vue'
 import GalleryPhotoLightbox from './GalleryPhotoLightbox.vue'
-import { useWingPhoto } from '../composables/useWingPhoto'
+import WingPhoto from './WingPhoto.vue'
+import { useWingPhoto, ventralPhoto } from '../composables/useWingPhoto'
 import PanzoomImport from '@panzoom/panzoom'
 const createPanzoom = typeof PanzoomImport === 'function'
   ? PanzoomImport
@@ -487,10 +488,30 @@ const { info: currentWingInfo, filterId: activeColorFilterId } = useWingPhoto(
   () => galleryMode.value === 'butterflies' ? currentSpecimen.value : null,
 )
 
-const hasWingBoxForCurrent = computed(() => currentWingInfo.value.boxes.length > 0)
-const hasColorLutForCurrent = computed(() => {
-  return Boolean(currentWingInfo.value.photoKey && hasColorLut(currentWingInfo.value.photoKey))
+const ventral = computed(() => galleryMode.value === 'butterflies' ? ventralPhoto(currentSpecimen.value) : null)
+const ventralOnly = computed(() =>
+  galleryMode.value === 'butterflies' && !ventral.value && currentSpecimen.value?.image_side === 'ventral'
+)
+const { info: ventralInfo, filterId: ventralFilterId } = useWingPhoto(() => ventral.value)
+const pairKey = computed(() => ventral.value && `${currentSpecimen.value.image_url}|${ventral.value.image_url}`)
+const pairStatus = ref({})
+const lightboxSide = ref('')
+const lightboxSrc = ref('')
+const lightboxVentral = computed(() => lightboxSide.value === 'Ventral')
+const lightboxFilter = computed(() => lightboxVentral.value ? ventralFilterId.value : activeColorFilterId.value)
+const lightboxInfo = computed(() => lightboxVentral.value ? ventralInfo.value : currentWingInfo.value)
+const lightboxPhoto = computed(() => lightboxVentral.value ? ventral.value : currentSpecimen.value)
+const hasWingBoxForCurrent = computed(() => currentWingInfo.value.boxes.length + ventralInfo.value.boxes.length > 0)
+const hasColorLutForCurrent = computed(() =>
+  [currentWingInfo.value, ventralInfo.value].some(info => info.photoKey && hasColorLut(info.photoKey))
+)
+
+const originalColorSide = computed(() => {
+  if (!ventral.value || !calibrateColors.value || boxStatus.value !== 'ready' || lutStatus.value !== 'ready') return null
+  if (Boolean(activeColorFilterId.value) === Boolean(ventralFilterId.value)) return null
+  return activeColorFilterId.value ? 'Ventral' : 'Dorsal'
 })
+const colorNote = side => originalColorSide.value === side ? ' · Original color' : ''
 
 const zoomIndexLoading = computed(() => boxStatus.value === 'loading')
 const zoomIndexFailed = computed(() => boxStatus.value === 'error')
@@ -546,10 +567,11 @@ const imageFilterStyle = computed(() => ({
 const lightboxCaption = computed(() => {
   const s = currentSpecimen.value
   if (!s) return ''
-  return [s.scientific_name, s.subspecies, s.id].filter(Boolean).join(' · ')
+  return [s.scientific_name, s.subspecies, s.id, ventralOnly.value ? 'Ventral' : lightboxSide.value].filter(Boolean).join(' · ')
 })
 
 const currentImageCandidates = computed(() => {
+  if (ventral.value) return [] // Each WingPhoto manages its own fallback candidates.
   void proxyState.mode.value
   void proxyState.tierStatus.value
   return currentSpecimen.value?.image_url
@@ -594,7 +616,7 @@ const startDirectFallbackRace = (attemptId, specimenUrl, primaryUrl, candidates)
 }
 
 const startImageLoad = ({ force = false } = {}) => {
-  const specimenUrl = currentSpecimen.value?.image_url || ''
+  const specimenUrl = ventral.value ? '' : currentSpecimen.value?.image_url || ''
   const candidates = currentImageCandidates.value
   const primaryUrl = candidates[0] || ''
   const keepRaceWinner = Boolean(
@@ -675,7 +697,7 @@ const applyWingFrame = ({ animate = false } = {}) => {
   const el = imageEl.value
   if (!pz || !el) return
 
-  if (galleryMode.value !== 'butterflies' || !zoomWings.value || !currentWingInfo.value.boxes.length) {
+  if (ventral.value || galleryMode.value !== 'butterflies' || !zoomWings.value || !currentWingInfo.value.boxes.length) {
     baseScale.value = 1
     basePan.value = { x: 0, y: 0 }
     pz.reset({ animate, silent: true })
@@ -736,6 +758,14 @@ const initPanzoom = () => {
     disablePan: true,
     cursor: 'zoom-in',
     noBind: true,
+    // WingPhoto crops each side independently. Apply the same manual zoom
+    // and pan to both outer frames, leaving the divider and badges fixed.
+    ...(ventral.value && {
+      setTransform(stage, { scale, x, y }) {
+        stage.style.setProperty('--pair-transform', `scale(${scale}) translate(${x}px, ${y}px)`)
+        stage.style.setProperty('--pair-transition', stage.style.transition)
+      },
+    }),
   })
   panzoomInstance = pz
   panzoomElement = el
@@ -804,7 +834,15 @@ const initPanzoom = () => {
 const handleWheel = (e) => {
   if (panzoomInstance) {
     e.preventDefault()
-    panzoomInstance.zoomWithWheel(e)
+    if (ventral.value) {
+      // Zoom around each frame's centre. Normalize line/page wheels to pixels
+      // and cap large deltas while preserving fractional trackpad and pinch input.
+      if (!e.deltaY) return
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? imageContainer.value.clientHeight : 1
+      const delta = e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.002)
+      const factor = Math.exp(-Math.max(-0.25, Math.min(0.25, delta)))
+      panzoomInstance.zoom(panzoomInstance.getScale() * factor, { animate: false })
+    } else panzoomInstance.zoomWithWheel(e)
   }
 }
 
@@ -853,14 +891,21 @@ const onPhotoPointerMove = (e) => {
   }
 }
 
-const openPhotoLightbox = () => {
-  if (!displayedImageUrl.value || isLoading.value || loadError.value) return
+let lightboxTrigger = null
+const openPhotoLightbox = (event) => {
+  const trigger = event?.currentTarget
+  if (!trigger) return
+  const side = trigger.dataset.side
+  if (side ? pairStatus.value[side] !== 'ready' : !displayedImageUrl.value || isLoading.value || loadError.value) return
+  lightboxTrigger = trigger
+  lightboxSide.value = side || ''
+  lightboxSrc.value = side ? trigger.currentSrc || trigger.src : displayedImageUrl.value
   lightboxOpen.value = true
 }
 
 const closePhotoLightbox = () => {
   lightboxOpen.value = false
-  nextTick(() => imageEl.value?.focus?.({ preventScroll: true }))
+  nextTick(() => lightboxTrigger?.focus({ preventScroll: true }))
 }
 
 const onPhotoClick = (e) => {
@@ -868,7 +913,7 @@ const onPhotoClick = (e) => {
   const wasDragged = photoDragged || moved > DRAG_THRESHOLD_PX
   clearPhotoGesture()
   if (wasDragged) return
-  openPhotoLightbox()
+  openPhotoLightbox(e)
 }
 
 // Image loaded handler
@@ -1118,6 +1163,14 @@ watch(currentWingInfo, () => {
   }
 })
 
+watch(pairKey, (key, previous) => {
+  if (!key && !previous) return
+  pairStatus.value = {}
+  lightboxSide.value = ''
+  destroyPanzoom()
+  if (key) nextTick(initPanzoom)
+}, { immediate: true })
+
 watch(currentImageCandidates, () => {
   startImageLoad()
 }, { immediate: true })
@@ -1282,9 +1335,36 @@ watch(currentIndex, () => {
           <div
             ref="imageContainer"
             class="image-viewer"
+            :class="{ 'paired-viewer': ventral }"
           >
+            <div v-if="ventral" :key="pairKey" ref="imageEl" class="photo-pair">
+              <div v-for="(photo, name) in { Dorsal: currentSpecimen, Ventral: ventral }"
+                :key="photo.image_url" class="wing-panel">
+                <div v-if="!pairStatus[name]" class="image-loading"><div class="spinner"></div></div>
+                <div v-else-if="pairStatus[name] === 'error'" class="image-error">Failed to load image</div>
+                <div class="wing-frame">
+                  <WingPhoto
+                    :specimen="photo" :width="2000" loading="eager"
+                    class="gallery-image" :data-side="name"
+                    :alt="`${currentSpecimen.scientific_name} · ${name}`"
+                    :aria-label="`Enlarge ${name.toLowerCase()} photo: ${currentSpecimen.scientific_name}${colorNote(name)}`"
+                    role="button" :tabindex="pairStatus[name] === 'ready' ? 0 : -1"
+                    :class="{ pending: pairStatus[name] !== 'ready' }"
+                    draggable="false"
+                    @pointerdown.capture="onPhotoPointerDown"
+                    @pointermove.capture="onPhotoPointerMove"
+                    @click="onPhotoClick"
+                    @keydown.enter.prevent="openPhotoLightbox"
+                    @keydown.space.prevent="openPhotoLightbox"
+                    @load="pairStatus[name] = 'ready'"
+                    @error="pairStatus[name] = 'error'"
+                  />
+                </div>
+                <span class="wing-label">{{ name }}{{ colorNote(name) }}</span>
+              </div>
+            </div>
             <!-- Loading spinner -->
-            <div v-if="isLoading" class="image-loading">
+            <div v-else-if="isLoading" class="image-loading">
               <div class="spinner"></div>
             </div>
 
@@ -1300,7 +1380,7 @@ watch(currentIndex, () => {
 
             <!-- Image (hidden while loading) -->
             <img
-              v-if="currentSpecimen?.image_url"
+              v-if="!ventral && currentSpecimen?.image_url"
               v-show="!isLoading && !loadError"
               ref="imageEl"
               :src="displayedImageUrl"
@@ -1310,7 +1390,7 @@ watch(currentIndex, () => {
               class="gallery-image"
               role="button"
               tabindex="0"
-              :aria-label="`Enlarge photo: ${currentSpecimen.scientific_name || 'specimen'}`"
+              :aria-label="`Enlarge ${ventralOnly ? 'ventral ' : ''}photo: ${currentSpecimen.scientific_name || 'specimen'}`"
               decoding="async"
               @pointerdown.capture="onPhotoPointerDown"
               @pointermove.capture="onPhotoPointerMove"
@@ -1321,6 +1401,7 @@ watch(currentIndex, () => {
               @error="onImageError"
               draggable="false"
             />
+            <span v-if="ventralOnly && !isLoading && !loadError" class="wing-label">Ventral</span>
           </div>
 
           <!-- Arrows and caption. Desktop: arrows on the photo edges, count at bottom right (display: contents).
@@ -1433,13 +1514,13 @@ watch(currentIndex, () => {
 
       <GalleryPhotoLightbox
         :open="lightboxOpen"
-        :src="displayedImageUrl"
-        :original-url="currentSpecimen?.image_url || ''"
+        :src="lightboxSrc"
+        :original-url="lightboxPhoto?.image_url || ''"
         :alt="currentSpecimen?.scientific_name || ''"
         :caption="lightboxCaption"
-        :boxes="zoomWings ? currentWingInfo.boxes : []"
-        :filter-id="activeColorFilterId"
-        :can-calibrate="galleryMode === 'butterflies' && calibrateColors && Boolean(activeColorFilterId)"
+        :boxes="zoomWings ? lightboxInfo.boxes : []"
+        :filter-id="lightboxFilter"
+        :can-calibrate="galleryMode === 'butterflies' && calibrateColors && Boolean(lightboxFilter)"
         @close="closePhotoLightbox"
       />
 

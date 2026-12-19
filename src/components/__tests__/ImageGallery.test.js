@@ -188,6 +188,137 @@ describe('ImageGallery', () => {
     expect(sidebar.querySelector('.sidebar-details').textContent).toContain('Sequencing:')
   })
 
+  const pair = {
+    ...records[0], image_url: 'https://drive.google.com/uc?id=DORSAL',
+    ventral_image_url: 'https://drive.google.com/uc?id=VENTRAL',
+  }
+  const pairBoxes = {
+    CAM070000d: [{ box: [0.1, 0.2, 0.5, 0.7], file: 'DORSAL' }],
+    CAM070000v: [{ box: [0.3, 0.1, 0.9, 0.8], file: 'VENTRAL' }],
+  }
+
+  it.each([
+    ['CAM070000d', 'Ventral'],
+    ['CAM070000v', 'Dorsal'],
+  ])('labels only the side without a LUT when %s is calibrated', async (key, original) => {
+    resetWingBoxesForTest(pairBoxes)
+    resetColorCalibrationForTest({ [key]: '29zhvsHGl5qgZWVqMzU5ExQW' })
+    const { host } = await mountGallery({ features: [pair] })
+    const checkLabels = enabled => {
+      for (const name of ['Dorsal', 'Ventral']) {
+        const img = host.querySelector(`[data-side="${name}"]`)
+        const note = enabled && name === original ? ' · Original color' : ''
+        expect(img.closest('.wing-panel').querySelector('.wing-label').textContent).toBe(name + note)
+        expect(img.getAttribute('aria-label')).toBe(`Enlarge ${name.toLowerCase()} photo: ${pair.scientific_name}${note}`)
+      }
+    }
+    checkLabels(true)
+    const toggle = host.querySelector('[data-testid="toggle-calibrate-colors"]')
+    toggle.click()
+    await nextTick()
+    checkLabels(false)
+    toggle.click()
+    await nextTick()
+    checkLabels(true)
+  })
+
+  it('zooms a pair incrementally for small trackpad wheel and pinch events', async () => {
+    const { host } = await mountGallery({ features: [pair] })
+    const viewer = host.querySelector('.image-viewer')
+    const percent = () => parseInt(host.querySelector('.zoom-level').textContent)
+    await new Promise(resolve => setTimeout(resolve, 10))
+    for (let i = 0; i < 40; i++) viewer.dispatchEvent(new WheelEvent('wheel', { deltaY: -1 }))
+    await vi.waitFor(() => expect(percent()).toBeGreaterThan(100))
+    const zoomed = percent()
+    expect(zoomed).toBeLessThan(120)
+    for (let i = 0; i < 4; i++) viewer.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, ctrlKey: true }))
+    await vi.waitFor(() => expect(percent()).toBeLessThan(zoomed))
+    expect(percent()).toBeGreaterThan(100)
+  })
+
+  it('keeps dorsal keyboard access after ventral fails and clears the error on navigation', async () => {
+    getProxyState().mode.value = 'off' // One direct candidate per side.
+    const nextPair = { ...records[1], ventral_image_url: 'https://example.org/next-v.jpg' }
+    const { host } = await mountGallery({ features: [pair, nextPair] })
+    const [dorsal, ventral] = host.querySelectorAll('.wing-panel img')
+    dorsal.dispatchEvent(new Event('load'))
+    ventral.dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(host.querySelectorAll('.wing-panel .image-error')).toHaveLength(1)
+    expect(ventral.closest('.wing-panel').textContent).toContain('Failed to load image')
+    expect(ventral.tabIndex).toBe(-1)
+    expect(dorsal.tabIndex).toBe(0)
+    dorsal.focus()
+    dorsal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+    await nextTick()
+    expect(document.querySelector('.gallery-lightbox img').src).toContain('DORSAL')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    host.querySelector('.nav-next').click()
+    await nextTick()
+    expect(host.querySelector('.image-error')).toBeNull()
+    const nextVentral = host.querySelector('[data-side="Ventral"]')
+    expect(nextVentral.src).toBe(nextPair.ventral_image_url)
+    nextVentral.dispatchEvent(new Event('load'))
+    await nextTick()
+    expect(nextVentral.tabIndex).toBe(0)
+  })
+
+  it('labels a ventral-only photo on the single stage', async () => {
+    const { host } = await mountGallery({ features: [{ ...records[0], image_side: 'ventral' }] })
+    const image = host.querySelector('.gallery-image')
+    image.dispatchEvent(new Event('load'))
+    await nextTick()
+    expect(host.querySelector('.wing-label').textContent).toBe('Ventral')
+    expect(image.getAttribute('aria-label')).toContain('ventral')
+    expect(host.querySelector('.photo-pair')).toBeNull()
+  })
+
+  it('pairs separate wing frames and filters, opens the chosen side and restores a single stage', async () => {
+    resetWingBoxesForTest(pairBoxes)
+    resetColorCalibrationForTest({ CAM070000d: '29zhvsHGl5qgZWVqMzU5ExQW', CAM070000v: '1tjcuLvAkZOaYGBlMDI2ExMV' })
+    const { host } = await mountGallery({ features: [pair, records[1]] })
+    const images = [...host.querySelectorAll('.gallery-image')]
+    expect(images.map(img => img.dataset.side)).toEqual(['Dorsal', 'Ventral'])
+    for (const img of images) {
+      for (const [key, value] of Object.entries({ clientWidth: 400, clientHeight: 300, naturalWidth: 1600, naturalHeight: 1200 })) {
+        Object.defineProperty(img, key, { configurable: true, value })
+      }
+      img.dispatchEvent(new Event('load'))
+    }
+    await nextTick()
+    await nextTick()
+    expect(images[0].style.transform).toContain('scale(')
+    expect(images[0].style.transform).not.toBe(images[1].style.transform)
+    expect(images.map(img => img.style.filter)).toEqual(['url(#atlas-cc-CAM070000d)', 'url(#atlas-cc-CAM070000v)'])
+    host.querySelector('[aria-label="Zoom in"]').click()
+    await nextTick()
+    expect(host.querySelector('.reset-btn').disabled).toBe(false)
+    host.querySelector('.reset-btn').click()
+    await nextTick()
+    expect(host.querySelector('.reset-btn').disabled).toBe(true)
+    images[1].click()
+    await nextTick()
+    const enlarged = document.querySelector('.gallery-lightbox img')
+    expect(enlarged.src).toContain('VENTRAL')
+    expect(enlarged.style.filter).toBe(images[1].style.filter)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(images[1])
+    host.querySelector('#gallery-zoom-wings').click()
+    await nextTick()
+    await nextTick()
+    expect(images.every(img => !img.style.transform)).toBe(true)
+    host.querySelector('.nav-next').click()
+    await nextTick()
+    expect(host.querySelectorAll('.gallery-image')).toHaveLength(1)
+    expect(host.querySelector('.wing-label')).toBeNull()
+    host.querySelector('.nav-prev').click()
+    await nextTick()
+    expect(host.querySelectorAll('.gallery-image')).toHaveLength(2)
+  })
+
   it('defaults Zoom to wings and Calibrate colors to ON, applies SVG filter + wing crop, resets to wing crop, and opens lightbox on click', async () => {
     const sampleWire = btoa(String.fromCharCode(
       235, 224, 210,

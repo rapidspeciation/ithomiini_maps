@@ -45,10 +45,10 @@ it('loads only requested tribes and releases deselected rows and search options'
   expect(dataset.recordCount).toBe(0)
 })
 
-it('preserves the Doré file and 226 independent Ithomiini models', async () => {
+it('preserves the Doré file and 246 independent Ithomiini models', async () => {
   const sdm = useSDMStore()
   sdm.metadata = metadata
-  expect(sdm.nSpecies).toBe(226)
+  expect(sdm.nSpecies).toBe(246)
   expect(sdm.hasSDMForSpecies(names.Heliconiini)).toBe(false)
   expect(sdm.hasSDMForSpecies('Mechanitis polymnia')).toBe(true)
   filters.filters.source = [dore]

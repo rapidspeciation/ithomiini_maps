@@ -45,6 +45,12 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
     buildMimicryPhotoLookup(allFeatures.value, imageSupplement.value)
   }
 
+  const photoEntry = item => ({
+    url: item.image_url, id: item.id, exact: false,
+    ...(item.image_side && { image_side: item.image_side }),
+    ...(item.ventral_image_url && { ventral_image_url: item.ventral_image_url }),
+  })
+
   /**
    * Incrementally add photo entries from newly loaded data.
    */
@@ -56,11 +62,11 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
       const subspeciesKey = `${item.scientific_name || ''} ${item.subspecies || ''}`.toLowerCase().trim()
       const speciesKey = (item.scientific_name || '').toLowerCase().trim()
       if (subspeciesKey && !lookup[subspeciesKey]) {
-        lookup[subspeciesKey] = { url: item.image_url, id: item.id, exact: false }
+        lookup[subspeciesKey] = photoEntry(item)
         added++
       }
       if (speciesKey && !lookup[speciesKey]) {
-        lookup[speciesKey] = { url: item.image_url, id: item.id, exact: false }
+        lookup[speciesKey] = photoEntry(item)
         added++
       }
     }
@@ -107,18 +113,10 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
         const speciesKey = (item.scientific_name || '').toLowerCase().trim()
 
         if (subspeciesKey && !lookup[subspeciesKey]) {
-          lookup[subspeciesKey] = {
-            url: item.image_url,
-            id: item.id,
-            exact: false
-          }
+          lookup[subspeciesKey] = photoEntry(item)
         }
         if (speciesKey && !lookup[speciesKey]) {
-          lookup[speciesKey] = {
-            url: item.image_url,
-            id: item.id,
-            exact: false
-          }
+          lookup[speciesKey] = photoEntry(item)
         }
       }
     }
@@ -207,23 +205,15 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
     if (!isSpeciesLevelRecord(item)) return null
 
     const subspeciesKey = `${item.scientific_name || ''} ${item.subspecies || ''}`.toLowerCase().trim()
-    if (subspeciesKey && photoLookup.value[subspeciesKey]) {
-      return {
-        url: photoLookup.value[subspeciesKey].url,
-        sameIndividual: false,
-        fromId: photoLookup.value[subspeciesKey].id
-      }
-    }
-
     const speciesKey = (item.scientific_name || '').toLowerCase().trim()
-    if (speciesKey && photoLookup.value[speciesKey]) {
+    const match = photoLookup.value[subspeciesKey] || photoLookup.value[speciesKey]
+    if (match) {
       return {
-        url: photoLookup.value[speciesKey].url,
-        sameIndividual: false,
-        fromId: photoLookup.value[speciesKey].id
+        url: match.url, sameIndividual: false, fromId: match.id,
+        ...(match.image_side && { image_side: match.image_side }),
+        ...(match.ventral_image_url && { ventral_image_url: match.ventral_image_url }),
       }
     }
-
     return null
   }
 

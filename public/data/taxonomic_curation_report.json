@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-18 00:51:53 UTC",
+    "generated_at": "2026-12-19 04:20:28 UTC",
     "gbif_api": "https://api.gbif.org/v1",
     "backbone": "GBIF Backbone Taxonomy",
     "higher_constraints": {
@@ -11,22 +11,27 @@
       "family": "Nymphalidae"
     },
     "cache_stats": {
-      "api_built_at": "2026-12-18 00:49:24 UTC",
+      "api_built_at": "2026-12-17 18:43:35 UTC",
       "source": "GBIF Backbone Taxonomy via species/search API",
-      "genera_fetched": 202,
-      "total_taxa": 17352,
-      "total_species": 3399,
-      "total_subspecies": 4381,
-      "total_synonyms": 7372
+      "genera_fetched": 183,
+      "total_taxa": 15818,
+      "total_species": 3129,
+      "total_subspecies": 3942,
+      "total_synonyms": 6695
     },
-    "api_fallback_calls": 378
+    "api_fallback_calls": 35,
+    "reused_exact_curation_results": {
+      "previous_exact_input": 3226,
+      "new": 72,
+      "previous_generated_at": "2026-12-18 00:51:53 UTC"
+    }
   },
   "quality_assessment": {
     "total_records": 304724,
-    "unique_genera": 212,
-    "unique_species": 1067,
-    "unique_subspecies": 1770,
-    "unique_scientific_names": 1067
+    "unique_genera": 215,
+    "unique_species": 1098,
+    "unique_subspecies": 1771,
+    "unique_scientific_names": 1098
   },
   "quality_issues": {
     "placeholder_genera": {
@@ -36,7 +41,7 @@
     },
     "placeholder_species": {
       "(tribe)": 2167,
-      "sp.": 16317,
+      "sp.": 4937,
       "species": 137,
       "(family)": 36
     },
@@ -86,7 +91,7 @@
       "ssp. n. 2": 1
     },
     "free_text_subspecies": {},
-    "missing_subspecies": 149795,
+    "missing_subspecies": 146001,
     "not_found_taxonomy": 0,
     "malformed_names": [
       "Riodinidae",
@@ -152,30 +157,30 @@
     }
   },
   "curation_summary": {
-    "total_curated": 3226,
+    "total_curated": 3298,
     "statuses": {
-      "verified_nominotypical": 205,
-      "subspecies_unresolved": 849,
+      "verified_nominotypical": 206,
+      "subspecies_unresolved": 850,
       "undescribed": 369,
-      "verified": 1306,
-      "synonym_resolved": 163,
-      "verified_literature": 209,
-      "higher_rank_only": 39,
+      "verified": 1342,
+      "synonym_resolved": 164,
+      "verified_literature": 241,
+      "higher_rank_only": 40,
       "not_found": 5,
       "non_standard_subspecies": 72,
       "subspecies_synonym": 6,
       "corrected_literature": 3
     },
     "flags": {
-      "NOMINOTYPICAL": 400,
-      "SUBSPECIES_NOT_IN_BACKBONE": 892,
+      "NOMINOTYPICAL": 401,
+      "SUBSPECIES_NOT_IN_BACKBONE": 893,
       "UNDESCRIBED_SUBSPECIES": 425,
-      "SYNONYM": 164,
-      "SANGER_TAXONOMY_VERIFIED": 207,
+      "SYNONYM": 165,
+      "SANGER_TAXONOMY_VERIFIED": 239,
       "SUBSPECIES_FUZZY": 15,
       "SUBSPECIES_FUZZY_FALSE_POSITIVE": 4,
       "SUBSPECIES_MATCHED_HIGHER": 95,
-      "MATCHED_HIGHER_RANK": 39,
+      "MATCHED_HIGHER_RANK": 40,
       "SYNONYM_EPITHET_UNCONFIRMED": 48,
       "SUBSPECIES_SYNONYM": 13,
       "FUZZY_MATCH_REJECTED": 5,
@@ -189,9 +194,9 @@
       "SUBSPECIES_AS_SPECIES": 2
     },
     "subspecies_categories": {
-      "standard": 1898,
+      "standard": 1904,
       "undescribed": 425,
-      "absent": 821,
+      "absent": 887,
       "free_text": 49,
       "form_name": 19,
       "slash_alt": 9,
@@ -137063,6 +137068,84 @@
     },
     {
       "input": {
+        "genus": "Agraulis",
+        "species_epithet": "vanillae",
+        "subspecies": null,
+        "scientific_name": "Agraulis vanillae",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Agraulis vanillae",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "HOMOTYPIC_SYNONYM",
+        "gbifKey": 1907711,
+        "canonicalName": "Agraulis vanillae",
+        "scientificName": "Agraulis vanillae (Linnaeus, 1758)",
+        "rank": "SPECIES",
+        "synonym": true
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 11701883,
+        "canonicalName": "Dione vanillae",
+        "scientificName": "Dione vanillae (Linnaeus, 1758)",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Dione vanillae vanillae",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dione vanillae forbesi",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dione vanillae maculosa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dione vanillae incarnata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dione vanillae galapagensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dione vanillae lucina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dione vanillae insularis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dione vanillae catella",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Dione vanillae nigrior",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Dione vanillae",
+      "curation_basis": "GBIF Synonym",
+      "literature_action": null,
+      "status": "synonym_resolved",
+      "flags": [
+        "SYNONYM"
+      ],
+      "notes": [
+        "SYNONYM: 'Agraulis vanillae' -> accepted: 'Dione vanillae'"
+      ]
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "charithonia",
         "subspecies": null,
@@ -137568,6 +137651,43 @@
         }
       ],
       "curated_name": "Dryas julia",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Melinaea",
+        "species_epithet": "lilis",
+        "subspecies": null,
+        "scientific_name": "Melinaea lilis",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Melinaea lilis",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 5128045,
+        "canonicalName": "Melinaea lilis",
+        "scientificName": "Melinaea lilis",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 5128045,
+        "canonicalName": "Melinaea lilis",
+        "scientificName": "Melinaea lilis",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Melinaea lilis",
       "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
@@ -138649,6 +138769,43 @@
     },
     {
       "input": {
+        "genus": "Mechanitis",
+        "species_epithet": "doryssus",
+        "subspecies": null,
+        "scientific_name": "Mechanitis doryssus",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Mechanitis doryssus",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1902433,
+        "canonicalName": "Mechanitis",
+        "scientificName": "Mechanitis Fabricius, 1807",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=0"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Mechanitis doryssus",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Mechanitis doryssus",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Mechanitis doryssus' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Euptoieta",
         "species_epithet": "hegesia",
         "subspecies": null,
@@ -139138,6 +139295,43 @@
       ],
       "notes": [
         "Subspecies 'pacifica' not in GBIF backbone (parent species cached, children list checked)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Pseudohaetera",
+        "species_epithet": "mimica",
+        "subspecies": null,
+        "scientific_name": "Pseudohaetera mimica",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Pseudohaetera mimica",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1895837,
+        "canonicalName": "Pseudohaetera",
+        "scientificName": "Pseudohaetera Brown, 1942",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Pseudohaetera mimica",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pseudohaetera mimica",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Pseudohaetera mimica' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -141155,6 +141349,43 @@
     },
     {
       "input": {
+        "genus": "Pseudoscada",
+        "species_epithet": "troetschi",
+        "subspecies": null,
+        "scientific_name": "Pseudoscada troetschi",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Pseudoscada troetschi",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1905319,
+        "canonicalName": "Pseudoscada",
+        "scientificName": "Pseudoscada Godman & Salvin, 1879",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Pseudoscada troetschi",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pseudoscada troetschi",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Pseudoscada troetschi' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Dryas",
         "species_epithet": "iulia",
         "subspecies": "iulia",
@@ -142864,6 +143095,43 @@
       "notes": [
         "Subspecies 'lybioides' found in GBIF backbone (cache)."
       ]
+    },
+    {
+      "input": {
+        "genus": "Oleria",
+        "species_epithet": "paula",
+        "subspecies": null,
+        "scientific_name": "Oleria paula",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Oleria paula",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1902378,
+        "canonicalName": "Oleria paula",
+        "scientificName": "Oleria paula",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1902378,
+        "canonicalName": "Oleria paula",
+        "scientificName": "Oleria paula",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Oleria paula",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
     },
     {
       "input": {
@@ -144886,6 +145154,43 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Pteronymia cotytto",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Melinaea",
+        "species_epithet": "idae",
+        "subspecies": null,
+        "scientific_name": "Melinaea idae",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Melinaea idae",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 9058580,
+        "canonicalName": "Melinaea idae",
+        "scientificName": "Melinaea idae",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 9058580,
+        "canonicalName": "Melinaea idae",
+        "scientificName": "Melinaea idae",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Melinaea idae",
       "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
@@ -151897,6 +152202,43 @@
     },
     {
       "input": {
+        "genus": "Heterosais",
+        "species_epithet": "giulia",
+        "subspecies": null,
+        "scientific_name": "Heterosais giulia",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Heterosais giulia",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1918604,
+        "canonicalName": "Heterosais giulia",
+        "scientificName": "Heterosais giulia",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1918604,
+        "canonicalName": "Heterosais giulia",
+        "scientificName": "Heterosais giulia",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Heterosais giulia",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Hypothyris",
         "species_epithet": "noinonia",
         "subspecies": "mysotis",
@@ -154020,6 +154362,43 @@
     },
     {
       "input": {
+        "genus": "Podotricha",
+        "species_epithet": "judith",
+        "subspecies": null,
+        "scientific_name": "Podotricha judith",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Podotricha judith",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 10474236,
+        "canonicalName": "Podotricha judith",
+        "scientificName": "Podotricha judith",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10474236,
+        "canonicalName": "Podotricha judith",
+        "scientificName": "Podotricha judith",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Podotricha judith",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Philaethria",
         "species_epithet": "diatonica",
         "subspecies": null,
@@ -154274,6 +154653,43 @@
     },
     {
       "input": {
+        "genus": "Oleria",
+        "species_epithet": "santineza",
+        "subspecies": null,
+        "scientific_name": "Oleria santineza",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Oleria santineza",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1902296,
+        "canonicalName": "Oleria santineza",
+        "scientificName": "Oleria santineza",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1902296,
+        "canonicalName": "Oleria santineza",
+        "scientificName": "Oleria santineza",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Oleria santineza",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Cithaerias",
         "species_epithet": "pyropina",
         "subspecies": null,
@@ -154428,6 +154844,43 @@
     },
     {
       "input": {
+        "genus": "Episcada",
+        "species_epithet": "hymenaea",
+        "subspecies": null,
+        "scientific_name": "Episcada hymenaea",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Episcada hymenaea",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 10465059,
+        "canonicalName": "Episcada hymenaea",
+        "scientificName": "Episcada hymenaea",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10465059,
+        "canonicalName": "Episcada hymenaea",
+        "scientificName": "Episcada hymenaea",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Episcada hymenaea",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Euptoieta",
         "species_epithet": "claudia",
         "subspecies": null,
@@ -154540,6 +154993,43 @@
         }
       ],
       "curated_name": "Heliconius hecuba",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Eueides",
+        "species_epithet": "olympia",
+        "subspecies": null,
+        "scientific_name": "Eueides olympia",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Eueides olympia",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 5131605,
+        "canonicalName": "Eueides olympia",
+        "scientificName": "Eueides olympia",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 5131605,
+        "canonicalName": "Eueides olympia",
+        "scientificName": "Eueides olympia",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Eueides olympia",
       "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
@@ -155232,6 +155722,43 @@
     },
     {
       "input": {
+        "genus": "Pseudoscada",
+        "species_epithet": "pusio",
+        "subspecies": null,
+        "scientific_name": "Pseudoscada pusio",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Pseudoscada pusio",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1905338,
+        "canonicalName": "Pseudoscada pusio",
+        "scientificName": "Pseudoscada pusio",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1905338,
+        "canonicalName": "Pseudoscada pusio",
+        "scientificName": "Pseudoscada pusio",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Pseudoscada pusio",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Ithomia",
         "species_epithet": "leilae",
         "subspecies": null,
@@ -155266,6 +155793,43 @@
       "status": "verified",
       "flags": [],
       "notes": []
+    },
+    {
+      "input": {
+        "genus": "Ithomia",
+        "species_epithet": "jucunda",
+        "subspecies": null,
+        "scientific_name": "Ithomia jucunda",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Ithomia jucunda",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1908109,
+        "canonicalName": "Ithomia",
+        "scientificName": "Ithomia H\u00fcbner, 1816",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Ithomia jucunda",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ithomia jucunda",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Ithomia jucunda' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
     },
     {
       "input": {
@@ -158878,6 +159442,43 @@
     },
     {
       "input": {
+        "genus": "Pteronymia",
+        "species_epithet": "hara",
+        "subspecies": null,
+        "scientific_name": "Pteronymia hara",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Pteronymia hara",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1902922,
+        "canonicalName": "Pteronymia hara",
+        "scientificName": "Pteronymia hara",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1902922,
+        "canonicalName": "Pteronymia hara",
+        "scientificName": "Pteronymia hara",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Pteronymia hara",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "hecale",
         "subspecies": "quitalena",
@@ -159681,6 +160282,43 @@
       "notes": [
         "'Hyalyris adelinda' not in GBIF backbone but VERIFIED in specialist literature."
       ]
+    },
+    {
+      "input": {
+        "genus": "Napeogenes",
+        "species_epithet": "lycora",
+        "subspecies": null,
+        "scientific_name": "Napeogenes lycora",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Napeogenes lycora",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1894938,
+        "canonicalName": "Napeogenes lycora",
+        "scientificName": "Napeogenes lycora",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1894938,
+        "canonicalName": "Napeogenes lycora",
+        "scientificName": "Napeogenes lycora",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Napeogenes lycora",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
     },
     {
       "input": {
@@ -160960,6 +161598,410 @@
       ],
       "notes": [
         "Subspecies 'dives' not in GBIF backbone (parent species cached, children list checked)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Mechanitis",
+        "species_epithet": "polymnia",
+        "subspecies": "solaria",
+        "scientific_name": "Mechanitis polymnia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "solaria",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Mechanitis polymnia",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1902479,
+        "canonicalName": "Mechanitis polymnia",
+        "scientificName": "Mechanitis polymnia (Linnaeus, 1758)",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 6230479,
+        "canonicalName": "Mechanitis polymnia solaria",
+        "scientificName": "Mechanitis polymnia solaria Forbes, 1948",
+        "rank": "SUBSPECIES",
+        "synonym": false
+      },
+      "accepted_name": {
+        "key": 1902479,
+        "canonicalName": "Mechanitis polymnia",
+        "scientificName": "Mechanitis polymnia (Linnaeus, 1758)",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Mechanitis polymnia bolivarensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia proceriformis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia isthmia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia eurydice",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia veritabilis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia casabranca",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia chimborazona",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia mauensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia apicenotata",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia caucaensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia angustifascia",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia lycidice",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia solaria",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia doryssides",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia kayei",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia werneri",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Mechanitis polymnia polymnia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Mechanitis polymnia solaria",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": [
+        "Subspecies 'solaria' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Greta",
+        "species_epithet": "andromica",
+        "subspecies": "trifenestra",
+        "scientific_name": "Greta andromica",
+        "ssp_category": "standard",
+        "ssp_cleaned": "trifenestra",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Greta andromica",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1895176,
+        "canonicalName": "Greta andromica",
+        "scientificName": "Greta andromica (Hewitson, 1854)",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 6234762,
+        "canonicalName": "Greta andromica trifenestra",
+        "scientificName": "Greta andromica trifenestra Fox, 1941",
+        "rank": "SUBSPECIES",
+        "synonym": false
+      },
+      "accepted_name": {
+        "key": 1895176,
+        "canonicalName": "Greta andromica",
+        "scientificName": "Greta andromica (Hewitson, 1854)",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Greta andromica trifenestra",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Greta andromica andania",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Greta andromica lyra",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Greta andromica dromica",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Greta andromica andromica",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Greta andromica trifenestra",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": [
+        "Subspecies 'trifenestra' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Heliconius",
+        "species_epithet": "ricini",
+        "subspecies": "insulanus",
+        "scientific_name": "Heliconius ricini",
+        "ssp_category": "standard",
+        "ssp_cleaned": "insulanus",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Heliconius ricini",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1900195,
+        "canonicalName": "Heliconius ricini",
+        "scientificName": "Heliconius ricini (Linnaeus, 1758)",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 6223356,
+        "canonicalName": "Heliconius ricini insulanus",
+        "scientificName": "Heliconius ricini insulanus (Stichel, 1909)",
+        "rank": "SUBSPECIES",
+        "synonym": false
+      },
+      "accepted_name": {
+        "key": 1900195,
+        "canonicalName": "Heliconius ricini",
+        "scientificName": "Heliconius ricini (Linnaeus, 1758)",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Heliconius ricini insulanus",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heliconius ricini ricini",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heliconius ricini insulanus",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": [
+        "Subspecies 'insulanus' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Heliconius",
+        "species_epithet": "wallacei",
+        "subspecies": "kayei",
+        "scientific_name": "Heliconius wallacei",
+        "ssp_category": "standard",
+        "ssp_cleaned": "kayei",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Heliconius wallacei",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1900408,
+        "canonicalName": "Heliconius wallacei",
+        "scientificName": "Heliconius wallacei Reakirt, 1866",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 6223467,
+        "canonicalName": "Heliconius wallacei kayei",
+        "scientificName": "Heliconius wallacei kayei Neustetter, 1929",
+        "rank": "SUBSPECIES",
+        "synonym": false
+      },
+      "accepted_name": {
+        "key": 1900408,
+        "canonicalName": "Heliconius wallacei",
+        "scientificName": "Heliconius wallacei Reakirt, 1866",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Heliconius wallacei elsa",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heliconius wallacei mimulinus",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heliconius wallacei colon",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heliconius wallacei kayei",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heliconius wallacei wallacei",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Heliconius wallacei flavescens",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Heliconius wallacei kayei",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": [
+        "Subspecies 'kayei' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Eueides",
+        "species_epithet": "isabella",
+        "subspecies": "isabella",
+        "scientific_name": "Eueides isabella",
+        "ssp_category": "standard",
+        "ssp_cleaned": "isabella",
+        "is_nominotypical": true
+      },
+      "original_scientific_name": "Eueides isabella",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "DOUBTFUL",
+        "gbifKey": 12035995,
+        "canonicalName": "Eueides isabella",
+        "scientificName": "Eueides isabella (Stoll, 1781)",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 7206669,
+        "canonicalName": "Eueides isabella isabella",
+        "scientificName": "Eueides isabella isabella",
+        "rank": "SUBSPECIES",
+        "synonym": false
+      },
+      "accepted_name": {
+        "key": 12035995,
+        "canonicalName": "Eueides isabella",
+        "scientificName": "Eueides isabella (Stoll, 1781)",
+        "status": "DOUBTFUL",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Eueides isabella pellucidus",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Eueides isabella dissolutus",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Eueides isabella seitzi",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Eueides isabella huebneri",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Eueides isabella arquatus",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Eueides isabella perimacula",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Eueides isabella hippolinus",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Eueides isabella ecuadorensis",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Eueides isabella isabella",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Eueides isabella isabella",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified_nominotypical",
+      "flags": [
+        "NOMINOTYPICAL"
+      ],
+      "notes": [
+        "Nominotypical subspecies: 'isabella' (matches species epithet 'isabella').",
+        "Subspecies 'isabella' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -166373,6 +167415,43 @@
     },
     {
       "input": {
+        "genus": "Eueides",
+        "species_epithet": "emsleyi",
+        "subspecies": null,
+        "scientific_name": "Eueides emsleyi",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Eueides emsleyi",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1904294,
+        "canonicalName": "Eueides",
+        "scientificName": "Eueides H\u00fcbner, 1816",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Eueides emsleyi",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Eueides emsleyi",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Eueides emsleyi' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "xanthocles",
         "subspecies": "rindgei",
@@ -166859,6 +167938,43 @@
       "flags": [],
       "notes": [
         "Subspecies 'unifasciatus' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Hypomenitis",
+        "species_epithet": "dercetis",
+        "subspecies": null,
+        "scientific_name": "Hypomenitis dercetis",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypomenitis dercetis",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1903649,
+        "canonicalName": "Hypomenitis",
+        "scientificName": "Hypomenitis Fox, 1945",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypomenitis dercetis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis dercetis",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypomenitis dercetis' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -167482,6 +168598,52 @@
         }
       ],
       "curated_name": "Pseudoscada aureola",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Oleria",
+        "species_epithet": "olerioides",
+        "subspecies": null,
+        "scientific_name": "Oleria olerioides",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Oleria olerioides",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 9878435,
+        "canonicalName": "Oleria olerioides",
+        "scientificName": "Oleria olerioides",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 9878435,
+        "canonicalName": "Oleria olerioides",
+        "scientificName": "Oleria olerioides",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Oleria olerioides baeza",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Oleria olerioides olerioides",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Oleria olerioides",
       "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
@@ -171275,6 +172437,43 @@
     },
     {
       "input": {
+        "genus": "Episcada",
+        "species_epithet": "apuleia",
+        "subspecies": null,
+        "scientific_name": "Episcada apuleia",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Episcada apuleia",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 8779937,
+        "canonicalName": "Episcada apuleia",
+        "scientificName": "Episcada apuleia",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 8779937,
+        "canonicalName": "Episcada apuleia",
+        "scientificName": "Episcada apuleia",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Episcada apuleia",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Cithaerias",
         "species_epithet": "philis",
         "subspecies": null,
@@ -171309,6 +172508,43 @@
       "status": "verified",
       "flags": [],
       "notes": []
+    },
+    {
+      "input": {
+        "genus": "Ithomia",
+        "species_epithet": "praeithomia",
+        "subspecies": null,
+        "scientific_name": "Ithomia praeithomia",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Ithomia praeithomia",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1908109,
+        "canonicalName": "Ithomia",
+        "scientificName": "Ithomia H\u00fcbner, 1816",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Ithomia praeithomia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ithomia praeithomia",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Ithomia praeithomia' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
     },
     {
       "input": {
@@ -171512,6 +172748,43 @@
     },
     {
       "input": {
+        "genus": "Hyalyris",
+        "species_epithet": "mestra",
+        "subspecies": null,
+        "scientific_name": "Hyalyris mestra",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hyalyris mestra",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1917963,
+        "canonicalName": "Hyalyris",
+        "scientificName": "Hyalyris Boisduval, 1870",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hyalyris mestra",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hyalyris mestra",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hyalyris mestra' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Ceratinia",
         "species_epithet": "porrecta",
         "subspecies": null,
@@ -171628,6 +172901,43 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Godyris crinippa",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Pseudoscada",
+        "species_epithet": "acilla",
+        "subspecies": null,
+        "scientific_name": "Pseudoscada acilla",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Pseudoscada acilla",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 11769337,
+        "canonicalName": "Pseudoscada acilla",
+        "scientificName": "Pseudoscada acilla",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 11769337,
+        "canonicalName": "Pseudoscada acilla",
+        "scientificName": "Pseudoscada acilla",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Pseudoscada acilla",
       "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
@@ -172132,6 +173442,43 @@
     },
     {
       "input": {
+        "genus": "Episcada",
+        "species_epithet": "doto",
+        "subspecies": null,
+        "scientific_name": "Episcada doto",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Episcada doto",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1896644,
+        "canonicalName": "Episcada",
+        "scientificName": "Episcada Godman & Salvin, 1879",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Episcada doto",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Episcada doto",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Episcada doto' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Napeogenes",
         "species_epithet": "pheranthes",
         "subspecies": "osuna",
@@ -172446,6 +173793,43 @@
     },
     {
       "input": {
+        "genus": "Godyris",
+        "species_epithet": "lauta",
+        "subspecies": null,
+        "scientific_name": "Godyris lauta",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Godyris lauta",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1918214,
+        "canonicalName": "Godyris",
+        "scientificName": "Godyris Boisduval, 1870",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Godyris lauta",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Godyris lauta",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Godyris lauta' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "hecalesia",
         "subspecies": "zuleika",
@@ -172619,6 +174003,52 @@
       "notes": [
         "Subspecies 'crocodes' found in GBIF backbone (cache)."
       ]
+    },
+    {
+      "input": {
+        "genus": "Greta",
+        "species_epithet": "theudelinda",
+        "subspecies": null,
+        "scientific_name": "Greta theudelinda",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Greta theudelinda",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 10355869,
+        "canonicalName": "Greta theudelinda",
+        "scientificName": "Greta theudelinda",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10355869,
+        "canonicalName": "Greta theudelinda",
+        "scientificName": "Greta theudelinda",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Greta theudelinda theudelinda",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Greta theudelinda zalmunna",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Greta theudelinda",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
     },
     {
       "input": {
@@ -175866,6 +177296,45 @@
     },
     {
       "input": {
+        "genus": "Yramea",
+        "species_epithet": "inca",
+        "subspecies": null,
+        "scientific_name": "Yramea inca",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Yramea inca",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "api_fallback",
+        "status": "DOUBTFUL",
+        "gbifKey": 9918215,
+        "canonicalName": "Yramea inca",
+        "scientificName": "Yramea inca",
+        "rank": "SPECIES",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=-5; score=161; singleMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 9918215,
+        "canonicalName": "Yramea inca",
+        "scientificName": "Yramea inca",
+        "status": "DOUBTFUL",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Yramea inca",
+      "curation_basis": "GBIF API",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Greta",
         "species_epithet": "andromica",
         "subspecies": "dromica",
@@ -176109,6 +177578,80 @@
       ],
       "notes": [
         "GBIF suggested fuzzy match 'Heliconius chestertonii' -> 'Heliconia chestertonii' (confidence: 100%) REJECTED. Fuzzy matches not accepted. Manual review recommended."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Hypomenitis",
+        "species_epithet": "ochretis",
+        "subspecies": null,
+        "scientific_name": "Hypomenitis ochretis",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypomenitis ochretis",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1903649,
+        "canonicalName": "Hypomenitis",
+        "scientificName": "Hypomenitis Fox, 1945",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypomenitis ochretis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis ochretis",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypomenitis ochretis' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
+        "genus": "Hypomenitis",
+        "species_epithet": "depauperata",
+        "subspecies": null,
+        "scientific_name": "Hypomenitis depauperata",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypomenitis depauperata",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1903649,
+        "canonicalName": "Hypomenitis",
+        "scientificName": "Hypomenitis Fox, 1945",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypomenitis depauperata",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis depauperata",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypomenitis depauperata' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -177205,6 +178748,52 @@
         "Nominotypical subspecies: 'metharme' (matches species epithet 'metharme').",
         "Subspecies 'metharme' found in GBIF backbone (cache)."
       ]
+    },
+    {
+      "input": {
+        "genus": "Scada",
+        "species_epithet": "karschina",
+        "subspecies": null,
+        "scientific_name": "Scada karschina",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Scada karschina",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 11426388,
+        "canonicalName": "Scada karschina",
+        "scientificName": "Scada karschina",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 11426388,
+        "canonicalName": "Scada karschina",
+        "scientificName": "Scada karschina",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Scada karschina karschina",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Scada karschina delicata",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Scada karschina",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
     },
     {
       "input": {
@@ -179816,6 +181405,47 @@
     },
     {
       "input": {
+        "genus": "Melinaea",
+        "species_epithet": "lilis",
+        "subspecies": "scylax",
+        "scientific_name": "Melinaea lilis",
+        "ssp_category": "standard",
+        "ssp_cleaned": "scylax",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Melinaea lilis",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 5128045,
+        "canonicalName": "Melinaea lilis",
+        "scientificName": "Melinaea lilis",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 5128045,
+        "canonicalName": "Melinaea lilis",
+        "scientificName": "Melinaea lilis",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Melinaea lilis scylax",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "subspecies_unresolved",
+      "flags": [
+        "SUBSPECIES_NOT_IN_BACKBONE"
+      ],
+      "notes": [
+        "Subspecies 'scylax' not in GBIF backbone (parent species cached, children list checked)."
+      ]
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "cydno",
         "subspecies": "pachinus",
@@ -181726,6 +183356,50 @@
     },
     {
       "input": {
+        "genus": "Episcada",
+        "species_epithet": "hymen",
+        "subspecies": null,
+        "scientific_name": "Episcada hymen",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Episcada hymen",
+      "species_match": {
+        "matchType": "SANGER_VERIFIED",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 10465059,
+        "canonicalName": "Episcada hymenaea",
+        "scientificName": "Episcada hymenaea",
+        "rank": "SPECIES",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=90; authorship=0; classification=50; rank=6; status=1; score=147; nextMatch=5",
+        "gbif_suggestion_rejected": "Episcada hymenaea"
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10465059,
+        "canonicalName": "Episcada hymenaea",
+        "scientificName": "Episcada hymenaea",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Episcada hymen",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Episcada hymen",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "GBIF suggested fuzzy match 'Episcada hymenaea' REJECTED. Dataset name 'Episcada hymen' is correct per Sanger taxonomy."
+      ]
+    },
+    {
+      "input": {
         "genus": "Hypothyris",
         "species_epithet": "ninyas",
         "subspecies": null,
@@ -181763,6 +183437,43 @@
       ],
       "notes": [
         "SYNONYM: 'Hypothyris ninyas' -> accepted: 'Hypothyris leprieurii ninyas' (outside cache, key=6227339)"
+      ]
+    },
+    {
+      "input": {
+        "genus": "Hypothyris",
+        "species_epithet": "cantobrica",
+        "subspecies": null,
+        "scientific_name": "Hypothyris cantobrica",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypothyris cantobrica",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1912162,
+        "canonicalName": "Hypothyris",
+        "scientificName": "Hypothyris H\u00fcbner, 1821",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypothyris cantobrica",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypothyris cantobrica",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypothyris cantobrica' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -182056,6 +183767,82 @@
       ],
       "notes": [
         "Subspecies 'dodgei' not in GBIF backbone (parent species cached, children list checked)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Yramea",
+        "species_epithet": "cytheris",
+        "subspecies": null,
+        "scientific_name": "Yramea cytheris",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Yramea cytheris",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "api_fallback",
+        "status": "DOUBTFUL",
+        "gbifKey": 10312760,
+        "canonicalName": "Yramea cytheris",
+        "scientificName": "Yramea cytheris",
+        "rank": "SPECIES",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=-5; score=161; singleMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10312760,
+        "canonicalName": "Yramea cytheris",
+        "scientificName": "Yramea cytheris",
+        "status": "DOUBTFUL",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Yramea cytheris",
+      "curation_basis": "GBIF API",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Pagyris",
+        "species_epithet": "euryanassa",
+        "subspecies": null,
+        "scientific_name": "Pagyris euryanassa",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Pagyris euryanassa",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1915513,
+        "canonicalName": "Pagyris",
+        "scientificName": "Pagyris Boisduval, 1870",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Pagyris euryanassa",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pagyris euryanassa",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Pagyris euryanassa' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -182549,59 +184336,46 @@
     },
     {
       "input": {
-        "genus": "Heliconius",
-        "species_epithet": "ricini",
-        "subspecies": "insulanus",
-        "scientific_name": "Heliconius ricini",
-        "ssp_category": "standard",
-        "ssp_cleaned": "insulanus",
+        "genus": "Yramea",
+        "species_epithet": "lathonioides",
+        "subspecies": null,
+        "scientific_name": "Yramea lathonioides",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
         "is_nominotypical": false
       },
-      "original_scientific_name": "Heliconius ricini",
+      "original_scientific_name": "Yramea lathonioides",
       "species_match": {
-        "matchType": "EXACT",
-        "source": "cache",
-        "status": "ACCEPTED",
-        "gbifKey": 1900195,
-        "canonicalName": "Heliconius ricini",
-        "scientificName": "Heliconius ricini (Linnaeus, 1758)",
+        "matchType": "SANGER_VERIFIED",
+        "source": "api_fallback",
+        "status": "DOUBTFUL",
+        "gbifKey": 10615631,
+        "canonicalName": "Yramea lathonoides",
+        "scientificName": "Yramea lathonoides",
         "rank": "SPECIES",
-        "synonym": false
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=95; authorship=0; classification=50; rank=6; status=-5; score=146; singleMatch=5",
+        "gbif_suggestion_rejected": "Yramea lathonoides"
       },
-      "subspecies_match": {
-        "matchType": "EXACT",
-        "source": "cache",
-        "status": "ACCEPTED",
-        "gbifKey": 6223356,
-        "canonicalName": "Heliconius ricini insulanus",
-        "scientificName": "Heliconius ricini insulanus (Stichel, 1909)",
-        "rank": "SUBSPECIES",
-        "synonym": false
-      },
+      "subspecies_match": null,
       "accepted_name": {
-        "key": 1900195,
-        "canonicalName": "Heliconius ricini",
-        "scientificName": "Heliconius ricini (Linnaeus, 1758)",
-        "status": "ACCEPTED",
+        "key": 10615631,
+        "canonicalName": "Yramea lathonoides",
+        "scientificName": "Yramea lathonoides",
+        "status": "DOUBTFUL",
         "rank": "SPECIES"
       },
-      "recognized_subspecies": [
-        {
-          "name": "Heliconius ricini insulanus",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Heliconius ricini ricini",
-          "status": "ACCEPTED"
-        }
+      "recognized_subspecies": [],
+      "curated_name": "Yramea lathonioides",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Yramea lathonioides",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
       ],
-      "curated_name": "Heliconius ricini insulanus",
-      "curation_basis": "GBIF",
-      "literature_action": null,
-      "status": "verified",
-      "flags": [],
       "notes": [
-        "Subspecies 'insulanus' found in GBIF backbone (cache)."
+        "GBIF suggested fuzzy match 'Yramea lathonoides' REJECTED. Dataset name 'Yramea lathonioides' is correct per Sanger taxonomy."
       ]
     },
     {
@@ -183642,6 +185416,43 @@
     },
     {
       "input": {
+        "genus": "Oleria",
+        "species_epithet": "padilla",
+        "subspecies": null,
+        "scientific_name": "Oleria padilla",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Oleria padilla",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1902388,
+        "canonicalName": "Oleria padilla",
+        "scientificName": "Oleria padilla",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1902388,
+        "canonicalName": "Oleria padilla",
+        "scientificName": "Oleria padilla",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Oleria padilla",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Mechanitis",
         "species_epithet": "lysimnia",
         "subspecies": "neseaea",
@@ -184229,6 +186040,43 @@
     },
     {
       "input": {
+        "genus": "Athesis",
+        "species_epithet": "acrisione",
+        "subspecies": null,
+        "scientific_name": "Athesis acrisione",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Athesis acrisione",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 10019825,
+        "canonicalName": "Athesis acrisione",
+        "scientificName": "Athesis acrisione",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10019825,
+        "canonicalName": "Athesis acrisione",
+        "scientificName": "Athesis acrisione",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Athesis acrisione",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Pteronymia",
         "species_epithet": "granica",
         "subspecies": null,
@@ -184796,6 +186644,43 @@
       "flags": [],
       "notes": [
         "Subspecies 'metaphorus' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Dione",
+        "species_epithet": "galapagensis",
+        "subspecies": null,
+        "scientific_name": "Dione galapagensis",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Dione galapagensis",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1897643,
+        "canonicalName": "Dione",
+        "scientificName": "Dione H\u00fcbner, 1819",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Dione galapagensis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Dione galapagensis",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Dione galapagensis' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -187100,94 +188985,6 @@
     {
       "input": {
         "genus": "Eueides",
-        "species_epithet": "isabella",
-        "subspecies": "isabella",
-        "scientific_name": "Eueides isabella",
-        "ssp_category": "standard",
-        "ssp_cleaned": "isabella",
-        "is_nominotypical": true
-      },
-      "original_scientific_name": "Eueides isabella",
-      "species_match": {
-        "matchType": "EXACT",
-        "source": "cache",
-        "status": "DOUBTFUL",
-        "gbifKey": 12035995,
-        "canonicalName": "Eueides isabella",
-        "scientificName": "Eueides isabella (Stoll, 1781)",
-        "rank": "SPECIES",
-        "synonym": false
-      },
-      "subspecies_match": {
-        "matchType": "EXACT",
-        "source": "cache",
-        "status": "ACCEPTED",
-        "gbifKey": 7206669,
-        "canonicalName": "Eueides isabella isabella",
-        "scientificName": "Eueides isabella isabella",
-        "rank": "SUBSPECIES",
-        "synonym": false
-      },
-      "accepted_name": {
-        "key": 12035995,
-        "canonicalName": "Eueides isabella",
-        "scientificName": "Eueides isabella (Stoll, 1781)",
-        "status": "DOUBTFUL",
-        "rank": "SPECIES"
-      },
-      "recognized_subspecies": [
-        {
-          "name": "Eueides isabella pellucidus",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Eueides isabella dissolutus",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Eueides isabella seitzi",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Eueides isabella huebneri",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Eueides isabella arquatus",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Eueides isabella perimacula",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Eueides isabella hippolinus",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Eueides isabella ecuadorensis",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Eueides isabella isabella",
-          "status": "ACCEPTED"
-        }
-      ],
-      "curated_name": "Eueides isabella isabella",
-      "curation_basis": "GBIF",
-      "literature_action": null,
-      "status": "verified_nominotypical",
-      "flags": [
-        "NOMINOTYPICAL"
-      ],
-      "notes": [
-        "Nominotypical subspecies: 'isabella' (matches species epithet 'isabella').",
-        "Subspecies 'isabella' found in GBIF backbone (cache)."
-      ]
-    },
-    {
-      "input": {
-        "genus": "Eueides",
         "species_epithet": "heliconioides",
         "subspecies": "heliconioides",
         "scientific_name": "Eueides heliconioides",
@@ -187243,6 +189040,43 @@
       "notes": [
         "Nominotypical subspecies: 'heliconioides' (matches species epithet 'heliconioides').",
         "Subspecies 'heliconioides' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Elzunia",
+        "species_epithet": "regalis",
+        "subspecies": null,
+        "scientific_name": "Elzunia regalis",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Elzunia regalis",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1892625,
+        "canonicalName": "Elzunia",
+        "scientificName": "Elzunia Bryk, 1937",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Elzunia regalis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Elzunia regalis",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Elzunia regalis' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -187339,6 +189173,80 @@
       "notes": [
         "Nominotypical subspecies: 'elevatus' (matches species epithet 'elevatus').",
         "Subspecies 'elevatus' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Hypomenitis",
+        "species_epithet": "hermana",
+        "subspecies": null,
+        "scientific_name": "Hypomenitis hermana",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypomenitis hermana",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1903649,
+        "canonicalName": "Hypomenitis",
+        "scientificName": "Hypomenitis Fox, 1945",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypomenitis hermana",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis hermana",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypomenitis hermana' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
+        "genus": "Yramea",
+        "species_epithet": "modesta",
+        "subspecies": null,
+        "scientific_name": "Yramea modesta",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Yramea modesta",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "SYNONYM",
+        "gbifKey": 4704507,
+        "canonicalName": "Yramea",
+        "scientificName": "Yramea Reuss, 1920",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=0; score=150; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Yramea modesta",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Yramea modesta",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Yramea modesta' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -188245,6 +190153,80 @@
     },
     {
       "input": {
+        "genus": "Hypomenitis",
+        "species_epithet": "polissena",
+        "subspecies": null,
+        "scientific_name": "Hypomenitis polissena",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypomenitis polissena",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1903649,
+        "canonicalName": "Hypomenitis",
+        "scientificName": "Hypomenitis Fox, 1945",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypomenitis polissena",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis polissena",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypomenitis polissena' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
+        "genus": "Euptoieta",
+        "species_epithet": "sunides",
+        "subspecies": null,
+        "scientific_name": "Euptoieta sunides",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Euptoieta sunides",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1894323,
+        "canonicalName": "Euptoieta",
+        "scientificName": "Euptoieta Doubleday, 1848",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Euptoieta sunides",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Euptoieta sunides",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Euptoieta sunides' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Eueides",
         "species_epithet": "vibilia",
         "subspecies": "vicinalis",
@@ -189135,6 +191117,43 @@
     },
     {
       "input": {
+        "genus": "Hypothyris",
+        "species_epithet": "xanthostola",
+        "subspecies": null,
+        "scientific_name": "Hypothyris xanthostola",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypothyris xanthostola",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1912162,
+        "canonicalName": "Hypothyris",
+        "scientificName": "Hypothyris H\u00fcbner, 1821",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypothyris xanthostola",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypothyris xanthostola",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypothyris xanthostola' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "erato",
         "subspecies": "amphitrite",
@@ -189367,6 +191386,43 @@
       ],
       "notes": [
         "Subspecies 'greeneyi' not in GBIF backbone (parent species cached, children list checked)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Hypomenitis",
+        "species_epithet": "ortygia",
+        "subspecies": null,
+        "scientific_name": "Hypomenitis ortygia",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypomenitis ortygia",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1903649,
+        "canonicalName": "Hypomenitis",
+        "scientificName": "Hypomenitis Fox, 1945",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypomenitis ortygia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis ortygia",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypomenitis ortygia' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -190920,6 +192976,43 @@
     },
     {
       "input": {
+        "genus": "Hyposcada",
+        "species_epithet": "dujardini",
+        "subspecies": null,
+        "scientific_name": "Hyposcada dujardini",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hyposcada dujardini",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1903019,
+        "canonicalName": "Hyposcada",
+        "scientificName": "Hyposcada Godman & Salvin, 1879",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hyposcada dujardini",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hyposcada dujardini",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hyposcada dujardini' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Eueides",
         "species_epithet": "lampeto",
         "subspecies": "acacates",
@@ -191495,6 +193588,52 @@
     },
     {
       "input": {
+        "genus": "Napeogenes",
+        "species_epithet": "pharo",
+        "subspecies": null,
+        "scientific_name": "Napeogenes pharo",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Napeogenes pharo",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1894983,
+        "canonicalName": "Napeogenes pharo",
+        "scientificName": "Napeogenes pharo",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1894983,
+        "canonicalName": "Napeogenes pharo",
+        "scientificName": "Napeogenes pharo",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Napeogenes pharo pharo",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Napeogenes pharo lamia",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Napeogenes pharo",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Pteronymia",
         "species_epithet": "luisa",
         "subspecies": null,
@@ -191807,79 +193946,6 @@
     {
       "input": {
         "genus": "Heliconius",
-        "species_epithet": "wallacei",
-        "subspecies": "kayei",
-        "scientific_name": "Heliconius wallacei",
-        "ssp_category": "standard",
-        "ssp_cleaned": "kayei",
-        "is_nominotypical": false
-      },
-      "original_scientific_name": "Heliconius wallacei",
-      "species_match": {
-        "matchType": "EXACT",
-        "source": "cache",
-        "status": "ACCEPTED",
-        "gbifKey": 1900408,
-        "canonicalName": "Heliconius wallacei",
-        "scientificName": "Heliconius wallacei Reakirt, 1866",
-        "rank": "SPECIES",
-        "synonym": false
-      },
-      "subspecies_match": {
-        "matchType": "EXACT",
-        "source": "cache",
-        "status": "ACCEPTED",
-        "gbifKey": 6223467,
-        "canonicalName": "Heliconius wallacei kayei",
-        "scientificName": "Heliconius wallacei kayei Neustetter, 1929",
-        "rank": "SUBSPECIES",
-        "synonym": false
-      },
-      "accepted_name": {
-        "key": 1900408,
-        "canonicalName": "Heliconius wallacei",
-        "scientificName": "Heliconius wallacei Reakirt, 1866",
-        "status": "ACCEPTED",
-        "rank": "SPECIES"
-      },
-      "recognized_subspecies": [
-        {
-          "name": "Heliconius wallacei elsa",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Heliconius wallacei mimulinus",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Heliconius wallacei colon",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Heliconius wallacei kayei",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Heliconius wallacei wallacei",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Heliconius wallacei flavescens",
-          "status": "ACCEPTED"
-        }
-      ],
-      "curated_name": "Heliconius wallacei kayei",
-      "curation_basis": "GBIF",
-      "literature_action": null,
-      "status": "verified",
-      "flags": [],
-      "notes": [
-        "Subspecies 'kayei' found in GBIF backbone (cache)."
-      ]
-    },
-    {
-      "input": {
-        "genus": "Heliconius",
         "species_epithet": "hecale",
         "subspecies": "shanki",
         "scientific_name": "Heliconius hecale",
@@ -191976,75 +194042,6 @@
       "flags": [],
       "notes": [
         "Subspecies 'shanki' found in GBIF backbone (cache)."
-      ]
-    },
-    {
-      "input": {
-        "genus": "Greta",
-        "species_epithet": "andromica",
-        "subspecies": "trifenestra",
-        "scientific_name": "Greta andromica",
-        "ssp_category": "standard",
-        "ssp_cleaned": "trifenestra",
-        "is_nominotypical": false
-      },
-      "original_scientific_name": "Greta andromica",
-      "species_match": {
-        "matchType": "EXACT",
-        "source": "cache",
-        "status": "ACCEPTED",
-        "gbifKey": 1895176,
-        "canonicalName": "Greta andromica",
-        "scientificName": "Greta andromica (Hewitson, 1854)",
-        "rank": "SPECIES",
-        "synonym": false
-      },
-      "subspecies_match": {
-        "matchType": "EXACT",
-        "source": "cache",
-        "status": "ACCEPTED",
-        "gbifKey": 6234762,
-        "canonicalName": "Greta andromica trifenestra",
-        "scientificName": "Greta andromica trifenestra Fox, 1941",
-        "rank": "SUBSPECIES",
-        "synonym": false
-      },
-      "accepted_name": {
-        "key": 1895176,
-        "canonicalName": "Greta andromica",
-        "scientificName": "Greta andromica (Hewitson, 1854)",
-        "status": "ACCEPTED",
-        "rank": "SPECIES"
-      },
-      "recognized_subspecies": [
-        {
-          "name": "Greta andromica trifenestra",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Greta andromica andania",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Greta andromica lyra",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Greta andromica dromica",
-          "status": "ACCEPTED"
-        },
-        {
-          "name": "Greta andromica andromica",
-          "status": "ACCEPTED"
-        }
-      ],
-      "curated_name": "Greta andromica trifenestra",
-      "curation_basis": "GBIF",
-      "literature_action": null,
-      "status": "verified",
-      "flags": [],
-      "notes": [
-        "Subspecies 'trifenestra' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -192613,6 +194610,43 @@
       "status": "verified",
       "flags": [],
       "notes": []
+    },
+    {
+      "input": {
+        "genus": "Epityches",
+        "species_epithet": "ferra",
+        "subspecies": null,
+        "scientific_name": "Epityches ferra",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Epityches ferra",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1896124,
+        "canonicalName": "Epityches",
+        "scientificName": "Epityches d'Almeida, 1938",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Epityches ferra",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Epityches ferra",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Epityches ferra' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
     },
     {
       "input": {
@@ -193499,6 +195533,80 @@
     },
     {
       "input": {
+        "genus": "Hyposcada",
+        "species_epithet": "taliata",
+        "subspecies": null,
+        "scientific_name": "Hyposcada taliata",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hyposcada taliata",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 10167996,
+        "canonicalName": "Hyposcada taliata",
+        "scientificName": "Hyposcada taliata",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10167996,
+        "canonicalName": "Hyposcada taliata",
+        "scientificName": "Hyposcada taliata",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Hyposcada taliata",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Veladyris",
+        "species_epithet": "cytharista",
+        "subspecies": null,
+        "scientific_name": "Veladyris cytharista",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Veladyris cytharista",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1902136,
+        "canonicalName": "Veladyris",
+        "scientificName": "Veladyris Fox, 1945",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Veladyris cytharista",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Veladyris cytharista",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Veladyris cytharista' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Mechanitis",
         "species_epithet": "lysimnia",
         "subspecies": "tapajona",
@@ -193871,6 +195979,43 @@
     },
     {
       "input": {
+        "genus": "Neruda",
+        "species_epithet": "metis",
+        "subspecies": null,
+        "scientific_name": "Neruda metis",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Neruda metis",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "SYNONYM",
+        "gbifKey": 4704376,
+        "canonicalName": "Neruda",
+        "scientificName": "Neruda Turner, 1976",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=0; score=150; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Neruda metis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Neruda metis",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Neruda metis' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "hecuba",
         "subspecies": "creusa",
@@ -193929,6 +196074,43 @@
       ],
       "notes": [
         "Subspecies 'creusa' not in GBIF backbone (parent species cached, children list checked)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Yramea",
+        "species_epithet": "sobrina",
+        "subspecies": null,
+        "scientific_name": "Yramea sobrina",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Yramea sobrina",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "SYNONYM",
+        "gbifKey": 4704507,
+        "canonicalName": "Yramea",
+        "scientificName": "Yramea Reuss, 1920",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=0; score=150; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Yramea sobrina",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Yramea sobrina",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Yramea sobrina' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
       ]
     },
     {
@@ -196781,6 +198963,43 @@
     },
     {
       "input": {
+        "genus": "Hypothyris",
+        "species_epithet": "gemella",
+        "subspecies": null,
+        "scientific_name": "Hypothyris gemella",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypothyris gemella",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1912162,
+        "canonicalName": "Hypothyris",
+        "scientificName": "Hypothyris H\u00fcbner, 1821",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Hypothyris gemella",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypothyris gemella",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Hypothyris gemella' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Haetera",
         "species_epithet": "macleannania",
         "subspecies": "macleannania",
@@ -196941,6 +199160,66 @@
       ],
       "notes": [
         "Subspecies 'lerida' not in GBIF backbone (parent species cached, children list checked)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Laparus",
+        "species_epithet": "doris",
+        "subspecies": "doris",
+        "scientific_name": "Laparus doris",
+        "ssp_category": "standard",
+        "ssp_cleaned": "doris",
+        "is_nominotypical": true
+      },
+      "original_scientific_name": "Laparus doris",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "DOUBTFUL",
+        "gbifKey": 12042522,
+        "canonicalName": "Laparus doris",
+        "scientificName": "Laparus doris",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 11410311,
+        "canonicalName": "Laparus doris doris",
+        "scientificName": "Laparus doris doris",
+        "rank": "SUBSPECIES",
+        "synonym": false
+      },
+      "accepted_name": {
+        "key": 12042522,
+        "canonicalName": "Laparus doris",
+        "scientificName": "Laparus doris",
+        "status": "DOUBTFUL",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Laparus doris doris",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Laparus doris delila",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Laparus doris doris",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified_nominotypical",
+      "flags": [
+        "NOMINOTYPICAL"
+      ],
+      "notes": [
+        "Nominotypical subspecies: 'doris' (matches species epithet 'doris').",
+        "Subspecies 'doris' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -197238,6 +199517,101 @@
       "status": "verified",
       "flags": [],
       "notes": []
+    },
+    {
+      "input": {
+        "genus": "Greta",
+        "species_epithet": "theudelinda",
+        "subspecies": "zalmunna",
+        "scientific_name": "Greta theudelinda",
+        "ssp_category": "standard",
+        "ssp_cleaned": "zalmunna",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Greta theudelinda",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 10355869,
+        "canonicalName": "Greta theudelinda",
+        "scientificName": "Greta theudelinda",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 11612038,
+        "canonicalName": "Greta theudelinda zalmunna",
+        "scientificName": "Greta theudelinda zalmunna",
+        "rank": "SUBSPECIES",
+        "synonym": false
+      },
+      "accepted_name": {
+        "key": 10355869,
+        "canonicalName": "Greta theudelinda",
+        "scientificName": "Greta theudelinda",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Greta theudelinda theudelinda",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Greta theudelinda zalmunna",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Greta theudelinda zalmunna",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": [
+        "Subspecies 'zalmunna' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Ithomia",
+        "species_epithet": "jacunda",
+        "subspecies": "bolivari",
+        "scientific_name": "Ithomia jacunda",
+        "ssp_category": "standard",
+        "ssp_cleaned": "bolivari",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Ithomia jacunda",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1908109,
+        "canonicalName": "Ithomia",
+        "scientificName": "Ithomia H\u00fcbner, 1816",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": null,
+      "curation_basis": "GBIF API",
+      "literature_action": null,
+      "status": "higher_rank_only",
+      "flags": [
+        "MATCHED_HIGHER_RANK"
+      ],
+      "notes": [
+        "'Ithomia jacunda' matched only at GENUS level.",
+        "Subspecies API check skipped (parent species unresolved)"
+      ]
     },
     {
       "input": {
@@ -198843,6 +201217,43 @@
     },
     {
       "input": {
+        "genus": "Godyris",
+        "species_epithet": "sappho",
+        "subspecies": null,
+        "scientific_name": "Godyris sappho",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Godyris sappho",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1918214,
+        "canonicalName": "Godyris",
+        "scientificName": "Godyris Boisduval, 1870",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Godyris sappho",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Godyris sappho",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Godyris sappho' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Elzunia",
         "species_epithet": "humboldtii",
         "subspecies": "cassandrina",
@@ -198916,6 +201327,100 @@
       "flags": [],
       "notes": [
         "Subspecies 'cassandrina' found in GBIF backbone (cache)."
+      ]
+    },
+    {
+      "input": {
+        "genus": "Ithomia",
+        "species_epithet": "hippocrenis",
+        "subspecies": null,
+        "scientific_name": "Ithomia hippocrenis",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Ithomia hippocrenis",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1908164,
+        "canonicalName": "Ithomia hippocrenis",
+        "scientificName": "Ithomia hippocrenis",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1908164,
+        "canonicalName": "Ithomia hippocrenis",
+        "scientificName": "Ithomia hippocrenis",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Ithomia hippocrenis",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Oleria",
+        "species_epithet": "olerioides",
+        "subspecies": "baeza",
+        "scientific_name": "Oleria olerioides",
+        "ssp_category": "standard",
+        "ssp_cleaned": "baeza",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Oleria olerioides",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 9878435,
+        "canonicalName": "Oleria olerioides",
+        "scientificName": "Oleria olerioides",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 12207859,
+        "canonicalName": "Oleria olerioides baeza",
+        "scientificName": "Oleria olerioides baeza NC, 2013",
+        "rank": "SUBSPECIES",
+        "synonym": false
+      },
+      "accepted_name": {
+        "key": 9878435,
+        "canonicalName": "Oleria olerioides",
+        "scientificName": "Oleria olerioides",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [
+        {
+          "name": "Oleria olerioides baeza",
+          "status": "ACCEPTED"
+        },
+        {
+          "name": "Oleria olerioides olerioides",
+          "status": "ACCEPTED"
+        }
+      ],
+      "curated_name": "Oleria olerioides baeza",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": [
+        "Subspecies 'baeza' found in GBIF backbone (cache)."
       ]
     },
     {
@@ -201748,6 +204253,43 @@
     },
     {
       "input": {
+        "genus": "Euptoieta",
+        "species_epithet": "poasina",
+        "subspecies": null,
+        "scientific_name": "Euptoieta poasina",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Euptoieta poasina",
+      "species_match": {
+        "matchType": "HIGHERRANK",
+        "source": "api_fallback",
+        "status": "ACCEPTED",
+        "gbifKey": 1894323,
+        "canonicalName": "Euptoieta",
+        "scientificName": "Euptoieta Doubleday, 1848",
+        "rank": "GENUS",
+        "synonym": false,
+        "confidence": 100,
+        "note": "Similarity: name=100; classification=50; rank=0; status=1; score=151; nextMatch=5"
+      },
+      "subspecies_match": null,
+      "accepted_name": null,
+      "recognized_subspecies": [],
+      "curated_name": "Euptoieta poasina",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Euptoieta poasina",
+      "status": "verified_literature",
+      "flags": [
+        "SANGER_TAXONOMY_VERIFIED"
+      ],
+      "notes": [
+        "'Euptoieta poasina' verified in reference taxonomy (BoA / nymphalidae.net). (matched GENUS only)"
+      ]
+    },
+    {
+      "input": {
         "genus": "Hyposcada",
         "species_epithet": "schausi",
         "subspecies": null,
@@ -202238,6 +204780,43 @@
       "notes": [
         "SYNONYM: 'Heliconius melpomenides' -> accepted: 'Heliconius melpomene melpomenides' (outside cache, key=6223569)"
       ]
+    },
+    {
+      "input": {
+        "genus": "Dione",
+        "species_epithet": "huascuma",
+        "subspecies": null,
+        "scientific_name": "Dione huascuma",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Dione huascuma",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 10687076,
+        "canonicalName": "Dione huascuma",
+        "scientificName": "Dione huascuma",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10687076,
+        "canonicalName": "Dione huascuma",
+        "scientificName": "Dione huascuma",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Dione huascuma",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
     },
     {
       "input": {
@@ -202958,6 +205537,80 @@
     },
     {
       "input": {
+        "genus": "Tithorea",
+        "species_epithet": "helicaon",
+        "subspecies": null,
+        "scientific_name": "Tithorea helicaon",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Tithorea helicaon",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1899874,
+        "canonicalName": "Tithorea helicaon",
+        "scientificName": "Tithorea helicaon",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1899874,
+        "canonicalName": "Tithorea helicaon",
+        "scientificName": "Tithorea helicaon",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Tithorea helicaon",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Eueides",
+        "species_epithet": "vulgiformis",
+        "subspecies": null,
+        "scientific_name": "Eueides vulgiformis",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Eueides vulgiformis",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 10723891,
+        "canonicalName": "Eueides vulgiformis",
+        "scientificName": "Eueides vulgiformis",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 10723891,
+        "canonicalName": "Eueides vulgiformis",
+        "scientificName": "Eueides vulgiformis",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Eueides vulgiformis",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "demeter",
         "subspecies": "karinae",
@@ -203049,6 +205702,43 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Pteronymia inania",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Dircenna",
+        "species_epithet": "euchytma",
+        "subspecies": null,
+        "scientific_name": "Dircenna euchytma",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Dircenna euchytma",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1896630,
+        "canonicalName": "Dircenna euchytma",
+        "scientificName": "Dircenna euchytma",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1896630,
+        "canonicalName": "Dircenna euchytma",
+        "scientificName": "Dircenna euchytma",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Dircenna euchytma",
       "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
@@ -203330,6 +206020,43 @@
     },
     {
       "input": {
+        "genus": "Hypoleria",
+        "species_epithet": "rhene",
+        "subspecies": null,
+        "scientific_name": "Hypoleria rhene",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypoleria rhene",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1916743,
+        "canonicalName": "Hypoleria rhene",
+        "scientificName": "Hypoleria rhene",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1916743,
+        "canonicalName": "Hypoleria rhene",
+        "scientificName": "Hypoleria rhene",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Hypoleria rhene",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Pteronymia",
         "species_epithet": "gertschi",
         "subspecies": null,
@@ -203595,6 +206322,43 @@
     },
     {
       "input": {
+        "genus": "Greta",
+        "species_epithet": "umbrana",
+        "subspecies": null,
+        "scientific_name": "Greta umbrana",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Greta umbrana",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1895192,
+        "canonicalName": "Greta umbrana",
+        "scientificName": "Greta umbrana",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1895192,
+        "canonicalName": "Greta umbrana",
+        "scientificName": "Greta umbrana",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Greta umbrana",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "demeter",
         "subspecies": "terrasanta",
@@ -203654,6 +206418,43 @@
       "notes": [
         "Subspecies 'terrasanta' not in GBIF backbone (parent species cached, children list checked)."
       ]
+    },
+    {
+      "input": {
+        "genus": "Scada",
+        "species_epithet": "xanthina",
+        "subspecies": null,
+        "scientific_name": "Scada xanthina",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Scada xanthina",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 9223838,
+        "canonicalName": "Scada xanthina",
+        "scientificName": "Scada xanthina",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 9223838,
+        "canonicalName": "Scada xanthina",
+        "scientificName": "Scada xanthina",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Scada xanthina",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
     },
     {
       "input": {
@@ -203756,6 +206557,117 @@
       "notes": [
         "Subspecies 'browni' found in GBIF backbone (cache)."
       ]
+    },
+    {
+      "input": {
+        "genus": "Tithorea",
+        "species_epithet": "pinthias",
+        "subspecies": null,
+        "scientific_name": "Tithorea pinthias",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Tithorea pinthias",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 1899898,
+        "canonicalName": "Tithorea pinthias",
+        "scientificName": "Tithorea pinthias",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 1899898,
+        "canonicalName": "Tithorea pinthias",
+        "scientificName": "Tithorea pinthias",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Tithorea pinthias",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Heliconius",
+        "species_epithet": "fulgius",
+        "subspecies": null,
+        "scientific_name": "Heliconius fulgius",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Heliconius fulgius",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 11564378,
+        "canonicalName": "Heliconius fulgius",
+        "scientificName": "Heliconius fulgius",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 11564378,
+        "canonicalName": "Heliconius fulgius",
+        "scientificName": "Heliconius fulgius",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Heliconius fulgius",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
+    },
+    {
+      "input": {
+        "genus": "Pteronymia",
+        "species_epithet": "sexpunctata",
+        "subspecies": null,
+        "scientific_name": "Pteronymia sexpunctata",
+        "ssp_category": "absent",
+        "ssp_cleaned": null,
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Pteronymia sexpunctata",
+      "species_match": {
+        "matchType": "EXACT",
+        "source": "cache",
+        "status": "ACCEPTED",
+        "gbifKey": 11826200,
+        "canonicalName": "Pteronymia sexpunctata",
+        "scientificName": "Pteronymia sexpunctata",
+        "rank": "SPECIES",
+        "synonym": false
+      },
+      "subspecies_match": null,
+      "accepted_name": {
+        "key": 11826200,
+        "canonicalName": "Pteronymia sexpunctata",
+        "scientificName": "Pteronymia sexpunctata",
+        "status": "ACCEPTED",
+        "rank": "SPECIES"
+      },
+      "recognized_subspecies": [],
+      "curated_name": "Pteronymia sexpunctata",
+      "curation_basis": "GBIF",
+      "literature_action": null,
+      "status": "verified",
+      "flags": [],
+      "notes": []
     },
     {
       "input": {

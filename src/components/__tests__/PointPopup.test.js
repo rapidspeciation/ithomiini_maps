@@ -5,10 +5,12 @@ import { createPinia } from 'pinia'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
 import PointPopup from '../PointPopup.vue'
+import { getProxyState, resetProxyStateForTest } from '../../utils/imageProxy'
 
 const mounted = []
 afterEach(() => {
   for (const { app, host } of mounted.splice(0)) { app.unmount(); host.remove() }
+  resetProxyStateForTest()
 })
 
 function mount(props) {
@@ -126,11 +128,67 @@ describe('PointPopup', () => {
 
   it('labels a borrowed photo and opens the pictured specimen', async () => {
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[0]] })
-    useDatasetStore().photoLookup['mechanitis polymnia'] = { url: 'https://example.org/other.jpg', id: 'CAM99999' }
+    useDatasetStore().photoLookup['mechanitis polymnia'] = {
+      url: 'https://example.org/other.jpg', id: 'CAM99999', ventral_image_url: 'https://example.org/other-v.jpg',
+    }
     await nextTick()
     expect(host.querySelector('.photo-indicator').textContent.trim()).toBe('Another specimen of this species')
+    host.querySelector('[aria-label="Ventral"]').click()
+    await nextTick()
+    expect(host.querySelector('img[aria-hidden="false"]').src).toContain('other-v.jpg')
     host.querySelector('.expand-btn').click()
     expect(useDataStore().gallerySelection.individualId).toBe('CAM99999')
+  })
+
+  it('switches sides without opening the gallery, resets between individuals and hides single-side controls', async () => {
+    const pair = { ...points[0], image_url: 'https://example.org/d.jpg', ventral_image_url: 'https://example.org/v.jpg' }
+    const single = { ...points[0], id: 'CAM00002', image_url: 'https://example.org/single.jpg' }
+    const open = vi.fn()
+    const props = { coordinates: { lat: -1, lng: -77.6 }, points: [pair, single], onOpenGallery: open }
+    const host = mount(props)
+    const visible = () => host.querySelector('.photo-container img[aria-hidden="false"]').src
+    expect(visible()).toContain('d.jpg')
+    host.querySelector('[aria-label="Ventral"]').click()
+    await nextTick()
+    expect(visible()).toContain('v.jpg')
+    expect(host.querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('V')
+    expect(open).not.toHaveBeenCalled()
+    host.querySelector('.expand-btn').click()
+    expect(useDataStore().gallerySelection.photoUrl).toBe(pair.image_url)
+    const select = host.querySelector('.individual-select')
+    select.value = '1'
+    select.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(host.querySelector('.photo-sides')).toBeNull()
+    expect(visible()).toContain('single.jpg')
+    select.value = '0'
+    select.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(visible()).toContain('d.jpg')
+    expect(mount(props).querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('D')
+  })
+
+  it('returns to dorsal and removes the switch when the last ventral candidate fails', async () => {
+    getProxyState().mode.value = 'off' // One direct candidate per side.
+    const pair = { ...points[0], image_url: 'https://example.org/d.jpg', ventral_image_url: 'https://example.org/v.jpg' }
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [pair] })
+    const visible = () => host.querySelector('.photo-container img[aria-hidden="false"]')
+    host.querySelector('[aria-label="Ventral"]').click()
+    await nextTick()
+    expect(visible().src).toBe(pair.ventral_image_url)
+    visible().dispatchEvent(new Event('error'))
+    await nextTick()
+    expect(visible().src).toBe(pair.image_url)
+    expect(host.querySelector('.photo-sides')).toBeNull()
+    expect(host.querySelector('.expand-btn')).not.toBeNull()
+    expect(host.querySelector('.no-photo')).toBeNull()
+  })
+
+  it('identifies a ventral-only specimen without offering a switch', () => {
+    const point = { ...points[0], image_url: 'https://example.org/v.jpg', image_side: 'ventral' }
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [point] })
+    expect(host.querySelector('.wing-label').textContent).toBe('Ventral')
+    expect(host.querySelector('.photo-sides')).toBeNull()
   })
 
   it('opens the gallery from a click on the record photo, once per click', async () => {

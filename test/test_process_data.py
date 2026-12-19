@@ -12,6 +12,31 @@ from scripts.curation import apply as curation_apply
 from scripts.curation import classify as curation_classify
 
 
+class SangerPhotoTests(unittest.TestCase):
+    def test_pairs_canonical_files_and_keeps_single_sides(self):
+        photos = pd.DataFrame([
+            ('CAM000001_v.jpg', 'copy'), ('CAM000001v.JPG', 'v'),
+            ('CAM000001d2.JPG', 'retake'), ('cam000001D.jpg', 'd'),
+            ('CAM000002_d.JPG', 'only-d'), ('CAM000002v.ORF', 'raw'),
+            ('CAM000003_ventral.jpeg', 'only-v'), ('CAM000003d.JPG', None),
+            ('CAM000004.jpg', 'unknown'), ('CAM000005d.JPG', 'same'),
+            ('CAM000005v.JPG', 'same'),
+        ], columns=['Name', 'URL'])
+        photos['URL'] = photos['URL'].map(lambda key: f'https://drive.google.com/file/d/{key}/view' if pd.notna(key) else None)
+        photos.loc[6, 'URL'] = 'https://drive.google.com/uc?id=only-v&export=view'
+        rows = process_data.sanger_photos_by_id(photos)
+
+        def proxy(key):
+            return f'https://wsrv.nl/?url=https://drive.google.com/uc?id={key}&w=400&output=webp'
+
+        self.assertEqual(rows['CAM000001'], {'image_url': proxy('d'), 'ventral_image_url': proxy('v')})
+        self.assertEqual(rows['CAM000002'], {'image_url': proxy('only-d')})
+        self.assertEqual(rows['CAM000003'], {'image_url': proxy('only-v'), 'image_side': 'ventral'})
+        self.assertEqual(rows['CAM000004'], {'image_url': proxy('unknown')})
+        self.assertEqual(rows['CAM000005'], {'image_url': proxy('same')})
+        self.assertEqual(process_data.serialize_records_for_json(pd.DataFrame(rows.values())), list(rows.values()))
+
+
 class MimicryLookupTests(unittest.TestCase):
     def setUp(self):
         process_data.MIMICRY_LOOKUP.clear()

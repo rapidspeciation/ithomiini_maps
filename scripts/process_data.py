@@ -732,6 +732,38 @@ def resolve_collection_taxonomy(frame):
                 frame.loc[match & missing, field] = label
 
 
+def sanger_photos_by_id(photos):
+    """Prefer the canonical CAM…d.jpg / CAM…v.jpg over copies and numbered retakes."""
+    by_id = {}
+    for name, url in photos[['Name', 'URL']].itertuples(index=False, name=None):
+        name = str(name).strip().lower()
+        cam = re.search(r'cam\d+', name)
+        file_id = re.search(r'(?:/file/d/|[?&]id=)([\w-]+)', str(url))
+        if not cam or not file_id or re.search(r'\.(orf|cr2|nef|arw)$', name):
+            continue
+        proxy = f"https://wsrv.nl/?url=https://drive.google.com/uc?id={file_id[1]}&w=400&output=webp"
+        files = by_id.setdefault(cam[0].upper(), {})
+        files.setdefault('first', proxy)
+        side = re.fullmatch(r'(?:\.\d+)?[_ -]?(dorsal|ventral|d|v)(?:[ _-]*\(?\d+\)?)?\.(?:jpe?g|png|webp)', name[cam.end():])
+        if side:
+            key = side[1][0]
+            if name != f"{cam[0]}{key}.jpg":
+                key += '_alt'
+            files.setdefault(key, proxy)
+
+    result = {}
+    for cam, files in by_id.items():
+        dorsal = files.get('d') or files.get('d_alt')
+        ventral = files.get('v') or files.get('v_alt')
+        record = {'image_url': dorsal or ventral or files['first']}
+        if ventral and not dorsal:
+            record['image_side'] = 'ventral'
+        elif ventral and ventral != dorsal:
+            record['ventral_image_url'] = ventral
+        result[cam] = record
+    return result
+
+
 def load_sanger_data():
     """Load and process the Sanger Institute Google Sheets data."""
     print(">> Loading Sanger (Google Sheets) Data...")
@@ -756,27 +788,14 @@ def load_sanger_data():
         if repeated:
             print(f"   WARNING: {len(repeated)} CAM IDs appear on more than one row (kept, report to the team): {', '.join(repeated[:20])}")
         
-        # ── Photo Matching ──
-        # Filter out RAW files
-        mask_raw = df_photo['Name'].str.contains(r'\.(?:ORF|CR2|NEF|ARW)$', case=False, regex=True, na=False)
-        df_photo = df_photo[~mask_raw].copy()
-        
-        # Extract CAM_ID from filename
-        extracted_ids = df_photo['Name'].str.extract(r'(CAM\d+)', flags=re.IGNORECASE)[0]
-        df_photo['clean_id'] = clean_id(extracted_ids)
-        
-        # Create proxy URLs via wsrv.nl
-        df_photo['google_id'] = df_photo['URL'].str.extract(r'file/d/(.*?)/view', expand=False)
-        df_photo['proxy_url'] = "https://wsrv.nl/?url=https://drive.google.com/uc?id=" + df_photo['google_id'] + "&w=400&output=webp"
-        
-        # Group photos by CAM_ID (take first photo)
-        photo_map = df_photo.groupby('clean_id')['proxy_url'].first()
-        
+        photo_map = sanger_photos_by_id(df_photo)
+        for field in ('image_url', 'ventral_image_url', 'image_side'):
+            df_col[field] = df_col['clean_id'].map(lambda cam: photo_map.get(cam, {}).get(field))
+
         # ── Process Collection Data ──
         evidence = pd.DataFrame([sequencing_fields(row) for row in df_col.to_dict('records')])
         for field in ('sequencing_status', 'sequencing_tolid', 'sequencing_url'):
             df_col[field] = evidence.get(field)
-        df_col['image_url'] = df_col['clean_id'].map(photo_map)
         
         # Taxonomy fields (from Google Sheets columns)
         # Never invent family/tribe defaults on placeholder or non-Nymphalidae rows.
@@ -883,7 +902,7 @@ def load_sanger_data():
             'mimicry_assignment_level', 'mimicry_assignment_confidence',
             'mimicry_source_taxon',
             'sequencing_status', 'sequencing_tolid', 'sequencing_url',
-            'source', 'image_url', 'country',
+            'source', 'image_url', 'ventral_image_url', 'image_side', 'country',
             'collection_location', 'observation_date', 'sex',
             'coordinate_uncertainty'
         ]].copy()
@@ -1163,6 +1182,9 @@ def serialize_records_for_json(df):
         if rec.get('mimicry_ring') != 'Sex-dependent':
             rec.pop('mimicry_ring_male', None)
             rec.pop('mimicry_ring_female', None)
+        for field in ('ventral_image_url', 'image_side'):
+            if pd.isna(rec.get(field)):
+                rec.pop(field, None)
         for k, v in rec.items():
             if v is None:
                 continue

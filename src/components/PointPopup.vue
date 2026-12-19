@@ -19,6 +19,7 @@ import { countDistinctSpecies } from '../utils/taxonRank'
 import { groupCollectionSites, recordedPointsForFeatures } from '../utils/collectionSites'
 import LocalityMapLink from './LocalityMapLink.vue'
 import WingPhoto from './WingPhoto.vue'
+import { ventralPhoto } from '../composables/useWingPhoto'
 import RecordIdCopy from './RecordIdCopy.vue'
 import { displayRecordId } from '../utils/recordId'
 
@@ -103,10 +104,20 @@ const currentPhoto = computed(() => {
 // and stops offering the gallery.
 const picturedSpecimen = computed(() => currentPhoto.value?.sameIndividual
   ? currentIndividual.value
-  : { image_url: currentPhoto.value?.url, id: currentPhoto.value?.fromId })
-const photoFailed = ref(false)
-watch(() => currentPhoto.value?.url, () => { photoFailed.value = false })
-const hasPhoto = computed(() => Boolean(currentPhoto.value?.url) && !photoFailed.value)
+  : { image_url: currentPhoto.value?.url, id: currentPhoto.value?.fromId,
+      ventral_image_url: currentPhoto.value?.ventral_image_url, image_side: currentPhoto.value?.image_side })
+const photos = computed(() => [picturedSpecimen.value, ventralPhoto(picturedSpecimen.value)].filter(Boolean))
+const side = ref(0)
+const failedSides = ref(new Set())
+watch([currentIndividual, () => currentPhoto.value?.url], () => {
+  side.value = 0
+  failedSides.value.clear()
+})
+const hasPhoto = computed(() => Boolean(currentPhoto.value?.url) && failedSides.value.size < photos.value.length)
+function photoFailed(index) {
+  failedSides.value.add(index)
+  if (index === side.value) side.value = 1 - index
+}
 const expandBtn = ref(null)
 
 // Handle individual selection
@@ -377,13 +388,26 @@ const bioprojects = computed(() => {
     <div v-if="!showSummary" class="popup-layout" :class="{ 'popup-layout--no-crumbs': !hasSummary }">
       <!-- Photo: beside the details on narrow screens, across the card on laptops (grid areas below) -->
       <div class="photo-container" :class="{ 'photo-openable': hasPhoto }" @click="hasPhoto && openGallery(true)">
-        <WingPhoto
-          v-if="hasPhoto"
-          :specimen="picturedSpecimen" :width="800"
-          :alt="String(currentPhoto?.fromId ?? currentIndividual?.id ?? 'Specimen')"
-          loading="lazy"
-          @error="photoFailed = true"
-        />
+        <template v-if="hasPhoto">
+          <!-- Load both previews together so switching sides is immediate. -->
+          <WingPhoto
+            v-for="(photo, index) in photos" :key="photo.image_url"
+            :specimen="photo" :width="800"
+            :alt="String(photo.id ?? 'Specimen')"
+            :class="{ 'hidden-side': side !== index }"
+            :aria-hidden="side !== index"
+            loading="lazy"
+            @error="photoFailed(index)"
+          />
+          <span v-if="picturedSpecimen.image_side === 'ventral' || (side === 1 && failedSides.has(0))"
+            class="wing-label">Ventral</span>
+          <div v-else-if="photos.length === 2 && !failedSides.size" class="photo-sides"
+            role="group" aria-label="Wing side" @click.stop>
+            <button v-for="(name, index) in ['Dorsal', 'Ventral']" :key="name" type="button"
+              :title="name" :aria-label="name" :aria-pressed="side === index"
+              @click="side = index">{{ name[0] }}</button>
+          </div>
+        </template>
         <div v-else class="no-photo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -824,9 +848,75 @@ const bioprojects = computed(() => {
 }
 
 .photo-container img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.photo-container .hidden-side {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-container img { transition: opacity 150ms ease; }
+}
+
+.wing-label {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-accent);
+  border-radius: 6px;
+  background: var(--color-bg-primary);
+  color: var(--color-accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.photo-sides {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  padding: 2px;
+  background: var(--color-bg-primary);
+  box-shadow: 0 1px 5px #0005;
+  border-radius: 8px;
+}
+.photo-sides button {
+  width: 30px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (pointer: coarse), (max-width: 639px) {
+  .photo-sides button { min-width: 38px; min-height: 36px; }
+}
+.photo-sides button:hover { background: var(--color-accent-subtle); }
+.photo-sides button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.photo-sides button:focus-visible { outline: 2px solid var(--color-focus); }
+.photo-container:has(.photo-indicator) .photo-sides { bottom: 32px; }
+
+/* Leave room for the controls below the wings in the narrow thumbnail. */
+@media (max-width: 1023px) {
+  .photo-container:has(.photo-sides):not(:has(.photo-indicator)) {
+    height: 186px;
+  }
+  .photo-container:has(.photo-sides):not(:has(.photo-indicator)) img {
+    height: calc(100% - 46px);
+  }
 }
 
 /* Laptops: the specimen preview spans the card. */

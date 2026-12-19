@@ -12,7 +12,7 @@ const props = defineProps({
   width: { type: Number, default: 400 },
   fallbackStyle: Object,
 })
-const emit = defineEmits(['error'])
+const emit = defineEmits(['load', 'error'])
 const { zoomWings } = useGalleryViewOptions()
 const image = shallowRef(null)
 const url = computed(() => props.specimen?.image_url)
@@ -25,6 +25,11 @@ watch([url, () => props.candidates, () => props.width, getProxyState().mode], ()
   urls.value = props.candidates ?? getImageUrlCandidates(url.value, { width: props.width })
 }, { immediate: true })
 watch(url, () => { image.value = null })
+
+function onLoad(event) {
+  image.value = event.target
+  emit('load', event)
+}
 
 function onError(event) {
   image.value = null
@@ -42,5 +47,5 @@ const style = computed(() => {
 
 <template>
   <FallbackImage :key="url" :candidates="urls" :style="style"
-    @load="image = $event.target" @error="onError" />
+    @load="onLoad" @error="onError" />
 </template>
