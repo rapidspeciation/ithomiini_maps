@@ -774,9 +774,11 @@ const initPanzoom = () => {
   panzoomAbortController = ac
   const { signal } = ac
 
+  let userInteractedSinceInit = false
   const activeTouchIds = new Set()
   let pendingFirstTouch = null
   const onPzDown = (e) => {
+    userInteractedSinceInit = true
     if (e.pointerType === 'touch') {
       activeTouchIds.add(e.pointerId)
       if (!shouldPanzoomCapturePointer({
@@ -821,11 +823,12 @@ const initPanzoom = () => {
 
   applyWingFrame({ animate: false })
 
-  // @panzoom/panzoom schedules an internal setTimeout(0) pan(startX, startY) during construction;
-  // re-apply the wing crop after that timer so off-center wings stay cleanly framed (without overriding manual zoom).
+  // @panzoom/panzoom schedules an internal setTimeout(0) pan(startX, startY) during construction
+  // which emits panzoompan(0, 0) and can temporarily make canResetView true; re-apply the wing crop
+  // after that timer unless the user has manually zoomed or started dragging.
   panzoomInitTimer = setTimeout(() => {
     panzoomInitTimer = null
-    if (panzoomInstance === pz && zoomWings.value && !canResetView.value) {
+    if (panzoomInstance === pz && zoomWings.value && !userInteractedSinceInit && Math.abs(zoomLevel.value - baseScale.value) <= SCALE_EPSILON) {
       applyWingFrame({ animate: false })
     }
   }, 0)
