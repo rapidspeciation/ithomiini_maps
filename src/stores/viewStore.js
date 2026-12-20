@@ -94,19 +94,30 @@ export const useViewStore = defineStore('view', () => {
 
   const defaultExportSettings = {
     enabled: false,
-    aspectRatio: '16:9',
+    aspectRatio: 'two-column',
     customWidth: 1920,
     customHeight: 1080,
-    showCoordinates: true,
+    showCoordinates: false,
+    showNeatline: true,
+    includeNorthArrow: false,
+    panelBadge: '',
+    title: '',
+    journalLight: false,
     includeLegend: true,
     includeScaleBar: true,
     includeAttribution: true,
     uiScale: 1.0,
     format: 'png',
-    dpi: 150,
+    dpi: 300,
   }
-  const storedExportSettings = getStorage('app-export-settings', defaultExportSettings)
-  storedExportSettings.enabled = false
+  const saved = getStorage('app-export-settings', {}) || {}
+  const storedExportSettings = { ...defaultExportSettings, ...saved, enabled: false }
+  // Older versions stored an unused, always-on coordinates flag and scale multipliers.
+  if (saved.showNeatline === undefined) {
+    storedExportSettings.showCoordinates = false
+    storedExportSettings.format = 'png'
+    storedExportSettings.dpi = 300
+  }
   // Export mode: 4:3 at 1600 x 1200, legend, scale bar and credits, no size knobs.
   const exportSettings = ref(exportMode ? {
     ...defaultExportSettings, enabled: true, aspectRatio: '4:3', dpi: 100, format: 'png', uiScale: 1,

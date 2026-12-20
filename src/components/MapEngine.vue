@@ -7,7 +7,7 @@ import { useLegendStore } from '../stores/legend'
 import PointPopup from './PointPopup.vue'
 import PlantPopup from './PlantPopup.vue'
 import { Legend } from './Legend'
-import { ASPECT_RATIOS } from '../utils/constants'
+import { figureChrome } from '../utils/figureChrome'
 import {
   MAP_STYLES,
   getStylesByTheme,
@@ -26,7 +26,7 @@ import { parseSharedMapView } from '../utils/sharedMapView'
 import { EXPORT_BBOX_MAX_ZOOM, EXPORT_BBOX_PADDING, EXPORT_FRAME, exportSites, exportTitle, occlusionScore, overlayRects, parseBbox } from '../utils/exportMetadata'
 import { clusterCircleRadius } from '../utils/clusterComposition'
 import { MERGED_SIZE_CAP, markerSizeFactor, siteKeyFor } from '../utils/sites'
-import { waitForMapIdle } from '../utils/mapImageExport'
+import { imageExportDimensions, waitForMapIdle } from '../utils/mapImageExport'
 import { readClusterLeaves } from '../utils/clusterLeaves'
 import { useLocalityLayer } from '../composables/useLocalityLayer'
 import { useClusterComposition } from '../composables/useClusterComposition'
@@ -56,7 +56,7 @@ function closeTools() {
 const legendStore = useLegendStore()
 const planning = usePlanningStore()
 const themeStore = useThemeStore()
-const emit = defineEmits(['map-ready', 'open-gallery'])
+const emit = defineEmits(['map-ready', 'open-gallery', 'figure-warning'])
 const mapWrapper = ref(null) // Parent wrapper element
 const mapContainer = ref(null)
 const pointPopupContainer = ref(null)
@@ -66,7 +66,7 @@ let popup = null
 // Satellite imagery reads like a dark basemap for label contrast.
 const isDarkBasemap = () => MAP_STYLES[currentStyle.value]?.theme === 'night' || currentStyle.value === 'satellite'
 // ?export=1: site labels stay clear of the title strip, legend, scale bar and credits.
-const localityLayer = useLocalityLayer(map, { isDarkBasemap, obstacles: () => (store.exportMode ? exportOverlays() : []) })
+const localityLayer = useLocalityLayer(map, { isDarkBasemap, obstacles: () => (store.exportSettings.enabled ? exportOverlays() : []) })
 const clusterComposition = useClusterComposition(map)
 const sharedView = parseSharedMapView(new URLSearchParams(window.location.search).get('map_view'))
 // `bbox=w,s,e,n` frames the map once (it never filters); it wins over map_view.
@@ -356,12 +356,41 @@ const selectMapStyle = (styleKey) => {
   showMapLayerDropdown.value = false
 }
 
-// Toggle light/dark mode; the watcher below swaps the basemap
+let priorStyle
+watch(() => store.exportSettings.enabled && store.exportSettings.journalLight, light => {
+  if (light) priorStyle = currentStyle.value
+  const target = light ? 'light' : priorStyle
+  if (target && target !== currentStyle.value) switchStyle(target)
+})
+
+const marks = shallowRef([])
+let figureObserver
+function updateFigure() {
+  if (!map.value || !store.exportSettings.enabled) return
+  marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap())
+  updateWarning()
+}
+function updateWarning() {
+  if (!map.value || !store.exportSettings.enabled) return
+  const warnings = []
+  if (store.exportSettings.includeLegend && legendTruncated(mapContainer.value)) warnings.push('Legend truncated')
+  if (Math.abs(map.value.getPitch()) > 0.01) warnings.push('Reset tilt for SVG')
+  emit('figure-warning', warnings.join(' · '))
+}
+watch([() => store.exportSettings, currentStyle], () => {
+  figureObserver?.disconnect()
+  if (!store.exportSettings.enabled) return
+  if (showEnhancedPopup.value) closeEnhancedPopup()
+  updateFigure()
+  figureObserver = new MutationObserver(updateWarning)
+  figureObserver.observe(mapContainer.value, { childList: true, subtree: true })
+}, { deep: true, flush: 'post' })
+
 
 // Whatever changed the mode (this button, the palette menu, Smart Search, the system), the basemap
 // moves to its light or dark pair unless the visitor chose one (onStyleReady handles boundaries).
 watch(() => themeStore.currentMode, (mode) => {
-  if (basemapChosen.value || !map.value) return
+  if (basemapChosen.value || !map.value || (store.exportSettings.enabled && store.exportSettings.journalLight)) return
   const pairedBasemap = getBasemapPair(currentStyle.value, mode)
   if (pairedBasemap !== currentStyle.value) switchStyle(pairedBasemap)
 })
@@ -389,25 +418,13 @@ const mapContainerStyle = computed(() => {
     return {} // Full size when not in export mode
   }
   // ?export=1 always uses one frame, so text has one size in every picture.
-  // content-box: the map itself is 760 x 570; the preview border sits outside it.
   if (store.exportMode) return { width: `${EXPORT_FRAME.width}px`, height: `${EXPORT_FRAME.height}px`, boxSizing: 'content-box' }
 
-  const ratio = store.exportSettings.aspectRatio
-  let targetWidth, targetHeight
-
-  if (ratio === 'custom') {
-    targetWidth = store.exportSettings.customWidth
-    targetHeight = store.exportSettings.customHeight
-  } else if (ASPECT_RATIOS[ratio]) {
-    targetWidth = ASPECT_RATIOS[ratio].width
-    targetHeight = ASPECT_RATIOS[ratio].height
-  } else {
-    return {}
-  }
-
-  const targetAspectRatio = targetWidth / targetHeight
-  const wrapperWidth = wrapperSize.value.width
-  const wrapperHeight = wrapperSize.value.height
+  let size
+  try { size = imageExportDimensions(store.exportSettings) } catch { size = { width: 3, height: 2 } }
+  const targetAspectRatio = size.width / size.height
+  const wrapperWidth = Math.max(1, wrapperSize.value.width - (isPhoneLayout.value ? 16 : 40))
+  const wrapperHeight = Math.max(1, wrapperSize.value.height - (isPhoneLayout.value ? 84 : 40))
   const wrapperAspectRatio = wrapperWidth / wrapperHeight
 
   // Calculate actual pixel dimensions that fit within wrapper while maintaining aspect ratio
@@ -423,8 +440,9 @@ const mapContainerStyle = computed(() => {
   }
 
   return {
-    width: `${mapWidth}px`,
-    height: `${mapHeight}px`
+    width: Math.round(mapWidth) + 'px',
+    height: Math.round(mapHeight) + 'px',
+    marginTop: isPhoneLayout.value ? '68px' : 0
   }
 })
 
@@ -467,6 +485,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  figureObserver?.disconnect()
   clusterComposition.cleanup()
   localityLayer.cleanup()
   if (addDataLayerTimer) clearTimeout(addDataLayerTimer)
@@ -515,7 +534,10 @@ const initMap = () => {
   map.value.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right')
   map.value.addControl(new maplibregl.FullscreenControl(), 'top-right')
 
+  map.value.on('move', updateFigure)
+  map.value.on('resize', updateFigure)
   map.value.on('load', async () => {
+    updateFigure()
     // Shape images are generated on-demand in addDataLayer
     localityLayer.attach()
     clusterComposition.attach()
@@ -918,7 +940,8 @@ const OVERLAY_SELECTORS = [
   ['title', '.export-title-strip'],
   ['legend', '.legend-container'],
   ['legend', '.density-legend'],
-  ['scale', '.maplibregl-ctrl-scale'],
+  ['scale', '.maplibregl-ctrl-scale, #scale-bar'],
+  ['title', '#panel-badge, #figure-title, #north-arrow'],
   ['attribution', '.maplibregl-ctrl-attrib'],
 ]
 
@@ -975,6 +998,7 @@ function exportTitleState() {
 /** Rows hidden behind "+ N more" or the legend's scrollbar are not in the picture. */
 function legendTruncated(container) {
   if (container.querySelector('.legend-container .legend-more--button')) return true
+  if ([...container.querySelectorAll('.legend-container .legend-label')].some(el => el.scrollWidth > el.clientWidth + 1)) return true
   const content = container.querySelector('.legend-container .legend-content')
   return Boolean(content && content.scrollHeight > content.clientHeight + 1)
 }
@@ -1055,6 +1079,11 @@ async function waitForVisualReady({ timeoutMs = 15000 } = {}) {
 }
 
 defineExpose({
+  async autoPlaceLegend() {
+    await waitForVisualReady()
+    await chooseLegendPlacement(performance.now() + 15000)
+    return legendChoice
+  },
   prepareExport,
   collectExportState,
   exportStateVersion,
@@ -1070,9 +1099,16 @@ defineExpose({
     <div
       ref="mapContainer"
       class="map"
-      :class="{ 'map-export-preview': store.exportSettings.enabled, 'north-up': northUp }"
+      :class="{ 'map-export-preview': store.exportSettings.enabled, 'north-up': northUp,
+        'print-dark': isDarkBasemap(), 'no-credits': !store.exportSettings.includeAttribution,
+        'no-scale': !store.exportSettings.includeScaleBar }"
       :style="mapContainerStyle"
     >
+      <svg v-if="store.exportSettings.enabled" class="figure-overlay" width="100%" height="100%" aria-hidden="true">
+        <g v-for="group in marks" :id="group.id" :key="group.id">
+          <component v-for="(mark, i) in group.marks" :key="i" :is="mark.tag" v-bind="mark.attrs">{{ mark.text }}</component>
+        </g>
+      </svg>
       <div v-if="store.visualizationMode === 'heatmap' && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" title="Relative to the filtered records, not abundance">
         <strong>Record density</strong>
         <div class="density-ramp" :style="{ background: densityRamp }"></div><div class="density-scale"><span>Lower</span><span>Higher</span></div>
@@ -1106,12 +1142,6 @@ defineExpose({
     <div v-if="showNoRecords" class="map-empty-notice" role="status">
       <span>No records match these filters.</span>
       <button type="button" @click="store.resetAllFilters">Reset filters</button>
-    </div>
-
-    <!-- Export info badge (shown when in export mode) -->
-    <div v-if="store.exportSettings.enabled" class="export-info-badge">
-      <span class="export-ratio">{{ store.exportSettings.aspectRatio }}</span>
-      <span class="export-dimensions">{{ ASPECT_RATIOS[store.exportSettings.aspectRatio]?.width || store.exportSettings.customWidth }} × {{ ASPECT_RATIOS[store.exportSettings.aspectRatio]?.height || store.exportSettings.customHeight }}</span>
     </div>
 
     <!-- Popup: rendered via MapLibre popup (undocked) or right panel (docked) -->
@@ -1196,7 +1226,7 @@ defineExpose({
 
 
     <!-- Location Search -->
-    <div ref="searchInputRef" class="location-search" :class="{ 'has-results': showSearchResults && searchResults.length > 0 }">
+    <div v-show="!store.exportSettings.enabled" ref="searchInputRef" class="location-search" :class="{ 'has-results': showSearchResults && searchResults.length > 0 }">
       <div class="search-input-wrapper">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"/>
@@ -1307,7 +1337,7 @@ defineExpose({
     </div>
 
     <!-- Map Layer Controls -->
-    <div v-if="!isPhoneLayout" ref="mapLayerDropdownRef" class="map-layer-controls">
+    <div v-if="!isPhoneLayout && !store.exportSettings.enabled" ref="mapLayerDropdownRef" class="map-layer-controls">
       <!-- Base Map Dropdown -->
       <div class="map-layer-dropdown">
         <button

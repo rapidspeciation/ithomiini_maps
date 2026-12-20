@@ -3,12 +3,19 @@ import { toPng } from 'html-to-image'
 import { ASPECT_RATIOS } from './constants'
 import { loadImage } from './canvasHelpers'
 
+export const journalSizes = {
+  'one-column': { width: 85, height: 60 },
+  'two-column': { width: 180, height: 120 },
+}
+
 export function imageExportDimensions(settings) {
+  const mm = journalSizes[settings.aspectRatio]
   const size = settings.aspectRatio === 'custom'
     ? { width: settings.customWidth, height: settings.customHeight }
     : ASPECT_RATIOS[settings.aspectRatio] || ASPECT_RATIOS['16:9']
-  const width = Math.round(Number(size.width) * Number(settings.dpi) / 100)
-  const height = Math.round(Number(size.height) * Number(settings.dpi) / 100)
+  const scale = Number(settings.dpi) / (mm ? 25.4 : 100)
+  const width = Math.round((mm || size).width * scale)
+  const height = Math.round((mm || size).height * scale)
   if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1 ||
       width > 16384 || height > 16384 || width * height > 64_000_000) {
     throw new Error('Choose export dimensions between 1 and 16,384 pixels, with at most 64 million pixels in total.')
@@ -70,7 +77,7 @@ async function captureImage(map, settings, { capture = toPng, settle = settleLay
   const attribution = container.querySelector('.maplibregl-ctrl-attrib')
   const attributionWasOpen = attribution?.hasAttribute('open')
   const backgroundColor = getComputedStyle(container).getPropertyValue('--color-bg-primary').trim() || '#1a1a2e'
-  // The preview frame (dashed accent border and shadow) must not reach the
+  // The preview shadow and any outside border must not reach the
   // picture. html-to-image copies computed styles, so a clone-only style does
   // not remove it; change the live element (border width stays, so the map
   // keeps its size) and restore it below.
@@ -114,5 +121,32 @@ async function captureImage(map, settings, { capture = toPng, settle = settleLay
   const format = settings.format === 'jpg' ? 'jpg' : 'png'
   const blob = await new Promise(resolve => canvas.toBlob(resolve, format === 'jpg' ? 'image/jpeg' : 'image/png', 0.95))
   if (!blob) throw new Error('The browser could not encode the image. Try a smaller output size.')
-  return { blob, width, height, format }
+  const output = settings.enabled && format === 'png' ? await withPrintDensity(blob, settings.dpi) : blob
+  return { blob: output, width, height, format }
+}
+
+// Browser canvas encoders default to 96 DPI. Replace the PNG pHYs chunk
+// before IDAT so print software opens the image at the requested size.
+export async function withPrintDensity(blob, dpi) {
+  const data = new DataView(await blob.arrayBuffer())
+  let offset = 33 // signature and IHDR
+  while (offset + 12 <= data.byteLength) {
+    const type = data.getUint32(offset + 4)
+    if (type === 0x70485973 || type === 0x49444154) break
+    offset += data.getUint32(offset) + 12
+  }
+  const chunk = new DataView(new ArrayBuffer(21))
+  chunk.setUint32(0, 9)
+  chunk.setUint32(4, 0x70485973)
+  chunk.setUint32(8, Math.round(dpi / 0.0254))
+  chunk.setUint32(12, Math.round(dpi / 0.0254))
+  chunk.setUint8(16, 1)
+  let crc = -1
+  for (let i = 4; i < 17; i++) {
+    crc ^= chunk.getUint8(i)
+    for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0)
+  }
+  chunk.setUint32(17, ~crc)
+  const skip = data.getUint32(offset + 4) === 0x70485973 ? 21 : 0
+  return new Blob([blob.slice(0, offset), chunk, blob.slice(offset + skip)], { type: 'image/png' })
 }

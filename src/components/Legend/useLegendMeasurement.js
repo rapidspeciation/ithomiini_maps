@@ -30,6 +30,7 @@ import { LEGEND_LAYOUT } from './legendLayout'
 export function useLegendMeasurement({
   legendRef, contentRef, containerBounds,
   previewSize = ref(null),
+  previewScale,
   isAutoWidth, isAutoHeight, currentWidth, currentHeight,
   isResizing, resizeOverride, sortedAllItems, itemGroupMap, legendCounts,
   legendStore, dataStore
@@ -115,7 +116,7 @@ export function useLegendMeasurement({
   })
 
   const isExportMode = computed(() => dataStore.exportSettings.enabled)
-  const renderScale = computed(() => (Number(legendStore.scale) || 1) *
+  const renderScale = previewScale ?? computed(() => (Number(legendStore.scale) || 1) *
     (isExportMode.value ? Number(dataStore.exportSettings.uiScale) || 1 : 1))
 
   const maxLegendHeight = computed(() => {

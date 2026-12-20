@@ -1,5 +1,5 @@
 /** The generated file is deliberately plain R. Researchers can edit SETTINGS without regenerating it. */
-export function generateRScript() {
+export function generateRScript(dpi = 300) {
   return `# Wings Atlas map export. Run: Rscript --vanilla generate_map.R
 # The geographic source data, projected screen positions, legend and view manifest
 # are separate files so the map remains easy to inspect and edit.
@@ -8,7 +8,7 @@ export function generateRScript() {
 SETTINGS <- list(
   output_name = "ithomiini_map", # PDF, SVG and PNG share this stem
   output_scale = 1,             # scale all dimensions and labels together
-  dpi = 300,                    # raster PNG resolution
+  dpi = ${Number(dpi)},                    # raster PNG resolution
   background = "captured",     # "captured", "basemap", or "none"
   show_points = TRUE,
   show_ranges = TRUE,
@@ -76,8 +76,11 @@ ranges <- if (file.exists(input("range_polygons.geojson"))) read_json("range_pol
 host_plants <- if (file.exists(input("host_plants.geojson"))) read_json("host_plants.geojson") else NULL
 width_px <- view$canvas$width
 height_px <- view$canvas$height
+if (!is.null(view$output)) {
+  SETTINGS$output_scale <- SETTINGS$output_scale * view$output$width / SETTINGS$dpi * 96 / width_px
+}
 width_in <- width_px / 96 * SETTINGS$output_scale
-height_in <- height_px / 96 * SETTINGS$output_scale
+height_in <- if (is.null(view$output)) height_px / 96 * SETTINGS$output_scale else width_in * view$output$height / view$output$width
 if (width_in <= 0 || height_in <= 0) stop("Invalid canvas dimensions", call. = FALSE)
 if (view$pitch != 0) warning("Map pitch was captured in projected point positions; polygon edges between vertices are straight in the export.")
 
@@ -283,7 +286,7 @@ paint_legend <- function() {
     y = grid::unit(box$y + box$height / 2 + dy, "native"),
     width = grid::unit(box$width * SETTINGS$output_scale * 72 / 96, "pt"),
     height = grid::unit(box$height * SETTINGS$output_scale * 72 / 96, "pt"),
-    r = grid::unit(8 * SETTINGS$output_scale * 72 / 96, "pt"),
+    r = grid::unit(4 * SETTINGS$output_scale * 72 / 96, "pt"),
     gp = grid::gpar(fill = color(bg), col = color(legend$border)))
   for (row in legend$rows) {
     face <- if (row$fontStyle == "italic") "italic" else if (row$fontWeight %in% c("600", "700", "bold")) "bold" else "plain"
@@ -307,8 +310,8 @@ paint_legend <- function() {
     }
     if (!is.null(row$countBox) && !is.null(row$count)) {
       cb <- row$countBox
-      grid::grid.text(row$count, x = grid::unit(cb$x + dx, "native"),
-        y = grid::unit(cb$y + cb$height / 2 + dy, "native"), just = c("left", "center"),
+      grid::grid.text(row$count, x = grid::unit(cb$x + cb$width + dx, "native"),
+        y = grid::unit(cb$y + cb$height / 2 + dy, "native"), just = c("right", "center"),
         gp = grid::gpar(col = color(row$countColor), fontsize = row$countFontSize * SETTINGS$legend_font_multiplier * SETTINGS$output_scale * 72 / 96))
     }
   }
@@ -349,6 +352,39 @@ paint_scale <- function() {
     gp = grid::gpar(col = color(scale$color), fontsize = scale$fontSize * SETTINGS$output_scale * 72 / 96))
 }
 
+# Draw the same projected lines, labels and scale segments as the preview.
+paint_figure <- function() {
+  px <- function(x) grid::unit(x, "native")
+  ink <- function(value, opacity) {
+    if (is.null(value) || value == "none") return(NA)
+    color(value, if (is.null(opacity)) 1 else opacity)
+  }
+  for (group in view$controls$figure) {
+    if (group$id == "scale-bar" && !SETTINGS$show_scale) next
+    for (mark in group$marks) {
+      a <- mark$attrs
+      fill <- ink(a$fill, a[["fill-opacity"]])
+      stroke <- ink(a$stroke, a[["stroke-opacity"]])
+      weight <- a[["stroke-width"]]
+      gp <- grid::gpar(fill = fill, col = stroke, lwd = if (is.null(weight)) 1 else weight * SETTINGS$output_scale)
+      if (mark$tag == "text") {
+        size <- a[["font-size"]]
+        face <- if (identical(a[["font-style"]], "italic")) "italic" else if (isTRUE(a[["font-weight"]] >= 600)) "bold" else "plain"
+        just <- switch(a[["text-anchor"]], start = "left", end = "right", "center")
+        grid::grid.text(mark$text, x = px(a$x), y = px(a$y - size * 0.35), just = c(just, "center"),
+          gp = grid::gpar(col = fill, fontsize = size * SETTINGS$output_scale * 72 / 96, fontface = face))
+      } else if (mark$tag == "rect") {
+        grid::grid.rect(x = px(a$x + a$width / 2), y = px(a$y + a$height / 2),
+          width = px(a$width), height = px(a$height), gp = gp)
+      } else {
+        xy <- matrix(as.numeric(strsplit(a$points, "[, ]")[[1]]), ncol = 2, byrow = TRUE)
+        draw <- if (mark$tag == "polygon") grid::grid.polygon else grid::grid.lines
+        draw(x = px(xy[, 1]), y = px(xy[, 2]), gp = gp)
+      }
+    }
+  }
+}
+
 paint_map <- function() {
   grid::grid.newpage()
   grid::pushViewport(grid::viewport(xscale = c(0, width_px), yscale = c(height_px, 0),
@@ -358,6 +394,7 @@ paint_map <- function() {
   paint_ranges()
   paint_points()
   paint_host_plants()
+  paint_figure()
   paint_legend()
   paint_scale()
   paint_attribution()

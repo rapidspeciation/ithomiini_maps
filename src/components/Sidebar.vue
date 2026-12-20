@@ -14,7 +14,6 @@ import SidebarMapSettings from './SidebarMapSettings.vue'
 import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
 import { statusFilters, statusFilterFor, selectedStatuses, replaceStatuses } from '../utils/statusFilters'
-import { ASPECT_RATIOS } from '../utils/constants'
 import config from '../config'
 
 const props = defineProps({
@@ -26,7 +25,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['open-export', 'open-mimicry', 'open-gallery', 'open-map-export', 'export-svg', 'export-for-r', 'set-view', 'open-global-search'])
+const emit = defineEmits(['open-export', 'open-mimicry', 'open-gallery', 'open-map-export', 'set-view', 'open-global-search'])
 
 const store = useDataStore()
 const persistenceStore = usePersistenceStore()
@@ -479,60 +478,6 @@ const toggleHostEvidenceLevel = (level) => {
 
 hostPlantStore.loadMetadata().catch(() => {})
 
-// Aspect ratio options - derived from shared constants
-const aspectRatioLabels = {
-  '16:9': '16:9 (Widescreen)',
-  '4:3': '4:3 (Standard)',
-  '1:1': '1:1 (Square)',
-  '3:2': '3:2 (Photo)',
-  'A4': 'A4 Portrait',
-  'A4L': 'A4 Landscape',
-}
-
-const aspectRatioOptions = [
-  ...Object.entries(ASPECT_RATIOS).map(([key, dims]) => ({
-    value: key,
-    label: aspectRatioLabels[key] || key,
-    ...dims
-  })),
-  { value: 'custom', label: 'Custom', width: null, height: null },
-]
-
-// Get current aspect ratio dimensions
-const currentExportDimensions = computed(() => {
-  const option = aspectRatioOptions.find(o => o.value === store.exportSettings.aspectRatio)
-  if (option && option.value !== 'custom') {
-    return { width: option.width, height: option.height }
-  }
-  return { width: store.exportSettings.customWidth, height: store.exportSettings.customHeight }
-})
-
-// Calculate actual export pixel dimensions based on scale multiplier
-const exportPixelDimensions = computed(() => {
-  const base = currentExportDimensions.value
-  const scale = store.exportSettings.dpi / 100
-  return {
-    width: Math.round(base.width * scale),
-    height: Math.round(base.height * scale)
-  }
-})
-
-// Update export dimensions - switches to custom mode when editing
-const updateExportWidth = (value) => {
-  const width = parseInt(value, 10)
-  if (!isNaN(width) && width >= 100 && width <= 8000) {
-    store.exportSettings.aspectRatio = 'custom'
-    store.exportSettings.customWidth = width
-  }
-}
-
-const updateExportHeight = (value) => {
-  const height = parseInt(value, 10)
-  if (!isNaN(height) && height >= 100 && height <= 8000) {
-    store.exportSettings.aspectRatio = 'custom'
-    store.exportSettings.customHeight = height
-  }
-}
 </script>
 
 <template>
@@ -604,10 +549,10 @@ const updateExportHeight = (value) => {
           v-if="compact && currentView === 'map'"
           :class="{ active: store.exportSettings.enabled }"
           :aria-pressed="store.exportSettings.enabled"
-          @click="store.exportSettings.enabled = !store.exportSettings.enabled"
+          @click="emit('open-map-export')"
         >
           <ImageIcon aria-hidden="true" />
-          Preview Export
+          Figure Export
         </button>
       </div>
 
@@ -645,7 +590,7 @@ const updateExportHeight = (value) => {
         <button
           class="action-btn"
           :class="{ active: store.exportSettings.enabled }"
-          @click="store.exportSettings.enabled = !store.exportSettings.enabled"
+          @click="emit('open-map-export')"
           v-if="currentView === 'map'"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -653,161 +598,8 @@ const updateExportHeight = (value) => {
             <circle cx="8.5" cy="8.5" r="1.5"/>
             <polyline points="21 15 16 10 5 21"/>
           </svg>
-          <span>Preview Export</span>
+          <span>Figure Export</span>
         </button>
-      </div>
-
-      <!-- Export Settings (appears when Preview Export is active) -->
-      <div v-if="store.exportSettings.enabled && currentView === 'map'" class="filter-section export-settings-panel">
-        <label class="section-label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <polyline points="21 15 16 10 5 21"/>
-          </svg>
-          Export Settings
-        </label>
-
-        <button class="btn-export-now" @click="emit('open-map-export')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <polyline points="21 15 16 10 5 21"/>
-          </svg>
-          Export Image
-        </button>
-
-        <button
-          class="btn-export-svg"
-          title="Editable vector overlays on high-DPI raster basemap for Illustrator/Inkscape"
-          @click="emit('export-svg')"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-            <polyline points="2 17 12 22 22 17"/>
-            <polyline points="2 12 12 17 22 12"/>
-          </svg>
-          Export Hybrid SVG
-        </button>
-
-        <button class="btn-export-r" @click="emit('export-for-r')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="16 18 22 12 16 6"/>
-            <polyline points="8 6 2 12 8 18"/>
-          </svg>
-          Export for R (Vector)
-        </button>
-
-        <!-- Aspect Ratio -->
-        <div class="setting-row export-first-setting">
-          <label>Aspect Ratio</label>
-          <select v-model="store.exportSettings.aspectRatio" class="style-select">
-            <option v-for="opt in aspectRatioOptions" :key="opt.value" :value="opt.value">
-              {{ opt.label }}
-            </option>
-          </select>
-        </div>
-
-        <!-- Dimensions (editable) -->
-        <div class="setting-row">
-          <label>Resolution</label>
-          <div class="dimension-inputs">
-            <div class="dimension-field">
-              <input
-                type="number"
-                class="setting-input dimension-input"
-                :value="currentExportDimensions.width"
-                @input="updateExportWidth($event.target.value)"
-                min="100"
-                max="8000"
-                @keydown.enter="$event.target.blur()"
-              />
-              <span class="dimension-label">W</span>
-            </div>
-            <span class="dimension-x">×</span>
-            <div class="dimension-field">
-              <input
-                type="number"
-                class="setting-input dimension-input"
-                :value="currentExportDimensions.height"
-                @input="updateExportHeight($event.target.value)"
-                min="100"
-                max="8000"
-                @keydown.enter="$event.target.blur()"
-              />
-              <span class="dimension-label">H</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Include Options -->
-        <div class="setting-row checkbox-group" style="margin-top: 12px;">
-          <label class="checkbox-label">
-            <input type="checkbox" v-model="store.exportSettings.includeLegend" />
-            <span>Include Legend</span>
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" v-model="store.exportSettings.includeScaleBar" />
-            <span>Include Scale Bar</span>
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" v-model="store.exportSettings.includeAttribution" />
-            <span>Include Attribution</span>
-          </label>
-        </div>
-
-        <!-- UI Scale -->
-        <div class="setting-row" style="margin-top: 12px;">
-          <label>UI Scale <span class="setting-hint">(legend, scale bar size)</span></label>
-          <div class="slider-group">
-            <input
-              type="range"
-              min="0.5"
-              max="2"
-              step="0.1"
-              v-model.number="store.exportSettings.uiScale"
-            />
-            <span class="slider-value">{{ Math.round(store.exportSettings.uiScale * 100) }}%</span>
-          </div>
-        </div>
-
-        <!-- Format Selection -->
-        <div class="setting-row" style="margin-top: 12px;">
-          <label>Format</label>
-          <div class="format-toggle">
-            <button
-              :class="{ active: store.exportSettings.format === 'png' }"
-              @click="store.exportSettings.format = 'png'"
-            >PNG</button>
-            <button
-              :class="{ active: store.exportSettings.format === 'jpg' }"
-              @click="store.exportSettings.format = 'jpg'"
-            >JPG</button>
-          </div>
-        </div>
-
-        <!-- DPI/Scale Selection -->
-        <div class="setting-row" style="margin-top: 12px;">
-          <label>Output Scale <span class="setting-hint">({{ exportPixelDimensions.width }}×{{ exportPixelDimensions.height }}px)</span></label>
-          <div class="dpi-toggle">
-            <button
-              :class="{ active: store.exportSettings.dpi === 100 }"
-              @click="store.exportSettings.dpi = 100"
-            >1×</button>
-            <button
-              :class="{ active: store.exportSettings.dpi === 150 }"
-              @click="store.exportSettings.dpi = 150"
-            >1.5×</button>
-            <button
-              :class="{ active: store.exportSettings.dpi === 200 }"
-              @click="store.exportSettings.dpi = 200"
-            >2×</button>
-            <button
-              :class="{ active: store.exportSettings.dpi === 300 }"
-              @click="store.exportSettings.dpi = 300"
-            >3×</button>
-          </div>
-        </div>
       </div>
 
       <!-- Tribe scope and data sources -->
@@ -1521,7 +1313,7 @@ const updateExportHeight = (value) => {
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          Export
+          Export Data
         </button>
       </div>
 
