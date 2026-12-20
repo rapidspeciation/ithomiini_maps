@@ -1,11 +1,20 @@
 <script setup>
+import { computed } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { Eye, EyeOff } from 'lucide-vue-next'
 import { mapModeLabel } from '../utils/mapModes'
+import { SITE_GRID_OPTIONS, siteGridLabelFor } from '../utils/sites'
 
 const store = useDataStore()
 const legendStore = useLegendStore()
+
+const siteGridHint = computed(() => {
+  if (store.siteGridKm === 0) {
+    return 'Shows one marker per exact coordinate (~1 m; raw coordinates exported).'
+  }
+  return `Groups records within each ${siteGridLabelFor(store.siteGridKm)} cell into one marker (display only; raw coordinates exported).`
+})
 
 // Toggle legend visibility
 function toggleLegend() {
@@ -90,22 +99,142 @@ function resetRangeSettings() {
       </label>
     </div>
 
+    <!-- Site grouping grid (shared by Points & Clusters) -->
+    <div
+      v-if="store.visualizationMode === 'points' || store.visualizationMode === 'clusters'"
+      class="setting-row site-grid-setting"
+      data-site-grid-control
+    >
+      <label id="site-grid-label">Site grouping grid</label>
+      <div class="segmented-control" role="group" aria-labelledby="site-grid-label">
+        <button
+          v-for="option in SITE_GRID_OPTIONS"
+          :key="option.param"
+          type="button"
+          class="segmented-btn"
+          :class="{ active: store.siteGridKm === option.value }"
+          :aria-pressed="store.siteGridKm === option.value"
+          :data-grid-option="option.param"
+          :title="option.desc"
+          @click="store.siteGridKm = option.value"
+        >
+          {{ option.label }}
+        </button>
+      </div>
+      <p class="filter-hint site-grid-hint">{{ siteGridHint }}</p>
+    </div>
+
     <!-- Heatmap settings -->
     <div v-if="store.visualizationMode === 'heatmap'" class="settings-panel">
-      <div class="setting-row">
-        <label>Radius</label>
-        <div class="slider-group">
-          <input type="range" min="5" max="50" step="1" v-model.number="store.heatmapSettings.radius" />
-          <span class="slider-value">{{ store.heatmapSettings.radius }}px</span>
+      <div class="setting-row" data-heatmap-style-control>
+        <label id="heatmap-style-label">Style</label>
+        <div class="segmented-control segmented-control--two" role="group" aria-labelledby="heatmap-style-label">
+          <button
+            type="button"
+            class="segmented-btn"
+            :class="{ active: store.heatmapSettings.style === 'kde' }"
+            :aria-pressed="store.heatmapSettings.style === 'kde'"
+            data-heatmap-style="kde"
+            title="Adaptive zoom-scaled smooth kernel density"
+            @click="store.heatmapSettings.style = 'kde'"
+          >
+            Smooth
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            :class="{ active: store.heatmapSettings.style === 'hex' }"
+            :aria-pressed="store.heatmapSettings.style === 'hex'"
+            data-heatmap-style="hex"
+            title="Interactive hexagonal density grid with exact counts"
+            @click="store.heatmapSettings.style = 'hex'"
+          >
+            Hex grid
+          </button>
         </div>
       </div>
-      <div class="setting-row">
-        <label>Intensity</label>
-        <div class="slider-group">
-          <input type="range" min="0.1" max="3" step="0.1" v-model.number="store.heatmapSettings.intensity" />
-          <span class="slider-value">{{ store.heatmapSettings.intensity.toFixed(1) }}</span>
+
+      <div class="setting-row" data-heatmap-metric-control>
+        <label id="heatmap-metric-label">Metric</label>
+        <div class="segmented-control segmented-control--two" role="group" aria-labelledby="heatmap-metric-label">
+          <button
+            type="button"
+            class="segmented-btn"
+            :class="{ active: store.heatmapSettings.metric === 'individuals' }"
+            :aria-pressed="store.heatmapSettings.metric === 'individuals'"
+            data-heatmap-metric="individuals"
+            title="Weight density by unique individuals"
+            @click="store.heatmapSettings.metric = 'individuals'"
+          >
+            Individuals
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            :class="{ active: store.heatmapSettings.metric === 'species' }"
+            :aria-pressed="store.heatmapSettings.metric === 'species'"
+            data-heatmap-metric="species"
+            title="Weight density by distinct species richness"
+            @click="store.heatmapSettings.metric = 'species'"
+          >
+            Species
+          </button>
         </div>
       </div>
+
+      <div class="setting-row" data-heatmap-palette-control>
+        <label id="heatmap-palette-label">Palette</label>
+        <div class="segmented-control segmented-control--two" role="group" aria-labelledby="heatmap-palette-label">
+          <button
+            type="button"
+            class="segmented-btn"
+            :class="{ active: store.heatmapSettings.palette === 'auto' }"
+            :aria-pressed="store.heatmapSettings.palette === 'auto'"
+            data-heatmap-palette="auto"
+            title="YlOrRd on light basemaps, Inferno on dark basemaps"
+            @click="store.heatmapSettings.palette = 'auto'"
+          >
+            Auto
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            :class="{ active: store.heatmapSettings.palette === 'viridis' }"
+            :aria-pressed="store.heatmapSettings.palette === 'viridis'"
+            data-heatmap-palette="viridis"
+            title="Perceptually uniform Viridis palette"
+            @click="store.heatmapSettings.palette = 'viridis'"
+          >
+            Viridis
+          </button>
+        </div>
+      </div>
+
+      <div v-if="store.heatmapSettings.style === 'hex'" class="setting-row" data-heatmap-hex-size>
+        <label>Hex size <span class="unit-label">(km)</span></label>
+        <div class="slider-group">
+          <input type="range" min="10" max="200" step="5" v-model.number="store.heatmapSettings.hexSize" />
+          <span class="slider-value">{{ store.heatmapSettings.hexSize }}km</span>
+        </div>
+      </div>
+
+      <template v-else>
+        <div class="setting-row">
+          <label>Radius</label>
+          <div class="slider-group">
+            <input type="range" min="5" max="50" step="1" v-model.number="store.heatmapSettings.radius" />
+            <span class="slider-value">{{ store.heatmapSettings.radius }}px</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>Intensity</label>
+          <div class="slider-group">
+            <input type="range" min="0.1" max="3" step="0.1" v-model.number="store.heatmapSettings.intensity" />
+            <span class="slider-value">{{ store.heatmapSettings.intensity.toFixed(1) }}</span>
+          </div>
+        </div>
+      </template>
+
       <div class="setting-row">
         <label>Opacity</label>
         <div class="slider-group">
@@ -113,6 +242,12 @@ function resetRangeSettings() {
           <span class="slider-value">{{ Math.round(store.heatmapSettings.opacity * 100) }}%</span>
         </div>
       </div>
+
+      <label v-if="store.heatmapSettings.style === 'kde'" class="toggle-row heatmap-zoom-toggle">
+        <input type="checkbox" v-model="store.heatmapSettings.showSitesOnZoom" />
+        <span>Fade to clickable sites on zoom</span>
+      </label>
+
       <button class="btn-reset-heatmap" @click="resetHeatmapSettings">
         Reset to defaults
       </button>
@@ -347,6 +482,60 @@ function resetRangeSettings() {
   font-weight: 500;
 }
 
+.site-grid-setting {
+  margin-top: 12px;
+}
+
+.site-grid-hint {
+  margin-top: 2px;
+  margin-bottom: 0;
+}
+
+.segmented-control {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-control);
+  border-radius: 6px;
+}
+
+.segmented-control--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.segmented-btn {
+  padding: 5px 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.segmented-btn:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+
+.segmented-btn.active {
+  background: rgb(var(--color-accent-rgb) / 0.18);
+  color: var(--color-accent-text);
+  border-color: rgb(var(--color-accent-rgb) / 0.35);
+  font-weight: 600;
+}
+
+.segmented-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
 .count-mode-hint {
   font-size: 0.7rem;
   color: var(--color-text-muted);
@@ -362,10 +551,20 @@ function resetRangeSettings() {
 }
 
 .cluster-points-toggle,
-.range-points-toggle {
+.range-points-toggle,
+.heatmap-zoom-toggle {
   margin-top: 8px;
   background: linear-gradient(135deg, rgb(var(--color-accent-rgb) / 0.08) 0%, rgb(var(--color-accent-rgb) / 0.03) 100%);
   border: 1px solid rgb(var(--color-accent-rgb) / 0.15);
+}
+
+.heatmap-zoom-toggle {
+  margin-top: 0;
+  padding: 9px 10px;
+}
+
+.heatmap-zoom-toggle span {
+  font-size: 0.78rem;
 }
 
 .style-select {

@@ -3,9 +3,20 @@ import maplibregl from 'maplibre-gl'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { generateSpeciesBorderColors } from '../utils/colors'
-import { withHeatmapWeights } from '../utils/heatmap'
+import {
+  buildHeatmapIntensityExpression,
+  buildHeatmapOpacityExpression,
+  buildHeatmapRadiusExpression,
+  HEATMAP_RAMPS,
+  HEATMAP_STOPS,
+  HEX_STOPS,
+  resolveHeatmapRamp,
+  resolveHexRamp,
+  withHeatmapWeights,
+} from '../utils/heatmap'
+import { buildHexGrid } from '../utils/hexGrid'
 import { readClusterLeaves } from '../utils/clusterLeaves'
-import { computeClusterStats } from '../utils/clusterStats'
+import { computeClusterStats, haversineDistance } from '../utils/clusterStats'
 import { OTHER_COLOR } from '../utils/colorPlan'
 import { drawSitePie, foldMinorSegments, groupRecordsBySite, MERGED_SIZE_CAP, pieSignature, summarizeSites } from '../utils/sites'
 import { PIE_STEPS, quantizePieSegments, resolveMergedPieSegments } from '../utils/siteQuantization'
@@ -188,19 +199,68 @@ function drawClusterOutline(radius) {
   return context.getImageData(0, 0, size, size)
 }
 
-/**
- * Heatmap ramps per basemap: on dark tiles density rises to pale yellow, on light tiles to deep blue, so
- * the densest cells always stand out from the tiles. The density legend (MapEngine.vue) draws the same stops.
- */
-export const HEATMAP_RAMPS = {
-  dark: ['rgba(31, 83, 129, 0)', 'rgba(49, 113, 161, 0.3)', '#428fac', '#65b9ac', '#b8dd9b', '#f6e8a5'],
-  light: ['rgba(184, 221, 155, 0)', 'rgba(184, 221, 155, 0.45)', '#65b9ac', '#428fac', '#3171a1', 'rgba(23, 63, 107, 0.82)'],
-}
-const HEATMAP_STOPS = [0, 0.1, 0.3, 0.55, 0.8, 1]
+export { HEATMAP_RAMPS, resolveHeatmapRamp, resolveHexRamp }
 
 /** Ranges, hex density: fill by records per hexagon on a log scale (utils/rangePolygons.js `density`). */
 export const HEX_RAMP = ['#FFE57F', '#FFCA28', '#FFA726', '#FF7043', '#F44336', '#C62828']
-const HEX_STOPS = [0, 0.2, 0.4, 0.6, 0.8, 1]
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function formatHexTooltipHtml(props, { hexSizeKm = 50, isClick = false } = {}) {
+  const individuals = Number(props.individuals ?? props.count ?? 0)
+  const speciesCount = Number(props.speciesCount ?? 0)
+  const recordCount = Number(props.recordCount ?? props.count ?? 0)
+  const metric = props.metric || 'records'
+
+  let headline
+  let secondary
+  if (metric === 'species') {
+    headline = `${speciesCount.toLocaleString()} ${speciesCount === 1 ? 'species' : 'species'}`
+    secondary = `${individuals.toLocaleString()} ${individuals === 1 ? 'individual' : 'individuals'} · ${recordCount.toLocaleString()} ${recordCount === 1 ? 'record' : 'records'}`
+  } else if (metric === 'individuals') {
+    headline = `${individuals.toLocaleString()} ${individuals === 1 ? 'individual' : 'individuals'}`
+    secondary = `${speciesCount.toLocaleString()} species · ${recordCount.toLocaleString()} ${recordCount === 1 ? 'record' : 'records'}`
+  } else {
+    headline = `${recordCount.toLocaleString()} ${recordCount === 1 ? 'record' : 'records'}`
+    secondary = `${individuals.toLocaleString()} ${individuals === 1 ? 'individual' : 'individuals'} · ${speciesCount.toLocaleString()} species`
+  }
+
+  const parts = [
+    `<div style="padding:8px 10px;font-size:0.82rem;line-height:1.4;">`,
+    `<strong style="display:block;font-size:0.88rem;">${headline}</strong>`,
+    `<div style="opacity:0.8;margin-top:2px;">${secondary}</div>`,
+  ]
+  if (props.topSpecies) {
+    const countSuffix = isClick && props.topSpeciesCount ? ` (${Number(props.topSpeciesCount).toLocaleString()})` : ''
+    parts.push(
+      `<div style="margin-top:4px;opacity:0.9;">Top: <em>${escapeHtml(props.topSpecies)}</em>${countSuffix}</div>`
+    )
+  }
+  if (isClick && hexSizeKm) {
+    parts.push(`<div style="margin-top:4px;font-size:0.74rem;opacity:0.65;">${hexSizeKm} km hex cell</div>`)
+  }
+  parts.push(`</div>`)
+  return parts.join('')
+}
+
+function computeSiteSpreadKm(site) {
+  if (!site || site.allIdentical || !Array.isArray(site.records) || site.records.length < 2) return 0
+  const [meanLng, meanLat] = site.coordinates
+  let maxDist = 0
+  for (const rec of site.records) {
+    const [lng, lat] = rec.geometry.coordinates
+    const d = haversineDistance(meanLat, meanLng, lat, lng)
+    if (d > maxDist) maxDist = d
+  }
+  return maxDist
+}
 
 /** Marker halo on light basemaps: grey and pale markers keep >= 3:1 against Positron-like tiles. */
 const LIGHT_BASEMAP_HALO = 'rgba(17, 24, 39, 0.8)'
@@ -231,6 +291,7 @@ export function useDataLayer(map, options = {}) {
   /** The raised marker stays hovered while the cursor is still over it. */
   const hoveredOrTop = features => features?.find(feature => hoverKey(feature) === lastHoveredPoint) || features?.[0] || null
   let rangePopup = null
+  let hexHoverPopup = null
   let lastSourceSignature = null
   const registeredMarkerImages = new Set()
   // Merged-marker pies are drawn when MapLibre first asks for them.
@@ -499,10 +560,20 @@ export function useDataLayer(map, options = {}) {
       return counts
     }
     sitesByKey = new Map()
+    const gridKm = store.siteGridKm
+    const isHeatmapHex = isHeatmap && store.heatmapSettings.style === 'hex'
     if (isHeatmap) {
-      sourceData = withHeatmapWeights(mapData)
+      if (isHeatmapHex) {
+        sourceData = { type: 'FeatureCollection', features: [] }
+      } else {
+        sourceData = withHeatmapWeights(mapData, {
+          gridKm,
+          metric: store.heatmapSettings.metric,
+          sitesOut: sitesByKey,
+        })
+      }
     } else if (siteMode) {
-      const { sites } = summarizeSites(groupRecordsBySite(mapData.features), {
+      const { sites } = summarizeSites(groupRecordsBySite(mapData.features, { gridKm }), {
         plan,
         sizeByIndividuals: store.sizeByIndividuals,
       })
@@ -541,6 +612,8 @@ export function useDataLayer(map, options = {}) {
       imageMissingRegistered = true
     }
     onDataChanged?.(mapData, siteRegistry)
+    hexMaxCount.value = 0
+
     if (shouldCluster) {
       for (const radius of CLUSTER_RADII) {
         const image = clusterOutlineName(radius)
@@ -574,17 +647,23 @@ export function useDataLayer(map, options = {}) {
       pointLayerTypeChanged
 
     for (const subscription of modeSubscriptions.splice(0)) subscription?.unsubscribe?.()
-    if (rangePopup && (!layerOptions.fromStyleSwitch || !isRanges)) { rangePopup.remove(); rangePopup = null }
+    if (hexHoverPopup) { hexHoverPopup.remove(); hexHoverPopup = null }
+    if (rangePopup && (!layerOptions.fromStyleSwitch || (!isRanges && !isHeatmapHex))) { rangePopup.remove(); rangePopup = null }
+
+    const DATA_LAYER_IDS = [
+      'clusters', 'cluster-count', 'cluster-extent-dynamic',
+      'cluster-extent-dynamic-outline', 'cluster-points-layer',
+      'points-halo', 'points-layer', 'points-hover', 'points-highlight',
+      'heatmap-layer', 'heatmap-sites-layer',
+      'heatmap-hex-fill', 'heatmap-hex-outline', 'heatmap-hex-hover',
+      'range-fill', 'range-outline', 'range-points'
+    ]
 
     if (needsSourceRebuild) {
       // Full rebuild: remove everything and recreate
-      ;['clusters', 'cluster-count', 'cluster-extent-dynamic',
-        'cluster-extent-dynamic-outline', 'cluster-points-layer',
-        'points-halo', 'points-layer', 'points-hover', 'points-highlight', 'heatmap-layer',
-        'range-fill', 'range-outline', 'range-points'
-      ].forEach(id => removeLayerAndSource(map.value, id))
+      DATA_LAYER_IDS.forEach(id => removeLayerAndSource(map.value, id))
       ;['points-source', 'cluster-extent-dynamic-source', 'cluster-points-source',
-        'range-source'
+        'heatmap-hex-source', 'range-source'
       ].forEach(id => removeLayerAndSource(map.value, null, id))
 
       log.perf.start('addSource (full rebuild)')
@@ -604,13 +683,10 @@ export function useDataLayer(map, options = {}) {
       log.perf.end('setData (fast update)')
 
       // Still need to rebuild layers for styling changes
-      ;['clusters', 'cluster-count', 'cluster-extent-dynamic',
-        'cluster-extent-dynamic-outline', 'cluster-points-layer',
-        'points-halo', 'points-layer', 'points-hover', 'points-highlight', 'heatmap-layer',
-        'range-fill', 'range-outline', 'range-points'
-      ].forEach(id => {
+      DATA_LAYER_IDS.forEach(id => {
         if (map.value.getLayer(id)) map.value.removeLayer(id)
       })
+      removeLayerAndSource(map.value, null, 'heatmap-hex-source')
       removeLayerAndSource(map.value, null, 'range-source')
     }
 
@@ -625,29 +701,174 @@ export function useDataLayer(map, options = {}) {
     }
     activeMarkerImages.forEach(image => registeredMarkerImages.add(image))
 
-    // Heatmap visualization mode
+    // Heatmap visualization mode (Smooth KDE or Interactive Hex Grid)
     if (isHeatmap) {
       const heatSettings = store.heatmapSettings
-      map.value.addLayer({
-        id: 'heatmap-layer',
-        type: 'heatmap',
-        source: 'points-source',
-        paint: {
-          'heatmap-weight': ['get', 'heat_weight'],
-          'heatmap-intensity': heatSettings.intensity,
-          'heatmap-radius': heatSettings.radius,
-          'heatmap-color': [
-            'interpolate', ['linear'], ['heatmap-density'],
-            ...HEATMAP_STOPS.flatMap((stop, i) => [stop, HEATMAP_RAMPS[isDarkBasemap() ? 'dark' : 'light'][i]])
-          ],
-          'heatmap-opacity': heatSettings.opacity
+      const dark = isDarkBasemap()
+
+      if (isHeatmapHex) {
+        const hexGeoJSON = buildHexGrid(mapData, {
+          hexSizeKm: heatSettings.hexSize,
+          metric: heatSettings.metric,
+        })
+        hexMaxCount.value = hexGeoJSON.features.length ? (hexGeoJSON._maxValue || 0) : 0
+
+        if (hexGeoJSON.features.length > 0) {
+          const hexRamp = resolveHexRamp(heatSettings.palette, dark)
+          map.value.addSource('heatmap-hex-source', {
+            type: 'geojson',
+            data: hexGeoJSON,
+          })
+
+          map.value.addLayer({
+            id: 'heatmap-hex-fill',
+            type: 'fill',
+            source: 'heatmap-hex-source',
+            paint: {
+              'fill-color': ['interpolate', ['linear'], ['get', 'density'], ...HEX_STOPS.flatMap((stop, i) => [stop, hexRamp[i]])],
+              'fill-opacity': heatSettings.opacity,
+            },
+          })
+
+          map.value.addLayer({
+            id: 'heatmap-hex-outline',
+            type: 'line',
+            source: 'heatmap-hex-source',
+            paint: {
+              'line-color': dark ? '#ffffff' : '#0f172a',
+              'line-width': 0.6,
+              'line-opacity': dark ? 0.22 : 0.18,
+            },
+          })
+
+          map.value.addLayer({
+            id: 'heatmap-hex-hover',
+            type: 'line',
+            source: 'heatmap-hex-source',
+            filter: ['==', ['get', 'hex_id'], ''],
+            paint: {
+              'line-color': dark ? '#ffffff' : '#0f172a',
+              'line-width': 2,
+              'line-opacity': 0.9,
+            },
+          })
+
+          let hoveredHexId = ''
+          modeSubscriptions.push(
+            map.value.on('mousemove', 'heatmap-hex-fill', (e) => {
+              const feat = e.features?.[0]
+              if (!feat) return
+              map.value.getCanvas().style.cursor = 'pointer'
+              const props = feat.properties || {}
+              const hexId = props.hex_id || ''
+              if (hexId !== hoveredHexId) {
+                hoveredHexId = hexId
+                if (map.value.getLayer('heatmap-hex-hover')) {
+                  map.value.setFilter('heatmap-hex-hover', ['==', ['get', 'hex_id'], hexId])
+                }
+              }
+              if (rangePopup) return
+              const html = formatHexTooltipHtml(props, { hexSizeKm: heatSettings.hexSize, isClick: false })
+              if (!hexHoverPopup) {
+                hexHoverPopup = new maplibregl.Popup({
+                  closeButton: false,
+                  closeOnClick: false,
+                  offset: 12,
+                  maxWidth: '240px',
+                  className: 'custom-popup hex-hover-popup',
+                })
+                hexHoverPopup.setLngLat(e.lngLat).setHTML(html).addTo(map.value)
+              } else {
+                hexHoverPopup.setLngLat(e.lngLat).setHTML(html)
+              }
+            }),
+            map.value.on('mouseleave', 'heatmap-hex-fill', () => {
+              map.value.getCanvas().style.cursor = ''
+              hoveredHexId = ''
+              if (map.value.getLayer('heatmap-hex-hover')) {
+                map.value.setFilter('heatmap-hex-hover', ['==', ['get', 'hex_id'], ''])
+              }
+              if (hexHoverPopup) {
+                hexHoverPopup.remove()
+                hexHoverPopup = null
+              }
+            }),
+            map.value.on('click', 'heatmap-hex-fill', (e) => {
+              const feat = e.features?.[0]
+              if (!feat) return
+              const props = feat.properties || {}
+              if (hexHoverPopup) {
+                hexHoverPopup.remove()
+                hexHoverPopup = null
+              }
+              if (rangePopup) rangePopup.remove()
+              rangePopup = new maplibregl.Popup({ maxWidth: '260px', className: 'custom-popup range-popup' })
+                .setLngLat(e.lngLat)
+                .setHTML(formatHexTooltipHtml(props, { hexSizeKm: heatSettings.hexSize, isClick: true }))
+                .addTo(map.value)
+              rangePopup.on('close', () => { rangePopup = null })
+            })
+          )
         }
-      })
+      } else {
+        hexMaxCount.value = 0
+        const ramp = resolveHeatmapRamp(heatSettings.palette, dark)
+        const showSitesOnZoom = heatSettings.showSitesOnZoom !== false
+
+        map.value.addLayer({
+          id: 'heatmap-layer',
+          type: 'heatmap',
+          source: 'points-source',
+          paint: {
+            'heatmap-weight': ['get', 'heat_weight'],
+            'heatmap-intensity': buildHeatmapIntensityExpression(heatSettings.intensity),
+            'heatmap-radius': buildHeatmapRadiusExpression(heatSettings.radius),
+            'heatmap-color': [
+              'interpolate', ['linear'], ['heatmap-density'],
+              ...HEATMAP_STOPS.flatMap((stop, i) => [stop, ramp[i]])
+            ],
+            'heatmap-opacity': buildHeatmapOpacityExpression(heatSettings.opacity, showSitesOnZoom),
+          }
+        })
+
+        if (showSitesOnZoom) {
+          map.value.addLayer({
+            id: 'heatmap-sites-layer',
+            type: 'circle',
+            source: 'points-source',
+            minzoom: 11.5,
+            paint: {
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 11.5, 3, 14, 6, 16, 8],
+              'circle-color': ramp[ramp.length - 1],
+              'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 14, 0.88],
+              'circle-stroke-width': 1.5,
+              'circle-stroke-color': dark ? '#0f172a' : '#ffffff',
+              'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 14, 0.9],
+            },
+          })
+
+          bindModeLayer('heatmap-sites-layer', (e) => {
+            if (map.value.getZoom() < 12) return
+            const feat = e.features?.[0]
+            if (!feat || !onShowPopup) return
+            const site = sitesByKey.get(feat.properties?.site_key)
+            if (!site) return
+            const [lng, lat] = site.coordinates
+            onShowPopup({
+              type: 'point',
+              coordinates: { lat, lng },
+              lngLat: site.coordinates,
+              points: site.records.map(record => record.properties),
+              spreadKm: computeSiteSpreadKm(site),
+            })
+          })
+        }
+      }
 
       if (!skipZoom) {
         fitBoundsToData(geojson)
       }
-      log.perf.end('addDataLayer', `${mapData.features.length} features, shapes=${legendStore.shapeSettings.enabled}`)
+      log.perf.end('addDataLayer', `${mapData.features.length} features, heatmap=${heatSettings.style}`)
       return
     }
 
@@ -706,17 +927,15 @@ export function useDataLayer(map, options = {}) {
           const props = e.features[0].properties
 
           if (rangePopup) rangePopup.remove()
-          rangePopup = new maplibregl.Popup({ maxWidth: '240px', className: 'custom-popup range-popup' })
+          rangePopup = new maplibregl.Popup({ maxWidth: '260px', className: 'custom-popup range-popup' })
             .setLngLat(e.lngLat)
-            .setHTML(
-              `<div style="padding:8px;font-size:0.85rem;">` +
-              `<strong>${props.count} records</strong>` +
-              `</div>`
-            )
+            .setHTML(formatHexTooltipHtml(props, { hexSizeKm: rangeSettings.hexSize || 50, isClick: true }))
             .addTo(map.value)
+          rangePopup.on('close', () => { rangePopup = null })
         })
 
       } else {
+        hexMaxCount.value = 0
         // Hull polygon method
         const groupBy = rangeSettings.groupBy
 
@@ -797,6 +1016,8 @@ export function useDataLayer(map, options = {}) {
       log.perf.end('addDataLayer', `${mapData.features.length} features, shapes=${legendStore.shapeSettings.enabled}`)
       return
     }
+
+    hexMaxCount.value = 0
 
     if (shouldCluster) {
       // Keep the circle as the existing hit target and fill; its visible
@@ -922,7 +1143,7 @@ export function useDataLayer(map, options = {}) {
       const clusterPoints = clusterRecords.map(f => f.properties)
 
       if (clusterPoints.length > 0 && onShowPopup) {
-        const clusterStats = computeClusterStats(clusterRecords, clusterLat, clusterLng)
+        const clusterStats = computeClusterStats(clusterRecords, clusterLat, clusterLng, { gridKm: store.siteGridKm })
         if (extent) updateClusterExtentCircle(clusterLat, clusterLng, clusterStats?.radiusKm || 0, clusterFeatures)
 
         onShowPopup({
@@ -937,6 +1158,8 @@ export function useDataLayer(map, options = {}) {
     }
 
     // Cluster event handlers
+    hexMaxCount.value = 0
+
     if (shouldCluster) {
       bindModeLayer('clusters', (e) => {
         const features = map.value.queryRenderedFeatures(e.point, { layers: ['clusters'] })
@@ -961,6 +1184,7 @@ export function useDataLayer(map, options = {}) {
         coordinates: { lat, lng },
         lngLat: site.coordinates,
         points: site.records.map(record => record.properties),
+        spreadKm: site.spreadKm ?? 0,
       })
     }
     map.value.on('click', 'points-layer', pointClickHandler)

@@ -2,6 +2,7 @@
  * Cluster Statistics Utility
  * Computes aggregated statistics for clustered points including geographic radius
  */
+import { DEFAULT_SITE_GRID_KM, siteKeyFor } from './siteGrid'
 import { isSpeciesLevelRecord } from './taxonRank'
 
 // Country name to ISO 3166-1 alpha-2 code mapping
@@ -163,7 +164,7 @@ export const formatCountries = (countries, maxDisplay = 3) => {
 /**
  * Compute cluster statistics from an array of points
  */
-export const computeClusterStats = (points, centerLat, centerLng) => {
+export const computeClusterStats = (points, centerLat, centerLng, { gridKm = DEFAULT_SITE_GRID_KM } = {}) => {
   if (!points || points.length === 0) {
     return null
   }
@@ -200,9 +201,9 @@ export const computeClusterStats = (points, centerLat, centerLng) => {
     // Get properties
     const props = point.properties || point
 
-    // Unique locations
-    if (lat !== undefined && lng !== undefined) {
-      locationSet.add(`${lat.toFixed(4)},${lng.toFixed(4)}`)
+    // Unique locations (matching the active map site grouping grid)
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      locationSet.add(siteKeyFor([lng, lat], gridKm))
 
       // Calculate distance from cluster center
       const distance = haversineDistance(centerLat, centerLng, lat, lng)

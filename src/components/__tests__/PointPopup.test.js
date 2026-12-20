@@ -417,4 +417,30 @@ describe('PointPopup', () => {
     expect(higherHost.textContent).toContain('0species')
     expect(higherHost.querySelectorAll('.species-row')).toHaveLength(2)
   })
+
+  it('shows a subtle grid cell badge next to centroid coordinates when spreadKm > 0.05', () => {
+    // Summary view (2 species in a 1 km cell with spreadKm = 0.25 km)
+    const groupedMultiSpecies = [
+      { ...points[0], lat: -1.000, lng: -77.600, collection_location: 'Suchipakari' },
+      { ...points[1], lat: -1.002, lng: -77.602, collection_location: 'Suchipakari' },
+    ]
+    const summaryHost = mount({ coordinates: { lat: -1.001, lng: -77.601 }, points: groupedMultiSpecies, spreadKm: 0.25 })
+    expect(summaryHost.querySelector('.grid-cell-badge')?.textContent).toContain('· 1 km grid')
+
+    // Detail view (1 species, 2 specimens in a 1 km cell with spreadKm = 0.25 km)
+    const groupedSingleSpecies = [
+      { ...points[0], id: 'A1', lat: -1.000, lng: -77.600 },
+      { ...points[0], id: 'A2', lat: -1.002, lng: -77.602 },
+    ]
+    const detailHost = mount({ coordinates: { lat: -1.001, lng: -77.601 }, points: groupedSingleSpecies, spreadKm: 0.25 })
+    expect(detailHost.querySelector('.grid-cell-badge')?.textContent).toContain('· 1 km grid')
+
+    // Single coordinate (spreadKm = 0) does NOT show the grid badge
+    const singleHost = mount({ coordinates: { lat: -1.0, lng: -77.6 }, points: [points[0]], spreadKm: 0 })
+    expect(singleHost.querySelector('.grid-cell-badge')).toBeNull()
+
+    // Cluster popups do NOT show the grid badge
+    const clusterHost = mount({ coordinates: { lat: -1.0, lng: -77.6 }, points: groupedMultiSpecies, isCluster: true, spreadKm: 0.25 })
+    expect(clusterHost.querySelector('.grid-cell-badge')).toBeNull()
+  })
 })

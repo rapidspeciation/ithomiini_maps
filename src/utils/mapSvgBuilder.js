@@ -908,8 +908,12 @@ function renderDensityLegend(density) {
     if (!label.text || !label.box) continue
     const color = parseCssColor(label.color || density.color || '#4b5563')
     const fs = Number(label.fontSize) || 10
-    const anchor = label.align === 'end' ? 'end' : 'start'
-    const tx = anchor === 'end' ? label.box.x + label.box.width : label.box.x
+    const anchor = label.align === 'end' ? 'end' : label.align === 'middle' ? 'middle' : 'start'
+    const tx = anchor === 'end'
+      ? label.box.x + label.box.width
+      : anchor === 'middle'
+        ? label.box.x + label.box.width / 2
+        : label.box.x
     parts.push(`<text${formatAttrs({
       x: round2(tx),
       y: alphabeticBaselineY(label.box.y + label.box.height / 2, fs),
@@ -1050,7 +1054,7 @@ function resolveGroupKey(layerId) {
   if (!layerId) return null
   if (layerId.startsWith('sdm-layer')) return 'sdm-overlay'
   if (layerId === 'heatmap-layer') return 'heatmap-overlay'
-  if (layerId === 'range-fill' || layerId === 'range-outline') return 'range-hulls'
+  if (layerId === 'range-fill' || layerId === 'range-outline' || layerId === 'heatmap-hex-fill' || layerId === 'heatmap-hex-outline') return 'range-hulls'
   if (layerId === 'range-points') return 'range-points'
   if (layerId === 'cluster-points-layer') return 'cluster-points'
   if (layerId === 'clusters') return 'clusters'

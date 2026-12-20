@@ -320,7 +320,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   }
 
   function siteFeature(anchor) {
-    const radius = pointRadius(sites?.get(siteKeyFor(anchor.coordinates))?.sizeFactor)
+    const radius = pointRadius(sites?.get(siteKeyFor(anchor.coordinates, store.siteGridKm))?.sizeFactor)
     const leaderRadius = store.visualizationMode === 'heatmap' ? 0 : radius - 5
     return { type: 'Feature', geometry: { type: 'Point', coordinates: anchor.coordinates }, properties: {
       siteId: anchor.siteId, anchorKey: anchor.anchorKey, label: anchor.label,

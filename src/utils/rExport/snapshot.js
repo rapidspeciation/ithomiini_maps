@@ -1,6 +1,8 @@
 import { isSpeciesLevelRecord } from '../taxonRank'
 import { DYNAMIC_COLORS } from '../constants'
 import { generateHexBins, generateRangePolygons } from '../rangePolygons'
+import { buildHexGrid, interpolateHexColor } from '../hexGrid'
+import { resolveHexRamp } from '../heatmap'
 import { foldMinorSegments } from '../sites'
 
 const GROUP_ATTRIBUTES = {
@@ -83,6 +85,25 @@ export function resolveSiteFeatures(sites, { project, shapeFor = () => 'circle',
       }
     }
   }).sort((a, b) => a.properties.display_sort_key - b.properties.display_sort_key)
+}
+
+export function resolveHeatmapHexFeatures(geojson, heatmapSettings = {}, { isDark = false, project }) {
+  const source = buildHexGrid(geojson, {
+    hexSizeKm: heatmapSettings.hexSize || 50,
+    metric: heatmapSettings.metric || 'individuals',
+  })
+  const ramp = resolveHexRamp(heatmapSettings.palette, isDark)
+  return {
+    type: 'FeatureCollection',
+    features: source.features.map(feature => ({
+      ...feature,
+      properties: {
+        ...feature.properties,
+        color: interpolateHexColor(feature.properties?.density, ramp),
+      },
+      screen_geometry: screenGeometry(feature.geometry, project),
+    })),
+  }
 }
 
 export function resolveRangeFeatures(geojson, settings, _palette, project) {

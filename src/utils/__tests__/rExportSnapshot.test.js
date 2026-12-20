@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, screenGeometry, snapshotLegend } from '../rExport/snapshot'
+import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, screenGeometry, snapshotLegend } from '../rExport/snapshot'
 
 const feature = (properties, coordinates = [-70, -5]) => ({
   type: 'Feature', geometry: { type: 'Point', coordinates }, properties
@@ -74,6 +74,24 @@ describe('R export snapshot', () => {
     expect(polygons.features[0].screen_geometry.coordinates[0]).toContainEqual([100, 50])
     expect(screenGeometry({ type: 'Polygon', coordinates: [[[-70, -5], [-69, -5], [-69, -4], [-70, -5]]] }, project))
       .toEqual({ type: 'Polygon', coordinates: [[[100, 50], [110, 50], [110, 60], [100, 50]]] })
+  })
+
+  it('exports native editable vector hex polygons with resolved colors for Heatmap Hex Grid', () => {
+    const source = [
+      feature({ id: 'A1', scientific_name: 'Mechanitis polymnia' }, [-70, -5]),
+      feature({ id: 'A2', scientific_name: 'Ithomia salapia' }, [-70, -5]),
+      feature({ id: 'B1', scientific_name: 'Tithorea harmonia' }, [-65, -3]),
+    ]
+    const hexes = resolveHeatmapHexFeatures(
+      { type: 'FeatureCollection', features: source },
+      { hexSize: 50, metric: 'species', palette: 'viridis' },
+      { isDark: false, project }
+    )
+    expect(hexes.features).toHaveLength(2)
+    expect(hexes.features[0].geometry.type).toBe('Polygon')
+    expect(hexes.features[0].properties.color).toMatch(/^#[0-9a-f]{6}$/)
+    expect(hexes.features[0].screen_geometry.type).toBe('Polygon')
+    expect(hexes.features[0].screen_geometry.coordinates[0]).toHaveLength(7)
   })
 
   it('records rendered font size after the legend preview transform', () => {

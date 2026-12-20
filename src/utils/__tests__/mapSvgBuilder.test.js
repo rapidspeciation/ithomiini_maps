@@ -464,9 +464,57 @@ describe('mapSvgBuilder', () => {
       expect(Math.abs(rounded[i][1] - corners[i][1])).toBeLessThan(0.05)
     }
     expect(isOverlayLayerId('points-layer')).toBe(true)
+    expect(isOverlayLayerId('heatmap-hex-fill')).toBe(true)
+    expect(isOverlayLayerId('heatmap-sites-layer')).toBe(true)
     expect(isOverlayLayerId('sdm-layer-0')).toBe(true)
     expect(isOverlayLayerId('host-plant-layer-solanum')).toBe(true)
     expect(isOverlayLayerId('water_name')).toBe(false)
     expect(isOverlayLayerId('hillshade')).toBe(false)
+  })
+
+  it('exports heatmap hex grid as native editable vector polygons with 3-tick density legend', () => {
+    const svg = buildHybridSvg({
+      width: 600,
+      height: 400,
+      basemapDataUrl: DUMMY_PNG,
+      layerOrder: ['heatmap-hex-fill', 'heatmap-hex-outline'],
+      ranges: {
+        features: [
+          {
+            geometryType: 'Polygon',
+            coordinates: [[[100, 100], [130, 100], [145, 126], [130, 152], [100, 152], [85, 126], [100, 100]]],
+            fillColor: '#e31a1c',
+            fillOpacity: 0.8,
+            strokeColor: '#0f172a',
+            strokeWidth: 0.6,
+            strokeOpacity: 0.18,
+          },
+        ],
+      },
+      chrome: {
+        densityLegend: {
+          visible: true,
+          box: { x: 410, y: 310, width: 176, height: 60 },
+          background: '#ffffff',
+          border: '#d1d5db',
+          color: '#111827',
+          title: 'Individuals per hex',
+          titleBox: { x: 420, y: 318, width: 140, height: 14 },
+          rampBox: { x: 420, y: 338, width: 156, height: 9 },
+          rampOpacity: 0.8,
+          gradientStops: ['#fed976', '#feb24c', '#fd8d3c', '#fc4e2a', '#e31a1c', '#800026'],
+          scaleLabels: [
+            { text: '1', box: { x: 420, y: 352, width: 10, height: 12 }, align: 'start' },
+            { text: '10', box: { x: 490, y: 352, width: 16, height: 12 }, align: 'middle' },
+            { text: '100', box: { x: 552, y: 352, width: 24, height: 12 }, align: 'end' },
+          ],
+        },
+      },
+    })
+    const doc = assertIllustratorSafe(svg)
+    expect(doc.querySelector('#range-hulls path')).not.toBeNull()
+    expect(doc.querySelector('#heatmap-overlay')).toBeNull()
+    expect(svg).toContain('text-anchor="middle"')
+    expect(svg).toContain('>10</text>')
   })
 })

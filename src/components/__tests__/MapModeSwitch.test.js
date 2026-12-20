@@ -143,4 +143,56 @@ describe('sidebar map settings', () => {
     expect(heading()).toBe('Ranges settings')
     expect(host.textContent).toContain('Fill opacity')
   })
+
+  it('renders the 4-button Site grouping grid control in Points and Clusters modes', async () => {
+    const { host, store } = mount(SidebarMapSettings)
+    const buttons = () => [...host.querySelectorAll('[data-site-grid-control] .segmented-btn')]
+    expect(host.textContent).toContain('Site grouping grid')
+    expect(buttons().map(b => b.textContent.trim())).toEqual(['Exact', '1 km', '2.5 km', '10 km'])
+    expect(host.querySelector('[data-grid-option="1"]').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('.site-grid-hint').textContent).toBe(
+      'Groups records within each 1 km cell into one marker (display only; raw coordinates exported).'
+    )
+
+    host.querySelector('[data-grid-option="10"]').click()
+    await nextTick()
+    expect(store.siteGridKm).toBe(10)
+    expect(host.querySelector('[data-grid-option="10"]').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('.site-grid-hint').textContent).toContain('10 km cell')
+
+    host.querySelector('[data-grid-option="exact"]').click()
+    await nextTick()
+    expect(store.siteGridKm).toBe(0)
+    expect(host.querySelector('.site-grid-hint').textContent).toContain('exact coordinate')
+
+    // Visible in clusters mode too, hidden in heatmap/ranges
+    store.visualizationMode = 'clusters'
+    await nextTick()
+    expect(host.querySelector('[data-site-grid-control]')).not.toBeNull()
+
+    store.visualizationMode = 'heatmap'
+    await nextTick()
+    expect(host.querySelector('[data-site-grid-control]')).toBeNull()
+  })
+
+  it('renders Style, Metric, Palette, and conditional Hex size controls in Heatmap settings', async () => {
+    const { host, store } = mount(SidebarMapSettings)
+    store.visualizationMode = 'heatmap'
+    await nextTick()
+
+    expect(host.querySelector('[data-heatmap-style="kde"]').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('[data-heatmap-metric="individuals"]').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('[data-heatmap-palette="auto"]').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('[data-heatmap-hex-size]')).toBeNull()
+    expect(host.textContent).toContain('Fade to clickable sites on zoom')
+
+    host.querySelector('[data-heatmap-style="hex"]').click()
+    host.querySelector('[data-heatmap-metric="species"]').click()
+    host.querySelector('[data-heatmap-palette="viridis"]').click()
+    await nextTick()
+
+    expect(store.heatmapSettings).toMatchObject({ style: 'hex', metric: 'species', palette: 'viridis' })
+    expect(host.querySelector('[data-heatmap-hex-size]')).not.toBeNull()
+    expect(host.textContent).not.toContain('Fade to clickable sites on zoom')
+  })
 })

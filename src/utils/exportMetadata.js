@@ -1,6 +1,8 @@
 // Export mode (?export=1) and window.ithomiiniMapsExport(): pure helpers that
 // describe what the exported picture shows. See docs/field-sites.md.
 import { recordedCoordinates, siteKeyForFeature } from './collectionSites'
+import { HEATMAP_METRICS, HEATMAP_PALETTES, HEATMAP_STYLES } from './heatmap'
+import { parseSiteGridParam } from './siteGrid'
 
 export const EXPORT_METADATA_VERSION = 1
 /** Fixed export frame (CSS px) and output: 1600 x 1200 PNG at pixel ratio about 2.1. */
@@ -16,7 +18,8 @@ const KNOWN_PARAMS = new Set([
   'from', 'to', 'goat', 'goat_src', 'chr_min', 'chr_max', 'tax_combo',
   'sites', 'site_labels', 'site_min', 'site_compare', 'site_shortlist', 'site_hidden',
   'hp_bf', 'hp_taxa', 'hp_level', 'hp_evidence', 'hp_conf', 'hp_opacity',
-  'viz', 'cluster_style', 'range_method', 'range_group', 'range_buffer', 'range_min', 'range_opacity', 'range_hex',
+  'viz', 'grid', 'cluster_style', 'heat_style', 'heat_metric', 'heat_palette', 'heat_hex',
+  'range_method', 'range_group', 'range_buffer', 'range_min', 'range_opacity', 'range_hex',
   'legend_closed', 'view', 'map_view', 'style', 'color_by', 'bbox', 'export',
 ])
 
@@ -51,6 +54,11 @@ export function describeURLParams(search, { styleKeys = [] } = {}) {
   const valid = {
     style: value => parseStyleParam(value, styleKeys) !== null,
     color_by: value => parseColorByParam(value) !== null,
+    grid: value => parseSiteGridParam(value) !== null,
+    heat_style: value => HEATMAP_STYLES.includes(value),
+    heat_metric: value => HEATMAP_METRICS.includes(value),
+    heat_palette: value => HEATMAP_PALETTES.includes(value),
+    heat_hex: value => typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)) && Number(value) >= 10 && Number(value) <= 200,
     bbox: value => parseBbox(value) !== null,
     export: value => value === '1',
     sex: value => ['male', 'female', 'all'].includes(value),

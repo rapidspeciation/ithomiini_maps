@@ -15,28 +15,38 @@ describe('exact cluster membership', () => {
   })
 })
 describe('heatmap scaling', () => {
-  const point = (x, y) => ({ geometry: { coordinates: [x, y] }, properties: {} })
-  const locationTotals = collection => {
-    const totals = new Map()
-    for (const feature of collection.features) {
-      const key = feature.geometry.coordinates.join(',')
-      totals.set(key, (totals.get(key) || 0) + feature.properties.heat_weight)
-    }
-    return totals
-  }
+  const point = (x, y, extra = {}) => ({ geometry: { coordinates: [x, y] }, properties: extra })
 
-  it('log-compresses stacked records so single records stay visible', () => {
-    const stacked = Array.from({ length: 99 }, () => point(1, 2))
-    const totals = locationTotals(withHeatmapWeights({ type: 'FeatureCollection', features: [...stacked, point(2, 3)] }))
-    expect(totals.get('1,2')).toBeCloseTo(2.5)
-    // Linear weighting would give the lone record 1/99 of the busiest site.
-    expect(totals.get('2,3') / totals.get('1,2')).toBeCloseTo(Math.log(2) / Math.log(100))
+  it('pre-aggregates stacked records and keeps single records visible via P95 normalization', () => {
+    const stacked = Array.from({ length: 99 }, (_, i) => point(1, 2, { id: `S${i}` }))
+    const weighted = withHeatmapWeights({ type: 'FeatureCollection', features: [...stacked, point(2, 3, { id: 'L1' })] })
+    expect(weighted.features).toHaveLength(2)
+    const busy = weighted.features.find(f => f.properties.individuals === 99)
+    const lone = weighted.features.find(f => f.properties.individuals === 1)
+    expect(busy.properties.heat_weight).toBeCloseTo(2.5)
+    expect(lone.properties.heat_weight).toBeGreaterThanOrEqual(0.28)
+    expect(lone.properties.heat_weight).toBeLessThan(busy.properties.heat_weight)
   })
 
-  it('keeps original properties and handles empty collections', () => {
+  it('handles empty collections and keeps site metadata', () => {
     expect(withHeatmapWeights({ type: 'FeatureCollection', features: [] }).features).toEqual([])
     const [feature] = withHeatmapWeights({ features: [{ geometry: { coordinates: [0, 0] }, properties: { id: 'a' } }] }).features
-    expect(feature.properties).toMatchObject({ id: 'a', heat_weight: 2.5 })
+    expect(feature.properties.individuals).toBe(1)
+    expect(feature.properties.heat_weight).toBeGreaterThanOrEqual(0.28)
+  })
+
+  it('groups nearby heatmap records using configurable gridKm', () => {
+    // Two records 400 m apart collapse at 1 km grid but stay separate at gridKm=0
+    const nearA = point(0.0001, 0.0001, { id: 'A' })
+    const nearB = point(0.0037, 0.0001, { id: 'B' })
+    const far = point(2, 3, { id: 'C' })
+    const exact = withHeatmapWeights({ type: 'FeatureCollection', features: [nearA, nearB, far] }, { gridKm: 0 })
+    const grid1 = withHeatmapWeights({ type: 'FeatureCollection', features: [nearA, nearB, far] }, { gridKm: 1 })
+    expect(exact.features).toHaveLength(3)
+    expect(grid1.features).toHaveLength(2)
+    const merged = grid1.features.find(f => f.properties.individuals === 2)
+    expect(merged.geometry.coordinates[0]).toBeCloseTo(0.0019, 5)
+    expect(merged.geometry.coordinates[1]).toBeCloseTo(0.0001, 5)
   })
 })
 

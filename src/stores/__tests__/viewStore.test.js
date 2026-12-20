@@ -4,6 +4,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useViewStore } from '../viewStore'
 import { useDatasetStore } from '../datasetStore'
 import { useFilterStore } from '../filterStore'
+import { useSDMStore } from '../sdm'
+import { groupRecordsBySite } from '../../utils/sites'
+import { rowsToCsv } from '../../utils/tableExport'
 
 describe('useViewStore', () => {
   beforeEach(() => {
@@ -181,6 +184,130 @@ describe('useViewStore', () => {
     store.setColorBy('species')
     await nextTick()
     expect(localStorage.getItem('map-color-by')).toBe(null)
+    window.history.replaceState({}, '', '/')
+  })
+
+  it('defaults siteGridKm to 1, persists, syncs URL param, bumps styleVersion, and resets cleanly', async () => {
+    localStorage.setItem('app-persist-enabled', 'true')
+    window.history.replaceState({}, '', '/')
+    const store = useViewStore()
+    expect(store.siteGridKm).toBe(1)
+    const initialVersion = store.styleVersion
+
+    store.siteGridKm = 2.5
+    await nextTick()
+    expect(store.styleVersion).toBeGreaterThan(initialVersion)
+    expect(JSON.parse(localStorage.getItem('map-site-grid-km'))).toBe(2.5)
+    expect(new URLSearchParams(window.location.search).get('grid')).toBe('2.5')
+
+    store.siteGridKm = 0
+    await nextTick()
+    expect(new URLSearchParams(window.location.search).get('grid')).toBe('exact')
+
+    // Restore from URL overrides in-memory state; invalid values are ignored.
+    window.history.replaceState({}, '', '/?grid=10')
+    store.restoreVisualizationFromURL()
+    expect(store.siteGridKm).toBe(10)
+
+    window.history.replaceState({}, '', '/?grid=bogus')
+    store.restoreVisualizationFromURL()
+    expect(store.siteGridKm).toBe(10)
+
+    // Resetting visualization state returns to 1 km default and omits default from URL.
+    store.resetVisualizationState()
+    await nextTick()
+    expect(store.siteGridKm).toBe(1)
+    expect(new URLSearchParams(window.location.search).has('grid')).toBe(false)
+    window.history.replaceState({}, '', '/')
+  })
+
+  it('persists, syncs, restores, and resets heatmap style, metric, palette, and hexSize URL params', async () => {
+    localStorage.setItem('app-persist-enabled', 'true')
+    window.history.replaceState({}, '', '/')
+    const store = useViewStore()
+    expect(store.heatmapSettings).toMatchObject({
+      style: 'kde',
+      metric: 'individuals',
+      palette: 'auto',
+      radius: 28,
+      hexSize: 50,
+    })
+
+    store.visualizationMode = 'heatmap'
+    store.heatmapSettings.style = 'hex'
+    store.heatmapSettings.metric = 'species'
+    store.heatmapSettings.palette = 'viridis'
+    store.heatmapSettings.hexSize = 25
+    await nextTick()
+
+    const params = new URLSearchParams(window.location.search)
+    expect(params.get('viz')).toBe('heatmap')
+    expect(params.get('heat_style')).toBe('hex')
+    expect(params.get('heat_metric')).toBe('species')
+    expect(params.get('heat_palette')).toBe('viridis')
+    expect(params.get('heat_hex')).toBe('25')
+    expect(JSON.parse(localStorage.getItem('app-heatmap-settings'))).toMatchObject({
+      style: 'hex', metric: 'species', palette: 'viridis', hexSize: 25,
+    })
+
+    // Restore from URL and ignore bogus values
+    window.history.replaceState({}, '', '/?viz=heatmap&heat_style=kde&heat_metric=individuals&heat_palette=auto&heat_hex=999')
+    store.restoreVisualizationFromURL()
+    expect(store.heatmapSettings.style).toBe('kde')
+    expect(store.heatmapSettings.metric).toBe('individuals')
+    expect(store.heatmapSettings.palette).toBe('auto')
+    expect(store.heatmapSettings.hexSize).toBe(25)
+
+    store.resetVisualizationState()
+    await nextTick()
+    expect(store.heatmapSettings).toMatchObject({ style: 'kde', metric: 'individuals', palette: 'auto', hexSize: 50 })
+    window.history.replaceState({}, '', '/')
+  })
+
+  it('never alters raw CSV/GeoJSON coordinates or SDM store state when siteGridKm changes', async () => {
+    window.history.replaceState({}, '', '/')
+    const dataset = useDatasetStore()
+    const filters = useFilterStore()
+    const view = useViewStore()
+    const sdm = useSDMStore()
+
+    // Two distinct GPS points ~110 m apart inside one cell (collapse under 1 km / 2.5 km / 10 km grids)
+    const rawRows = [
+      { id: 'CAM001', source: 'Sanger Institute', scientific_name: 'Mechanitis polymnia', subspecies: 'polymnia', country: 'Ecuador', lat: -1.001123, lng: -77.605123 },
+      { id: 'CAM002', source: 'Sanger Institute', scientific_name: 'Mechanitis polymnia', subspecies: 'polymnia', country: 'Ecuador', lat: -1.001123, lng: -77.606123 },
+    ]
+    dataset.allFeatures = rawRows
+    sdm.enabled = true
+    sdm.selectedSpecies = ['Mechanitis polymnia']
+    sdm.opacity = 0.7
+    sdm.showFullExtent = true
+    await nextTick()
+
+    const snapshotCsv = () => {
+      const headers = ['id', 'lat', 'lng'].map(col => ({ label: col, value: row => row[col] }))
+      return rowsToCsv(headers, filters.filteredGeoJSON.features.map(f => f.properties), { newline: '\n' })
+    }
+    const baselineGeo = JSON.stringify(filters.filteredGeoJSON)
+    const baselineCsv = snapshotCsv()
+
+    for (const gridKm of [0, 1, 2.5, 10]) {
+      view.siteGridKm = gridKm
+      await nextTick()
+
+      // Visualization site grouping changes as expected (2 sites at Exact, 1 at >=1 km)
+      const grouped = groupRecordsBySite(filters.filteredGeoJSON.features, { gridKm: view.siteGridKm })
+      expect(grouped.size).toBe(gridKm === 0 ? 2 : 1)
+
+      // Raw filteredGeoJSON (GeoJSON export source) and CSV rows are bit-for-bit unchanged
+      expect(JSON.stringify(filters.filteredGeoJSON)).toBe(baselineGeo)
+      expect(snapshotCsv()).toBe(baselineCsv)
+
+      // SDM state is completely independent and untouched
+      expect(sdm.enabled).toBe(true)
+      expect(sdm.selectedSpecies).toEqual(['Mechanitis polymnia'])
+      expect(sdm.opacity).toBe(0.7)
+      expect(sdm.showFullExtent).toBe(true)
+    }
     window.history.replaceState({}, '', '/')
   })
 })

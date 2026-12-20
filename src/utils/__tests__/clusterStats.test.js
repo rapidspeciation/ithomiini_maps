@@ -99,4 +99,15 @@ describe('clusterStats individual counting', () => {
     expect(higherOnly.individualCount).toBe(3)
     expect(higherOnly.speciesCount).toBe(0)
   })
+
+  it('counts locationCount using the configured site grouping grid', () => {
+    const features = [
+      { geometry: { coordinates: [0.0001, 0.0001] }, properties: { id: 'a', scientific_name: 'Mechanitis polymnia' } },
+      { geometry: { coordinates: [0.0037, 0.0001] }, properties: { id: 'b', scientific_name: 'Mechanitis polymnia' } },
+      { geometry: { coordinates: [0.0540, 0.0001] }, properties: { id: 'c', scientific_name: 'Mechanitis polymnia' } },
+    ]
+    expect(computeClusterStats(features, 0, 0.02, { gridKm: 0 }).locationCount).toBe(3)
+    expect(computeClusterStats(features, 0, 0.02, { gridKm: 1 }).locationCount).toBe(2)
+    expect(computeClusterStats(features, 0, 0.02, { gridKm: 10 }).locationCount).toBe(1)
+  })
 })
