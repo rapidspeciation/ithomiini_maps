@@ -42,4 +42,27 @@ describe('fetch_gallery_artifacts validateArtifact', () => {
     expect(boxesCheck.dropped).toBe(0)
     expect(boxesCheck.kept).toBe(Object.keys(boxesDoc).length)
   })
+
+  it('validates optional split-composite metadata fields on wing_boxes_app rows', () => {
+    const res = validateArtifact('wing_boxes_app.json', {
+      CAM042388d: [{
+        box: [0.36, 0.335, 0.632, 0.623],
+        conf: 0.909,
+        seam_x: 0.49,
+        layout: 'lr',
+        l_box: [0.37, 0.35, 0.473, 0.597],
+        r_box: [0.506, 0.356, 0.622, 0.608],
+      }],
+      CAM042389d: [{
+        box: [0.36, 0.335, 0.632, 0.623],
+        seam_x: 0.95, // out of [0.2, 0.8]
+      }],
+      CAM042390d: [{
+        box: [0.36, 0.335, 0.632, 0.623],
+        layout: 'invalid',
+      }],
+    })
+    expect(res.kept).toBe(1)
+    expect(res.dropped).toBe(2)
+  })
 })

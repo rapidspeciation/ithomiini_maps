@@ -140,13 +140,17 @@ describe('PointPopup', () => {
     expect(useDataStore().gallerySelection.individualId).toBe('CAM99999')
   })
 
-  it('switches sides without opening the gallery, resets between individuals and hides single-side controls', async () => {
+  it('defaults paired specimens to split composite, switches Split/D/V without opening the gallery, resets between individuals and hides single-side controls', async () => {
     const pair = { ...points[0], image_url: 'https://example.org/d.jpg', ventral_image_url: 'https://example.org/v.jpg' }
     const single = { ...points[0], id: 'CAM00002', image_url: 'https://example.org/single.jpg' }
     const open = vi.fn()
     const props = { coordinates: { lat: -1, lng: -77.6 }, points: [pair, single], onOpenGallery: open }
     const host = mount(props)
-    const visible = () => host.querySelector('.photo-container img[aria-hidden="false"]').src
+    const visible = () => host.querySelector('.photo-container > img[aria-hidden="false"]').src
+    expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
+    expect(host.querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('Split')
+    host.querySelector('[aria-label="Dorsal"]').click()
+    await nextTick()
     expect(visible()).toContain('d.jpg')
     host.querySelector('[aria-label="Ventral"]').click()
     await nextTick()
@@ -164,8 +168,8 @@ describe('PointPopup', () => {
     select.value = '0'
     select.dispatchEvent(new Event('change'))
     await nextTick()
-    expect(visible()).toContain('d.jpg')
-    expect(mount(props).querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('D')
+    expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
+    expect(mount(props).querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('Split')
   })
 
   it('returns to dorsal and removes the switch when the last ventral candidate fails', async () => {

@@ -56,8 +56,24 @@ export function unionBox(boxes, { padding = 0.02, aspect = null, clampToImage = 
   return x2 > x1 && y2 > y1 ? { x1, y1, x2, y2 } : null
 }
 
+function extractRowSplitMeta(rows) {
+  if (!Array.isArray(rows)) return null
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') continue
+    if (row.layout !== undefined || row.seam_x !== undefined || row.l_box !== undefined || row.r_box !== undefined) {
+      const meta = {}
+      if (row.layout !== undefined) meta.layout = row.layout
+      if (row.seam_x !== undefined) meta.seam_x = row.seam_x
+      if (row.l_box !== undefined) meta.l_box = row.l_box
+      if (row.r_box !== undefined) meta.r_box = row.r_box
+      return meta
+    }
+  }
+  return null
+}
+
 /**
- * Build a Map<driveFileId, { photoKey, boxes }> index from wing_boxes_app.json.
+ * Build a Map<driveFileId, { photoKey, boxes, splitMeta }> index from wing_boxes_app.json.
  * Exact Drive file ID matching resolves dorsal vs. ventral photos cleanly (99.8% of Sanger records).
  * Low-confidence boxes are filtered out of `boxes` while preserving `photoKey` so ColorChecker
  * calibration can still identify the exact dorsal/ventral photo.
@@ -68,9 +84,10 @@ export function buildFileIdBoxIndex(boxMap) {
   for (const [key, rows] of Object.entries(boxMap)) {
     if (!Array.isArray(rows) || !rows.length) continue
     const usable = rows.filter(validBox)
+    const splitMeta = extractRowSplitMeta(rows)
     for (const row of rows) {
       if (row?.file && !index.has(row.file)) {
-        index.set(row.file, { photoKey: key, boxes: usable })
+        index.set(row.file, { photoKey: key, boxes: usable, ...(splitMeta ? { splitMeta } : {}) })
       }
     }
   }
@@ -107,7 +124,8 @@ export function resolveSpecimenWingInfo(specimen, boxMap, fileIdIndex = null) {
     const key = boxKeyFromName(explicitName)
     const rows = lookupKey(boxMap, key)
     if (Array.isArray(rows) && rows.length && rows.every(row => sameFile(row, fileId))) {
-      return { photoKey: key, boxes: rows.filter(validBox) }
+      const splitMeta = extractRowSplitMeta(rows)
+      return { photoKey: key, boxes: rows.filter(validBox), ...(splitMeta ? { splitMeta } : {}) }
     }
   }
 
@@ -117,7 +135,8 @@ export function resolveSpecimenWingInfo(specimen, boxMap, fileIdIndex = null) {
       const candidateKey = `${rawId.toUpperCase()}${suffix}`
       const rows = lookupKey(boxMap, candidateKey)
       if (Array.isArray(rows) && rows.length && rows.every(row => sameFile(row, fileId))) {
-        return { photoKey: candidateKey, boxes: rows.filter(validBox) }
+        const splitMeta = extractRowSplitMeta(rows)
+        return { photoKey: candidateKey, boxes: rows.filter(validBox), ...(splitMeta ? { splitMeta } : {}) }
       }
     }
   }

@@ -136,6 +136,12 @@
   flex: 1;
   padding: 52px 12px 84px;
 }
+.split-viewer-host {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
 .photo-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -295,8 +301,43 @@
 
 .gallery-view-toggles {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+}
+
+.pair-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.zoom-controls button.pair-mode-btn {
+  width: auto;
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.zoom-controls button.pair-mode-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.zoom-controls button.pair-mode-btn.active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .controls-divider {
@@ -750,6 +791,12 @@
     flex: 0 1 auto;
   }
 
+  .image-viewer.split-viewer {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 210px;
+  }
+
   .gallery-image {
     max-width: 100%;
     /* The viewer is as tall as its photo: a portrait photo stops short of the top buttons, caption, zoom bar
@@ -811,6 +858,12 @@
     height: 36px;
     padding: 0 9px 0 7px;
     font-size: 0.74rem;
+  }
+
+  .zoom-controls button.pair-mode-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 0.72rem;
   }
 
   .image-counter {

@@ -7,6 +7,7 @@
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useWingFrame } from '../composables/useWingPhoto'
 import { extractGoogleDriveFileId, getDirectImageUrl, getImageUrlCandidates, notifyTierFailed, notifyTierLoaded } from '../utils/imageProxy'
+import SplitWingComposite from './SplitWingComposite.vue'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -17,6 +18,16 @@ const props = defineProps({
   boxes: { type: Array, default: () => [] },
   filterId: { type: String, default: null },
   canCalibrate: { type: Boolean, default: false },
+  // Optional paired D/V support (enables Split | Dorsal | Ventral toggle inside lightbox)
+  dorsal: { type: Object, default: null },
+  ventral: { type: Object, default: null },
+  dorsalBoxes: { type: Array, default: () => [] },
+  ventralBoxes: { type: Array, default: () => [] },
+  dorsalFilterId: { type: String, default: null },
+  ventralFilterId: { type: String, default: null },
+  canSplit: { type: Boolean, default: true },
+  initialView: { type: String, default: '' },
+  canCalibratePair: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['close'])
@@ -32,34 +43,119 @@ const activeSrc = ref('')
 const isLoading = ref(false)
 const loadError = ref(false)
 
+const isPaired = computed(() => Boolean(props.dorsal?.image_url && props.ventral?.image_url))
+const activeView = ref('single') // 'single' | 'split' | 'dorsal' | 'ventral'
+const isSplitView = computed(() => isPaired.value && activeView.value === 'split')
+
+const effectiveOriginalUrl = computed(() => {
+  if (isPaired.value) {
+    if (activeView.value === 'dorsal') return props.dorsal.image_url
+    if (activeView.value === 'ventral') return props.ventral.image_url
+  }
+  return props.originalUrl
+})
+
+const effectiveBoxes = computed(() => {
+  if (isPaired.value) {
+    if (activeView.value === 'dorsal') return props.dorsalBoxes
+    if (activeView.value === 'ventral') return props.ventralBoxes
+    return [...props.dorsalBoxes, ...props.ventralBoxes]
+  }
+  return props.boxes
+})
+
+const effectiveFilterId = computed(() => {
+  if (isPaired.value) {
+    if (activeView.value === 'dorsal') return props.dorsalFilterId
+    if (activeView.value === 'ventral') return props.ventralFilterId
+    return props.dorsalFilterId || props.ventralFilterId
+  }
+  return props.filterId
+})
+
+const effectiveCanCalibrate = computed(() => {
+  if (isPaired.value) {
+    if (activeView.value === 'split') return props.canCalibratePair && Boolean(props.dorsalFilterId || props.ventralFilterId)
+    return props.canCalibratePair && Boolean(effectiveFilterId.value)
+  }
+  return props.canCalibrate && Boolean(props.filterId)
+})
+
 const photo = ref(null)
 const showTray = ref(false)
-const frame = useWingFrame(photo, () => full.value || showTray.value || isLoading.value ? null : props.boxes)
+const frame = useWingFrame(photo, () => full.value || showTray.value || isLoading.value || isSplitView.value ? null : effectiveBoxes.value)
 const imgFilterStyle = computed(() => ({
   transform: frame.value,
-  filter: props.canCalibrate && props.filterId && !peekOriginal.value
-    ? `url(#${props.filterId})`
+  filter: effectiveCanCalibrate.value && effectiveFilterId.value && !peekOriginal.value
+    ? `url(#${effectiveFilterId.value})`
     : '',
 }))
 
+const displayCaption = computed(() => {
+  if (!props.caption) return ''
+  if (!isPaired.value) return props.caption
+  const base = props.caption.replace(/\s*·\s*(Dorsal|Ventral|Split)$/i, '')
+  const label = activeView.value === 'split' ? 'Split (D | V)' : activeView.value === 'ventral' ? 'Ventral' : 'Dorsal'
+  return base ? `${base} · ${label}` : label
+})
 const openOriginalHref = computed(() => {
-  const fileId = extractGoogleDriveFileId(props.originalUrl || props.src)
+  const url = effectiveOriginalUrl.value || props.src
+  const fileId = extractGoogleDriveFileId(url)
   if (fileId) return `https://drive.google.com/file/d/${fileId}/view`
-  return getDirectImageUrl(props.originalUrl || props.src) || props.src
+  return getDirectImageUrl(url) || props.src
 })
 
-watch(() => [props.open, props.src, props.originalUrl], ([open]) => {
+function loadSingleCandidates(preferredSrc = '') {
+  full.value = false
+  triedUrls.clear()
+  const origUrl = effectiveOriginalUrl.value
+  const list = origUrl ? getImageUrlCandidates(origUrl, { width: 2400 }) : []
+  const snap = [...new Set([preferredSrc, ...list].filter(Boolean))]
+  candidateSnapshot.value = snap
+  activeSrc.value = snap[0] || ''
+  isLoading.value = Boolean(activeSrc.value)
+  loadError.value = !activeSrc.value
+}
+
+function setLightboxView(nextView) {
+  if (!isPaired.value || activeView.value === nextView) return
+  if (nextView === 'split' && !props.canSplit) return
+  activeView.value = nextView
+  full.value = false
+  if (nextView === 'split') {
+    isLoading.value = false
+    loadError.value = false
+  } else {
+    loadSingleCandidates('')
+  }
+}
+
+watch(() => [props.open, props.src, props.originalUrl, props.initialView], ([open]) => {
   if (open) {
     full.value = false
     peekOriginal.value = false
     showTray.value = false
-    triedUrls.clear()
-    const list = props.originalUrl ? getImageUrlCandidates(props.originalUrl, { width: 2400 }) : []
-    const snap = [...new Set([props.src, ...list].filter(Boolean))]
-    candidateSnapshot.value = snap
-    activeSrc.value = snap[0] || ''
-    isLoading.value = Boolean(activeSrc.value)
-    loadError.value = !activeSrc.value
+    if (isPaired.value) {
+      const requested = props.initialView
+      if (requested === 'split' && props.canSplit) {
+        activeView.value = 'split'
+      } else if (requested === 'dorsal' || requested === 'ventral') {
+        activeView.value = requested
+      } else {
+        activeView.value = props.canSplit ? 'split' : 'dorsal'
+      }
+    } else {
+      activeView.value = 'single'
+    }
+    if (activeView.value === 'split') {
+      isLoading.value = false
+      loadError.value = false
+    } else {
+      const usePropSrc = !isPaired.value
+        || (activeView.value === 'dorsal' && props.originalUrl === props.dorsal?.image_url)
+        || (activeView.value === 'ventral' && props.originalUrl === props.ventral?.image_url)
+      loadSingleCandidates(usePropSrc ? props.src : '')
+    }
     document.addEventListener('keydown', onKey, true)
     nextTick(() => closeBtn.value?.focus({ preventScroll: true }))
   } else {
@@ -179,7 +275,7 @@ function onKey(e) {
         <div
           ref="stage"
           class="lb-stage"
-          :class="{ full }"
+          :class="{ full, 'lb-stage--split': isSplitView }"
           @click.self="emit('close')"
           @pointerdown="onPointerDown"
           @pointermove="onPointerMove"
@@ -187,40 +283,88 @@ function onKey(e) {
           @pointercancel="onPointerUp"
           @pointerleave="onPointerUp"
         >
-          <div v-if="isLoading" class="lb-status" role="status" aria-label="Loading photo">
-            <div class="lb-spinner" />
+          <div v-if="isSplitView" class="lb-split-wrap">
+            <SplitWingComposite
+              :dorsal="dorsal"
+              :ventral="ventral"
+              :width="2400"
+              :zoom-wings="!showTray"
+              :calibrate-colors="canCalibratePair && !peekOriginal"
+              :species-name="alt"
+            />
           </div>
-          <div v-else-if="loadError" class="lb-status lb-error" role="alert">
-            <p>Failed to load photo</p>
-            <a
-              v-if="openOriginalHref"
-              class="lb-link"
-              :href="openOriginalHref"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open original
-            </a>
-          </div>
-          <img
-            v-if="activeSrc && !loadError"
-            ref="photo"
-            v-show="!isLoading"
-            :src="activeSrc"
-            :alt="alt || caption || 'Specimen photo'"
-            :style="imgFilterStyle"
-            referrerpolicy="no-referrer"
-            draggable="false"
-            @click="onImgClick"
-            @load="onImgLoad"
-            @error="onImgError"
-          />
+          <template v-else>
+            <div v-if="isLoading" class="lb-status" role="status" aria-label="Loading photo">
+              <div class="lb-spinner" />
+            </div>
+            <div v-else-if="loadError" class="lb-status lb-error" role="alert">
+              <p>Failed to load photo</p>
+              <a
+                v-if="openOriginalHref"
+                class="lb-link"
+                :href="openOriginalHref"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open original
+              </a>
+            </div>
+            <img
+              v-if="activeSrc && !loadError"
+              ref="photo"
+              v-show="!isLoading"
+              :src="activeSrc"
+              :alt="alt || caption || 'Specimen photo'"
+              :style="imgFilterStyle"
+              referrerpolicy="no-referrer"
+              draggable="false"
+              @click="onImgClick"
+              @load="onImgLoad"
+              @error="onImgError"
+            />
+          </template>
         </div>
 
         <figcaption class="lb-bar">
-          <span v-if="caption" class="lb-caption">{{ caption }}</span>
+          <span v-if="displayCaption" class="lb-caption">{{ displayCaption }}</span>
+          <div
+            v-if="isPaired"
+            class="lb-view-group"
+            role="group"
+            aria-label="Lightbox view mode"
+            data-testid="lightbox-view-toggle"
+          >
+            <button
+              v-if="canSplit"
+              type="button"
+              class="lb-btn"
+              :class="{ active: activeView === 'split' }"
+              :aria-pressed="activeView === 'split'"
+              @click="setLightboxView('split')"
+            >
+              Split
+            </button>
+            <button
+              type="button"
+              class="lb-btn"
+              :class="{ active: activeView === 'dorsal' }"
+              :aria-pressed="activeView === 'dorsal'"
+              @click="setLightboxView('dorsal')"
+            >
+              Dorsal
+            </button>
+            <button
+              type="button"
+              class="lb-btn"
+              :class="{ active: activeView === 'ventral' }"
+              :aria-pressed="activeView === 'ventral'"
+              @click="setLightboxView('ventral')"
+            >
+              Ventral
+            </button>
+          </div>
           <button
-            v-if="boxes.length && !full && !loadError"
+            v-if="effectiveBoxes.length && !full && !loadError"
             type="button" class="lb-btn"
             :aria-pressed="!showTray"
             @click="showTray = !showTray"
@@ -228,7 +372,7 @@ function onKey(e) {
             {{ showTray ? 'Zoom to wings' : 'Show full photo' }}
           </button>
           <button
-            v-if="!loadError"
+            v-if="!isSplitView && !loadError"
             type="button"
             class="lb-btn"
             :class="{ active: full }"
@@ -238,7 +382,7 @@ function onKey(e) {
             {{ full ? 'Fit to screen' : '100%' }}
           </button>
           <button
-            v-if="canCalibrate && filterId && !loadError"
+            v-if="effectiveCanCalibrate && !loadError"
             type="button"
             class="lb-btn"
             :class="{ active: !peekOriginal }"
@@ -248,7 +392,7 @@ function onKey(e) {
             {{ peekOriginal ? 'Color: Original' : 'Color: Calibrated' }}
           </button>
           <a
-            v-if="openOriginalHref"
+            v-if="!isSplitView && openOriginalHref"
             class="lb-link"
             :href="openOriginalHref"
             target="_blank"
@@ -361,6 +505,22 @@ function onKey(e) {
   flex: 0 0 auto;
   border-radius: 0;
   cursor: zoom-out;
+}
+
+.lb-stage--split {
+  width: min(94vw, 1280px);
+  height: min(var(--lb-h), 780px);
+}
+
+.lb-split-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.lb-view-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
 .lb-status {
