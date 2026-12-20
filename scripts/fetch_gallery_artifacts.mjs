@@ -17,10 +17,20 @@ const photoKey = key => /^(CAM\d{5,7}|M\d{4,5})\S*$/i.test(key)
 // 18 raw bytes encode to exactly 24 standard base64 characters with no padding needed.
 const BASE64_18_RE = /^[A-Za-z0-9+/]{24}$/
 
+const VALID_SPLIT_LAYOUTS = new Set(['lr', 'l', 'r', 'u'])
+
+function validBoxArray(box) {
+  return Array.isArray(box) && box.length === 4 && box.every(isProb) && box[0] < box[2] && box[1] < box[3]
+}
+
 function validBox(row) {
   const box = row?.box
-  return Array.isArray(box) && box.length === 4 && box.every(isProb) && box[0] < box[2] && box[1] < box[3]
+  return validBoxArray(box)
     && (row.conf === undefined || row.conf === null || isProb(row.conf))
+    && (row.seam_x === undefined || row.seam_x === null || (Number.isFinite(row.seam_x) && row.seam_x >= 0.2 && row.seam_x <= 0.8))
+    && (row.layout === undefined || row.layout === null || VALID_SPLIT_LAYOUTS.has(row.layout))
+    && (row.l_box === undefined || row.l_box === null || validBoxArray(row.l_box))
+    && (row.r_box === undefined || row.r_box === null || validBoxArray(row.r_box))
 }
 
 function validBase6418(value) {

@@ -200,26 +200,36 @@ describe('ImageGallery', () => {
   it.each([
     ['CAM070000d', 'Ventral'],
     ['CAM070000v', 'Dorsal'],
-  ])('labels only the side without a LUT when %s is calibrated', async (key, original) => {
+  ])('labels only the side without a LUT when %s is calibrated in both split and side-by-side views', async (key, original) => {
     resetWingBoxesForTest(pairBoxes)
     resetColorCalibrationForTest({ [key]: '29zhvsHGl5qgZWVqMzU5ExQW' })
     const { host } = await mountGallery({ features: [pair] })
-    const checkLabels = enabled => {
+    const checkSplitLabels = enabled => {
       for (const name of ['Dorsal', 'Ventral']) {
         const img = host.querySelector(`[data-side="${name}"]`)
         const note = enabled && name === original ? ' · Original color' : ''
-        expect(img.closest('.wing-panel').querySelector('.wing-label').textContent).toBe(name + note)
+        const badge = host.querySelector(`[data-badge="${name}"]`)
+        expect(badge.textContent.trim()).toBe(name[0] + (enabled && name === original ? ' · orig' : ''))
         expect(img.getAttribute('aria-label')).toBe(`Enlarge ${name.toLowerCase()} photo: ${pair.scientific_name}${note}`)
       }
     }
-    checkLabels(true)
+    checkSplitLabels(true)
     const toggle = host.querySelector('[data-testid="toggle-calibrate-colors"]')
     toggle.click()
     await nextTick()
-    checkLabels(false)
+    checkSplitLabels(false)
     toggle.click()
     await nextTick()
-    checkLabels(true)
+    checkSplitLabels(true)
+
+    // Switch to side-by-side mode and verify full labels too
+    host.querySelector('[data-testid="pair-view-toggle"] button:nth-child(2)').click()
+    await nextTick()
+    for (const name of ['Dorsal', 'Ventral']) {
+      const img = host.querySelector(`[data-side="${name}"]`)
+      const note = name === original ? ' · Original color' : ''
+      expect(img.closest('.wing-panel').querySelector('.wing-label').textContent).toBe(name + note)
+    }
   })
 
   it('zooms a pair incrementally for small trackpad wheel and pinch events', async () => {
@@ -240,12 +250,12 @@ describe('ImageGallery', () => {
     getProxyState().mode.value = 'off' // One direct candidate per side.
     const nextPair = { ...records[1], ventral_image_url: 'https://example.org/next-v.jpg' }
     const { host } = await mountGallery({ features: [pair, nextPair] })
-    const [dorsal, ventral] = host.querySelectorAll('.wing-panel img')
+    const [dorsal, ventral] = host.querySelectorAll('.split-half img')
     dorsal.dispatchEvent(new Event('load'))
     ventral.dispatchEvent(new Event('error'))
     await nextTick()
-    expect(host.querySelectorAll('.wing-panel .image-error')).toHaveLength(1)
-    expect(ventral.closest('.wing-panel').textContent).toContain('Failed to load image')
+    expect(host.querySelectorAll('.split-half .image-error')).toHaveLength(1)
+    expect(ventral.closest('.split-half').textContent).toContain('Failed to load image')
     expect(ventral.tabIndex).toBe(-1)
     expect(dorsal.tabIndex).toBe(0)
     dorsal.focus()
@@ -274,10 +284,14 @@ describe('ImageGallery', () => {
     expect(host.querySelector('.photo-pair')).toBeNull()
   })
 
-  it('pairs separate wing frames and filters, opens the chosen side and restores a single stage', async () => {
+  it('defaults paired specimens to Split-Composite with per-side filters, lightbox Split/D/V toggle, side-by-side switch, and single-stage restore', async () => {
     resetWingBoxesForTest(pairBoxes)
     resetColorCalibrationForTest({ CAM070000d: '29zhvsHGl5qgZWVqMzU5ExQW', CAM070000v: '1tjcuLvAkZOaYGBlMDI2ExMV' })
     const { host } = await mountGallery({ features: [pair, records[1]] })
+
+    // Defaults to Split-Composite view
+    expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
+    expect(host.querySelector('[data-testid="pair-view-toggle"] button:nth-child(1)').getAttribute('aria-pressed')).toBe('true')
     const images = [...host.querySelectorAll('.gallery-image')]
     expect(images.map(img => img.dataset.side)).toEqual(['Dorsal', 'Ventral'])
     for (const img of images) {
@@ -288,35 +302,83 @@ describe('ImageGallery', () => {
     }
     await nextTick()
     await nextTick()
-    expect(images[0].style.transform).toContain('scale(')
+    expect(images[0].style.transform).toContain('translate(')
     expect(images[0].style.transform).not.toBe(images[1].style.transform)
     expect(images.map(img => img.style.filter)).toEqual(['url(#atlas-cc-CAM070000d)', 'url(#atlas-cc-CAM070000v)'])
+
+    // Single locked Panzoom zoom in + reset
     host.querySelector('[aria-label="Zoom in"]').click()
     await nextTick()
     expect(host.querySelector('.reset-btn').disabled).toBe(false)
     host.querySelector('.reset-btn').click()
     await nextTick()
     expect(host.querySelector('.reset-btn').disabled).toBe(true)
+
+    // Click Ventral half -> opens Lightbox on Ventral with Split | Dorsal | Ventral toggle
     images[1].click()
     await nextTick()
     const enlarged = document.querySelector('.gallery-lightbox img')
     expect(enlarged.src).toContain('VENTRAL')
     expect(enlarged.style.filter).toBe(images[1].style.filter)
+    const lbToggle = document.querySelector('[data-testid="lightbox-view-toggle"]')
+    expect(lbToggle).not.toBeNull()
+    const [lbSplitBtn, lbDorsalBtn, lbVentralBtn] = lbToggle.querySelectorAll('button')
+    expect(lbVentralBtn.getAttribute('aria-pressed')).toBe('true')
+    lbSplitBtn.click()
+    await nextTick()
+    expect(document.querySelector('.gallery-lightbox [data-testid="split-wing-composite"]')).not.toBeNull()
+    lbDorsalBtn.click()
+    await nextTick()
+    expect(document.querySelector('.gallery-lightbox img').src).toContain('DORSAL')
+
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await nextTick()
     await nextTick()
     expect(document.activeElement).toBe(images[1])
+
+    // Toggle Zoom to wings OFF in split view -> switches to full-tray composite transform (still pinned at seam)
+    const zoomedTransform = images[0].style.transform
     host.querySelector('#gallery-zoom-wings').click()
     await nextTick()
     await nextTick()
-    expect(images.every(img => !img.style.transform)).toBe(true)
+    expect(images[0].style.transform).not.toBe(zoomedTransform)
+
+    // Switch to Side-by-side mode -> renders .photo-pair with unzoomed WingPhotos
+    host.querySelector('[data-testid="pair-view-toggle"] button:nth-child(2)').click()
+    await nextTick()
+    expect(host.querySelector('.photo-pair')).not.toBeNull()
+    const sideImages = [...host.querySelectorAll('.gallery-image')]
+    expect(sideImages.every(img => !img.style.transform)).toBe(true)
+
+    // Navigate to single-photo record and back
     host.querySelector('.nav-next').click()
     await nextTick()
     expect(host.querySelectorAll('.gallery-image')).toHaveLength(1)
     expect(host.querySelector('.wing-label')).toBeNull()
+    expect(host.querySelector('[data-testid="pair-view-toggle"]')).toBeNull()
     host.querySelector('.nav-prev').click()
     await nextTick()
     expect(host.querySelectorAll('.gallery-image')).toHaveLength(2)
+  })
+
+  it('mirrors 2-wing left-only ventral photos in split-composite view', async () => {
+    resetWingBoxesForTest({
+      CAM070000d: [{ box: [0.34, 0.31, 0.48, 0.6], file: 'DORSAL', layout: 'l', seam_x: 0.494, l_box: [0.34, 0.31, 0.48, 0.6] }],
+      CAM070000v: [{ box: [0.35, 0.31, 0.49, 0.59], file: 'VENTRAL', layout: 'l', seam_x: 0.502, l_box: [0.35, 0.31, 0.49, 0.59] }],
+    })
+    const { host } = await mountGallery({ features: [pair] })
+    const images = [...host.querySelectorAll('.gallery-image')]
+    for (const img of images) {
+      for (const [key, value] of Object.entries({ clientWidth: 400, clientHeight: 300, naturalWidth: 1600, naturalHeight: 1200 })) {
+        Object.defineProperty(img, key, { configurable: true, value })
+      }
+      img.dispatchEvent(new Event('load'))
+    }
+    await nextTick()
+    await nextTick()
+    expect(images[0].style.transform).not.toContain('scaleX(-1)')
+    expect(images[1].style.transform).toContain('scaleX(-1)')
+    expect(images[1].dataset.mirrored).toBe('true')
   })
 
   it('defaults Zoom to wings and Calibrate colors to ON, applies SVG filter + wing crop, resets to wing crop, and opens lightbox on click', async () => {

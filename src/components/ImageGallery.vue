@@ -2,18 +2,20 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
-import { getImageUrlCandidates, notifyTierFailed, notifyTierLoaded, getProxyState, checkWsrvForUrl } from '../utils/imageProxy'
+import { getImageUrlCandidates, notifyTierFailed, notifyTierLoaded, getProxyState, checkWsrvForUrl, extractGoogleDriveFileId } from '../utils/imageProxy'
 import { useGalleryData } from '../composables/useGalleryData'
 import { useHostPlantGalleryData } from '../composables/useHostPlantGalleryData'
 import { useGalleryViewOptions } from '../composables/useGalleryViewOptions'
 import { useWingBoxes } from '../composables/useWingBoxes'
 import { useColorCalibration } from '../composables/useColorCalibration'
 import { computeWingFrameTransform } from '../utils/wingBoxes'
+import { canUseSplitComposite, resolveSideSplitMeta } from '../utils/wingComposite'
 import { panzoomInteractionMode, SCALE_EPSILON, shouldPanzoomCapturePointer } from '../utils/photoInteraction'
 import GallerySidebar from './GallerySidebar.vue'
 import GalleryThumbnailStrip from './GalleryThumbnailStrip.vue'
 import GalleryPhotoLightbox from './GalleryPhotoLightbox.vue'
 import WingPhoto from './WingPhoto.vue'
+import SplitWingComposite from './SplitWingComposite.vue'
 import { useWingPhoto, ventralPhoto } from '../composables/useWingPhoto'
 import PanzoomImport from '@panzoom/panzoom'
 const createPanzoom = typeof PanzoomImport === 'function'
@@ -89,9 +91,9 @@ const canResetView = computed(() =>
   || Math.abs(currentPan.value.y - basePan.value.y) > 2
 )
 
-// Wing zoom & ColorChecker calibration (both ON by default for butterfly specimens)
-const { zoomWings, calibrateColors } = useGalleryViewOptions()
-const { boxStatus } = useWingBoxes()
+// Wing zoom, ColorChecker calibration, & D/V split mode (defaults: zoom ON, color ON, split ON)
+const { zoomWings, calibrateColors, pairViewMode } = useGalleryViewOptions()
+const { boxStatus, ensureWingSplitMeta } = useWingBoxes()
 const { lutStatus, hasColorLut } = useColorCalibration()
 const lightboxOpen = ref(false)
 
@@ -493,6 +495,16 @@ const ventralOnly = computed(() =>
   galleryMode.value === 'butterflies' && !ventral.value && currentSpecimen.value?.image_side === 'ventral'
 )
 const { info: ventralInfo, filterId: ventralFilterId } = useWingPhoto(() => ventral.value)
+const canSplitCurrent = computed(() => {
+  if (!ventral.value) return false
+  const dMeta = resolveSideSplitMeta({ boxes: currentWingInfo.value.boxes, splitMeta: currentWingInfo.value.splitMeta })
+  const vMeta = resolveSideSplitMeta({ boxes: ventralInfo.value.boxes, splitMeta: ventralInfo.value.splitMeta })
+  return canUseSplitComposite(dMeta, vMeta, {
+    hasDriveFileD: Boolean(extractGoogleDriveFileId(currentSpecimen.value?.image_url)),
+    hasDriveFileV: Boolean(extractGoogleDriveFileId(ventral.value?.image_url)),
+  })
+})
+const isSplitPairView = computed(() => Boolean(ventral.value && canSplitCurrent.value && pairViewMode.value === 'split'))
 const pairKey = computed(() => ventral.value && `${currentSpecimen.value.image_url}|${ventral.value.image_url}`)
 const pairStatus = ref({})
 const lightboxSide = ref('')
@@ -501,6 +513,12 @@ const lightboxVentral = computed(() => lightboxSide.value === 'Ventral')
 const lightboxFilter = computed(() => lightboxVentral.value ? ventralFilterId.value : activeColorFilterId.value)
 const lightboxInfo = computed(() => lightboxVentral.value ? ventralInfo.value : currentWingInfo.value)
 const lightboxPhoto = computed(() => lightboxVentral.value ? ventral.value : currentSpecimen.value)
+const lightboxInitialView = computed(() => {
+  if (!ventral.value) return ''
+  if (lightboxSide.value === 'Ventral') return 'ventral'
+  if (lightboxSide.value === 'Dorsal') return 'dorsal'
+  return canSplitCurrent.value ? 'split' : 'dorsal'
+})
 const hasWingBoxForCurrent = computed(() => currentWingInfo.value.boxes.length + ventralInfo.value.boxes.length > 0)
 const hasColorLutForCurrent = computed(() =>
   [currentWingInfo.value, ventralInfo.value].some(info => info.photoKey && hasColorLut(info.photoKey))
@@ -512,6 +530,7 @@ const originalColorSide = computed(() => {
   return activeColorFilterId.value ? 'Ventral' : 'Dorsal'
 })
 const colorNote = side => originalColorSide.value === side ? ' · Original color' : ''
+const shortColorNote = side => originalColorSide.value === side ? '· orig' : ''
 
 const zoomIndexLoading = computed(() => boxStatus.value === 'loading')
 const zoomIndexFailed = computed(() => boxStatus.value === 'error')
@@ -1166,10 +1185,18 @@ watch(currentWingInfo, () => {
   }
 })
 
-watch(pairKey, (key, previous) => {
+watch([pairKey, isSplitPairView], ([key], [previous] = []) => {
   if (!key && !previous) return
+  if (key && (extractGoogleDriveFileId(currentSpecimen.value?.image_url) || extractGoogleDriveFileId(ventral.value?.image_url))) {
+    ensureWingSplitMeta()
+  }
   pairStatus.value = {}
   lightboxSide.value = ''
+  baseScale.value = 1
+  basePan.value = { x: 0, y: 0 }
+  zoomLevel.value = 1
+  currentPan.value = { x: 0, y: 0 }
+  isPanned.value = false
   destroyPanzoom()
   if (key) nextTick(initPanzoom)
 }, { immediate: true })
@@ -1338,9 +1365,29 @@ watch(currentIndex, () => {
           <div
             ref="imageContainer"
             class="image-viewer"
-            :class="{ 'paired-viewer': ventral }"
+            :class="{ 'paired-viewer': ventral, 'split-viewer': isSplitPairView }"
           >
-            <div v-if="ventral" :key="pairKey" ref="imageEl" class="photo-pair">
+            <div v-if="isSplitPairView" :key="`${pairKey}|split`" ref="imageEl" class="split-viewer-host">
+              <SplitWingComposite
+                :dorsal="currentSpecimen"
+                :ventral="ventral"
+                :width="2000"
+                :species-name="currentSpecimen?.scientific_name || ''"
+                :dorsal-badge-note="shortColorNote('Dorsal')"
+                :ventral-badge-note="shortColorNote('Ventral')"
+                :dorsal-aria-note="colorNote('Dorsal')"
+                :ventral-aria-note="colorNote('Ventral')"
+                interactive
+                panzoom-transform
+                @side-pointerdown="onPhotoPointerDown"
+                @side-pointermove="onPhotoPointerMove"
+                @side-click="onPhotoClick"
+                @side-keydown="openPhotoLightbox"
+                @side-load="({ side }) => { pairStatus[side] = 'ready' }"
+                @side-error="({ side }) => { pairStatus[side] = 'error' }"
+              />
+            </div>
+            <div v-else-if="ventral" :key="`${pairKey}|side`" ref="imageEl" class="photo-pair">
               <div v-for="(photo, name) in { Dorsal: currentSpecimen, Ventral: ventral }"
                 :key="photo.image_url" class="wing-panel">
                 <div v-if="!pairStatus[name]" class="image-loading"><div class="spinner"></div></div>
@@ -1445,6 +1492,32 @@ watch(currentIndex, () => {
           <!-- Zoom & view controls -->
           <div class="zoom-controls">
             <div v-if="galleryMode === 'butterflies'" class="gallery-view-toggles">
+              <div
+                v-if="ventral && canSplitCurrent"
+                class="pair-mode-toggle"
+                role="group"
+                aria-label="Pair view mode"
+                data-testid="pair-view-toggle"
+              >
+                <button
+                  type="button"
+                  class="pair-mode-btn"
+                  :class="{ active: pairViewMode === 'split' }"
+                  :aria-pressed="pairViewMode === 'split'"
+                  @click="pairViewMode = 'split'"
+                >
+                  Split
+                </button>
+                <button
+                  type="button"
+                  class="pair-mode-btn"
+                  :class="{ active: pairViewMode === 'side-by-side' }"
+                  :aria-pressed="pairViewMode === 'side-by-side'"
+                  @click="pairViewMode = 'side-by-side'"
+                >
+                  Side-by-side
+                </button>
+              </div>
               <button
                 type="button"
                 role="switch"
@@ -1524,6 +1597,15 @@ watch(currentIndex, () => {
         :boxes="zoomWings ? lightboxInfo.boxes : []"
         :filter-id="lightboxFilter"
         :can-calibrate="galleryMode === 'butterflies' && calibrateColors && Boolean(lightboxFilter)"
+        :dorsal="ventral ? currentSpecimen : null"
+        :ventral="ventral"
+        :dorsal-boxes="zoomWings ? currentWingInfo.boxes : []"
+        :ventral-boxes="zoomWings ? ventralInfo.boxes : []"
+        :dorsal-filter-id="activeColorFilterId"
+        :ventral-filter-id="ventralFilterId"
+        :can-split="canSplitCurrent"
+        :initial-view="lightboxInitialView"
+        :can-calibrate-pair="galleryMode === 'butterflies' && calibrateColors && hasColorLutForCurrent"
         @close="closePhotoLightbox"
       />
 

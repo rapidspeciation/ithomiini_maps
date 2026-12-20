@@ -19,7 +19,10 @@ import { countDistinctSpecies } from '../utils/taxonRank'
 import { groupCollectionSites, recordedPointsForFeatures } from '../utils/collectionSites'
 import LocalityMapLink from './LocalityMapLink.vue'
 import WingPhoto from './WingPhoto.vue'
-import { ventralPhoto } from '../composables/useWingPhoto'
+import SplitWingComposite from './SplitWingComposite.vue'
+import { useWingPhoto, ventralPhoto } from '../composables/useWingPhoto'
+import { ensureWingSplitMeta } from '../composables/useWingBoxes'
+import { extractGoogleDriveFileId } from '../utils/imageProxy'
 import RecordIdCopy from './RecordIdCopy.vue'
 import { displayRecordId } from '../utils/recordId'
 
@@ -107,16 +110,33 @@ const picturedSpecimen = computed(() => currentPhoto.value?.sameIndividual
   : { image_url: currentPhoto.value?.url, id: currentPhoto.value?.fromId,
       ventral_image_url: currentPhoto.value?.ventral_image_url, image_side: currentPhoto.value?.image_side })
 const photos = computed(() => [picturedSpecimen.value, ventralPhoto(picturedSpecimen.value)].filter(Boolean))
-const side = ref(0)
+const { info: popupDorsalInfo } = useWingPhoto(() => photos.value.length === 2 ? photos.value[0] : null)
+const { info: popupVentralInfo } = useWingPhoto(() => photos.value.length === 2 ? photos.value[1] : null)
+watch(photos, list => {
+  if (list.length === 2 && list.some(p => extractGoogleDriveFileId(p?.image_url))) {
+    ensureWingSplitMeta()
+  }
+}, { immediate: true })
+const canSplitPopup = computed(() =>
+  photos.value.length === 2
+  && popupDorsalInfo.value?.splitMeta?.layout !== 'u'
+  && popupVentralInfo.value?.splitMeta?.layout !== 'u'
+)
+// 'split' | 'dorsal' | 'ventral'
+const popupView = ref('split')
 const failedSides = ref(new Set())
-watch([currentIndividual, () => currentPhoto.value?.url], () => {
-  side.value = 0
+watch([currentIndividual, () => currentPhoto.value?.url, canSplitPopup], () => {
+  popupView.value = canSplitPopup.value ? 'split' : 'dorsal'
   failedSides.value.clear()
-})
+}, { immediate: true })
+const activeSideIndex = computed(() => (popupView.value === 'ventral' ? 1 : 0))
+const isPopupSplit = computed(() => popupView.value === 'split' && canSplitPopup.value && !failedSides.value.size)
 const hasPhoto = computed(() => Boolean(currentPhoto.value?.url) && failedSides.value.size < photos.value.length)
 function photoFailed(index) {
   failedSides.value.add(index)
-  if (index === side.value) side.value = 1 - index
+  if (popupView.value === 'split' || activeSideIndex.value === index) {
+    popupView.value = index === 0 ? 'ventral' : 'dorsal'
+  }
 }
 const expandBtn = ref(null)
 
@@ -389,23 +409,54 @@ const bioprojects = computed(() => {
       <!-- Photo: beside the details on narrow screens, across the card on laptops (grid areas below) -->
       <div class="photo-container" :class="{ 'photo-openable': hasPhoto }" @click="hasPhoto && openGallery(true)">
         <template v-if="hasPhoto">
-          <!-- Load both previews together so switching sides is immediate. -->
-          <WingPhoto
-            v-for="(photo, index) in photos" :key="photo.image_url"
-            :specimen="photo" :width="800"
-            :alt="String(photo.id ?? 'Specimen')"
-            :class="{ 'hidden-side': side !== index }"
-            :aria-hidden="side !== index"
+          <SplitWingComposite
+            v-if="isPopupSplit"
+            :dorsal="photos[0]"
+            :ventral="photos[1]"
+            :width="800"
+            :species-name="currentIndividual?.scientific_name || ''"
+            compact
             loading="lazy"
-            @error="photoFailed(index)"
+            @side-error="({ side: failedName }) => photoFailed(failedName === 'Dorsal' ? 0 : 1)"
           />
-          <span v-if="picturedSpecimen.image_side === 'ventral' || (side === 1 && failedSides.has(0))"
+          <!-- Load both previews together so switching sides is immediate. -->
+          <template v-else>
+            <WingPhoto
+              v-for="(photo, index) in photos" :key="photo.image_url"
+              :specimen="photo" :width="800"
+              :alt="String(photo.id ?? 'Specimen')"
+              :class="{ 'hidden-side': activeSideIndex !== index }"
+              :aria-hidden="activeSideIndex !== index"
+              loading="lazy"
+              @error="photoFailed(index)"
+            />
+          </template>
+          <span v-if="picturedSpecimen.image_side === 'ventral' || (activeSideIndex === 1 && failedSides.has(0))"
             class="wing-label">Ventral</span>
           <div v-else-if="photos.length === 2 && !failedSides.size" class="photo-sides"
             role="group" aria-label="Wing side" @click.stop>
-            <button v-for="(name, index) in ['Dorsal', 'Ventral']" :key="name" type="button"
-              :title="name" :aria-label="name" :aria-pressed="side === index"
-              @click="side = index">{{ name[0] }}</button>
+            <button
+              v-if="canSplitPopup"
+              type="button"
+              title="Split Dorsal and Ventral"
+              aria-label="Split"
+              :aria-pressed="popupView === 'split'"
+              @click="popupView = 'split'"
+            >Split</button>
+            <button
+              type="button"
+              title="Dorsal"
+              aria-label="Dorsal"
+              :aria-pressed="popupView === 'dorsal'"
+              @click="popupView = 'dorsal'"
+            >D</button>
+            <button
+              type="button"
+              title="Ventral"
+              aria-label="Ventral"
+              :aria-pressed="popupView === 'ventral'"
+              @click="popupView = 'ventral'"
+            >V</button>
           </div>
         </template>
         <div v-else class="no-photo">
@@ -847,7 +898,7 @@ const bioprojects = computed(() => {
   border: 1px solid var(--color-border);
 }
 
-.photo-container img {
+.photo-container > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -860,7 +911,7 @@ const bioprojects = computed(() => {
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .photo-container img { transition: opacity 150ms ease; }
+  .photo-container > img { transition: opacity 150ms ease; }
 }
 
 .wing-label {
@@ -881,6 +932,7 @@ const bioprojects = computed(() => {
   position: absolute;
   right: 6px;
   bottom: 6px;
+  z-index: 5;
   display: flex;
   padding: 2px;
   background: var(--color-bg-primary);
@@ -888,18 +940,19 @@ const bioprojects = computed(() => {
   border-radius: 8px;
 }
 .photo-sides button {
-  width: 30px;
+  min-width: 26px;
   height: 26px;
+  padding: 0 6px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 @media (pointer: coarse), (max-width: 639px) {
-  .photo-sides button { min-width: 38px; min-height: 36px; }
+  .photo-sides button { min-width: 34px; min-height: 34px; padding: 0 7px; }
 }
 .photo-sides button:hover { background: var(--color-accent-subtle); }
 .photo-sides button[aria-pressed="true"] {
@@ -914,7 +967,8 @@ const bioprojects = computed(() => {
   .photo-container:has(.photo-sides):not(:has(.photo-indicator)) {
     height: 186px;
   }
-  .photo-container:has(.photo-sides):not(:has(.photo-indicator)) img {
+  .photo-container:has(.photo-sides):not(:has(.photo-indicator)) > img,
+  .photo-container:has(.photo-sides):not(:has(.photo-indicator)) > .split-stage {
     height: calc(100% - 46px);
   }
 }
@@ -935,7 +989,7 @@ const bioprojects = computed(() => {
     width: 100%;
     height: min(250px, 32vh);
   }
-  .photo-container img {
+  .photo-container > img {
     object-fit: contain;
   }
   /* No photo: a short box, not a large empty one. */
@@ -977,7 +1031,7 @@ const bioprojects = computed(() => {
     width: 100%;
     height: 180px;
   }
-  .photo-container:has(.photo-indicator) img { object-fit: contain; }
+  .photo-container:has(.photo-indicator) > img { object-fit: contain; }
   .popup-layout--no-crumbs:has(.photo-indicator) { padding-top: 24px; }
 }
 
@@ -987,6 +1041,7 @@ const bioprojects = computed(() => {
   bottom: 6px;
   left: 6px;
   right: 6px;
+  z-index: 5;
   background: rgba(0, 0, 0, 0.7);
   color: white;
   line-height: 1.2;
@@ -1000,6 +1055,7 @@ const bioprojects = computed(() => {
   position: absolute;
   bottom: 6px;
   left: 6px;
+  z-index: 5;
   width: 28px;
   height: 28px;
   display: flex;
