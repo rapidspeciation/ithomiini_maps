@@ -794,6 +794,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
         colorBy: store.colorBy,
         basemap: store.basemap,
         mapStyle: store.mapStyle,
+        siteGridKm: store.siteGridKm,
         hidden: legendStore.hiddenItems,
         legendScale: legendStore.scale,
         legendPos: legendStore.position,
@@ -813,7 +814,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     const visibleRecords = (displayedGeo?.features || []).filter(
       feature => !hiddenSet.has(feature.properties?.[colorAttr])
     )
-    const { sites } = summarizeSites(groupRecordsBySite(visibleRecords), {
+    const { sites } = summarizeSites(groupRecordsBySite(visibleRecords, { gridKm: store.siteGridKm }), {
       plan,
       sizeByIndividuals: store.sizeByIndividuals,
     })

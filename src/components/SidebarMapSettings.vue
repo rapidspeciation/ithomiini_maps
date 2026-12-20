@@ -1,11 +1,20 @@
 <script setup>
+import { computed } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { Eye, EyeOff } from 'lucide-vue-next'
 import { mapModeLabel } from '../utils/mapModes'
+import { SITE_GRID_OPTIONS, siteGridLabelFor } from '../utils/sites'
 
 const store = useDataStore()
 const legendStore = useLegendStore()
+
+const siteGridHint = computed(() => {
+  if (store.siteGridKm === 0) {
+    return 'Shows one marker per exact coordinate (~1 m; raw coordinates exported).'
+  }
+  return `Groups records within each ${siteGridLabelFor(store.siteGridKm)} cell into one marker (display only; raw coordinates exported).`
+})
 
 // Toggle legend visibility
 function toggleLegend() {
@@ -88,6 +97,31 @@ function resetRangeSettings() {
         <input type="checkbox" v-model="store.clusterSettings.showClusterPoints" />
         <span>Show points of selected cluster</span>
       </label>
+    </div>
+
+    <!-- Site grouping grid (shared by Points & Clusters) -->
+    <div
+      v-if="store.visualizationMode === 'points' || store.visualizationMode === 'clusters'"
+      class="setting-row site-grid-setting"
+      data-site-grid-control
+    >
+      <label id="site-grid-label">Site grouping grid</label>
+      <div class="segmented-control" role="group" aria-labelledby="site-grid-label">
+        <button
+          v-for="option in SITE_GRID_OPTIONS"
+          :key="option.param"
+          type="button"
+          class="segmented-btn"
+          :class="{ active: store.siteGridKm === option.value }"
+          :aria-pressed="store.siteGridKm === option.value"
+          :data-grid-option="option.param"
+          :title="option.desc"
+          @click="store.siteGridKm = option.value"
+        >
+          {{ option.label }}
+        </button>
+      </div>
+      <p class="filter-hint site-grid-hint">{{ siteGridHint }}</p>
     </div>
 
     <!-- Heatmap settings -->
@@ -345,6 +379,56 @@ function resetRangeSettings() {
   font-size: 0.75rem;
   color: var(--color-text-secondary);
   font-weight: 500;
+}
+
+.site-grid-setting {
+  margin-top: 12px;
+}
+
+.site-grid-hint {
+  margin-top: 2px;
+  margin-bottom: 0;
+}
+
+.segmented-control {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-control);
+  border-radius: 6px;
+}
+
+.segmented-btn {
+  padding: 5px 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.segmented-btn:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+
+.segmented-btn.active {
+  background: rgb(var(--color-accent-rgb) / 0.18);
+  color: var(--color-accent-text);
+  border-color: rgb(var(--color-accent-rgb) / 0.35);
+  font-weight: 600;
+}
+
+.segmented-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 
 .count-mode-hint {

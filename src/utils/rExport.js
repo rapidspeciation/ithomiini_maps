@@ -214,6 +214,7 @@ async function exportForRLocked(map) {
     range: store.rangeSettings, mapStyle: store.mapStyle,
     colored: [...store.coloredLabels], hidden: legendStore.hiddenItems,
     sizeByIndividuals: store.sizeByIndividuals,
+    siteGridKm: store.siteGridKm,
     shapes: legendStore.shapeSettings, groupShapes: legendStore.groupShapes,
     legendPosition: legendStore.position, legendSize: legendStore.size,
     host: { selected: hostPlantStore.selectedTaxonSlugs, opacity: hostPlantStore.opacity },
@@ -253,7 +254,7 @@ async function exportForRLocked(map) {
   const shapesEnabled = legendStore.shapeSettings.enabled
   let siteMarkers = []
   if (mode !== 'ranges') {
-    siteMarkers = summarizeSites(groupRecordsBySite(visibleRecords), {
+    siteMarkers = summarizeSites(groupRecordsBySite(visibleRecords, { gridKm: store.siteGridKm }), {
       plan: store.colorPlan,
       sizeByIndividuals: store.sizeByIndividuals,
     }).sites

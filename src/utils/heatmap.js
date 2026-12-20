@@ -1,3 +1,5 @@
+import { DEFAULT_SITE_GRID_KM, siteKeyFor } from './siteGrid'
+
 // Busiest location's total weight. MapLibre's kernel peaks near 0.4 per unit
 // weight, so this puts the busiest site at the top of the colour ramp.
 const PEAK_WEIGHT = 2.5
@@ -8,13 +10,12 @@ const PEAK_WEIGHT = 2.5
  * records no longer saturates the whole map. The scale is relative to the
  * filtered records, not an abundance estimate.
  */
-export function withHeatmapWeights(collection) {
+export function withHeatmapWeights(collection, { gridKm = DEFAULT_SITE_GRID_KM } = {}) {
   const features = collection.features
   const counts = new Map()
   let maximum = 1
   const keys = features.map(feature => {
-    const [lng, lat] = feature.geometry.coordinates
-    const key = `${lng.toFixed(4)},${lat.toFixed(4)}`
+    const key = siteKeyFor(feature.geometry.coordinates, gridKm)
     const count = (counts.get(key) || 0) + 1
     counts.set(key, count)
     maximum = Math.max(maximum, count)

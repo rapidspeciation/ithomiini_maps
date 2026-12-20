@@ -31,6 +31,7 @@ export const useDataStore = defineStore('data', () => {
 
     DEFAULT_HEATMAP_SETTINGS: view.DEFAULT_HEATMAP_SETTINGS,
     DEFAULT_RANGE_SETTINGS: view.DEFAULT_RANGE_SETTINGS,
+    DEFAULT_SITE_GRID_KM: view.DEFAULT_SITE_GRID_KM,
 
     loadMapData,
     retrySelection: filters.loadSourcesForFilters,

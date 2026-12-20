@@ -499,10 +499,11 @@ export function useDataLayer(map, options = {}) {
       return counts
     }
     sitesByKey = new Map()
+    const gridKm = store.siteGridKm
     if (isHeatmap) {
-      sourceData = withHeatmapWeights(mapData)
+      sourceData = withHeatmapWeights(mapData, { gridKm })
     } else if (siteMode) {
-      const { sites } = summarizeSites(groupRecordsBySite(mapData.features), {
+      const { sites } = summarizeSites(groupRecordsBySite(mapData.features, { gridKm }), {
         plan,
         sizeByIndividuals: store.sizeByIndividuals,
       })
@@ -922,7 +923,7 @@ export function useDataLayer(map, options = {}) {
       const clusterPoints = clusterRecords.map(f => f.properties)
 
       if (clusterPoints.length > 0 && onShowPopup) {
-        const clusterStats = computeClusterStats(clusterRecords, clusterLat, clusterLng)
+        const clusterStats = computeClusterStats(clusterRecords, clusterLat, clusterLng, { gridKm: store.siteGridKm })
         if (extent) updateClusterExtentCircle(clusterLat, clusterLng, clusterStats?.radiusKm || 0, clusterFeatures)
 
         onShowPopup({
@@ -961,6 +962,7 @@ export function useDataLayer(map, options = {}) {
         coordinates: { lat, lng },
         lngLat: site.coordinates,
         points: site.records.map(record => record.properties),
+        spreadKm: site.spreadKm ?? 0,
       })
     }
     map.value.on('click', 'points-layer', pointClickHandler)

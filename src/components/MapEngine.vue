@@ -178,7 +178,8 @@ const handleShowPopup = (data) => {
     initialSpecies: data.initialSpecies || null,
     initialSubspecies: data.initialSubspecies || null,
     isCluster: data.isCluster || false,
-    clusterStats: data.clusterStats || null
+    clusterStats: data.clusterStats || null,
+    spreadKm: data.spreadKm ?? null
   }
 
   nextTick(() => {
@@ -722,7 +723,8 @@ watch(
         coordinates: { lat: point.lat, lng: point.lng },
         points: [point.properties],
         initialSpecies: point.properties?.scientific_name,
-        initialSubspecies: point.properties?.subspecies
+        initialSubspecies: point.properties?.subspecies,
+        spreadKm: 0
       }
 
       showEnhancedPopup.value = true
@@ -765,9 +767,10 @@ watch(() => planning.focusRequestId, () => {
   closeEnhancedPopup()
   const recorded = site.recordedPoints || []
   const lngLat = recorded.length === 1 ? recorded[0] : site.coordinates
-  const keys = new Set(recorded.map(siteKeyFor))
+  const gridKm = store.siteGridKm
+  const keys = new Set(recorded.map(coords => siteKeyFor(coords, gridKm)))
   const points = (store.filteredGeoJSON?.features || [])
-    .filter(f => Array.isArray(f.geometry?.coordinates) && keys.has(siteKeyFor(f.geometry.coordinates)))
+    .filter(f => Array.isArray(f.geometry?.coordinates) && keys.has(siteKeyFor(f.geometry.coordinates, gridKm)))
     .map(f => f.properties)
   const request = planning.focusRequestId
   let opened = false
@@ -1125,6 +1128,7 @@ defineExpose({
           :initial-subspecies="enhancedPopupData.initialSubspecies"
           :is-cluster="enhancedPopupData.isCluster"
           :cluster-stats="enhancedPopupData.clusterStats"
+          :spread-km="enhancedPopupData.spreadKm"
           @close="closeEnhancedPopup"
           @open-gallery="handleOpenGallery"
           @toggle-dock="toggleDock"
@@ -1173,6 +1177,7 @@ defineExpose({
             :initial-subspecies="enhancedPopupData.initialSubspecies"
             :is-cluster="enhancedPopupData.isCluster"
             :cluster-stats="enhancedPopupData.clusterStats"
+            :spread-km="enhancedPopupData.spreadKm"
             @close="closeEnhancedPopup"
             @open-gallery="handleOpenGallery"
             @toggle-dock="toggleDock"

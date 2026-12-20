@@ -10,6 +10,7 @@ import { useHostPlantStore } from './hostPlants'
 import { MAP_STYLES } from '../utils/mapStyles'
 import { isMapMode } from '../utils/mapModes'
 import { parseColorByParam, parseStyleParam } from '../utils/exportMetadata'
+import { DEFAULT_SITE_GRID_KM, normalizeSiteGridKm, parseSiteGridParam, siteGridParamFor } from '../utils/sites'
 
 export const useViewStore = defineStore('view', () => {
   const filterStore = useFilterStore()
@@ -46,6 +47,11 @@ export const useViewStore = defineStore('view', () => {
   const rangeSettings = ref({ ...DEFAULT_RANGE_SETTINGS, ...getStorage('app-range-settings', DEFAULT_RANGE_SETTINGS) })
   // Site markers scale with individuals unless the user prefers equal sizes.
   const sizeByIndividuals = ref(getStorage('map-size-by-individuals', true))
+  // Configurable geodesic grid cell size (km) for grouping nearby site markers (display only).
+  const initialLinkedGrid = parseSiteGridParam(initialParams.get('grid'))
+  const siteGridKm = ref(
+    initialLinkedGrid ?? (exportMode ? DEFAULT_SITE_GRID_KM : normalizeSiteGridKm(getStorage('map-site-grid-km', DEFAULT_SITE_GRID_KM)))
+  )
   const storedColorBy = getStorage('map-color-by', null)
   const colorBy = ref(storedColorBy || 'species')
   // Species or subspecies follows the filters until the user picks a level;
@@ -155,6 +161,7 @@ export const useViewStore = defineStore('view', () => {
 
   const appendVisualizationURLParams = (params) => {
     if (visualizationMode.value !== 'points') params.set('viz', visualizationMode.value)
+    if (siteGridKm.value !== DEFAULT_SITE_GRID_KM) params.set('grid', siteGridParamFor(siteGridKm.value))
     if (clusterSettings.value.compositionRings === false) params.set('cluster_style', 'plain')
     if (visualizationMode.value === 'ranges') {
       const rs = rangeSettings.value
@@ -208,6 +215,8 @@ export const useViewStore = defineStore('view', () => {
     } catch { /* Ignore invalid shared display settings. */ }
     // Only the four modes; an unknown value would leave the map with no data layer.
     if (isMapMode(params.get('viz'))) visualizationMode.value = params.get('viz')
+    const linkedGrid = parseSiteGridParam(params.get('grid'))
+    if (linkedGrid !== null) siteGridKm.value = linkedGrid
     if (params.get('range_method')) rangeSettings.value.method = params.get('range_method')
     if (params.get('range_group')) rangeSettings.value.groupBy = params.get('range_group')
     if (params.get('range_buffer')) rangeSettings.value.bufferKm = Number(params.get('range_buffer'))
@@ -219,6 +228,7 @@ export const useViewStore = defineStore('view', () => {
   const resetVisualizationState = () => {
     visualizationMode.value = 'points'
     rangeSettings.value = { ...DEFAULT_RANGE_SETTINGS }
+    siteGridKm.value = DEFAULT_SITE_GRID_KM
     colorByChosen.value = false
     colorBy.value = automaticColorBy.value
   }
@@ -226,6 +236,7 @@ export const useViewStore = defineStore('view', () => {
   watch(() => filterStore.filters, syncURLState, { deep: true })
   watch(() => useLegendStore().collapsedSpecies, syncURLState, { deep: true })
   watch(visualizationMode, syncURLState)
+  watch(siteGridKm, syncURLState)
   watch(() => clusterSettings.value.compositionRings, syncURLState)
   watch(rangeSettings, syncURLState, { deep: true })
   watch([basemap, colorBy, colorByChosen], syncURLState)
@@ -233,12 +244,13 @@ export const useViewStore = defineStore('view', () => {
   watch(clusteringEnabled, value => setStorage('app-clustering-enabled', value))
   watch(clusterSettings, value => setStorage('app-cluster-settings', value), { deep: true })
   watch(sizeByIndividuals, value => setStorage('map-size-by-individuals', value))
+  watch(siteGridKm, value => { if (!exportMode) setStorage('map-site-grid-km', value) })
   watch(visualizationMode, value => setStorage('app-visualization-mode', value))
   watch(heatmapSettings, value => setStorage('app-heatmap-settings', value), { deep: true })
   watch(rangeSettings, value => setStorage('app-range-settings', value), { deep: true })
   watch(colorBy, value => { if (colorByChosen.value && !colorByFromLink && !exportMode) setStorage('map-color-by', value) })
   watch(mapStyle, value => setStorage('map-style', value), { deep: true })
-  watch([colorBy, mapStyle, sizeByIndividuals], () => { styleVersion.value++ }, { deep: true })
+  watch([colorBy, mapStyle, sizeByIndividuals, siteGridKm], () => { styleVersion.value++ }, { deep: true })
   watch(mapView, value => setStorage('map-view', value), { deep: true })
   watch(exportSettings, value => {
     if (exportMode) return
@@ -256,6 +268,8 @@ export const useViewStore = defineStore('view', () => {
     DEFAULT_RANGE_SETTINGS,
     rangeSettings,
     sizeByIndividuals,
+    DEFAULT_SITE_GRID_KM,
+    siteGridKm,
     colorBy,
     colorByChosen,
     setColorBy,

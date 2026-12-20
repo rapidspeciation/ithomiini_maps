@@ -31,6 +31,12 @@ describe('link parameters', () => {
     expect(describeURLParams('?style=watercolor&color_by=wingspan&bbox=1,2&sex=unknown&export=yes', { styleKeys: ['light'] }).ignored)
       .toEqual(['style', 'color_by', 'bbox', 'sex', 'export'])
   })
+  it('accepts valid grid presets and ignores unknown grid values', () => {
+    for (const grid of ['exact', '1', '2.5', '10']) {
+      expect(describeURLParams(`?grid=${grid}`)).toEqual({ applied: { grid }, ignored: [] })
+    }
+    expect(describeURLParams('?grid=5')).toEqual({ applied: {}, ignored: ['grid'] })
+  })
   it('reports a repeated name, and map_view next to a usable bbox, as ignored', () => {
     const { applied, ignored } = describeURLParams('?sex=female&sex=male&map_view=-77,-1,8&bbox=-78,-1.3,-77,-0.4', { styleKeys: [] })
     expect(applied).toEqual({ sex: 'female', bbox: [-78, -1.3, -77, -0.4] })

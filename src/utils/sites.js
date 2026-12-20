@@ -1,20 +1,85 @@
-import { countUniqueIndividuals } from './clusterStats'
+import { countUniqueIndividuals, haversineDistance } from './clusterStats'
 import { OTHER_COLOR } from './colorPlan'
+import {
+  DEFAULT_SITE_GRID_KM,
+  normalizeSiteGridKm,
+  parseSiteGridParam,
+  SITE_GRID_OPTIONS,
+  siteGridLabelFor,
+  siteGridParamFor,
+  siteKeyFor,
+} from './siteGrid'
 import { countDistinctSpecies } from './taxonRank'
 
-/** Records within ~11 m share a marker; this matches popup coordinate lookup. */
-export const siteKeyFor = ([lng, lat]) => `${lat.toFixed(4)},${lng.toFixed(4)}`
+export {
+  DEFAULT_SITE_GRID_KM,
+  normalizeSiteGridKm,
+  parseSiteGridParam,
+  SITE_GRID_OPTIONS,
+  siteGridLabelFor,
+  siteGridParamFor,
+  siteKeyFor,
+}
 
-/** Group occurrence features by their recorded coordinate. */
-export function groupRecordsBySite(features) {
+/**
+ * Group occurrence features by configurable geodesic grid cell (default 1 km).
+ * Each site is anchored at the arithmetic centroid of its member records (exact
+ * coordinates for single-record or single-coordinate cells) so markers stay
+ * order-independent and never snap into ocean or empty cell corners.
+ */
+export function groupRecordsBySite(features, { gridKm = DEFAULT_SITE_GRID_KM } = {}) {
   const sites = new Map()
   for (const feature of features || []) {
     const coordinates = feature.geometry?.coordinates
     if (!Array.isArray(coordinates) || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) continue
-    const key = siteKeyFor(coordinates)
-    const site = sites.get(key)
-    if (site) site.records.push(feature)
-    else sites.set(key, { key, coordinates, records: [feature] })
+    const key = siteKeyFor(coordinates, gridKm)
+    let site = sites.get(key)
+    if (site) {
+      site.records.push(feature)
+      site._sumLng += coordinates[0]
+      site._sumLat += coordinates[1]
+    } else {
+      site = {
+        key,
+        coordinates: [coordinates[0], coordinates[1]],
+        records: [feature],
+        spreadKm: 0,
+        _sumLng: coordinates[0],
+        _sumLat: coordinates[1],
+      }
+      sites.set(key, site)
+    }
+  }
+  for (const site of sites.values()) {
+    const count = site.records.length
+    if (count > 1) {
+      const [firstLng, firstLat] = site.records[0].geometry.coordinates
+      let allIdentical = true
+      for (let i = 1; i < count; i++) {
+        const [lng, lat] = site.records[i].geometry.coordinates
+        if (lng !== firstLng || lat !== firstLat) {
+          allIdentical = false
+          break
+        }
+      }
+      if (allIdentical) {
+        site.coordinates = [firstLng, firstLat]
+        site.spreadKm = 0
+      } else {
+        const meanLng = site._sumLng / count
+        const meanLat = site._sumLat / count
+        site.coordinates = [meanLng, meanLat]
+        let maxSpreadKm = 0
+        for (const rec of site.records) {
+          const [lng, lat] = rec.geometry.coordinates
+          const distKm = haversineDistance(meanLat, meanLng, lat, lng)
+          if (distKm > maxSpreadKm) maxSpreadKm = distKm
+        }
+        site.spreadKm = maxSpreadKm
+      }
+    }
+    delete site._sumLng
+    delete site._sumLat
   }
   return sites
 }
@@ -68,6 +133,7 @@ export function summarizeSites(siteIndex, { plan, sizeByIndividuals = true }) {
       key: site.key,
       coordinates: site.coordinates,
       records: site.records,
+      spreadKm: site.spreadKm ?? 0,
       individuals,
       recordCount: properties.length,
       speciesCount: countDistinctSpecies(properties),

@@ -15,6 +15,7 @@ import { SANGER } from '../utils/sequencing'
 import { getGoatUrl, parseBioprojectIds } from '../utils/goatHelpers'
 import { usePopupSelection } from '../composables/usePopupSelection'
 import { computeClusterStats, countUniqueIndividuals } from '../utils/clusterStats'
+import { siteGridLabelFor } from '../utils/sites'
 import { countDistinctSpecies } from '../utils/taxonRank'
 import { groupCollectionSites, recordedPointsForFeatures } from '../utils/collectionSites'
 import LocalityMapLink from './LocalityMapLink.vue'
@@ -48,6 +49,10 @@ const props = defineProps({
   clusterStats: {
     type: Object, // { locationCount, countries, countriesFormatted, radiusKm, ... }
     default: null
+  },
+  spreadKm: {
+    type: Number,
+    default: null
   }
 })
 
@@ -55,7 +60,21 @@ const emit = defineEmits(['close', 'open-gallery', 'toggle-dock', 'focus-site', 
 
 const store = useDataStore()
 const showAllClusterSites = ref(false)
-const summaryStats = computed(() => props.clusterStats || computeClusterStats(props.points, props.coordinates.lat, props.coordinates.lng))
+const summaryStats = computed(() => props.clusterStats || computeClusterStats(props.points, props.coordinates.lat, props.coordinates.lng, { gridKm: store.siteGridKm }))
+const effectiveSpreadKm = computed(() => {
+  if (props.spreadKm !== null && Number.isFinite(props.spreadKm)) return props.spreadKm
+  return summaryStats.value?.radiusKm ?? 0
+})
+const gridCellBadge = computed(() => {
+  if (props.isCluster || !(store.siteGridKm > 0)) return null
+  if (!(effectiveSpreadKm.value > 0.05)) return null
+  return `${siteGridLabelFor(store.siteGridKm)} grid`
+})
+const gridCellBadgeTitle = computed(() =>
+  gridCellBadge.value
+    ? `Grouped centroid of records within this ${siteGridLabelFor(store.siteGridKm)} cell (display only)`
+    : ''
+)
 const clusterSites = computed(() => props.isCluster ? groupCollectionSites(props.points).filter(site => site.named) : [])
 const visibleClusterSites = computed(() => showAllClusterSites.value ? clusterSites.value : clusterSites.value.slice(0, 4))
 const locationSite = computed(() => ({ recordedPoints: recordedPointsForFeatures(props.points) }))
@@ -315,6 +334,7 @@ const bioprojects = computed(() => {
           <template v-else>
             <template v-if="siteCountry">{{ siteCountry }} · </template>
             <span class="coords">{{ coordinates.lat.toFixed(4) }}, {{ coordinates.lng.toFixed(4) }}</span>
+            <span v-if="gridCellBadge" class="grid-cell-badge" :title="gridCellBadgeTitle"> · {{ gridCellBadge }}</span>
           </template>
         </div>
       </header>
@@ -625,7 +645,7 @@ const bioprojects = computed(() => {
           <div v-if="!isCluster" class="detail-row">
             <span class="detail-label">Coordinates:</span>
             <span class="detail-value coords">
-              {{ coordinates.lat.toFixed(4) }}, {{ coordinates.lng.toFixed(4) }}
+              {{ coordinates.lat.toFixed(4) }}, {{ coordinates.lng.toFixed(4) }}<span v-if="gridCellBadge" class="grid-cell-badge" :title="gridCellBadgeTitle"> · {{ gridCellBadge }}</span>
             </span>
             <LocalityMapLink v-if="!locationName" :site="locationSite" />
           </div>
@@ -1213,6 +1233,13 @@ const bioprojects = computed(() => {
 .coords {
   font-family: monospace;
   font-size: 0.7rem;
+}
+
+.grid-cell-badge {
+  font-family: var(--font-sans, inherit);
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 /* Site / cluster summary */

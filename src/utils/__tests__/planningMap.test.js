@@ -38,6 +38,20 @@ describe('heatmap scaling', () => {
     const [feature] = withHeatmapWeights({ features: [{ geometry: { coordinates: [0, 0] }, properties: { id: 'a' } }] }).features
     expect(feature.properties).toMatchObject({ id: 'a', heat_weight: 2.5 })
   })
+
+  it('groups nearby heatmap records using configurable gridKm without altering coordinates', () => {
+    // Two records 400 m apart collapse at 1 km grid (total weight 2.5 across both) but stay separate at gridKm=0
+    const nearA = point(0.0001, 0.0001)
+    const nearB = point(0.0037, 0.0001)
+    const far = point(2, 3)
+    const exact = withHeatmapWeights({ type: 'FeatureCollection', features: [nearA, nearB, far] }, { gridKm: 0 })
+    const grid1 = withHeatmapWeights({ type: 'FeatureCollection', features: [nearA, nearB, far] }, { gridKm: 1 })
+    expect(exact.features[0].properties.heat_weight).toBeCloseTo(2.5)
+    expect(exact.features[1].properties.heat_weight).toBeCloseTo(2.5)
+    expect(grid1.features[0].properties.heat_weight + grid1.features[1].properties.heat_weight).toBeCloseTo(2.5)
+    expect(grid1.features[0].geometry.coordinates).toEqual([0.0001, 0.0001])
+    expect(grid1.features[1].geometry.coordinates).toEqual([0.0037, 0.0001])
+  })
 })
 
 import { parseSharedMapView } from '../sharedMapView'
