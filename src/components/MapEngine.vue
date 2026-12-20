@@ -70,7 +70,7 @@ const isDarkBasemap = () => MAP_STYLES[currentStyle.value]?.theme === 'night' ||
 const localityLayer = useLocalityLayer(map, {
   isDarkBasemap,
   obstacles: () => (store.exportSettings.enabled ? exportOverlays() : []),
-  textScale: () => (store.exportSettings.enabled ? Math.min(1, (mapContainer.value?.clientWidth || 800) / 620) : 1),
+  textScale: () => (store.exportSettings.enabled ? Math.min(12.5 / 12, ((mapContainer.value?.clientWidth || 800) / 620) * (12.5 / 12)) : 1),
 })
 const clusterComposition = useClusterComposition(map)
 const sharedView = parseSharedMapView(new URLSearchParams(window.location.search).get('map_view'))

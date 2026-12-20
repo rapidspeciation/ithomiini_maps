@@ -41,7 +41,13 @@ export const useViewStore = defineStore('view', () => {
   })
 
   const storedMode = getStorage('app-visualization-mode', 'points')
-  const visualizationMode = ref(isMapMode(storedMode) ? storedMode : 'points')
+  const initialLinkedViz = isMapMode(initialParams.get('viz')) ? initialParams.get('viz') : null
+  const visualizationMode = ref(
+    initialLinkedViz ?? (exportMode || hasSharedLinkParams ? 'points' : (isMapMode(storedMode) ? storedMode : 'points'))
+  )
+  // Suppress writing link-derived settings back to localStorage so opening a shared URL
+  // never overwrites the recipient's saved preferences.
+  let restoringFromURL = false
   const heatmapSettings = ref(
     normalizeHeatmapSettings(
       exportMode || hasSharedLinkParams
@@ -198,7 +204,23 @@ export const useViewStore = defineStore('view', () => {
       if (hs.style !== DEFAULT_HEATMAP_SETTINGS.style) params.set('heat_style', hs.style)
       if (hs.metric !== DEFAULT_HEATMAP_SETTINGS.metric) params.set('heat_metric', hs.metric)
       if (hs.palette !== DEFAULT_HEATMAP_SETTINGS.palette) params.set('heat_palette', hs.palette)
-      if (hs.style === 'hex' && hs.hexSize !== DEFAULT_HEATMAP_SETTINGS.hexSize) params.set('heat_hex', String(hs.hexSize))
+      if (Math.abs(hs.opacity - DEFAULT_HEATMAP_SETTINGS.opacity) > 0.001) {
+        params.set('heat_opacity', String(Math.round(hs.opacity * 100)))
+      }
+      if (hs.style === 'hex' && hs.hexSize !== DEFAULT_HEATMAP_SETTINGS.hexSize) {
+        params.set('heat_hex', String(hs.hexSize))
+      }
+      if (hs.style === 'kde') {
+        if (Math.round(hs.radius) !== DEFAULT_HEATMAP_SETTINGS.radius) {
+          params.set('heat_radius', String(Math.round(hs.radius)))
+        }
+        if (Math.abs(hs.intensity - DEFAULT_HEATMAP_SETTINGS.intensity) > 0.001) {
+          params.set('heat_intensity', Number(hs.intensity).toFixed(1))
+        }
+        if (hs.showSitesOnZoom !== DEFAULT_HEATMAP_SETTINGS.showSitesOnZoom) {
+          params.set('heat_sites', hs.showSitesOnZoom ? '1' : '0')
+        }
+      }
     }
     if (visualizationMode.value === 'ranges') {
       const rs = rangeSettings.value
@@ -239,48 +261,96 @@ export const useViewStore = defineStore('view', () => {
 
   const restoreVisualizationFromURL = () => {
     const params = new URLSearchParams(window.location.search)
-    const linkedColorBy = parseColorByParam(params.get('color_by'))
-    if (linkedColorBy) setColorBy(linkedColorBy, { fromLink: true })
-    usePlanningStore().restoreFromURL(params)
-    useHostPlantStore().restoreFromURL(params)
-    if (params.get('cluster_style') === 'plain') clusterSettings.value.compositionRings = false
-    else if (params.get('cluster_style') === 'composition') clusterSettings.value.compositionRings = true
-
+    restoringFromURL = true
     try {
-      const closed = JSON.parse(params.get('legend_closed') || 'null')
-      if (Array.isArray(closed)) useLegendStore().collapsedSpecies = closed.filter(s => typeof s === 'string').slice(0, 500)
-    } catch { /* Ignore invalid shared display settings. */ }
-    // Only the four modes; an unknown value would leave the map with no data layer.
-    if (isMapMode(params.get('viz'))) visualizationMode.value = params.get('viz')
-    const linkedGrid = parseSiteGridParam(params.get('grid'))
-    const hasLinkParams = [...params.keys()].some(k => !['view', 'export'].includes(k))
-    if (linkedGrid !== null) siteGridKm.value = linkedGrid
-    else if (hasLinkParams && !params.has('grid')) siteGridKm.value = DEFAULT_SITE_GRID_KM
-    const heatStyle = params.get('heat_style')
-    const heatMetric = params.get('heat_metric')
-    const heatPalette = params.get('heat_palette')
-    const heatHexRaw = params.get('heat_hex')
-    const resetMissingHeatDefaults = hasLinkParams && params.get('viz') === 'heatmap'
-    if (HEATMAP_STYLES.includes(heatStyle)) heatmapSettings.value.style = heatStyle
-    else if (resetMissingHeatDefaults && !params.has('heat_style')) heatmapSettings.value.style = DEFAULT_HEATMAP_SETTINGS.style
-    if (HEATMAP_METRICS.includes(heatMetric)) heatmapSettings.value.metric = heatMetric
-    else if (resetMissingHeatDefaults && !params.has('heat_metric')) heatmapSettings.value.metric = DEFAULT_HEATMAP_SETTINGS.metric
-    if (HEATMAP_PALETTES.includes(heatPalette)) heatmapSettings.value.palette = heatPalette
-    else if (resetMissingHeatDefaults && !params.has('heat_palette')) heatmapSettings.value.palette = DEFAULT_HEATMAP_SETTINGS.palette
-    if (heatHexRaw !== null && heatHexRaw.trim() !== '') {
-      const heatHex = Number(heatHexRaw)
-      if (Number.isFinite(heatHex) && heatHex >= 10 && heatHex <= 200) {
-        heatmapSettings.value.hexSize = Math.round(heatHex)
+      const linkedColorBy = parseColorByParam(params.get('color_by'))
+      if (linkedColorBy) setColorBy(linkedColorBy, { fromLink: true })
+      usePlanningStore().restoreFromURL(params)
+      useHostPlantStore().restoreFromURL(params)
+      if (params.get('cluster_style') === 'plain') clusterSettings.value.compositionRings = false
+      else if (params.get('cluster_style') === 'composition') clusterSettings.value.compositionRings = true
+
+      try {
+        const closed = JSON.parse(params.get('legend_closed') || 'null')
+        if (Array.isArray(closed)) useLegendStore().collapsedSpecies = closed.filter(s => typeof s === 'string').slice(0, 500)
+      } catch { /* Ignore invalid shared display settings. */ }
+      const hasLinkParams = [...params.keys()].some(k => !['view', 'export'].includes(k))
+      // Only the four modes; an unknown value would leave the map with no data layer.
+      if (isMapMode(params.get('viz'))) visualizationMode.value = params.get('viz')
+      else if (hasLinkParams && !params.has('viz')) visualizationMode.value = 'points'
+
+      const linkedGrid = parseSiteGridParam(params.get('grid'))
+      if (linkedGrid !== null) siteGridKm.value = linkedGrid
+      else if (hasLinkParams && !params.has('grid')) siteGridKm.value = DEFAULT_SITE_GRID_KM
+
+      const heatStyle = params.get('heat_style')
+      const heatMetric = params.get('heat_metric')
+      const heatPalette = params.get('heat_palette')
+      const heatHexRaw = params.get('heat_hex')
+      const heatRadiusRaw = params.get('heat_radius')
+      const heatIntensityRaw = params.get('heat_intensity')
+      const heatOpacityRaw = params.get('heat_opacity')
+      const heatSitesRaw = params.get('heat_sites')
+      const resetMissingHeatDefaults = hasLinkParams && visualizationMode.value === 'heatmap'
+
+      if (HEATMAP_STYLES.includes(heatStyle)) heatmapSettings.value.style = heatStyle
+      else if (resetMissingHeatDefaults && !params.has('heat_style')) heatmapSettings.value.style = DEFAULT_HEATMAP_SETTINGS.style
+      if (HEATMAP_METRICS.includes(heatMetric)) heatmapSettings.value.metric = heatMetric
+      else if (resetMissingHeatDefaults && !params.has('heat_metric')) heatmapSettings.value.metric = DEFAULT_HEATMAP_SETTINGS.metric
+      if (HEATMAP_PALETTES.includes(heatPalette)) heatmapSettings.value.palette = heatPalette
+      else if (resetMissingHeatDefaults && !params.has('heat_palette')) heatmapSettings.value.palette = DEFAULT_HEATMAP_SETTINGS.palette
+
+      if (heatHexRaw !== null && heatHexRaw.trim() !== '') {
+        const heatHex = Number(heatHexRaw)
+        if (Number.isFinite(heatHex) && heatHex >= 10 && heatHex <= 200) {
+          heatmapSettings.value.hexSize = Math.round(heatHex)
+        }
+      } else if (resetMissingHeatDefaults && !params.has('heat_hex')) {
+        heatmapSettings.value.hexSize = DEFAULT_HEATMAP_SETTINGS.hexSize
       }
-    } else if (resetMissingHeatDefaults && !params.has('heat_hex')) {
-      heatmapSettings.value.hexSize = DEFAULT_HEATMAP_SETTINGS.hexSize
+
+      if (heatRadiusRaw !== null && heatRadiusRaw.trim() !== '') {
+        const heatRadius = Number(heatRadiusRaw)
+        if (Number.isFinite(heatRadius) && heatRadius >= 5 && heatRadius <= 50) {
+          heatmapSettings.value.radius = Math.round(heatRadius)
+        }
+      } else if (resetMissingHeatDefaults && !params.has('heat_radius')) {
+        heatmapSettings.value.radius = DEFAULT_HEATMAP_SETTINGS.radius
+      }
+
+      if (heatIntensityRaw !== null && heatIntensityRaw.trim() !== '') {
+        const heatIntensity = Number(heatIntensityRaw)
+        if (Number.isFinite(heatIntensity) && heatIntensity >= 0.1 && heatIntensity <= 3) {
+          heatmapSettings.value.intensity = Math.round(heatIntensity * 10) / 10
+        }
+      } else if (resetMissingHeatDefaults && !params.has('heat_intensity')) {
+        heatmapSettings.value.intensity = DEFAULT_HEATMAP_SETTINGS.intensity
+      }
+
+      if (heatOpacityRaw !== null && heatOpacityRaw.trim() !== '') {
+        const heatOpacityPct = Number(heatOpacityRaw)
+        if (Number.isFinite(heatOpacityPct) && heatOpacityPct >= 0 && heatOpacityPct <= 100) {
+          heatmapSettings.value.opacity = Math.round(heatOpacityPct) / 100
+        }
+      } else if (resetMissingHeatDefaults && !params.has('heat_opacity')) {
+        heatmapSettings.value.opacity = DEFAULT_HEATMAP_SETTINGS.opacity
+      }
+
+      if (heatSitesRaw === '0' || heatSitesRaw === 'false') heatmapSettings.value.showSitesOnZoom = false
+      else if (heatSitesRaw === '1' || heatSitesRaw === 'true') heatmapSettings.value.showSitesOnZoom = true
+      else if (resetMissingHeatDefaults && !params.has('heat_sites')) {
+        heatmapSettings.value.showSitesOnZoom = DEFAULT_HEATMAP_SETTINGS.showSitesOnZoom
+      }
+
+      if (params.get('range_method')) rangeSettings.value.method = params.get('range_method')
+      if (params.get('range_group')) rangeSettings.value.groupBy = params.get('range_group')
+      if (params.get('range_buffer')) rangeSettings.value.bufferKm = Number(params.get('range_buffer'))
+      if (params.get('range_min')) rangeSettings.value.minPoints = Number(params.get('range_min'))
+      if (params.get('range_opacity')) rangeSettings.value.opacity = Number(params.get('range_opacity')) / 100
+      if (params.get('range_hex')) rangeSettings.value.hexSize = Number(params.get('range_hex'))
+    } finally {
+      restoringFromURL = false
     }
-    if (params.get('range_method')) rangeSettings.value.method = params.get('range_method')
-    if (params.get('range_group')) rangeSettings.value.groupBy = params.get('range_group')
-    if (params.get('range_buffer')) rangeSettings.value.bufferKm = Number(params.get('range_buffer'))
-    if (params.get('range_min')) rangeSettings.value.minPoints = Number(params.get('range_min'))
-    if (params.get('range_opacity')) rangeSettings.value.opacity = Number(params.get('range_opacity')) / 100
-    if (params.get('range_hex')) rangeSettings.value.hexSize = Number(params.get('range_hex'))
   }
 
   const resetVisualizationState = () => {
@@ -301,13 +371,13 @@ export const useViewStore = defineStore('view', () => {
   watch(rangeSettings, syncURLState, { deep: true })
   watch([basemap, colorBy, colorByChosen], syncURLState)
 
-  watch(clusteringEnabled, value => setStorage('app-clustering-enabled', value))
-  watch(clusterSettings, value => setStorage('app-cluster-settings', value), { deep: true })
-  watch(sizeByIndividuals, value => setStorage('map-size-by-individuals', value))
-  watch(siteGridKm, value => { if (!exportMode) setStorage('map-site-grid-km', value) })
-  watch(visualizationMode, value => setStorage('app-visualization-mode', value))
-  watch(heatmapSettings, value => { if (!exportMode) setStorage('app-heatmap-settings', value) }, { deep: true })
-  watch(rangeSettings, value => setStorage('app-range-settings', value), { deep: true })
+  watch(clusteringEnabled, value => { if (!exportMode && !restoringFromURL) setStorage('app-clustering-enabled', value) }, { flush: 'sync' })
+  watch(clusterSettings, value => { if (!exportMode && !restoringFromURL) setStorage('app-cluster-settings', value) }, { deep: true, flush: 'sync' })
+  watch(sizeByIndividuals, value => { if (!exportMode && !restoringFromURL) setStorage('map-size-by-individuals', value) }, { flush: 'sync' })
+  watch(siteGridKm, value => { if (!exportMode && !restoringFromURL) setStorage('map-site-grid-km', value) }, { flush: 'sync' })
+  watch(visualizationMode, value => { if (!exportMode && !restoringFromURL) setStorage('app-visualization-mode', value) }, { flush: 'sync' })
+  watch(heatmapSettings, value => { if (!exportMode && !restoringFromURL) setStorage('app-heatmap-settings', value) }, { deep: true, flush: 'sync' })
+  watch(rangeSettings, value => { if (!exportMode && !restoringFromURL) setStorage('app-range-settings', value) }, { deep: true, flush: 'sync' })
   watch(colorBy, value => { if (colorByChosen.value && !colorByFromLink && !exportMode) setStorage('map-color-by', value) })
   watch(mapStyle, value => setStorage('map-style', value), { deep: true })
   watch([colorBy, mapStyle, sizeByIndividuals, siteGridKm], () => { styleVersion.value++ }, { deep: true })

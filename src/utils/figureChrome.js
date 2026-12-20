@@ -17,28 +17,39 @@ function clipLine(a, b, width, height) {
   return [start, end].map(t => [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t])
 }
 
-const DATA_COLLISION_LAYERS = ['points-layer', 'clusters', 'heatmap-hex-fill', 'range-fill']
+const DATA_COLLISION_LAYERS = [
+  'points-layer',
+  'clusters',
+  'cluster-composition-rings',
+  'heatmap-hex-fill',
+  'heatmap-sites-layer',
+  'range-fill',
+  'range-points',
+]
 
 function rectsOverlap(a, b) {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 }
 
-function hitsRenderedData(map, rect) {
-  if (typeof map?.queryRenderedFeatures !== 'function') return false
+function countRenderedDataHits(map, rect, pad = 2) {
+  if (typeof map?.queryRenderedFeatures !== 'function') return 0
   try {
     const layers = typeof map.getLayer === 'function'
       ? DATA_COLLISION_LAYERS.filter(id => map.getLayer(id))
       : DATA_COLLISION_LAYERS
-    if (!layers.length) return false
-    const pad = 2
+    if (!layers.length) return 0
     const hits = map.queryRenderedFeatures(
       [[rect.x - pad, rect.y - pad], [rect.x + rect.width + pad, rect.y + rect.height + pad]],
       { layers }
     )
-    return Array.isArray(hits) && hits.length > 0
+    return Array.isArray(hits) ? hits.length : 0
   } catch {
-    return false
+    return 0
   }
+}
+
+function hitsRenderedData(map, rect, pad = 2) {
+  return countRenderedDataHits(map, rect, pad) > 0
 }
 
 export function graticule(map, width, height) {
@@ -102,8 +113,8 @@ export function fitScaleBar(length, label, maxLength) {
 export function scaleBarGroup(x, y, length, label, s, dark) {
   const ink = dark ? '#f8fafc' : '#1e293b'
   const paper = dark ? '#0f172a' : '#ffffff'
-  // 12px CSS at desktop preview -> ~26.3px (~6.3 pt) at 180 mm @ 300 DPI.
-  const fontSize = Math.max(8.5, 12 * s)
+  // 12.5px CSS at desktop preview -> >= 6.09 pt at 180 mm (1048-unit SVG viewBox, >= 25.4 px @ 300 DPI).
+  const fontSize = Math.max(8.5, 12.5 * s)
   const barH = Math.max(3, 4.2 * s)
   const padX = Math.max(3, 4 * s)
   const topPad = fontSize + 5 * s
@@ -164,6 +175,40 @@ export function figureChrome(map, settings, dark) {
   const titleH = 26 * s
   const hasNorthArrow = Boolean(settings.includeNorthArrow || Math.abs(map.getBearing()) > 0.01)
 
+  // Place title near top-center, shifting horizontally within the unobstructed top corridor
+  // whenever top-center overlaps rendered map features (pies, clusters, hexes).
+  let titleX = (width - titleWidth) / 2
+  if (title) {
+    const minTitleX = settings.panelBadge ? 48 * s : 12 * s
+    const maxTitleX = Math.max(minTitleX, (hasNorthArrow ? width - 58 * s : width - 12 * s) - titleWidth)
+    const idealX = Math.min(maxTitleX, Math.max(minTitleX, (width - titleWidth) / 2))
+    const step = Math.max(16, 20 * s)
+    const candidates = [idealX]
+    for (let offset = step; idealX - offset >= minTitleX || idealX + offset <= maxTitleX; offset += step) {
+      if (idealX + offset <= maxTitleX) candidates.push(idealX + offset)
+      if (idealX - offset >= minTitleX) candidates.push(idealX - offset)
+    }
+    if (!candidates.includes(maxTitleX)) candidates.push(maxTitleX)
+    if (!candidates.includes(minTitleX)) candidates.push(minTitleX)
+
+    const hitPad = 14 * s
+    let bestX = idealX
+    let bestHits = Infinity
+    for (const cx of candidates) {
+      const hits = countRenderedDataHits(map, { x: cx, y: titleY, width: titleWidth, height: titleH }, hitPad)
+      if (hits === 0) {
+        bestX = cx
+        bestHits = 0
+        break
+      }
+      if (hits < bestHits) {
+        bestHits = hits
+        bestX = cx
+      }
+    }
+    titleX = bestX
+  }
+
   const credit = settings.includeAttribution ? container.querySelector('.maplibregl-ctrl-attrib') : null
   const creditH = credit?.offsetHeight || 0
   const scale = container.querySelector('.maplibregl-ctrl-scale')
@@ -175,7 +220,7 @@ export function figureChrome(map, settings, dark) {
   const scaleX = fittedScale ? Math.max(8 * s, width - fittedScale.length - scalePadRight) : 0
   const scaleMargin = creditH ? creditH + (width < 500 ? 5 : 10) : 7
   const scaleY = fittedScale ? height - scaleMargin - 8 * s : 0
-  const scaleFont = Math.max(8.5, 12 * s)
+  const scaleFont = Math.max(8.5, 12.5 * s)
 
   // Collect screen-space chrome obstacle rects so graticule labels never collide with chrome.
   const obstacles = []
@@ -183,7 +228,7 @@ export function figureChrome(map, settings, dark) {
     obstacles.push({ x: 8 * s, y: 8 * s, width: 34 * s, height: 34 * s })
   }
   if (title) {
-    obstacles.push({ x: (width - titleWidth) / 2 - 6 * s, y: titleY - 2 * s, width: titleWidth + 12 * s, height: titleH + 6 * s })
+    obstacles.push({ x: titleX - 6 * s, y: titleY - 2 * s, width: titleWidth + 12 * s, height: titleH + 6 * s })
   }
   if (hasNorthArrow) {
     obstacles.push({ x: width - 52 * s, y: 2 * s, width: 42 * s, height: 54 * s })
@@ -223,8 +268,8 @@ export function figureChrome(map, settings, dark) {
 
   if (settings.showCoordinates) {
     group('graticule')
-    // 11.5px CSS at desktop preview -> ~25.2px (~6.1 pt) at 180 mm @ 300 DPI.
-    const labelFontSize = Math.max(8, 11.5 * s)
+    // 12.5px CSS at desktop preview -> >= 6.09 pt at 180 mm (1048-unit SVG viewBox, >= 25.4 px @ 300 DPI).
+    const labelFontSize = Math.max(8, 12.5 * s)
     const labelScale = labelFontSize / s
     const placedLabels = []
     const minHorizGap = labelFontSize * 4.2
@@ -319,8 +364,8 @@ export function figureChrome(map, settings, dark) {
   }
   if (title) {
     group('figure-title')
-    rect((width - titleWidth) / 2, titleY, titleWidth, titleH, paper, { rx: 4, 'fill-opacity': 0.94 })
-    text(title, width / 2, titleY + titleH / 2 + size * 0.35 * s, size, 'middle', {
+    rect(titleX, titleY, titleWidth, titleH, paper, { rx: 4, 'fill-opacity': 0.94 })
+    text(title, titleX + titleWidth / 2, titleY + titleH / 2 + size * 0.35 * s, size, 'middle', {
       'font-weight': 600, 'font-style': /^[A-Z][a-z]+ [a-z]+( [a-z]+)?$/.test(title) ? 'italic' : 'normal',
     })
   }
@@ -333,7 +378,7 @@ export function figureChrome(map, settings, dark) {
     path([point(0, -14), point(6, 10), point(0, 6), point(-6, 10)], paper, ink, s)
     path([point(0, -14), point(0, 6), point(-6, 10)], ink, ink, s)
     const [x, y] = point(0, -21)
-    text('N', x, y + 4 * s, 12, 'middle', { 'font-weight': 700 })
+    text('N', x, y + 4 * s, 12.5, 'middle', { 'font-weight': 700 })
   }
   if (fittedScale && Number.isFinite(fittedScale.length) && fittedScale.length > 0) {
     groups.push(scaleBarGroup(scaleX, scaleY, fittedScale.length, fittedScale.label, s, dark))

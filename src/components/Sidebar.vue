@@ -93,20 +93,28 @@ const imageCount = computed(() => {
   return geo.features.filter(f => f.properties?.image_url).length
 })
 
-// Share URL functionality: explicitly include grouping grid (and heatmap params) so shared links
-// reproduce identically even when the recipient has different localStorage preferences.
+// Share URL functionality: explicitly serialize current visualization mode, grouping grid, and
+// visible heatmap settings so shared links reproduce identically regardless of recipient localStorage.
 const copyShareUrl = () => {
   const url = new URL(window.location.href)
-  if (!url.searchParams.has('grid')) {
-    url.searchParams.set('grid', store.siteGridKm === 0 ? 'exact' : String(store.siteGridKm))
-  }
+  url.searchParams.set('viz', store.visualizationMode)
+  url.searchParams.set('grid', store.siteGridKm === 0 ? 'exact' : String(store.siteGridKm))
   if (store.visualizationMode === 'heatmap') {
-    url.searchParams.set('viz', 'heatmap')
-    url.searchParams.set('heat_style', store.heatmapSettings.style)
-    url.searchParams.set('heat_metric', store.heatmapSettings.metric)
-    url.searchParams.set('heat_palette', store.heatmapSettings.palette)
-    if (store.heatmapSettings.style === 'hex') {
-      url.searchParams.set('heat_hex', String(store.heatmapSettings.hexSize))
+    const hs = store.heatmapSettings
+    url.searchParams.set('heat_style', hs.style)
+    url.searchParams.set('heat_metric', hs.metric)
+    url.searchParams.set('heat_palette', hs.palette)
+    url.searchParams.set('heat_opacity', String(Math.round(hs.opacity * 100)))
+    if (hs.style === 'hex') {
+      url.searchParams.set('heat_hex', String(hs.hexSize))
+      url.searchParams.delete('heat_radius')
+      url.searchParams.delete('heat_intensity')
+      url.searchParams.delete('heat_sites')
+    } else {
+      url.searchParams.delete('heat_hex')
+      url.searchParams.set('heat_radius', String(Math.round(hs.radius)))
+      url.searchParams.set('heat_intensity', Number(hs.intensity).toFixed(1))
+      url.searchParams.set('heat_sites', hs.showSitesOnZoom ? '1' : '0')
     }
   }
   navigator.clipboard.writeText(url.toString())

@@ -125,12 +125,50 @@ describe('figureChrome cross-slice & mobile geometry', () => {
     // 70°W collides on both top and bottom -> label skipped, tick retained
     expect(texts.some(t => t.text === '70°W')).toBe(false)
     expect(grat.marks.filter(m => m.tag === 'polyline').length).toBeGreaterThanOrEqual(4)
-    // Print-legible font sizes (>= 11.5px in preview -> >= 6pt at 180 mm @ 300 DPI)
+    // Print-legible font sizes (>= 12.5 units in desktop preview -> >= 6.09 pt at 180 mm @ 300 DPI)
     for (const t of texts) {
-      expect(Number(t.attrs['font-size'])).toBeGreaterThanOrEqual(11.5)
+      expect(Number(t.attrs['font-size'])).toBeGreaterThanOrEqual(12.5)
     }
     const scale = groups.find(g => g.id === 'scale-bar')
     const scaleTexts = scale.marks.filter(m => m.tag === 'text')
-    expect(Number(scaleTexts[0].attrs['font-size'])).toBeGreaterThanOrEqual(12)
+    expect(Number(scaleTexts[0].attrs['font-size'])).toBeGreaterThanOrEqual(12.5)
+    const north = groups.find(g => g.id === 'north-arrow')
+    const northText = north.marks.find(m => m.tag === 'text')
+    expect(Number(northText.attrs['font-size'])).toBeGreaterThanOrEqual(12.5)
+  })
+
+  it('shifts publication title horizontally clear of top-center pie/data markers without overlapping badge or north arrow', () => {
+    const map = makeMockMap({ width: 1048, height: 699, scaleWidth: 160, scaleLabel: '500 km', creditHeight: 16, bounds: [-85, -10, -60, 6] })
+    // Simulate a top-center pie marker at (497, 15), r=12 (like export_publication_pies)
+    const pie = { x: 497, y: 15, r: 12 }
+    map.getLayer = (id) => (id === 'points-layer' ? { id } : null)
+    map.queryRenderedFeatures = (bbox) => {
+      const [[x0, y0], [x1, y1]] = bbox
+      if (pie.x + pie.r >= x0 && pie.x - pie.r <= x1 && pie.y + pie.r >= y0 && pie.y - pie.r <= y1) {
+        return [{ layer: { id: 'points-layer' } }]
+      }
+      return []
+    }
+    const groups = figureChrome(map, {
+      enabled: true,
+      showNeatline: true,
+      showCoordinates: true,
+      includeScaleBar: true,
+      includeAttribution: true,
+      includeNorthArrow: true,
+      panelBadge: 'A',
+      title: 'Mechanitis polymnia',
+      uiScale: 1,
+    }, false)
+
+    const titleGroup = groups.find(g => g.id === 'figure-title')
+    expect(titleGroup).toBeTruthy()
+    const bg = titleGroup.marks.find(m => m.tag === 'rect').attrs
+    // Title box must NOT overlap the top-center pie marker
+    const overlapsPie = pie.x + pie.r >= bg.x && pie.x - pie.r <= bg.x + bg.width && pie.y + pie.r >= bg.y && pie.y - pie.r <= bg.y + bg.height
+    expect(overlapsPie).toBe(false)
+    // Title stays safely inside the corridor between panel badge (right <= 42) and north arrow (left >= 996)
+    expect(bg.x).toBeGreaterThanOrEqual(44)
+    expect(bg.x + bg.width).toBeLessThanOrEqual(994)
   })
 })

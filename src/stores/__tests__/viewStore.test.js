@@ -312,19 +312,61 @@ describe('useViewStore', () => {
     window.history.replaceState({}, '', '/')
   })
 
-  it('reproduces shared link defaults for omitted grid and heat_* params regardless of recipient localStorage', () => {
+  it('reproduces shared links for omitted viz/grid/heat_* params WITHOUT overwriting recipient localStorage', async () => {
     localStorage.setItem('app-persist-enabled', 'true')
-    localStorage.setItem('app-site-grid-km', '10')
-    localStorage.setItem('app-heatmap-settings', JSON.stringify({
-      style: 'hex', metric: 'species', palette: 'viridis', radius: 28, intensity: 1, opacity: 0.85, hexSize: 25,
-    }))
-    window.history.replaceState({}, '', '/?viz=heatmap&style=positron')
+    localStorage.setItem('app-visualization-mode', JSON.stringify('heatmap'))
+    localStorage.setItem('map-site-grid-km', JSON.stringify(10))
+    const savedHeat = {
+      style: 'hex', metric: 'species', palette: 'viridis', radius: 40, intensity: 2.2, opacity: 0.4, hexSize: 25, showSitesOnZoom: false,
+    }
+    localStorage.setItem('app-heatmap-settings', JSON.stringify(savedHeat))
+
+    // (a) Recipient with saved heatmap + 10 km grid opens a shared 1 km points link (with or without explicit viz=points)
+    window.history.replaceState({}, '', '/?style=light&grid=1')
     const store = useViewStore()
     store.restoreVisualizationFromURL()
+    await nextTick()
+    expect(store.visualizationMode).toBe('points')
     expect(store.siteGridKm).toBe(1)
+    // Recipient's saved localStorage preferences remain untouched!
+    expect(JSON.parse(localStorage.getItem('app-visualization-mode'))).toBe('heatmap')
+    expect(JSON.parse(localStorage.getItem('map-site-grid-km'))).toBe(10)
+    expect(JSON.parse(localStorage.getItem('app-heatmap-settings'))).toMatchObject(savedHeat)
+
+    // (b) Non-default KDE slider link round-trips radius, intensity, opacity, showSitesOnZoom without overwriting localStorage
+    window.history.replaceState(
+      {},
+      '',
+      '/?viz=heatmap&heat_style=kde&heat_metric=species&heat_palette=viridis&heat_radius=42&heat_intensity=2.4&heat_opacity=35&heat_sites=0'
+    )
+    store.restoreVisualizationFromURL()
+    await nextTick()
+    expect(store.visualizationMode).toBe('heatmap')
     expect(store.heatmapSettings).toMatchObject({
-      style: 'kde', metric: 'individuals', palette: 'auto', hexSize: 50,
+      style: 'kde',
+      metric: 'species',
+      palette: 'viridis',
+      radius: 42,
+      intensity: 2.4,
+      opacity: 0.35,
+      showSitesOnZoom: false,
     })
+    // Still untouched in localStorage!
+    expect(JSON.parse(localStorage.getItem('app-heatmap-settings'))).toMatchObject(savedHeat)
+
+    // Syncing URL preserves every non-default KDE slider
+    store.syncURLState()
+    const synced = new URLSearchParams(window.location.search)
+    expect(synced.get('viz')).toBe('heatmap')
+    expect(synced.get('heat_radius')).toBe('42')
+    expect(synced.get('heat_intensity')).toBe('2.4')
+    expect(synced.get('heat_opacity')).toBe('35')
+    expect(synced.get('heat_sites')).toBe('0')
+
+    // Active user edit AFTER restore DOES persist cleanly to localStorage
+    store.siteGridKm = 2.5
+    await nextTick()
+    expect(JSON.parse(localStorage.getItem('map-site-grid-km'))).toBe(2.5)
     window.history.replaceState({}, '', '/')
   })
 })
