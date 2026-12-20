@@ -69,7 +69,8 @@ const showLevelSwitch = computed(() => !isExportMode.value && COLOR_LEVELS.some(
 const bottomAttributionMargin = computed(() => bottomControlsHeight.value)
 const uiScale = computed(() => dataStore.exportSettings.uiScale)
 const renderScale = computed(() => (isExportMode.value ? Number(uiScale.value) || 1 : 1) *
-  (scaleOverride.value?.scale ?? legendStore.scale))
+  (scaleOverride.value?.scale ?? legendStore.scale) *
+  (isExportMode.value ? Math.min(1, containerBounds.value.width / 620) : 1))
 
 // Container dimensions
 const containerBounds = computed(() => {
@@ -186,7 +187,7 @@ const {
   resetToAutoSize, cleanup: cleanupMeasurement
 } = useLegendMeasurement({
   legendRef, contentRef, containerBounds,
-  previewSize,
+  previewSize, previewScale: renderScale,
   isAutoWidth, isAutoHeight, currentWidth, currentHeight,
   isResizing, resizeOverride,
   sortedAllItems,
@@ -232,7 +233,7 @@ const groupList = computed(() => Object.keys(itemGroupMap.value).sort())
 
 // Should show toolbar/edit UI? On hover, and also while keyboard focus is inside the legend.
 const focusWithin = ref(false)
-const showEditUI = computed(() => !isFolded.value && (isHovered.value || hasOpenPopup.value || focusWithin.value) && !isResizing.value)
+const showEditUI = computed(() => !isExportMode.value && !isFolded.value && (isHovered.value || hasOpenPopup.value || focusWithin.value) && !isResizing.value)
 // Touch screens cannot hover: Sort and the counts toggle stay in the title there.
 const noHover = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches
 function handleFocusOut(event) {
@@ -367,7 +368,7 @@ watch(isExportMode, (enabled, wasEnabled) => {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const dotSize = computed(() => Math.max(10, Math.min(20, dataStore.mapStyle.pointSize * 1.4)))
-const fontSize = computed(() => Math.round(14 * legendStore.textScale))
+const fontSize = computed(() => Math.round((isExportMode.value ? 12 : 14) * legendStore.textScale))
 const toolbarBelow = computed(() => corner.value.startsWith('top') || (posY.value ?? 100) < 60)
 const toolbarRight = computed(() => stickyEdge.value.right || posX.value > containerBounds.value.width / 2)
 const toolbarInside = computed(() => {
@@ -419,7 +420,7 @@ const positionStyle = computed(() => {
 
   const h = scaleLayoutSize.value?.height ??
     (isExportMode.value && previewSize.value ? previewSize.value.height : effectiveHeight.value)
-  if (h && h !== 'auto' && !isFolded.value) {
+  if (h && h !== 'auto' && !isFolded.value && !(isExportMode.value && isAutoHeight.value)) {
     style.height = h + 'px'
   }
 
@@ -650,9 +651,9 @@ onUnmounted(() => {
 // for one picture. Export mode never stores a placement (useLegendPosition).
 defineExpose({
   exportPlacement: () => ({ corner: corner.value, x: posX.value, y: posY.value }),
-  setExportCorner: value => { if (dataStore.exportMode) setCorner(value) },
+  setExportCorner: value => { if (isExportMode.value) setCorner(value) },
   restoreExportPlacement: ({ corner: value, x, y }) => {
-    if (!dataStore.exportMode) return
+    if (!isExportMode.value) return
     corner.value = value
     stickyEdge.value = { left: value.endsWith('left'), right: value.endsWith('right'),
       top: value.startsWith('top'), bottom: value.startsWith('bottom') }
@@ -664,7 +665,7 @@ defineExpose({
 
 <template>
   <div
-    v-if="legendStore.showLegend && Object.keys(colorMap).length > 0"
+    v-if="(isExportMode || legendStore.showLegend) && Object.keys(colorMap).length > 0"
     ref="legendRef"
     class="legend-container"
     tabindex="0"
@@ -731,7 +732,7 @@ defineExpose({
         >
           <ChevronDown :size="16" :class="{ 'is-open': !isFolded }" aria-hidden="true" />
         </button>
-        <span v-if="showEditUI || sortDropdownOpen || (noHover && !isFolded)" class="title-hover-controls">
+        <span v-if="showEditUI || sortDropdownOpen || (noHover && !isFolded && !isExportMode)" class="title-hover-controls">
           <!-- Counts toggle -->
           <button
             class="title-control-button"
@@ -780,6 +781,7 @@ defineExpose({
           v-for="item in groupedLegendData.items"
           v-show="item.visible !== false || showEditUI"
           :key="item.label"
+          :class="{ scientific: ['species', 'subspecies', 'genus'].includes(dataStore.colorBy) && !/^(other|unknown|unidentified)\b/i.test(item.label) }"
           :label="item.label"
           :color="item.color"
           :default-color="item.defaultColor"
@@ -791,7 +793,7 @@ defineExpose({
           :dot-size="dotSize"
           :font-size="fontSize"
           :border-color="dataStore.mapStyle.borderColor"
-          :border-width="dataStore.mapStyle.borderWidth"
+          :border-width="isExportMode ? 0.75 : dataStore.mapStyle.borderWidth"
           :wrap-label="legendStore.wrapLabels"
           :count="legendStore.showCounts ? (legendCounts[item.label] || 0) : null"
           @update:custom-label="(val) => handleLabelUpdate(item.label, val)"
@@ -848,6 +850,7 @@ defineExpose({
               v-for="item in group.items"
               v-show="item.visible !== false || showEditUI"
               :key="item.label"
+              :class="{ scientific: !/^(other|unknown|unidentified)\b/i.test(item.label) }"
               :label="item.displayLabel || item.label"
               :color="item.color"
               :default-color="item.defaultColor"
@@ -859,7 +862,7 @@ defineExpose({
               :dot-size="dotSize"
               :font-size="fontSize"
               :border-color="group.borderColor"
-              :border-width="dataStore.mapStyle.borderWidth"
+              :border-width="isExportMode ? 0.75 : dataStore.mapStyle.borderWidth"
               :indented="legendStore.groupingSettings.showHeaders || legendStore.isNonTaxonomyGroupBy"
               :shape="group.shape"
               :wrap-label="legendStore.wrapLabels"
@@ -887,10 +890,10 @@ defineExpose({
         <span v-if="legendStore.showCounts" class="more-count">{{ colorPlan.otherRecordCount.toLocaleString() }}</span>
       </div>
 
-      <!-- ?export=1: records with no usable value (e.g. subspecies = species name) get their own row,
+      <!-- In a figure, records with no usable value (e.g. subspecies = species name) get their own row,
            so the legend counts add up to the records on the map. -->
       <div
-        v-if="dataStore.exportMode && colorPlan.missing > 0"
+        v-if="isExportMode && colorPlan.missing > 0"
         class="legend-more legend-other legend-unknown"
         :style="{ fontSize: fontSize + 'px' }"
       >

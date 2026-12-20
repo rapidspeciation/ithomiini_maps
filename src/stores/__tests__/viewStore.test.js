@@ -45,16 +45,17 @@ describe('useViewStore', () => {
 
     expect(store.exportSettings).toMatchObject({
       enabled: false,
-      aspectRatio: '16:9',
+      aspectRatio: 'two-column',
       customWidth: 1920,
       customHeight: 1080,
-      showCoordinates: true,
+      showCoordinates: false,
+      showNeatline: true,
       includeLegend: true,
       includeScaleBar: true,
       includeAttribution: true,
       uiScale: 1,
       format: 'png',
-      dpi: 150,
+      dpi: 300,
     })
   })
 

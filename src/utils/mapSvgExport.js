@@ -1,10 +1,11 @@
+import { figureChrome } from './figureChrome'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { useSDMStore } from '../stores/sdm'
 import { usePlanningStore } from '../stores/planning'
 import { withMapExport } from './mapExportQueue'
-import { imageExportDimensions } from './mapImageExport'
+import { imageExportDimensions, journalSizes } from './mapImageExport'
 import { buildHybridSvg } from './mapSvgBuilder'
 import { parseCssColor } from './svgHelpers'
 import {
@@ -302,7 +303,7 @@ function computePixelRatio(map, settings, widthCss, heightCss) {
   } else {
     requestedRatio = Math.max(1, (Number(settings?.dpi) || 200) / 100)
   }
-  const uncappedRatio = Math.max(1, Math.min(4, requestedRatio))
+  const uncappedRatio = Math.max(1, Math.min(settings?.enabled ? 8 : 4, requestedRatio))
   const gl = map.painter?.context?.gl || null
   let maxRenderbuffer = MAX_CANVAS_DIM
   if (gl && typeof gl.getParameter === 'function') {
@@ -571,21 +572,13 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
   }
 
   // Scale bar
-  const showScaleBar = settings?.enabled ? settings.includeScaleBar !== false : true
+  const showScaleBar = !settings?.enabled
   const scaleEl = showScaleBar ? container.querySelector('.maplibregl-ctrl-scale') : null
   if (scaleEl && isElementVisible(scaleEl)) {
-    const style = window.getComputedStyle(scaleEl)
-    const lines = measureTextLines(scaleEl, canvasRect)
     chrome.scaleBar = {
       text: scaleEl.textContent.trim(),
       box: relativeRect(scaleEl.getBoundingClientRect(), canvasRect),
-      textBox: lines[0]?.box || null,
-      background: style.backgroundColor,
-      borderColor: style.borderBottomColor || style.borderColor,
-      borderWidth: parseFloat(style.borderBottomWidth) || 1.5,
-      color: style.color,
-      fontSize: parseFloat(style.fontSize) || 11,
-      fontFamily: style.fontFamily,
+      dark: isDark,
     }
   }
 
@@ -611,7 +604,7 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
   }
 
   // North arrow (only when map bearing is non-zero)
-  if (Math.abs(bearing || 0) > 0.01) {
+  if (!settings?.enabled && Math.abs(bearing || 0) > 0.01) {
     const topOffset = chrome.title ? chrome.title.box.y + chrome.title.box.height + 34 : 38
     chrome.northArrow = {
       visible: true,
@@ -1364,6 +1357,10 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       heatmapSettings: store.heatmapSettings,
     })
 
+    if (settings.enabled) {
+      chrome.figure = figureChrome(map, settings, isDark)
+    }
+
     // 10. Pause derived-overlay refreshes & hide all non-basemap overlays via 0-opacity (0 ms transition)
     map.__wingsExportPaused = (map.__wingsExportPaused || 0) + 1
     pauseIncremented = true
@@ -1457,6 +1454,8 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     const scene = {
       width: widthCss,
       height: heightCss,
+      output: settings.enabled ? imageExportDimensions(settings) : null,
+      printSize: settings.enabled ? journalSizes[settings.aspectRatio] : null,
       bearing,
       basemapDataUrl,
       layerOrder,
@@ -1494,7 +1493,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       warnings,
     }
 
-    return { blob, svg, width: widthCss, height: heightCss, stats }
+    return { blob, svg, width: scene.output?.width ?? widthCss, height: scene.output?.height ?? heightCss, stats }
   } finally {
     // 1. Restore mutated layer paint/layout properties ONLY if the same style is still mounted
     if (isSameStyle()) {

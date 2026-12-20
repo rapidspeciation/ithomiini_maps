@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { captureMapImage, imageExportDimensions, containImage, includeExportNode, waitForMapIdle } from '../mapImageExport'
+import { withPrintDensity, captureMapImage, imageExportDimensions, containImage, includeExportNode, waitForMapIdle } from '../mapImageExport'
 
 describe('image export composition', () => {
   it('fits the complete view without stretching when output aspect differs', () => {
@@ -84,4 +84,23 @@ describe('image export composition', () => {
       ['settled', 'transparent', 'none', 1], ['capture', 'transparent', 'none'],
     ])
   })
+})
+
+it('rounds each journal dimension only once at the requested print density', () => {
+  expect(imageExportDimensions({ aspectRatio: 'one-column', dpi: 300 })).toEqual({ width: 1004, height: 709 })
+  expect(imageExportDimensions({ aspectRatio: 'two-column', dpi: 300 })).toEqual({ width: 2126, height: 1417 })
+  expect(imageExportDimensions({ aspectRatio: 'two-column', dpi: 150 })).toEqual({ width: 1063, height: 709 })
+})
+
+it('writes a single PNG density in pixels per metre even when replacing an old density', async () => {
+  const header = new Uint8Array(45)
+  header.set([73, 68, 65, 84], 37) // IDAT after signature and IHDR
+  const first = await withPrintDensity(new Blob([header]), 150)
+  const png = await withPrintDensity(first, 300)
+  const bytes = new DataView(await png.arrayBuffer())
+  expect(bytes.byteLength).toBe(header.length + 21)
+  expect(bytes.getUint32(37)).toBe(0x70485973)
+  expect(bytes.getUint32(41)).toBe(11811)
+  expect(bytes.getUint32(45)).toBe(11811)
+  expect(bytes.getUint8(49)).toBe(1)
 })

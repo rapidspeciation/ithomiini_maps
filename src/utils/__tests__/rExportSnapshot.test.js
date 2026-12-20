@@ -119,3 +119,16 @@ describe('R export snapshot', () => {
     container.remove()
   })
 })
+
+it('uses the preview geometry and omits disabled controls from the R snapshot', async () => {
+  const { snapshotControls } = await import('../rExport/snapshot')
+  const container = document.createElement('div')
+  container.className = 'print-dark'
+  Object.defineProperties(container, { clientWidth: { value: 700 }, clientHeight: { value: 500 } })
+  const map = { getContainer: () => container, getBearing: () => 0 }
+  const snapshot = snapshotControls(container, map, { enabled: true, showNeatline: true, panelBadge: 'B', includeAttribution: false })
+  expect(snapshot.figure.map(group => group.id)).toEqual(['panel-badge', 'neatline'])
+  expect(snapshot.figure[1].marks[0].attrs.stroke).toBe('#475569')
+  expect(snapshot.attribution).toBeNull()
+  expect(snapshot.scale).toBeNull()
+})

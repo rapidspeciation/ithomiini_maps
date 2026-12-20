@@ -714,7 +714,7 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
     const wrapRightMetrics = window.__windowMetrics(wrapPair, wrapPtRight.x, wrapPtRight.y, 18)
     map.setMinZoom(2)
 
-    // 2H: Export preview mode (2 px dashed border!) + Chrome boxes (legend, scale-bar, attribution)
+    // 2H: Export preview mode + Chrome boxes (legend, scale-bar, attribution)
     store.exportSettings.enabled = true
     store.exportSettings.aspectRatio = '4:3'
     store.exportSettings.includeLegend = true
@@ -751,7 +751,7 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
     const boxDiff = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width), Math.abs(a.height - b.height))
     const chromeDiffs = {
       legend: boxDiff(parseRect('legend'), domRect('.legend-container')),
-      scaleBar: boxDiff(parseRect('scale-bar'), domRect('.maplibregl-ctrl-scale')),
+      scaleBar: boxDiff(parseRect('scale-bar'), domRect('.figure-overlay #scale-bar rect')),
       attribution: boxDiff(parseRect('attribution'), domRect('.maplibregl-ctrl-attrib')),
     }
     store.exportSettings.enabled = false
@@ -1203,17 +1203,12 @@ test('5. 1-click UI buttons and strict R Export non-regression with SHA-256 chec
   })
   await waitMapSettled(page, 250)
 
-  // 5A. Sidebar Export Settings: Export Image -> Export Hybrid SVG -> Export for R (Vector)
-  await page.getByRole('button', { name: 'Preview Export' }).click()
-  const sidebarSvgBtn = page.locator('.export-settings-panel .btn-export-svg')
-  const sidebarRBtn = page.locator('.export-settings-panel .btn-export-r')
-  await expect(sidebarSvgBtn).toBeVisible()
-  await expect(sidebarSvgBtn).toHaveText(/Export Hybrid SVG/)
-  await expect(sidebarRBtn).toBeVisible()
-  await expect(sidebarRBtn).toHaveText(/Export for R \(Vector\)/)
-
+  await page.getByRole('button', { name: 'Figure Export' }).click()
+  await page.getByRole('button', { name: 'Download', exact: true }).click()
+  await page.getByRole('button', { name: 'Hybrid SVG', exact: true }).click()
+  const download = page.getByRole('button', { name: /Download Figure/ })
   const svgDownloadPromise = page.waitForEvent('download')
-  await sidebarSvgBtn.click()
+  await download.click()
   const svgDownload = await svgDownloadPromise
   expect(svgDownload.suggestedFilename()).toMatch(/^wings_atlas_hybrid_\d+x\d+\.svg$/)
   const svgChunks = []
@@ -1221,21 +1216,13 @@ test('5. 1-click UI buttons and strict R Export non-regression with SHA-256 chec
   const downloadedSvg = Buffer.concat(svgChunks).toString('utf8')
   assertIllustratorSafeSvg(downloadedSvg)
 
-  // Close preview export before checking ExportPanel modal
-  await page.getByRole('button', { name: 'Preview Export' }).click()
-
-  // 5B. ExportPanel modal: Download Hybrid SVG directly above Export for R (Vector)
+  await page.getByRole('button', { name: 'Close figure export' }).click()
   await page.evaluate(() => { window.testApp.openExport() })
-  const modalSvgBtn = page.locator('.export-panel .svg-export')
-  const modalRBtn = page.locator('.export-panel .r-export')
-  await expect(modalSvgBtn).toBeVisible()
-  await expect(modalSvgBtn).toContainText('Download Hybrid SVG (Illustrator / Inkscape)')
-  await expect(modalRBtn).toBeVisible()
-  await expect(modalRBtn).toContainText('Export for R (Vector)')
-
-  // Click Export for R (Vector) and verify complete ZIP structure + every SHA-256 checksum!
+  await page.getByRole('button', { name: /Open Figure Export/ }).click()
+  await page.getByRole('button', { name: 'Download', exact: true }).click()
+  await page.getByRole('button', { name: 'R ZIP', exact: true }).click()
   const rDownloadPromise = page.waitForEvent('download')
-  await modalRBtn.click()
+  await download.click()
   const rDownload = await rDownloadPromise
   expect(rDownload.suggestedFilename()).toMatch(/\.zip$/)
   const zipChunks = []

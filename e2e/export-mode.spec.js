@@ -124,13 +124,13 @@ test('export mode returns the picture with the records, view, legend and sites i
         }
       }
     }
-    return { edgeAccent, sd: Math.sqrt(sum2 / count - (sum / count) ** 2), liveBorder: getComputedStyle(frame).borderTopColor }
+    return { edgeAccent, sd: Math.sqrt(sum2 / count - (sum / count) ** 2), liveBorder: frame.querySelector('#neatline rect')?.getAttribute('stroke') }
   }, result.png_base64)
   expect(pixels.edgeAccent).toBe(0)
   const titleHeight = await page.evaluate(() => document.querySelector('.export-title-strip').getBoundingClientRect().height)
   expect(titleHeight).toBeLessThanOrEqual(result.view.fit.padding)
   expect(pixels.sd).toBeGreaterThan(8)
-  expect(pixels.liveBorder).not.toBe('rgba(0, 0, 0, 0)')
+  expect(pixels.liveBorder).toBe('#1e293b')
 
   // The link the app keeps (map_url) still carries the same settings.
   const kept = new URL(page.url()).searchParams
@@ -157,7 +157,7 @@ async function exportAt(page, query) {
   // Overlays as the page has them now (same layout as at capture), measured independently.
   const measured = await page.evaluate(() => {
     const canvas = document.querySelector('.map canvas.maplibregl-canvas').getBoundingClientRect()
-    return [['title', '.export-title-strip'], ['legend', '.legend-container'], ['scale', '.maplibregl-ctrl-scale'],
+    return [['title', '.export-title-strip'], ['legend', '.legend-container'], ['scale', '#scale-bar'],
       ['attribution', '.maplibregl-ctrl-attrib']].flatMap(([kind, selector]) => [...document.querySelectorAll(`.map ${selector}`)]
       .map(node => node.getBoundingClientRect())
       .filter(r => r.width > 0 && r.height > 0)

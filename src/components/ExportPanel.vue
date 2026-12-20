@@ -1,46 +1,23 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useDataStore } from '../stores/data'
-import { exportForR as exportForRUtil } from '../utils/rExport'
-import { exportMapSvg, downloadSvgBlob } from '../utils/mapSvgExport'
 import { downloadCsv, rowsToCsv } from '../utils/tableExport'
 import { log } from '../utils/logger'
 
 const store = useDataStore()
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'figure'])
 
 const props = defineProps({
-  map: {
-    type: Object,
-    default: null
-  },
   initialTab: {
     type: String,
     default: 'export'
   },
-  getLocalityLabels: {
-    type: Function,
-    default: null
-  },
-  waitForVisualReady: {
-    type: Function,
-    default: null
-  },
-  styleKey: {
-    type: String,
-    default: ''
-  },
-  hexMaxCount: {
-    type: Number,
-    default: 0
-  }
 })
 
 // Export state
 const isExporting = ref(false)
 const exportSuccess = ref(false)
-const exportWarnings = ref([])
 const citationCopied = ref(false)
 
 // Get filtered data
@@ -171,57 +148,6 @@ const copyCitation = (type = 'plain') => {
   setTimeout(() => { citationCopied.value = false }, 2000)
 }
 
-// Hybrid Browser SVG Export (editable vector overlays + crisp high-DPI raster basemap)
-const exportHybridSvg = async () => {
-  if (!props.map) return
-
-  isExporting.value = true
-  exportWarnings.value = []
-  try {
-    const { blob, width, height, stats } = await exportMapSvg(props.map, { ...store.exportSettings }, {
-      getLocalityLabels: props.getLocalityLabels,
-      waitForVisualReady: props.waitForVisualReady,
-      styleKey: props.styleKey || store.basemap,
-      hexMaxCount: props.hexMaxCount,
-    })
-    downloadSvgBlob(blob, width, height)
-    if (stats?.warnings?.length) {
-      log.export.warn('[Export] Hybrid SVG export warnings:', stats.warnings)
-      exportWarnings.value = [...stats.warnings]
-    }
-    exportSuccess.value = true
-    setTimeout(() => {
-      isExporting.value = false
-      exportSuccess.value = false
-    }, 2000)
-  } catch (e) {
-    log.export.error('[Export] Hybrid SVG export failed:', e)
-    alert('Export failed: ' + e.message)
-    isExporting.value = false
-  }
-}
-
-// R Script Export - uses shared utility
-const exportForR = async () => {
-  if (!props.map) {
-    return
-  }
-
-  isExporting.value = true
-
-  try {
-    await exportForRUtil(props.map)
-    exportSuccess.value = true
-    setTimeout(() => {
-      isExporting.value = false
-      exportSuccess.value = false
-    }, 2000)
-  } catch (e) {
-    log.export.error('[Export] R export failed:', e)
-    isExporting.value = false
-  }
-}
-
 // Active tab - use prop as initial value
 const activeTab = ref(props.initialTab || 'export')
 </script>
@@ -304,37 +230,10 @@ const activeTab = ref(props.initialTab || 'export')
             </div>
           </button>
 
-          <!-- 1-Click Hybrid Browser SVG Export -->
-          <button
-            class="export-btn svg-export"
-            @click="exportHybridSvg"
-            :disabled="!map || isExporting || filteredData.length === 0"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-              <polyline points="2 17 12 22 22 17"/>
-              <polyline points="2 12 12 17 22 12"/>
-            </svg>
+          <button class="export-btn" @click="emit('figure')">
             <div class="btn-text">
-              <span class="btn-title">Download Hybrid SVG (Illustrator / Inkscape)</span>
-              <span class="btn-desc">Editable vector overlays on high-DPI raster basemap</span>
-            </div>
-          </button>
-
-          <!-- R Export Button for True Vector Output -->
-          <button
-            class="export-btn r-export"
-            @click="exportForR"
-            :disabled="!map || isExporting || filteredData.length === 0"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <div class="btn-text">
-              <span class="btn-title">Export for R (Vector)</span>
-              <span class="btn-desc">ZIP with GeoJSON + R script for SVG/PDF</span>
+              <span class="btn-title">Open Figure Export</span>
+              <span class="btn-desc">PNG, Hybrid SVG or R ZIP</span>
             </div>
           </button>
         </div>
@@ -349,9 +248,6 @@ const activeTab = ref(props.initialTab || 'export')
           </div>
         </Transition>
 
-        <div v-if="exportWarnings.length > 0 && activeTab === 'export'" class="warning-toast" role="status">
-          <div v-for="(warning, idx) in exportWarnings" :key="idx">{{ warning }}</div>
-        </div>
       </div>
 
       <!-- Citation Tab -->
@@ -624,10 +520,6 @@ const activeTab = ref(props.initialTab || 'export')
   flex-shrink: 0;
 }
 
-.export-btn.r-export:hover:not(:disabled) {
-  border-color: var(--color-accent);
-}
-
 .btn-text {
   display: flex;
   flex-direction: column;
@@ -847,19 +739,6 @@ const activeTab = ref(props.initialTab || 'export')
 .success-toast svg {
   width: 18px;
   height: 18px;
-}
-
-.warning-toast {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 14px;
-  background: rgb(245 158 11 / 0.14);
-  border: 1px solid rgb(245 158 11 / 0.45);
-  color: var(--color-text-primary);
-  border-radius: 8px;
-  font-size: 0.8rem;
-  line-height: 1.4;
 }
 
 /* Transitions */

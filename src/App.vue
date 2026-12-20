@@ -3,12 +3,13 @@ import { defineAsyncComponent, ref, shallowRef, computed, onMounted, provide, wa
 import { useDataStore } from './stores/data'
 import { usePlanningStore } from './stores/planning'
 import { useMobileLayout } from './composables/useMobileLayout'
-import { Download, Images, Map as MapIcon, Menu, Search, SlidersHorizontal, Table2, X } from 'lucide-vue-next'
+import { Images, Map as MapIcon, Menu, Search, SlidersHorizontal, Table2, X } from 'lucide-vue-next'
 import ThemeMenu from './components/ThemeMenu.vue'
 import ThemeToggleButton from './components/ThemeToggleButton.vue'
 import Sidebar from './components/Sidebar.vue'
 import MapEngine from './components/MapEngine.vue'
 import DataTable from './components/DataTable.vue'
+import FigureExportBar from './components/FigureExportBar.vue'
 import ExportPanel from './components/ExportPanel.vue'
 import MimicrySelector from './components/MimicrySelector.vue'
 import ColorCalibrationDefs from './components/ColorCalibrationDefs.vue'
@@ -62,6 +63,7 @@ const mapEngineRef = ref(null)
 
 // View control
 const setView = (view) => {
+  if (view !== 'map' && !store.exportMode) store.exportSettings.enabled = false
   currentView.value = view
   // Shared links open the view they were copied from.
   const search = searchWithView(window.location.search, view)
@@ -76,6 +78,19 @@ const openExport = () => {
   exportPanelInitialTab.value = 'export'
   showExportPanel.value = true
 }
+const editingFigure = computed(() => store.exportSettings.enabled && !store.exportMode)
+const figureWarning = ref('')
+function openFigure() {
+  closeExport()
+  showMobileSidebar.value = false
+  setView('map')
+  store.exportSettings.enabled = true
+}
+async function downloadFigure() {
+  if (store.exportSettings.format === 'svg') return directExportSvg()
+  if (store.exportSettings.format === 'r') return directExportForR()
+  return directExportMap()
+}
 const directExportForR = async () => {
   if (store.exportBlockReason) return alert(store.exportBlockReason)
   if (!mapRef.value) {
@@ -83,6 +98,7 @@ const directExportForR = async () => {
     return
   }
   try {
+    await mapEngineRef.value.waitForVisualReady()
     await exportForR(mapRef.value)
   } catch (e) {
     log.export.error('[Export] R export failed:', e)
@@ -123,6 +139,7 @@ const directExportMap = async () => {
   const startVersion = storeChanges
   isExportingMap.value = true
   try {
+    await mapEngineRef.value.waitForVisualReady()
     const { blob, width, height, format } = await renderMapImage()
     if (store.exportBlockReason) {
       alert(store.exportBlockReason)
@@ -281,13 +298,21 @@ onMounted(async () => {
   <div class="app-container">
     <ColorCalibrationDefs />
     <!-- Sidebar with filters -->
+    <FigureExportBar
+      v-if="editingFigure"
+      :settings="store.exportSettings"
+      :mobile="isMobile"
+      :warning="figureWarning"
+      :download="downloadFigure"
+      :place-legend="() => mapEngineRef.autoPlaceLegend()"
+      @close="store.exportSettings.enabled = false"
+    />
     <Sidebar
+      v-show="!editingFigure"
       @open-export="openExport"
       @open-mimicry="openMimicrySelector"
       @open-gallery="openImageGallery"
-      @open-map-export="directExportMap"
-      @export-svg="directExportSvg"
-      @export-for-r="directExportForR"
+      @open-map-export="openFigure"
       @open-global-search="commandPaletteRef?.open()"
       :current-view="currentView"
       @set-view="setView"
@@ -309,6 +334,7 @@ onMounted(async () => {
         ref="mapEngineRef"
         v-show="!store.loading && currentView === 'map'"
         class="view-container"
+        @figure-warning="figureWarning = $event"
         @map-ready="onMapReady"
         @open-gallery="openImageGallery"
       >
@@ -352,12 +378,8 @@ onMounted(async () => {
           @click.self="closeExport"
         >
           <ExportPanel
-            :map="mapRef"
             :initial-tab="exportPanelInitialTab"
-            :get-locality-labels="() => mapEngineRef?.getLocalityLabels?.() || []"
-            :wait-for-visual-ready="() => mapEngineRef?.waitForVisualReady?.()"
-            :style-key="mapEngineRef?.getCurrentStyleKey?.() || store.basemap"
-            :hex-max-count="mapEngineRef?.getHexMaxCount?.() || 0"
+            @figure="openFigure"
             @close="closeExport"
           />
         </div>
@@ -392,35 +414,25 @@ onMounted(async () => {
     <CommandPaletteDialog ref="commandPaletteRef" />
 
     <template v-if="isMobile">
-      <nav v-if="!showMobileSidebar && !showImageGallery" class="mobile-quick-bar" aria-label="Atlas">
+      <nav v-if="!store.exportSettings.enabled && !showMobileSidebar && !showImageGallery" class="mobile-quick-bar" aria-label="Atlas">
         <button class="mobile-menu-btn" @click="showMobileSidebar = true">
           <Menu aria-hidden="true" />Menu
         </button>
-        <template v-if="!store.exportSettings.enabled">
-          <button :aria-pressed="currentView === 'map'" @click="setView('map')">
-            <MapIcon aria-hidden="true" />Map
-          </button>
-          <button :aria-pressed="currentView === 'table'" @click="setView('table')">
-            <Table2 aria-hidden="true" />Table
-          </button>
-          <button @click="openImageGallery()">
-            <Images aria-hidden="true" />Gallery
-          </button>
-          <button @click="commandPaletteRef?.open()">
-            <Search aria-hidden="true" />Search
-          </button>
-          <button @click="openMimicrySelector">
-            <img src="./assets/Mimicry_bttn.svg" alt="" />Mimicry
-          </button>
-        </template>
-        <template v-else>
-          <button @click="store.exportSettings.enabled = false" aria-label="Close export preview">
-            <X aria-hidden="true" />Close
-          </button>
-          <button class="download-map" @click="directExportMap">
-            <Download aria-hidden="true" />Download
-          </button>
-        </template>
+        <button :aria-pressed="currentView === 'map'" @click="setView('map')">
+          <MapIcon aria-hidden="true" />Map
+        </button>
+        <button :aria-pressed="currentView === 'table'" @click="setView('table')">
+          <Table2 aria-hidden="true" />Table
+        </button>
+        <button @click="openImageGallery()">
+          <Images aria-hidden="true" />Gallery
+        </button>
+        <button @click="commandPaletteRef?.open()">
+          <Search aria-hidden="true" />Search
+        </button>
+        <button @click="openMimicrySelector">
+          <img src="./assets/Mimicry_bttn.svg" alt="" />Mimicry
+        </button>
       </nav>
 
       <!-- Mobile sidebar overlay (reuses desktop Sidebar) -->
@@ -441,9 +453,7 @@ onMounted(async () => {
               @open-export="() => { openExport(); showMobileSidebar = false }"
               @open-mimicry="() => { openMimicrySelector(); showMobileSidebar = false }"
               @open-gallery="() => { openImageGallery(); showMobileSidebar = false }"
-              @open-map-export="() => { directExportMap(); showMobileSidebar = false }"
-              @export-svg="() => { directExportSvg(); showMobileSidebar = false }"
-              @export-for-r="() => { directExportForR(); showMobileSidebar = false }"
+              @open-map-export="openFigure"
               @open-global-search="() => { showMobileSidebar = false; commandPaletteRef?.open() }"
             />
           </aside>
@@ -743,8 +753,7 @@ onMounted(async () => {
   transform: scale(0.96);
 }
 
-.mobile-quick-bar [aria-pressed="true"],
-.mobile-quick-bar .download-map {
+.mobile-quick-bar [aria-pressed="true"] {
   background: var(--color-accent);
   color: var(--color-on-accent);
 }

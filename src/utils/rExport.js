@@ -1,3 +1,4 @@
+import { imageExportDimensions } from './mapImageExport'
 import { zipSync, strToU8 } from 'fflate'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
@@ -335,7 +336,8 @@ async function exportForRLocked(map) {
     zoom,
     bearing: map.getBearing(),
     pitch: map.getPitch(),
-    controls: snapshotControls(container),
+    controls: snapshotControls(container, map, store.exportSettings),
+    output: store.exportSettings.enabled ? imageExportDimensions(store.exportSettings) : null,
     layers: {
       background: 'basemap.png',
       rasterComposite: rasterVisualization ? 'background.png' : null,
@@ -366,7 +368,7 @@ async function exportForRLocked(map) {
     'records.geojson': strToU8(recordsText),
     'view_config.json': strToU8(JSON.stringify(manifest, null, 2)),
     'legend.json': strToU8(JSON.stringify(legend, null, 2)),
-    'generate_map.R': strToU8(generateRScript()),
+    'generate_map.R': strToU8(generateRScript(store.exportSettings.enabled ? store.exportSettings.dpi : 300)),
     'README.txt': strToU8(generateReadme(manifest)),
     'basemap.png': pngBytes(basemap)
   }

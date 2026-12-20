@@ -76,8 +76,38 @@
 
 /* Export mode - cleaner appearance */
 .legend-container.is-export {
-  border-color: transparent;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--print-rule);
+  border-radius: 4px;
+  box-shadow: none;
+  backdrop-filter: none;
+  background: var(--print-paper);
+  color: var(--print-ink);
+  min-height: 0;
+  transition: none;
+}
+.is-export .legend-title {
+  font-size: 10px;
+  color: var(--print-muted);
+  font-weight: 700;
+  letter-spacing: .06em;
+  border-bottom: .75px solid var(--print-rule);
+}
+.is-export :deep(.legend-item .legend-label) {
+  color: var(--print-ink);
+  font-style: normal;
+}
+.is-export :deep(.legend-item.scientific .legend-label) { font-style: italic; }
+.is-export .legend-more, .is-export .more-count,
+.is-export :deep(.legend-group-header .species-name) {
+  color: var(--print-ink);
+  border-color: var(--print-rule);
+}
+.is-export .more-count,
+.is-export :deep(.legend-item .legend-count) {
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+  color: var(--print-muted);
+  text-align: right;
 }
 
 .legend-content {

@@ -1,3 +1,4 @@
+import { scaleBarGroup } from './figureChrome'
 import {
   alphabeticBaselineY,
   arcPath,
@@ -811,6 +812,7 @@ function renderLegend(legend) {
         y: alphabeticBaselineY(row.countBox.y + row.countBox.height / 2, countSize),
         'font-family': fontFamily,
         'font-size': round2(countSize),
+        'font-variant-numeric': 'tabular-nums',
         'font-weight': '400',
         'text-anchor': 'end',
         fill: countColor.hex,
@@ -928,52 +930,17 @@ function renderDensityLegend(density) {
   return `<g id="density-legend">${parts.join('')}</g>`
 }
 
+function renderFigureGroup({ id, marks }) {
+  const content = marks.map(({ tag, attrs, text }) =>
+    `<${tag}${formatAttrs(attrs)}>${escapeXml(text ?? '')}</${tag}>`).join('')
+  return `<g id="${id}">${content}</g>`
+}
+
+// Direct exports without a preview have a measured MapLibre ruler.
 function renderScaleBar(scaleBar) {
   if (!scaleBar?.box || !scaleBar.text) return ''
-  const { box } = scaleBar
-  const bg = parseCssColor(scaleBar.background || 'rgba(255, 255, 255, 0.75)')
-  const border = parseCssColor(scaleBar.borderColor || '#333333')
-  const color = parseCssColor(scaleBar.color || '#333333')
-  const fontSize = Number(scaleBar.fontSize) || 11
-  const fontFamily = normalizeFontFamily(scaleBar.fontFamily)
-  const x0 = round2(box.x)
-  const y0 = round2(box.y)
-  const x1 = round2(box.x + box.width)
-  const y1 = round2(box.y + box.height)
-  const parts = []
-  if (bg.opacity > 0) {
-    parts.push(`<rect${formatAttrs({
-      x: x0,
-      y: y0,
-      width: round2(box.width),
-      height: round2(box.height),
-      fill: bg.hex,
-      'fill-opacity': bg.opacity < 1 ? bg.opacity : undefined,
-      stroke: 'none',
-    })}/>`)
-  }
-  if (border.opacity > 0) {
-    parts.push(`<path${formatAttrs({
-      d: `M${x0} ${y0}V${y1}H${x1}V${y0}`,
-      fill: 'none',
-      stroke: border.hex,
-      'stroke-width': round2(scaleBar.borderWidth ?? 1.5),
-      'stroke-opacity': border.opacity < 1 ? border.opacity : undefined,
-    })}/>`)
-  }
-  const textX = scaleBar.textBox ? scaleBar.textBox.x : box.x + 6
-  const textCy = scaleBar.textBox ? scaleBar.textBox.y + scaleBar.textBox.height / 2 : box.y + box.height / 2
-  parts.push(`<text${formatAttrs({
-    x: round2(textX),
-    y: alphabeticBaselineY(textCy, fontSize),
-    'font-family': fontFamily,
-    'font-size': round2(fontSize),
-    'font-weight': '400',
-    'text-anchor': 'start',
-    fill: color.hex,
-    'fill-opacity': color.opacity < 1 ? color.opacity : undefined,
-  })}>${escapeXml(scaleBar.text)}</text>`)
-  return `<g id="scale-bar">${parts.join('')}</g>`
+  const { x, y, width, height } = scaleBar.box
+  return renderFigureGroup(scaleBarGroup(x, y + height - 4, width, scaleBar.text, 1, scaleBar.dark))
 }
 
 function renderNorthArrow(northArrow) {
@@ -1172,7 +1139,9 @@ export function buildHybridSvg(scene) {
       })}/></g>`
     : ''
 
+  const figure = (scene?.chrome?.figure || []).map(renderFigureGroup)
   const chromeParts = [
+    ...figure,
     renderTitle(scene?.chrome?.title),
     renderLegend(scene?.chrome?.legend),
     renderDensityLegend(scene?.chrome?.densityLegend),
@@ -1187,8 +1156,8 @@ export function buildHybridSvg(scene) {
     `<svg${formatAttrs({
       xmlns: 'http://www.w3.org/2000/svg',
       'xmlns:xlink': 'http://www.w3.org/1999/xlink',
-      width,
-      height,
+      width: scene.printSize ? scene.printSize.width + 'mm' : scene.output?.width ?? width,
+      height: scene.printSize ? scene.printSize.height + 'mm' : scene.output?.height ?? height,
       viewBox: `0 0 ${width} ${height}`,
       'font-family': DEFAULT_UI_FONT,
     })}>`,

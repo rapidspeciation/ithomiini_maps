@@ -518,3 +518,31 @@ describe('mapSvgBuilder', () => {
     expect(svg).toContain('>10</text>')
   })
 })
+
+it('exports projected ticks, split scale, escaped badge, north and neatline as separate layers', async () => {
+  const { figureChrome } = await import('../figureChrome')
+  const map = {
+    getContainer: () => ({ clientWidth: 800, clientHeight: 600,
+      querySelector: () => ({ style: { width: '128px' }, textContent: '500 km' }) }),
+    getBearing: () => 0,
+    getBounds: () => ({ getWest: () => -90, getEast: () => -50, getSouth: () => -15, getNorth: () => 15 }),
+    project: ([lng, lat]) => ({ x: (lng + 90) * 20, y: (15 - lat) * 20 }),
+  }
+  const figure = figureChrome(map, {
+    enabled: true, showNeatline: true, showCoordinates: true, panelBadge: '<A',
+    includeNorthArrow: true, includeScaleBar: true, title: 'Mechanitis polymnia',
+  }, false)
+  const doc = assertIllustratorSafe(buildHybridSvg({
+    width: 800, height: 600, output: { width: 2126, height: 1417 }, chrome: { figure },
+  }))
+  expect(doc.querySelector('svg').getAttribute('width')).toBe('2126')
+  const print = assertIllustratorSafe(buildHybridSvg({ width: 800, height: 600, printSize: { width: 180, height: 120 } }))
+  expect(print.querySelector('svg').getAttribute('width')).toBe('180mm')
+  expect(doc.querySelector('#graticule').textContent).toContain('80°W')
+  expect(doc.querySelector('#scale-bar').textContent).toBe('0500 km')
+  expect(doc.querySelector('#scale-bar rect:last-of-type').getAttribute('width')).toBe('64')
+  expect(doc.querySelector('#panel-badge').textContent).toBe('<A')
+  expect(doc.querySelector('#figure-title text').getAttribute('font-style')).toBe('italic')
+  expect(doc.querySelector('#north-arrow text').textContent).toBe('N')
+  expect(doc.querySelector('#neatline rect').getAttribute('stroke')).toBe('#1e293b')
+})
