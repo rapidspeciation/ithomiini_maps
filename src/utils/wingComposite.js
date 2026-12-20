@@ -123,56 +123,90 @@ export function resolveSideSplitMeta({ boxes = [], splitMeta = null, image = nul
     }
     const lBox = normalizeBox(explicit.l_box)
     const rBox = normalizeBox(explicit.r_box)
-    const validSeam = Number.isFinite(explicit.seam_x) && explicit.seam_x >= 0.2 && explicit.seam_x <= 0.8
+    const validSeam = Number.isFinite(explicit.seam_x) && explicit.seam_x >= 0 && explicit.seam_x <= 1
       ? explicit.seam_x
       : null
 
     if (layout === 'lr') {
-      const seam = validSeam
-        ?? (lBox && rBox ? clamp((lBox.x2 + rBox.x1) / 2, 0.25, 0.75) : (u ? (u.x1 + u.x2) / 2 : DEFAULT_SEAM_X))
+      if (lBox && rBox && lBox.x2 > rBox.x1) {
+        return { layout: 'u', seam_x: null, l_box: null, r_box: null, explicit: true }
+      }
+      let seam = null
+      if (validSeam !== null && (!lBox || validSeam >= lBox.x2) && (!rBox || validSeam <= rBox.x1)) {
+        seam = validSeam
+      } else if (lBox && rBox) {
+        seam = (lBox.x2 + rBox.x1) / 2
+      } else if (validSeam !== null) {
+        seam = validSeam
+      } else if (lBox) {
+        seam = Math.min(1, lBox.x2 + 0.014)
+      } else if (rBox) {
+        seam = Math.max(0, rBox.x1 - 0.014)
+      } else {
+        seam = u ? (u.x1 + u.x2) / 2 : DEFAULT_SEAM_X
+      }
+      if ((lBox && seam < lBox.x2) || (rBox && seam > rBox.x1)) {
+        return { layout: 'u', seam_x: null, l_box: null, r_box: null, explicit: true }
+      }
       return {
         layout: 'lr',
         seam_x: seam,
-        l_box: lBox || (u ? { x1: u.x1, y1: u.y1, x2: Math.max(u.x1 + 0.02, Math.min(u.x2, seam)), y2: u.y2 } : null),
-        r_box: rBox || (u ? { x1: Math.min(u.x2 - 0.02, Math.max(u.x1, seam)), y1: u.y1, x2: u.x2, y2: u.y2 } : null),
+        l_box: lBox || (u && u.x1 < seam ? { x1: u.x1, y1: u.y1, x2: Math.min(u.x2, seam), y2: u.y2 } : null),
+        r_box: rBox || (u && u.x2 > seam ? { x1: Math.max(u.x1, seam), y1: u.y1, x2: u.x2, y2: u.y2 } : null),
         explicit: true,
       }
     }
 
     if (layout === 'l') {
       const box = lBox || u
-      const seam = validSeam ?? (box ? clamp(box.x2 + 0.014, 0.34, 0.62) : DEFAULT_SEAM_X)
+      let seam = null
+      if (box) {
+        if (validSeam !== null && validSeam >= box.x2) seam = validSeam
+        else seam = Math.min(1, box.x2 + 0.014)
+        if (seam < box.x2) {
+          return { layout: 'u', seam_x: null, l_box: null, r_box: null, explicit: true }
+        }
+      } else {
+        seam = validSeam ?? DEFAULT_SEAM_X
+      }
       return { layout: 'l', seam_x: seam, l_box: box, r_box: null, explicit: true }
     }
 
     if (layout === 'r') {
       const box = rBox || u
-      const seam = validSeam ?? (box ? clamp(box.x1 - 0.014, 0.34, 0.62) : DEFAULT_SEAM_X)
+      let seam = null
+      if (box) {
+        if (validSeam !== null && validSeam <= box.x1) seam = validSeam
+        else seam = Math.max(0, box.x1 - 0.014)
+        if (seam > box.x1) {
+          return { layout: 'u', seam_x: null, l_box: null, r_box: null, explicit: true }
+        }
+      } else {
+        seam = validSeam ?? DEFAULT_SEAM_X
+      }
       return { layout: 'r', seam_x: seam, l_box: null, r_box: box, explicit: true }
     }
   }
 
-  // Client-side fallback when explicit split metadata is absent.
+  // Client-side fallback when explicit split metadata is absent (not eligible for strict split mode).
   const detectedSeam = detectSeamFromImage(image)
 
   if (u) {
     const w = u.x2 - u.x1
     if (u.x2 <= 0.51 && w < 0.22) {
-      const fallbackSeam = u.x2 < 0.44
-        ? clamp(u.x2 + 0.014, 0.34, 0.62)
-        : clamp(Math.max(DEFAULT_SEAM_X, u.x2 + 0.012), 0.34, 0.62)
-      const seam = detectedSeam && detectedSeam >= u.x2 - 0.01 ? detectedSeam : fallbackSeam
+      const fallbackSeam = Math.min(1, u.x2 + 0.014)
+      const seam = detectedSeam && detectedSeam >= u.x2 ? detectedSeam : fallbackSeam
       return { layout: 'l', seam_x: seam, l_box: u, r_box: null, explicit: false }
     }
     if (u.x1 >= 0.49 && w < 0.22) {
-      const fallbackSeam = clamp(Math.min(DEFAULT_SEAM_X, u.x1 - 0.012), 0.34, 0.62)
-      const seam = detectedSeam && detectedSeam <= u.x1 + 0.01 ? detectedSeam : fallbackSeam
+      const fallbackSeam = Math.max(0, u.x1 - 0.014)
+      const seam = detectedSeam && detectedSeam <= u.x1 ? detectedSeam : fallbackSeam
       return { layout: 'r', seam_x: seam, l_box: null, r_box: u, explicit: false }
     }
     if (w >= 0.22) {
       const seam = detectedSeam && detectedSeam > u.x1 + 0.04 && detectedSeam < u.x2 - 0.04
         ? detectedSeam
-        : clamp((u.x1 + u.x2) / 2, 0.25, 0.75)
+        : (u.x1 + u.x2) / 2
       return {
         layout: 'lr',
         seam_x: seam,
@@ -185,30 +219,77 @@ export function resolveSideSplitMeta({ boxes = [], splitMeta = null, image = nul
   }
 
   return {
-    layout: 'lr',
-    seam_x: detectedSeam ?? DEFAULT_SEAM_X,
+    layout: 'u',
+    seam_x: null,
     l_box: null,
     r_box: null,
     explicit: false,
   }
 }
 
+function isDriveInfo(info) {
+  if (!info) return false
+  if (info.fileId) return true
+  if (typeof info.imageUrl === 'string' && /drive\.google\.com|googleusercontent\.com/.test(info.imageUrl)) return true
+  return false
+}
+
 /**
- * Decide whether a Dorsal + Ventral pair should use the split-composite stage or fall back to side-by-side.
- * Field photos (no Drive file ID and no explicit split metadata) and unsplit/1-wing ('u') photos fall back.
+ * Decide whether a Dorsal + Ventral pair is eligible for the split-composite stage.
+ * Strict contract shared across PointPopup, ImageGallery, and GalleryPhotoLightbox:
+ * requires Drive museum photos + explicit non-'u' split metadata on BOTH sides (never guesses
+ * from union boxes or accepts non-Drive field photos). When `splitMetaStatus` is supplied, also
+ * requires metadata load completion unless both rows carry inline explicit box metadata.
  */
-export function canUseSplitComposite(dorsalMeta, ventralMeta, { hasDriveFileD = true, hasDriveFileV = true } = {}) {
-  const explicitSplit = Boolean(
-    dorsalMeta?.explicit && dorsalMeta.layout !== 'u' && ventralMeta?.explicit && ventralMeta.layout !== 'u'
+export function canUseSplitComposite(
+  dorsalMeta,
+  ventralMeta,
+  { hasDriveFileD = true, hasDriveFileV = true, splitMetaStatus = 'ready', hasInlineMeta = false } = {}
+) {
+  if (!hasDriveFileD || !hasDriveFileV) return false
+  const bothExplicitValid = Boolean(
+    dorsalMeta?.explicit && dorsalMeta.layout && dorsalMeta.layout !== 'u' &&
+    ventralMeta?.explicit && ventralMeta.layout && ventralMeta.layout !== 'u'
   )
-  if (!hasDriveFileD && !hasDriveFileV && !explicitSplit) return false
-  if (dorsalMeta?.layout === 'u' || ventralMeta?.layout === 'u') return false
+  if (!bothExplicitValid) return false
+  if (splitMetaStatus && splitMetaStatus !== 'ready' && !hasInlineMeta) return false
   return true
+}
+
+/** Shared eligibility + mirroring summary for a Dorsal/Ventral pair across all viewers. */
+export function evaluatePairSplitEligibility({ dorsalInfo = null, ventralInfo = null, splitMetaStatus = 'ready' } = {}) {
+  const dorsalMeta = resolveSideSplitMeta({
+    boxes: dorsalInfo?.boxes || [],
+    splitMeta: dorsalInfo?.splitMeta || null,
+  })
+  const ventralMeta = resolveSideSplitMeta({
+    boxes: ventralInfo?.boxes || [],
+    splitMeta: ventralInfo?.splitMeta || null,
+  })
+  const hasInlineMeta = Boolean(
+    dorsalInfo?.boxes?.some(row => row && VALID_LAYOUT_SET.has(row.layout)) &&
+    ventralInfo?.boxes?.some(row => row && VALID_LAYOUT_SET.has(row.layout))
+  )
+  const hasDriveFileD = isDriveInfo(dorsalInfo)
+  const hasDriveFileV = isDriveInfo(ventralInfo)
+  const eligible = canUseSplitComposite(dorsalMeta, ventralMeta, {
+    hasDriveFileD,
+    hasDriveFileV,
+    splitMetaStatus,
+    hasInlineMeta,
+  })
+  const requiresMirror = Boolean(dorsalMeta.layout === 'r' || ventralMeta.layout === 'l')
+  return { eligible, requiresMirror, dorsalMeta, ventralMeta }
+}
+
+/** True when rendering this pair in split-composite mode mirrors either photo horizontally. */
+export function pairRequiresMirror(dorsalMeta, ventralMeta) {
+  return Boolean(dorsalMeta?.layout === 'r' || ventralMeta?.layout === 'l')
 }
 
 function resolveHalfConfig(meta, targetHalf) {
   const layout = VALID_LAYOUT_SET.has(meta?.layout) ? meta.layout : 'lr'
-  const seamX = Number.isFinite(meta?.seam_x) ? clamp(meta.seam_x, 0.2, 0.8) : DEFAULT_SEAM_X
+  const seamX = Number.isFinite(meta?.seam_x) ? clamp(meta.seam_x, 0, 1) : DEFAULT_SEAM_X
   const lBox = normalizeBox(meta?.l_box)
   const rBox = normalizeBox(meta?.r_box)
 
@@ -218,7 +299,7 @@ function resolveHalfConfig(meta, targetHalf) {
     const span = box
       ? Math.max(MIN_HALF_SPAN, mirror ? (box.x2 - seamX) : (seamX - box.x1))
       : null
-    const traySpan = Math.max(0.15, mirror ? (1 - seamX) : seamX)
+    const traySpan = Math.max(0.05, mirror ? (1 - seamX) : seamX)
     return { layout, seamX, mirror, box, span, traySpan }
   }
 
@@ -228,7 +309,7 @@ function resolveHalfConfig(meta, targetHalf) {
   const span = box
     ? Math.max(MIN_HALF_SPAN, mirror ? (seamX - box.x1) : (box.x2 - seamX))
     : null
-  const traySpan = Math.max(0.15, mirror ? seamX : (1 - seamX))
+  const traySpan = Math.max(0.05, mirror ? seamX : (1 - seamX))
   return { layout, seamX, mirror, box, span, traySpan }
 }
 
@@ -303,19 +384,22 @@ export function computeSplitCompositeLayout({
   const hasAnyBox = Boolean(leftCfg.box || rightCfg.box)
 
   if (!zoomWings || !hasAnyBox) {
-    const wD = fullScaleP
+    // Never mirror full-tray photos (handwritten tray labels would reverse).
+    const unmirroredTraySpan = Math.max(Math.max(0.05, leftCfg.seamX), Math.max(0.05, 1 - rightCfg.seamX))
+    const trayScaleP = Math.min(hw / unmirroredTraySpan, ch / aspectD, ch / aspectV)
+    const wD = trayScaleP
     const hD = wD * aspectD
-    const wV = fullScaleP
+    const wV = trayScaleP
     const hV = wV * aspectV
 
-    const txD = leftCfg.mirror ? hw + leftCfg.seamX * wD : hw - leftCfg.seamX * wD
+    const txD = hw - leftCfg.seamX * wD
     const tyD = ch / 2 - 0.5 * hD
-    const txV = rightCfg.mirror ? rightCfg.seamX * wV : -rightCfg.seamX * wV
+    const txV = -rightCfg.seamX * wV
     const tyV = ch / 2 - 0.5 * hV
 
     return {
-      left: { ...buildHalfTransform(wD, hD, txD, tyD, leftCfg.mirror), seamX: leftCfg.seamX, box: leftCfg.box },
-      right: { ...buildHalfTransform(wV, hV, txV, tyV, rightCfg.mirror), seamX: rightCfg.seamX, box: rightCfg.box },
+      left: { ...buildHalfTransform(wD, hD, txD, tyD, false), seamX: leftCfg.seamX, box: leftCfg.box },
+      right: { ...buildHalfTransform(wV, hV, txV, tyV, false), seamX: rightCfg.seamX, box: rightCfg.box },
       scale: wD,
       heightScaleRatio: 1,
       zoomed: false,

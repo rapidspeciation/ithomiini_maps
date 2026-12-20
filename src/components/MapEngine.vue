@@ -67,7 +67,11 @@ let popup = null
 // Satellite imagery reads like a dark basemap for label contrast.
 const isDarkBasemap = () => MAP_STYLES[currentStyle.value]?.theme === 'night' || currentStyle.value === 'satellite'
 // ?export=1: site labels stay clear of the title strip, legend, scale bar and credits.
-const localityLayer = useLocalityLayer(map, { isDarkBasemap, obstacles: () => (store.exportSettings.enabled ? exportOverlays() : []) })
+const localityLayer = useLocalityLayer(map, {
+  isDarkBasemap,
+  obstacles: () => (store.exportSettings.enabled ? exportOverlays() : []),
+  textScale: () => (store.exportSettings.enabled ? Math.min(1, (mapContainer.value?.clientWidth || 800) / 620) : 1),
+})
 const clusterComposition = useClusterComposition(map)
 const sharedView = parseSharedMapView(new URLSearchParams(window.location.search).get('map_view'))
 // `bbox=w,s,e,n` frames the map once (it never filters); it wins over map_view.
@@ -349,9 +353,12 @@ const hexLegendOpacity = computed(() =>
 )
 const hexLegendTitle = computed(() => {
   if (isHeatmapHex.value) {
-    return store.heatmapSettings.metric === 'species' ? 'Species per hex' : 'Individuals per hex'
+    const size = store.heatmapSettings.hexSize
+    return store.heatmapSettings.metric === 'species'
+      ? `Species per ${size} km hex`
+      : `Individuals per ${size} km hex`
   }
-  return 'Records per hexagon'
+  return `Records per ${store.rangeSettings.hexSize} km hex`
 })
 const hexLegendTooltip = computed(() => {
   const size = isHeatmapHex.value ? store.heatmapSettings.hexSize : store.rangeSettings.hexSize
@@ -1140,9 +1147,9 @@ defineExpose({
           <component v-for="(mark, i) in group.marks" :key="i" :is="mark.tag" v-bind="mark.attrs">{{ mark.text }}</component>
         </g>
       </svg>
-      <div v-if="store.visualizationMode === 'heatmap' && !isHeatmapHex && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" title="P95-normalized log density relative to the filtered records">
+      <div v-if="store.visualizationMode === 'heatmap' && !isHeatmapHex && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" title="Relative density of filtered records">
         <strong>{{ kdeLegendTitle }}</strong>
-        <div class="density-ramp" :style="{ background: densityRamp }"></div><div class="density-scale"><span>Low</span><span>High (P95+)</span></div>
+        <div class="density-ramp" :style="{ background: densityRamp }"></div><div class="density-scale"><span>Low</span><span>High</span></div>
       </div>
       <!-- Interactive Hex Grid (Heatmap Hex or Ranges Hex Density): exact log-scale numeric ticks. -->
       <div v-else-if="showHexKey && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" :title="hexLegendTooltip">

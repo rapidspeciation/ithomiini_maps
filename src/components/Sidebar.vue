@@ -93,9 +93,23 @@ const imageCount = computed(() => {
   return geo.features.filter(f => f.properties?.image_url).length
 })
 
-// Share URL functionality
+// Share URL functionality: explicitly include grouping grid (and heatmap params) so shared links
+// reproduce identically even when the recipient has different localStorage preferences.
 const copyShareUrl = () => {
-  navigator.clipboard.writeText(window.location.href)
+  const url = new URL(window.location.href)
+  if (!url.searchParams.has('grid')) {
+    url.searchParams.set('grid', store.siteGridKm === 0 ? 'exact' : String(store.siteGridKm))
+  }
+  if (store.visualizationMode === 'heatmap') {
+    url.searchParams.set('viz', 'heatmap')
+    url.searchParams.set('heat_style', store.heatmapSettings.style)
+    url.searchParams.set('heat_metric', store.heatmapSettings.metric)
+    url.searchParams.set('heat_palette', store.heatmapSettings.palette)
+    if (store.heatmapSettings.style === 'hex') {
+      url.searchParams.set('heat_hex', String(store.heatmapSettings.hexSize))
+    }
+  }
+  navigator.clipboard.writeText(url.toString())
   showCopiedToast.value = true
   setTimeout(() => { showCopiedToast.value = false }, 2000)
 }

@@ -107,7 +107,7 @@ export function computePhotoSplitMeta(entry) {
       ;[leftGroup, rightGroup] = [rightGroup, leftGroup]
     }
     const gap = rightBox[0] - leftBox[2]
-    if (gap > -0.04) {
+    if (gap >= 0) {
       // If one side missed a forewing or hindwing (e.g. 3-wing segmentation), inherit the
       // full specimen's vertical span so cy and height alignment never drift vertically.
       const lh = leftBox[3] - leftBox[1]
@@ -119,12 +119,17 @@ export function computePhotoSplitMeta(entry) {
       } else if (rightGroup.length < leftGroup.length && rh < lh * 0.75) {
         rightBox = [rightBox[0], minY, rightBox[2], maxY]
       }
-      const seamX = clamp((leftBox[2] + rightBox[0]) / 2, 0.25, 0.75)
+      const roundedLeft = roundBox(leftBox)
+      const roundedRight = roundBox(rightBox)
+      // Rounding to 3 decimals must never introduce an overlap across the seam.
+      if (roundedLeft[2] > roundedRight[0]) return { layout: 'u' }
+      const rawMid = (roundedLeft[2] + roundedRight[0]) / 2
+      const seamX = clamp(round4(rawMid), roundedLeft[2], roundedRight[0])
       return {
-        seam_x: round4(seamX),
+        seam_x: seamX,
         layout: 'lr',
-        l_box: roundBox(leftBox),
-        r_box: roundBox(rightBox),
+        l_box: roundedLeft,
+        r_box: roundedRight,
       }
     }
     return { layout: 'u' }
@@ -142,20 +147,24 @@ export function computePhotoSplitMeta(entry) {
 
     // Use anatomical wing chirality ('l' = wingtip left / base right; 'r' = base left / wingtip right)
     // so both left-facing and turned-over right-facing 2-wing photos align thorax-to-seam symmetrically!
+    // Never clamp seam_x inside the wing box: keep seam >= l_box[2] (for 'l') and seam <= r_box[0] (for 'r').
+    const roundedU = roundBox(u)
     if (leftAnat.length && !rightAnat.length) {
-      const seamX = clamp(u[2] + SINGLE_SIDE_SEAM_OFFSET, 0.22, 0.78)
+      if (roundedU[2] >= 0.99) return { layout: 'u' }
+      const seamX = Math.max(roundedU[2], round4(Math.min(1, roundedU[2] + SINGLE_SIDE_SEAM_OFFSET)))
       return {
-        seam_x: round4(seamX),
+        seam_x: seamX,
         layout: 'l',
-        l_box: roundBox(u),
+        l_box: roundedU,
       }
     }
     if (rightAnat.length && !leftAnat.length) {
-      const seamX = clamp(u[0] - SINGLE_SIDE_SEAM_OFFSET, 0.22, 0.78)
+      if (roundedU[0] <= 0.01) return { layout: 'u' }
+      const seamX = Math.min(roundedU[0], round4(Math.max(0, roundedU[0] - SINGLE_SIDE_SEAM_OFFSET)))
       return {
-        seam_x: round4(seamX),
+        seam_x: seamX,
         layout: 'r',
-        r_box: roundBox(u),
+        r_box: roundedU,
       }
     }
   }

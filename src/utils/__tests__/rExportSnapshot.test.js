@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, screenGeometry, snapshotLegend } from '../rExport/snapshot'
+import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, screenGeometry, snapshotDensityLegend, snapshotLegend } from '../rExport/snapshot'
+import { generateRScript } from '../rExport/rScriptGenerator'
 
 const feature = (properties, coordinates = [-70, -5]) => ({
   type: 'Feature', geometry: { type: 'Point', coordinates }, properties
@@ -116,6 +117,97 @@ describe('R export snapshot', () => {
       legend.getBoundingClientRect = () => ({ x: 0, y: 0, width: 200 * scale, height: 100 * scale })
       expect(snapshotLegend(container).rows[0].fontSize).toBe(12 * scale)
     }
+    container.remove()
+  })
+
+  it('captures Other and Unknown legend dots, counts, and top dividers in snapshotLegend', () => {
+    const container = document.createElement('div')
+    const legend = document.createElement('div')
+    legend.className = 'legend-container'
+    legend.innerHTML = `
+      <div class="legend-title"><span>Species</span></div>
+      <div class="legend-item legend-more" style="border-top: 1px solid rgb(200, 200, 200);">
+        <span class="more-dot" style="background-color: rgb(148, 163, 184);"></span>
+        <span class="legend-label">Other · 142 species</span>
+        <span class="more-count">840</span>
+      </div>
+      <div class="legend-item legend-more">
+        <span class="more-dot" style="background-color: rgb(203, 213, 225);"></span>
+        <span class="legend-label">Unknown species</span>
+        <span class="more-count">12</span>
+      </div>
+    `
+    container.append(legend)
+    document.body.append(container)
+    container.getBoundingClientRect = () => ({ x: 0, y: 0, width: 500, height: 300 })
+    Object.defineProperty(legend, 'offsetWidth', { value: 200 })
+    legend.getBoundingClientRect = () => ({ x: 10, y: 10, width: 200, height: 100 })
+    for (const el of legend.querySelectorAll('*')) {
+      el.getClientRects = () => [{}]
+      el.getBoundingClientRect = () => ({ x: 15, y: 20, width: 80, height: 14 })
+    }
+    const snap = snapshotLegend(container)
+    const moreRows = snap.rows.filter(r => r.type === 'more')
+    expect(moreRows).toHaveLength(2)
+    expect(moreRows[0]).toMatchObject({
+      label: 'Other · 142 species',
+      count: '840',
+      shapeColor: 'rgb(148, 163, 184)',
+      shapeType: 'dot',
+    })
+    expect(moreRows[0].dividerWidth).toBeGreaterThan(0)
+    expect(moreRows[1]).toMatchObject({
+      label: 'Unknown species',
+      count: '12',
+      shapeColor: 'rgb(203, 213, 225)',
+      shapeType: 'dot',
+    })
+    container.remove()
+  })
+
+  it('snapshots heatmap/hex density colorbars (3-tick ramp and singleton) and emits R colorbar code gated by show_legend', () => {
+    const container = document.createElement('div')
+    const card = document.createElement('div')
+    card.className = 'density-legend'
+    card.innerHTML = `
+      <strong>Individuals per 50 km hex</strong>
+      <div class="density-ramp" style="opacity: 0.85;"></div>
+      <div class="density-scale"><span>1</span><span>10</span><span>100</span></div>
+    `
+    container.append(card)
+    document.body.append(container)
+    container.getBoundingClientRect = () => ({ x: 0, y: 0, width: 800, height: 500 })
+    card.getBoundingClientRect = () => ({ x: 580, y: 390, width: 196, height: 64 })
+    for (const el of [card, ...card.querySelectorAll('*')]) {
+      el.getClientRects = () => [{}]
+      el.getBoundingClientRect = () => ({ x: 590, y: 400, width: 170, height: 14 })
+    }
+    const snap = snapshotDensityLegend(container, {
+      mode: 'heatmap',
+      heatmapSettings: { style: 'hex', metric: 'individuals', palette: 'auto', hexSize: 50 },
+      isDark: false,
+      includeLegend: true,
+    })
+    expect(snap).toMatchObject({
+      visible: true,
+      title: 'Individuals per 50 km hex',
+      hexSizeKm: 50,
+    })
+    expect(snap.scaleLabels.map(l => l.text)).toEqual(['1', '10', '100'])
+    expect(snap.gradientStops.length).toBeGreaterThanOrEqual(3)
+
+    const snapOff = snapshotDensityLegend(container, {
+      mode: 'heatmap',
+      heatmapSettings: { style: 'hex', metric: 'individuals', palette: 'auto', hexSize: 50 },
+      isDark: false,
+      includeLegend: false,
+    })
+    expect(snapOff.visible).toBe(false)
+
+    const rScript = generateRScript(300)
+    expect(rScript).toContain('paint_density_legend')
+    expect(rScript).toContain('show_legend = TRUE')
+    expect(rScript).toContain('if (!SETTINGS$show_legend || is.null(legend$density) || !isTRUE(legend$density$visible))')
     container.remove()
   })
 })

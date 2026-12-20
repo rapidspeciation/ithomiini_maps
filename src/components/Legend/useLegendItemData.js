@@ -487,9 +487,9 @@ export function useLegendDisplayData(base, dataStore, legendStore, getEffectiveM
     const shown = countShownLabels()
     const counts = legendCounts.value
     let total = 0
-    for (const [label, cnt] of Object.entries(counts)) {
-      if (!shown.has(label)) {
-        total += cnt
+    for (const item of sortedAllItems.value) {
+      if (!shown.has(item.label)) {
+        total += counts[item.label] || 0
       }
     }
     return total

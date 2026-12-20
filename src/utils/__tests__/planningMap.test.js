@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest'
 import { readClusterLeaves } from '../clusterLeaves'
-import { withHeatmapWeights } from '../heatmap'
+import { PEAK_HEAT_WEIGHT, withHeatmapWeights } from '../heatmap'
 
 describe('exact cluster membership', () => {
   it('uses the Promise API without a timeout or neighbouring-point approximation', async () => {
@@ -23,7 +23,7 @@ describe('heatmap scaling', () => {
     expect(weighted.features).toHaveLength(2)
     const busy = weighted.features.find(f => f.properties.individuals === 99)
     const lone = weighted.features.find(f => f.properties.individuals === 1)
-    expect(busy.properties.heat_weight).toBeCloseTo(2.5)
+    expect(busy.properties.heat_weight).toBeCloseTo(PEAK_HEAT_WEIGHT)
     expect(lone.properties.heat_weight).toBeGreaterThanOrEqual(0.28)
     expect(lone.properties.heat_weight).toBeLessThan(busy.properties.heat_weight)
   })

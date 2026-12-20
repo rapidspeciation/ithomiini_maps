@@ -283,11 +283,23 @@ function sideAriaLabel(side) {
     </div>
 
     <!-- Fixed corner badges outside panzoom layer so they never drift or obscure wings -->
-    <span class="split-badge split-badge--dorsal" data-badge="Dorsal" aria-hidden="true">
-      D<span v-if="dorsalBadgeNote" class="split-badge-note">{{ ` ${dorsalBadgeNote}` }}</span>
+    <span
+      class="split-badge split-badge--dorsal"
+      :class="{ 'split-badge--mirrored': layout?.left?.mirror }"
+      data-badge="Dorsal"
+      :title="layout?.left?.mirror ? 'Dorsal wing mirrored horizontally for bilateral comparison' : undefined"
+      :aria-hidden="!layout?.left?.mirror"
+    >
+      D<span v-if="layout?.left?.mirror" class="split-badge-mirror" aria-label="mirrored"><svg class="split-badge-mirror-icon" viewBox="0 0 14 10" width="12" height="9" aria-hidden="true"><path d="M1.5 5h11M4.2 2.2 1.5 5l2.7 2.8M9.8 2.2 12.5 5l-2.7 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg><span class="sr-only">↔</span></span><span v-if="dorsalBadgeNote" class="split-badge-note">{{ ` ${dorsalBadgeNote}` }}</span>
     </span>
-    <span class="split-badge split-badge--ventral" data-badge="Ventral" aria-hidden="true">
-      V<span v-if="ventralBadgeNote" class="split-badge-note">{{ ` ${ventralBadgeNote}` }}</span>
+    <span
+      class="split-badge split-badge--ventral"
+      :class="{ 'split-badge--mirrored': layout?.right?.mirror }"
+      data-badge="Ventral"
+      :title="layout?.right?.mirror ? 'Ventral wing mirrored horizontally for bilateral comparison' : undefined"
+      :aria-hidden="!layout?.right?.mirror"
+    >
+      V<span v-if="layout?.right?.mirror" class="split-badge-mirror" aria-label="mirrored"><svg class="split-badge-mirror-icon" viewBox="0 0 14 10" width="12" height="9" aria-hidden="true"><path d="M1.5 5h11M4.2 2.2 1.5 5l2.7 2.8M9.8 2.2 12.5 5l-2.7 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg><span class="sr-only">↔</span></span><span v-if="ventralBadgeNote" class="split-badge-note">{{ ` ${ventralBadgeNote}` }}</span>
     </span>
   </div>
 </template>
@@ -435,6 +447,34 @@ function sideAriaLabel(side) {
   font-weight: 500;
   font-size: 11px;
   opacity: 0.86;
+}
+
+.split-badge--mirrored {
+  pointer-events: auto;
+  cursor: help;
+}
+
+.split-badge-mirror {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2px;
+  opacity: 0.92;
+}
+
+.split-badge-mirror-icon {
+  display: block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Compact mode (PointPopup): place D/V badges at top corners so they never overlap bottom expand/toggle buttons */

@@ -126,7 +126,7 @@ export function interpolateHexColor(density, ramp) {
  * Bin a GeoJSON Point FeatureCollection into flat-top Web Mercator hexagons in O(N).
  *
  * Options:
- * - `hexSizeKm`: outer radius (side length) of each hex in km (default 50, clamped [5, 500])
+ * - `hexSizeKm`: corner-to-corner width (diameter) of each hex in km (default 50, clamped [5, 500])
  * - `metric`: `'individuals' | 'species' | 'records'` (default `'individuals'`)
  *
  * Each returned Polygon feature carries:
@@ -147,7 +147,8 @@ export function buildHexGrid(geojson, { hexSizeKm = 50, metric = 'individuals' }
     return empty
   }
 
-  const sizeM = sizeKm * 1000
+  // hexSizeKm is hex width (corner-to-corner diameter); outer radius is half the width.
+  const sizeM = (sizeKm * 1000) / 2
   const invSizeM = 1 / sizeM
   const k23 = (2 / 3) * invSizeM
   const k13 = (-1 / 3) * invSizeM

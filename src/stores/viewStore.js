@@ -24,6 +24,9 @@ export const useViewStore = defineStore('view', () => {
   const initialParams = new URLSearchParams(window.location.search)
   // ?export=1: fixed picture settings for scripted exports (never stored).
   const exportMode = initialParams.get('export') === '1'
+  // Any shared view/filter query params should reproduce canonical defaults for omitted
+  // grid/heatmap parameters instead of inheriting the recipient's localStorage overrides.
+  const hasSharedLinkParams = [...initialParams.keys()].some(k => !['view', 'export'].includes(k))
   // Basemap named by the link (`style=`) or chosen in the layers menu; null follows the theme.
   const basemap = ref(parseStyleParam(initialParams.get('style'), Object.keys(MAP_STYLES)) ?? (exportMode ? 'light' : null))
   const { filteredGeoJSON: filteredGeoJSONRef } = storeToRefs(filterStore)
@@ -40,7 +43,11 @@ export const useViewStore = defineStore('view', () => {
   const storedMode = getStorage('app-visualization-mode', 'points')
   const visualizationMode = ref(isMapMode(storedMode) ? storedMode : 'points')
   const heatmapSettings = ref(
-    normalizeHeatmapSettings(exportMode ? DEFAULT_HEATMAP_SETTINGS : getStorage('app-heatmap-settings', DEFAULT_HEATMAP_SETTINGS))
+    normalizeHeatmapSettings(
+      exportMode || hasSharedLinkParams
+        ? DEFAULT_HEATMAP_SETTINGS
+        : getStorage('app-heatmap-settings', DEFAULT_HEATMAP_SETTINGS)
+    )
   )
 
   const DEFAULT_RANGE_SETTINGS = {
@@ -58,7 +65,11 @@ export const useViewStore = defineStore('view', () => {
   // Configurable geodesic grid cell size (km) for grouping nearby site markers (display only).
   const initialLinkedGrid = parseSiteGridParam(initialParams.get('grid'))
   const siteGridKm = ref(
-    initialLinkedGrid ?? (exportMode ? DEFAULT_SITE_GRID_KM : normalizeSiteGridKm(getStorage('map-site-grid-km', DEFAULT_SITE_GRID_KM)))
+    initialLinkedGrid ?? (
+      exportMode || hasSharedLinkParams
+        ? DEFAULT_SITE_GRID_KM
+        : normalizeSiteGridKm(getStorage('map-site-grid-km', DEFAULT_SITE_GRID_KM))
+    )
   )
   const storedColorBy = getStorage('map-color-by', null)
   const colorBy = ref(storedColorBy || 'species')
@@ -242,19 +253,27 @@ export const useViewStore = defineStore('view', () => {
     // Only the four modes; an unknown value would leave the map with no data layer.
     if (isMapMode(params.get('viz'))) visualizationMode.value = params.get('viz')
     const linkedGrid = parseSiteGridParam(params.get('grid'))
+    const hasLinkParams = [...params.keys()].some(k => !['view', 'export'].includes(k))
     if (linkedGrid !== null) siteGridKm.value = linkedGrid
+    else if (hasLinkParams && !params.has('grid')) siteGridKm.value = DEFAULT_SITE_GRID_KM
     const heatStyle = params.get('heat_style')
-    if (HEATMAP_STYLES.includes(heatStyle)) heatmapSettings.value.style = heatStyle
     const heatMetric = params.get('heat_metric')
-    if (HEATMAP_METRICS.includes(heatMetric)) heatmapSettings.value.metric = heatMetric
     const heatPalette = params.get('heat_palette')
-    if (HEATMAP_PALETTES.includes(heatPalette)) heatmapSettings.value.palette = heatPalette
     const heatHexRaw = params.get('heat_hex')
+    const resetMissingHeatDefaults = hasLinkParams && params.get('viz') === 'heatmap'
+    if (HEATMAP_STYLES.includes(heatStyle)) heatmapSettings.value.style = heatStyle
+    else if (resetMissingHeatDefaults && !params.has('heat_style')) heatmapSettings.value.style = DEFAULT_HEATMAP_SETTINGS.style
+    if (HEATMAP_METRICS.includes(heatMetric)) heatmapSettings.value.metric = heatMetric
+    else if (resetMissingHeatDefaults && !params.has('heat_metric')) heatmapSettings.value.metric = DEFAULT_HEATMAP_SETTINGS.metric
+    if (HEATMAP_PALETTES.includes(heatPalette)) heatmapSettings.value.palette = heatPalette
+    else if (resetMissingHeatDefaults && !params.has('heat_palette')) heatmapSettings.value.palette = DEFAULT_HEATMAP_SETTINGS.palette
     if (heatHexRaw !== null && heatHexRaw.trim() !== '') {
       const heatHex = Number(heatHexRaw)
       if (Number.isFinite(heatHex) && heatHex >= 10 && heatHex <= 200) {
         heatmapSettings.value.hexSize = Math.round(heatHex)
       }
+    } else if (resetMissingHeatDefaults && !params.has('heat_hex')) {
+      heatmapSettings.value.hexSize = DEFAULT_HEATMAP_SETTINGS.hexSize
     }
     if (params.get('range_method')) rangeSettings.value.method = params.get('range_method')
     if (params.get('range_group')) rangeSettings.value.groupBy = params.get('range_group')

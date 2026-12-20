@@ -5,9 +5,16 @@
 // click-to-toggle 100% pixels with mouse drag pan, ColorChecker A/B toggle, open-original link,
 // and Escape / backdrop close.
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import PanzoomImport from '@panzoom/panzoom'
 import { useWingFrame } from '../composables/useWingPhoto'
 import { extractGoogleDriveFileId, getDirectImageUrl, getImageUrlCandidates, notifyTierFailed, notifyTierLoaded } from '../utils/imageProxy'
+import { panzoomInteractionMode, SCALE_EPSILON } from '../utils/photoInteraction'
 import SplitWingComposite from './SplitWingComposite.vue'
+import WingPhoto from './WingPhoto.vue'
+
+const createPanzoom = typeof PanzoomImport === 'function'
+  ? PanzoomImport
+  : (PanzoomImport?.default || globalThis.Panzoom)
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -25,7 +32,8 @@ const props = defineProps({
   ventralBoxes: { type: Array, default: () => [] },
   dorsalFilterId: { type: String, default: null },
   ventralFilterId: { type: String, default: null },
-  canSplit: { type: Boolean, default: true },
+  canSplit: { type: Boolean, default: false },
+  requiresMirror: { type: Boolean, default: false },
   initialView: { type: String, default: '' },
   canCalibratePair: { type: Boolean, default: false },
 })
@@ -35,6 +43,7 @@ const emit = defineEmits(['close'])
 const root = ref(null)
 const closeBtn = ref(null)
 const stage = ref(null)
+const splitWrap = ref(null)
 const full = ref(false)
 const peekOriginal = ref(false)
 const candidateSnapshot = ref([])
@@ -45,7 +54,133 @@ const loadError = ref(false)
 
 const isPaired = computed(() => Boolean(props.dorsal?.image_url && props.ventral?.image_url))
 const activeView = ref('single') // 'single' | 'split' | 'dorsal' | 'ventral'
-const isSplitView = computed(() => isPaired.value && activeView.value === 'split')
+const isSplitView = computed(() => isPaired.value && props.canSplit && activeView.value === 'split')
+
+const showTray = ref(false)
+// Never mirror full-tray photos (handwritten labels would reverse): show both unmirrored trays side-by-side.
+const showMirroredTrayFallback = computed(() => isSplitView.value && showTray.value && props.requiresMirror)
+
+// Locked Panzoom for Split view inside the lightbox (wheel, pinch, drag, +/-, reset)
+let splitPanzoom = null
+let splitPanzoomEl = null
+let splitPanzoomAbort = null
+const splitZoom = ref(1)
+const splitPanned = ref(false)
+const canResetSplitZoom = computed(() => Math.abs(splitZoom.value - 1) > SCALE_EPSILON || splitPanned.value)
+
+function destroySplitPanzoom() {
+  if (splitPanzoomAbort) {
+    splitPanzoomAbort.abort()
+    splitPanzoomAbort = null
+  }
+  if (splitPanzoom) {
+    splitPanzoom.destroy()
+    splitPanzoom = null
+  }
+  if (splitPanzoomEl) {
+    splitPanzoomEl.style.transform = ''
+    splitPanzoomEl.style.touchAction = ''
+    splitPanzoomEl.style.cursor = ''
+    splitPanzoomEl = null
+  }
+  splitZoom.value = 1
+  splitPanned.value = false
+}
+
+function syncSplitInteraction(pz = splitPanzoom, scale = pz?.getScale?.() ?? splitZoom.value) {
+  if (!pz) return
+  const { disablePan, touchAction, cursor } = panzoomInteractionMode(scale, 1)
+  pz.setOptions({ disablePan, touchAction, cursor })
+  if (splitPanzoomEl) {
+    splitPanzoomEl.style.touchAction = touchAction
+    splitPanzoomEl.style.cursor = cursor
+  }
+}
+
+function initSplitPanzoom() {
+  destroySplitPanzoom()
+  if (!props.open || !isSplitView.value || showMirroredTrayFallback.value || !createPanzoom) return
+  const wrap = splitWrap.value
+  const target = wrap?.querySelector('.split-panzoom-layer')
+  if (!wrap || !target) return
+  splitPanzoomEl = target
+  const pz = createPanzoom(target, {
+    maxScale: 8,
+    minScale: 1,
+    step: 0.25,
+    contain: 'outside',
+    cursor: 'default',
+    disablePan: true,
+    touchAction: 'manipulation',
+  })
+  splitPanzoom = pz
+  const controller = new AbortController()
+  splitPanzoomAbort = controller
+  const { signal } = controller
+
+  target.addEventListener('panzoomchange', (e) => {
+    const scale = e.detail?.scale ?? pz.getScale()
+    const x = Number(e.detail?.x ?? 0)
+    const y = Number(e.detail?.y ?? 0)
+    splitZoom.value = scale
+    splitPanned.value = Math.abs(x) > 2 || Math.abs(y) > 2
+    syncSplitInteraction(pz, scale)
+  }, { signal })
+
+  wrap.addEventListener('wheel', (e) => {
+    e.preventDefault()
+    const factor = e.ctrlKey ? 0.01 : 0.0025
+    const current = pz.getScale()
+    const next = Math.max(1, Math.min(8, current * Math.exp(-e.deltaY * factor)))
+    pz.zoomToPoint(next, e, { animate: false })
+  }, { passive: false, signal })
+
+  syncSplitInteraction(pz, 1)
+}
+
+function zoomSplitBy(delta) {
+  if (!splitPanzoom) initSplitPanzoom()
+  if (!splitPanzoom) return
+  const next = Math.max(1, Math.min(8, splitPanzoom.getScale() + delta))
+  splitPanzoom.zoom(next, { animate: false })
+  if (next <= 1 + SCALE_EPSILON) {
+    splitPanzoom.reset({ animate: false })
+    splitZoom.value = 1
+    splitPanned.value = false
+  } else {
+    splitZoom.value = splitPanzoom.getScale()
+  }
+  syncSplitInteraction(splitPanzoom, splitZoom.value)
+}
+
+function resetSplitZoom() {
+  if (!splitPanzoom) return
+  splitPanzoom.reset({ animate: false })
+  splitZoom.value = 1
+  splitPanned.value = false
+  syncSplitInteraction(splitPanzoom, 1)
+}
+
+watch(
+  () => [props.open, isSplitView.value, showMirroredTrayFallback.value, props.dorsal?.image_url, props.ventral?.image_url],
+  () => {
+    if (props.open && isSplitView.value && !showMirroredTrayFallback.value) {
+      nextTick(() => initSplitPanzoom())
+    } else {
+      destroySplitPanzoom()
+    }
+  },
+  { flush: 'post' }
+)
+
+// Exit split immediately if delayed metadata disqualifies the pair as 'u'.
+watch(() => props.canSplit, (eligible) => {
+  if (!eligible && props.open && activeView.value === 'split' && isPaired.value) {
+    destroySplitPanzoom()
+    activeView.value = 'dorsal'
+    loadSingleCandidates('')
+  }
+})
 
 const effectiveOriginalUrl = computed(() => {
   if (isPaired.value) {
@@ -82,7 +217,6 @@ const effectiveCanCalibrate = computed(() => {
 })
 
 const photo = ref(null)
-const showTray = ref(false)
 const frame = useWingFrame(photo, () => full.value || showTray.value || isLoading.value || isSplitView.value ? null : effectiveBoxes.value)
 const imgFilterStyle = computed(() => ({
   transform: frame.value,
@@ -95,7 +229,9 @@ const displayCaption = computed(() => {
   if (!props.caption) return ''
   if (!isPaired.value) return props.caption
   const base = props.caption.replace(/\s*·\s*(Dorsal|Ventral|Split)$/i, '')
-  const label = activeView.value === 'split' ? 'Split (D | V)' : activeView.value === 'ventral' ? 'Ventral' : 'Dorsal'
+  const label = isSplitView.value
+    ? (showMirroredTrayFallback.value ? 'Full tray (unmirrored)' : 'Split (D | V)')
+    : activeView.value === 'ventral' ? 'Ventral' : 'Dorsal'
   return base ? `${base} · ${label}` : label
 })
 const openOriginalHref = computed(() => {
@@ -126,6 +262,7 @@ function setLightboxView(nextView) {
     isLoading.value = false
     loadError.value = false
   } else {
+    destroySplitPanzoom()
     loadSingleCandidates('')
   }
 }
@@ -147,7 +284,7 @@ watch(() => [props.open, props.src, props.originalUrl, props.initialView], ([ope
     } else {
       activeView.value = 'single'
     }
-    if (activeView.value === 'split') {
+    if (activeView.value === 'split' && props.canSplit) {
       isLoading.value = false
       loadError.value = false
     } else {
@@ -159,11 +296,13 @@ watch(() => [props.open, props.src, props.originalUrl, props.initialView], ([ope
     document.addEventListener('keydown', onKey, true)
     nextTick(() => closeBtn.value?.focus({ preventScroll: true }))
   } else {
+    destroySplitPanzoom()
     document.removeEventListener('keydown', onKey, true)
   }
 }, { immediate: true })
 
 onUnmounted(() => {
+  destroySplitPanzoom()
   document.removeEventListener('keydown', onKey, true)
 })
 
@@ -283,7 +422,31 @@ function onKey(e) {
           @pointercancel="onPointerUp"
           @pointerleave="onPointerUp"
         >
-          <div v-if="isSplitView" class="lb-split-wrap">
+          <div v-if="showMirroredTrayFallback" class="lb-tray-pair" data-testid="lightbox-tray-pair">
+            <div class="lb-tray-card">
+              <WingPhoto
+                :specimen="dorsal"
+                :width="2400"
+                :zoom-wings="false"
+                :calibrate-colors="canCalibratePair && !peekOriginal"
+                :alt="`${alt || caption || 'Specimen'} · Dorsal`"
+                draggable="false"
+              />
+              <span class="lb-tray-badge">Dorsal</span>
+            </div>
+            <div class="lb-tray-card">
+              <WingPhoto
+                :specimen="ventral"
+                :width="2400"
+                :zoom-wings="false"
+                :calibrate-colors="canCalibratePair && !peekOriginal"
+                :alt="`${alt || caption || 'Specimen'} · Ventral`"
+                draggable="false"
+              />
+              <span class="lb-tray-badge">Ventral</span>
+            </div>
+          </div>
+          <div v-else-if="isSplitView" ref="splitWrap" class="lb-split-wrap" data-testid="lightbox-split-wrap">
             <SplitWingComposite
               :dorsal="dorsal"
               :ventral="ventral"
@@ -366,11 +529,48 @@ function onKey(e) {
           <button
             v-if="effectiveBoxes.length && !full && !loadError"
             type="button" class="lb-btn"
+            data-testid="lightbox-toggle-tray"
             :aria-pressed="!showTray"
             @click="showTray = !showTray"
           >
             {{ showTray ? 'Zoom to wings' : 'Show full photo' }}
           </button>
+          <div
+            v-if="isSplitView && !showMirroredTrayFallback"
+            class="lb-zoom-group"
+            role="group"
+            aria-label="Split zoom controls"
+            data-testid="lightbox-split-zoom"
+          >
+            <button
+              type="button"
+              class="lb-btn"
+              aria-label="Zoom out split photo"
+              :disabled="splitZoom <= 1"
+              @click="zoomSplitBy(-0.5)"
+            >
+              −
+            </button>
+            <span class="lb-zoom-readout">{{ Math.round(splitZoom * 100) }}%</span>
+            <button
+              type="button"
+              class="lb-btn"
+              aria-label="Zoom in split photo"
+              :disabled="splitZoom >= 8"
+              @click="zoomSplitBy(0.5)"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              class="lb-btn"
+              aria-label="Reset split zoom"
+              :disabled="!canResetSplitZoom"
+              @click="resetSplitZoom"
+            >
+              Reset
+            </button>
+          </div>
           <button
             v-if="!isSplitView && !loadError"
             type="button"
@@ -515,6 +715,68 @@ function onKey(e) {
 .lb-split-wrap {
   width: 100%;
   height: 100%;
+  overflow: hidden;
+}
+
+.lb-tray-pair {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+
+.lb-tray-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #111;
+}
+
+.lb-tray-card :deep(img) {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: default;
+}
+
+.lb-tray-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(15, 18, 24, 0.78);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lb-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lb-zoom-readout {
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: #f8f9fa;
+}
+
+.lb-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .lb-view-group {

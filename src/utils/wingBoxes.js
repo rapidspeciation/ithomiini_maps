@@ -116,7 +116,7 @@ export function resolveSpecimenWingInfo(specimen, boxMap, fileIdIndex = null) {
   if (!fileId) return { photoKey: null, boxes: [] }
 
   if (fileIdIndex && fileIdIndex.has(fileId)) {
-    return fileIdIndex.get(fileId)
+    return { ...fileIdIndex.get(fileId), fileId }
   }
 
   const explicitName = specimen.photo_name || specimen.Name
@@ -125,7 +125,7 @@ export function resolveSpecimenWingInfo(specimen, boxMap, fileIdIndex = null) {
     const rows = lookupKey(boxMap, key)
     if (Array.isArray(rows) && rows.length && rows.every(row => sameFile(row, fileId))) {
       const splitMeta = extractRowSplitMeta(rows)
-      return { photoKey: key, boxes: rows.filter(validBox), ...(splitMeta ? { splitMeta } : {}) }
+      return { photoKey: key, fileId, boxes: rows.filter(validBox), ...(splitMeta ? { splitMeta } : {}) }
     }
   }
 
@@ -136,7 +136,7 @@ export function resolveSpecimenWingInfo(specimen, boxMap, fileIdIndex = null) {
       const rows = lookupKey(boxMap, candidateKey)
       if (Array.isArray(rows) && rows.length && rows.every(row => sameFile(row, fileId))) {
         const splitMeta = extractRowSplitMeta(rows)
-        return { photoKey: candidateKey, boxes: rows.filter(validBox), ...(splitMeta ? { splitMeta } : {}) }
+        return { photoKey: candidateKey, fileId, boxes: rows.filter(validBox), ...(splitMeta ? { splitMeta } : {}) }
       }
     }
   }

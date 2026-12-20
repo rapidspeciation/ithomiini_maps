@@ -1,11 +1,15 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   canUseSplitComposite,
   computeSplitCompositeLayout,
   DEFAULT_SEAM_X,
+  evaluatePairSplitEligibility,
   HEIGHT_SCALE_MAX,
   HEIGHT_SCALE_MIN,
+  pairRequiresMirror,
   resolveSideSplitMeta,
 } from '../wingComposite'
 import { computePhotoSplitMeta, parseOutlinePathBox } from '../../../scripts/build_wing_split_meta.mjs'
@@ -300,26 +304,102 @@ describe('wingComposite geometry and seam solver', () => {
     expect(neitherLoaded).toBeNull()
   })
 
-  it('resolves client-side fallback metadata from union boxes and gates unsplit/field photos', () => {
+  it('resolves strict metadata without guessing from union boxes and gates unsplit/field/pending photos', () => {
     const leftTwoWing = resolveSideSplitMeta({ boxes: [{ box: [0.33, 0.3, 0.49, 0.61] }] })
-    expect(leftTwoWing.layout).toBe('l')
-    expect(leftTwoWing.seam_x).toBeGreaterThanOrEqual(0.49)
-
-    const rightTwoWing = resolveSideSplitMeta({ boxes: [{ box: [0.51, 0.3, 0.66, 0.6] }] })
-    expect(rightTwoWing.layout).toBe('r')
-    expect(rightTwoWing.seam_x).toBeLessThanOrEqual(0.5)
-
-    const fourWing = resolveSideSplitMeta({ boxes: [{ box: [0.22, 0.25, 0.54, 0.58] }] })
-    expect(fourWing.layout).toBe('lr')
-    expect(fourWing.seam_x).toBeCloseTo(0.38, 3)
+    expect(leftTwoWing.explicit).toBe(false)
 
     const noBox = resolveSideSplitMeta({ boxes: [] })
-    expect(noBox.layout).toBe('lr')
-    expect(noBox.seam_x).toBe(DEFAULT_SEAM_X)
+    expect(noBox.layout).toBe('u')
+    expect(noBox.explicit).toBe(false)
 
-    expect(canUseSplitComposite({ layout: 'lr' }, { layout: 'l' }, { hasDriveFileD: true, hasDriveFileV: true })).toBe(true)
-    expect(canUseSplitComposite({ layout: 'lr' }, { layout: 'u' }, { hasDriveFileD: true, hasDriveFileV: true })).toBe(false)
-    expect(canUseSplitComposite({ layout: 'lr', explicit: false }, { layout: 'lr', explicit: false }, { hasDriveFileD: false, hasDriveFileV: false })).toBe(false)
+    const explicitLr = resolveSideSplitMeta({
+      splitMeta: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+    })
+    const explicitL = resolveSideSplitMeta({
+      splitMeta: { seam_x: 0.49, layout: 'l', l_box: [0.36, 0.34, 0.47, 0.6] },
+    })
+    const explicitU = resolveSideSplitMeta({ splitMeta: { seam_x: 0.5, layout: 'u' } })
+
+    expect(canUseSplitComposite(explicitLr, explicitL, { hasDriveFileD: true, hasDriveFileV: true })).toBe(true)
+    expect(canUseSplitComposite(explicitLr, explicitU, { hasDriveFileD: true, hasDriveFileV: true })).toBe(false)
+    expect(canUseSplitComposite(leftTwoWing, leftTwoWing, { hasDriveFileD: true, hasDriveFileV: true })).toBe(false)
+    expect(canUseSplitComposite(explicitLr, explicitL, { hasDriveFileD: false, hasDriveFileV: false })).toBe(false)
+
+    // Unified eligibility gates pending/loading/error status & non-Drive field photos
+    const readyD = {
+      fileId: 'D1',
+      imageUrl: 'https://drive.google.com/uc?id=D1',
+      splitMeta: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+    }
+    const readyV = {
+      fileId: 'V1',
+      imageUrl: 'https://drive.google.com/uc?id=V1',
+      splitMeta: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+    }
+    expect(evaluatePairSplitEligibility({ dorsalInfo: readyD, ventralInfo: readyV, splitMetaStatus: 'ready' }).eligible).toBe(true)
+    expect(evaluatePairSplitEligibility({ dorsalInfo: readyD, ventralInfo: readyV, splitMetaStatus: 'loading' }).eligible).toBe(false)
+    expect(evaluatePairSplitEligibility({ dorsalInfo: readyD, ventralInfo: readyV, splitMetaStatus: 'error' }).eligible).toBe(false)
+    expect(evaluatePairSplitEligibility({
+      dorsalInfo: { ...readyD, fileId: null, imageUrl: 'https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg' },
+      ventralInfo: { ...readyV, fileId: null, imageUrl: 'https://inaturalist-open-data.s3.amazonaws.com/photos/2/medium.jpg' },
+      splitMetaStatus: 'ready',
+    }).eligible).toBe(false)
+  })
+
+  it('never mirrors handwritten tray labels in full-photo mode (zoomWings=false)', () => {
+    const dorsalMeta = resolveSideSplitMeta({ splitMeta: { seam_x: 0.49, layout: 'l', l_box: [0.33, 0.31, 0.47, 0.58] } })
+    const ventralMeta = resolveSideSplitMeta({ splitMeta: { seam_x: 0.49, layout: 'l', l_box: [0.33, 0.31, 0.47, 0.58] } })
+    expect(pairRequiresMirror(dorsalMeta, ventralMeta)).toBe(true)
+    const zoomedLayout = computeSplitCompositeLayout({
+      containerWidth: 900,
+      containerHeight: 600,
+      dorsal: { naturalWidth: 1600, naturalHeight: 1200, meta: dorsalMeta },
+      ventral: { naturalWidth: 1600, naturalHeight: 1200, meta: ventralMeta },
+      zoomWings: true,
+    })
+    expect(zoomedLayout.right.mirror).toBe(true)
+    const trayLayout = computeSplitCompositeLayout({
+      containerWidth: 900,
+      containerHeight: 600,
+      dorsal: { naturalWidth: 1600, naturalHeight: 1200, meta: dorsalMeta },
+      ventral: { naturalWidth: 1600, naturalHeight: 1200, meta: ventralMeta },
+      zoomWings: false,
+    })
+    expect(trayLayout.left.mirror).toBe(false)
+    expect(trayLayout.right.mirror).toBe(false)
+  })
+
+  it('has ZERO seam-containment violations across all 14,356 entries in public/data/wing_split_meta.json', () => {
+    const metaPath = resolve(process.cwd(), 'public/data/wing_split_meta.json')
+    const raw = JSON.parse(readFileSync(metaPath, 'utf8'))
+    const entries = Object.entries(raw.p || {})
+    expect(entries.length).toBeGreaterThanOrEqual(14000)
+
+    const violations = []
+    for (const [key, row] of entries) {
+      const resolved = resolveSideSplitMeta({ splitMeta: row })
+      if (resolved.layout === 'u') continue
+      if (resolved.l_box && resolved.seam_x < resolved.l_box.x2 - 1e-6) {
+        violations.push({ key, side: 'l', seam: resolved.seam_x, box: resolved.l_box })
+      }
+      if (resolved.r_box && resolved.seam_x > resolved.r_box.x1 + 1e-6) {
+        violations.push({ key, side: 'r', seam: resolved.seam_x, box: resolved.r_box })
+      }
+    }
+    expect(violations).toEqual([])
+
+    // Explicitly check the 6 critic-flagged specimens
+    const m6285d = resolveSideSplitMeta({ splitMeta: raw.p.M6285d })
+    expect(m6285d.layout).toBe('r')
+    expect(m6285d.seam_x).toBeLessThanOrEqual(m6285d.r_box.x1 + 1e-6)
+
+    const cam74010d2 = resolveSideSplitMeta({ splitMeta: raw.p.CAM074010d2 })
+    expect(cam74010d2.layout).toBe('r')
+    expect(cam74010d2.seam_x).toBeLessThanOrEqual(cam74010d2.r_box.x1 + 1e-6)
+
+    for (const overlapKey of ['CAM070049v', 'CAM078520v', 'CAM073666d', 'CAM078581v']) {
+      expect(resolveSideSplitMeta({ splitMeta: raw.p[overlapKey] }).layout).toBe('u')
+    }
   })
 
   it('derives accurate split metadata from wing_outlines paths (including flipped 2-wing chirality and 3-wing Y-alignment)', () => {

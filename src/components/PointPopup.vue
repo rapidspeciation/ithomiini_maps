@@ -7,6 +7,7 @@ const genomeExpandedPreference = moduleRef(false)
 <script setup>
 import { mimicryLabel } from '../utils/mimicry'
 import { computed, ref, watch } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { useDataStore } from '../stores/data'
 import { dateDisplayParts } from '../utils/dateHelpers'
@@ -22,7 +23,8 @@ import LocalityMapLink from './LocalityMapLink.vue'
 import WingPhoto from './WingPhoto.vue'
 import SplitWingComposite from './SplitWingComposite.vue'
 import { useWingPhoto, ventralPhoto } from '../composables/useWingPhoto'
-import { ensureWingSplitMeta } from '../composables/useWingBoxes'
+import { ensureWingSplitMeta, useWingBoxes } from '../composables/useWingBoxes'
+import { evaluatePairSplitEligibility } from '../utils/wingComposite'
 import { extractGoogleDriveFileId } from '../utils/imageProxy'
 import RecordIdCopy from './RecordIdCopy.vue'
 import { displayRecordId } from '../utils/recordId'
@@ -129,6 +131,7 @@ const picturedSpecimen = computed(() => currentPhoto.value?.sameIndividual
   : { image_url: currentPhoto.value?.url, id: currentPhoto.value?.fromId,
       ventral_image_url: currentPhoto.value?.ventral_image_url, image_side: currentPhoto.value?.image_side })
 const photos = computed(() => [picturedSpecimen.value, ventralPhoto(picturedSpecimen.value)].filter(Boolean))
+const { splitMetaStatus } = useWingBoxes()
 const { info: popupDorsalInfo } = useWingPhoto(() => photos.value.length === 2 ? photos.value[0] : null)
 const { info: popupVentralInfo } = useWingPhoto(() => photos.value.length === 2 ? photos.value[1] : null)
 watch(photos, list => {
@@ -136,18 +139,36 @@ watch(photos, list => {
     ensureWingSplitMeta()
   }
 }, { immediate: true })
-const canSplitPopup = computed(() =>
-  photos.value.length === 2
-  && popupDorsalInfo.value?.splitMeta?.layout !== 'u'
-  && popupVentralInfo.value?.splitMeta?.layout !== 'u'
-)
-// 'split' | 'dorsal' | 'ventral'
-const popupView = ref('split')
+const canSplitPopup = computed(() => {
+  if (photos.value.length !== 2) return false
+  return evaluatePairSplitEligibility({
+    dorsalInfo: popupDorsalInfo.value,
+    ventralInfo: popupVentralInfo.value,
+    splitMetaStatus: splitMetaStatus.value,
+  }).eligible
+})
+// Desktop defaults to classic Dorsal/Ventral tabs with a 1-click Split (D | V) toggle;
+// compact mobile viewports default directly to Split (D | V) when eligible.
+const isCompactViewport = useMediaQuery('(max-width: 767.98px)')
+const popupView = ref('dorsal')
+const userPickedPopupView = ref(false)
 const failedSides = ref(new Set())
-watch([currentIndividual, () => currentPhoto.value?.url, canSplitPopup], () => {
-  popupView.value = canSplitPopup.value ? 'split' : 'dorsal'
+const selectPopupView = (mode) => {
+  userPickedPopupView.value = true
+  popupView.value = mode
+}
+watch([currentIndividual, () => currentPhoto.value?.url], () => {
+  userPickedPopupView.value = false
+  popupView.value = canSplitPopup.value && isCompactViewport.value ? 'split' : 'dorsal'
   failedSides.value.clear()
 }, { immediate: true })
+watch([canSplitPopup, isCompactViewport], ([splitReady, compact]) => {
+  if (!splitReady && popupView.value === 'split') {
+    popupView.value = 'dorsal'
+  } else if (!userPickedPopupView.value) {
+    popupView.value = splitReady && compact ? 'split' : 'dorsal'
+  }
+})
 const activeSideIndex = computed(() => (popupView.value === 'ventral' ? 1 : 0))
 const isPopupSplit = computed(() => popupView.value === 'split' && canSplitPopup.value && !failedSides.value.size)
 const hasPhoto = computed(() => Boolean(currentPhoto.value?.url) && failedSides.value.size < photos.value.length)
@@ -456,27 +477,27 @@ const bioprojects = computed(() => {
           <div v-else-if="photos.length === 2 && !failedSides.size" class="photo-sides"
             role="group" aria-label="Wing side" @click.stop>
             <button
-              v-if="canSplitPopup"
-              type="button"
-              title="Split Dorsal and Ventral"
-              aria-label="Split"
-              :aria-pressed="popupView === 'split'"
-              @click="popupView = 'split'"
-            >Split</button>
-            <button
               type="button"
               title="Dorsal"
               aria-label="Dorsal"
               :aria-pressed="popupView === 'dorsal'"
-              @click="popupView = 'dorsal'"
+              @click="selectPopupView('dorsal')"
             >D</button>
             <button
               type="button"
               title="Ventral"
               aria-label="Ventral"
               :aria-pressed="popupView === 'ventral'"
-              @click="popupView = 'ventral'"
+              @click="selectPopupView('ventral')"
             >V</button>
+            <button
+              v-if="canSplitPopup"
+              type="button"
+              title="Split Dorsal and Ventral (D | V)"
+              aria-label="Split dorsal and ventral"
+              :aria-pressed="popupView === 'split'"
+              @click="selectPopupView('split')"
+            >Split</button>
           </div>
         </template>
         <div v-else class="no-photo">

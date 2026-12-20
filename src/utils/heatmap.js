@@ -2,9 +2,9 @@ import { getIndividualKey } from './clusterStats'
 import { DEFAULT_SITE_GRID_KM, siteKeyFor } from './siteGrid'
 import { isSpeciesLevelRecord } from './taxonRank'
 
-// Peak weight for sites at or above the 95th percentile. MapLibre's Gaussian
-// kernel peaks near ~0.4 per unit weight, placing P95+ sites at the top of the ramp.
-export const PEAK_HEAT_WEIGHT = 2.5
+// Peak weight for sites at or above the 95th percentile. Tuned below raw single-kernel
+// saturation so clustered hotspots preserve clear orange-to-crimson gradient variation.
+export const PEAK_HEAT_WEIGHT = 1.65
 
 // Visible minimum weight floor so isolated single-record sites always clear
 // the first non-transparent color stop even when a dataset has extreme hotspots.
@@ -121,9 +121,9 @@ export function buildHeatmapIntensityExpression(intensity = DEFAULT_HEATMAP_SETT
   const base = Number.isFinite(intensity) && intensity > 0 ? intensity : DEFAULT_HEATMAP_SETTINGS.intensity
   return [
     'interpolate', ['linear'], ['zoom'],
-    3, Math.round(base * 0.65 * 1000) / 1000,
-    8, Math.round(base * 1.1 * 1000) / 1000,
-    13, Math.round(base * 1.8 * 1000) / 1000,
+    3, Math.round(base * 0.45 * 1000) / 1000,
+    8, Math.round(base * 0.9 * 1000) / 1000,
+    13, Math.round(base * 1.6 * 1000) / 1000,
   ]
 }
 

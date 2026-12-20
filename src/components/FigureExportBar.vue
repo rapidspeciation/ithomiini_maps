@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { Check, ChevronDown, Download, Frame, Layers, X } from 'lucide-vue-next'
+import { AlertTriangle, Check, ChevronDown, Download, Frame, Layers, X } from 'lucide-vue-next'
 import { imageExportDimensions, journalSizes } from '../utils/mapImageExport'
 
 const props = defineProps({
@@ -127,7 +127,7 @@ async function run(action) {
         </template>
       </div>
       <footer v-if="!mobile || active === 2 || warning || error">
-        <span v-if="error || warning" role="status">{{ error || warning }}</span>
+        <span v-if="error || warning" class="notice" role="status"><AlertTriangle :size="14" aria-hidden="true" />{{ error || warning }}</span>
         <button v-if="!mobile || active === 2" class="primary" :disabled="busy || !dimensions" @click="run(download)">
           <Download :size="16" />{{ busy ? 'Preparing…' : 'Download Figure' }} · {{ formats[s.format] }}
         </button>
@@ -164,7 +164,8 @@ label, output, small { color: var(--color-text-secondary); font-size: 12px; }
 input { display: block; width: 100%; margin-top: 4px; color: var(--color-text-primary); accent-color: var(--color-accent); }
 output, small { text-align: center; font-variant-numeric: tabular-nums; }
 footer { border-top: 1px solid var(--color-border); padding-top: 12px; }
-[role=status] { border: 1px solid var(--color-accent); padding: 6px 10px; border-radius: 8px; }
+[role=status] { display: flex; align-items: center; gap: 7px; border: 1px solid var(--color-accent); background: rgb(var(--color-accent-rgb) / .08); color: var(--color-text-primary); font-size: 12px; font-weight: 500; padding: 7px 10px; border-radius: 8px; }
+[role=status] svg { flex: none; color: var(--color-accent-text); }
 .primary, .primary:enabled:hover { background: var(--color-accent); color: var(--color-on-accent); border: none; min-height: 44px; font-size: 13px; }
 .primary:enabled:hover { background: var(--color-accent-hover); }
 @media (max-width: 768px) {

@@ -110,7 +110,7 @@ at <- function(x, y) list(x = grid::unit(x, "native"), y = grid::unit(y, "native
 draw_shape <- function(x, y, radius, shape, fill, stroke, line_width) {
   # R's lwd uses 1/96 inch units; browser stroke widths are CSS pixels.
   gp <- grid::gpar(fill = fill, col = stroke, lwd = line_width * SETTINGS$output_scale)
-  if (is.null(shape) || shape == "circle") {
+  if (is.null(shape) || shape == "circle" || shape == "dot") {
     grid::grid.circle(x = grid::unit(x, "native"), y = grid::unit(y, "native"),
       r = grid::unit(radius * SETTINGS$output_scale * 72 / 96, "pt"), gp = gp)
     return(invisible(NULL))
@@ -303,11 +303,18 @@ paint_legend <- function() {
         y = grid::unit(c(rb$y + rb$height + dy, rb$y + rb$height + dy), "native"),
         gp = grid::gpar(col = color(row$dividerColor), lwd = row$dividerWidth * SETTINGS$output_scale))
     }
-    if (row$type == "item" && !is.null(row$shapeBox)) {
+    if (row$type == "more" && !is.null(row$dividerWidth) && row$dividerWidth > 0) {
+      rb <- row$box
+      grid::grid.lines(x = grid::unit(c(rb$x + dx, rb$x + rb$width + dx), "native"),
+        y = grid::unit(c(rb$y + dy, rb$y + dy), "native"),
+        gp = grid::gpar(col = color(row$dividerColor), lwd = row$dividerWidth * SETTINGS$output_scale))
+    }
+    if ((row$type == "item" || row$type == "more") && !is.null(row$shapeBox)) {
       sb <- row$shapeBox
+      r_px <- if (identical(row$shapeType, "dot")) min(sb$width, sb$height) * 0.5 else min(sb$width, sb$height) * 0.35
       draw_shape(sb$x + sb$width / 2 + dx, sb$y + sb$height / 2 + dy,
-        min(sb$width, sb$height) * 0.35,
-        row$shapeType, color(row$shapeColor), color(row$shapeStroke), 0.5)
+        r_px,
+        row$shapeType, color(row$shapeColor), if (is.null(row$shapeStroke)) NA else color(row$shapeStroke), 0.5)
     }
     if (!is.null(row$countBox) && !is.null(row$count)) {
       cb <- row$countBox
@@ -315,6 +322,63 @@ paint_legend <- function() {
         y = grid::unit(cb$y + cb$height / 2 + dy, "native"), just = c("right", "center"),
         gp = grid::gpar(col = color(row$countColor), fontsize = row$countFontSize * SETTINGS$legend_font_multiplier * SETTINGS$output_scale * 72 / 96))
     }
+  }
+}
+
+paint_density_legend <- function() {
+  if (!SETTINGS$show_legend || is.null(legend$density) || !isTRUE(legend$density$visible)) return(invisible(NULL))
+  d <- legend$density
+  box <- d$box
+  dx <- SETTINGS$legend_offset_x_px
+  dy <- SETTINGS$legend_offset_y_px
+  bg <- if (is.null(SETTINGS$legend_background)) d$background else SETTINGS$legend_background
+  radius_pt <- (if (is.null(d$borderRadius)) 4 else d$borderRadius) * SETTINGS$output_scale * 72 / 96
+  grid::grid.roundrect(x = grid::unit(box$x + box$width / 2 + dx, "native"),
+    y = grid::unit(box$y + box$height / 2 + dy, "native"),
+    width = grid::unit(box$width * SETTINGS$output_scale * 72 / 96, "pt"),
+    height = grid::unit(box$height * SETTINGS$output_scale * 72 / 96, "pt"),
+    r = grid::unit(radius_pt, "pt"),
+    gp = grid::gpar(fill = color(bg), col = color(d$border),
+      lwd = (if (is.null(d$borderWidth)) 1 else d$borderWidth) * SETTINGS$output_scale))
+  if (!is.null(d$title) && nzchar(d$title) && !is.null(d$titleBox)) {
+    tb <- d$titleBox
+    fs <- (if (is.null(d$titleFontSize)) 11 else d$titleFontSize) * SETTINGS$legend_font_multiplier * SETTINGS$output_scale * 72 / 96
+    grid::grid.text(d$title, x = grid::unit(tb$x + dx, "native"),
+      y = grid::unit(tb$y + tb$height / 2 + dy, "native"), just = c("left", "center"),
+      gp = grid::gpar(col = color(d$color), fontsize = fs, fontface = "bold"))
+  }
+  op <- if (is.null(d$rampOpacity)) 1 else d$rampOpacity
+  if (!is.null(d$rampBox) && !is.null(d$gradientStops) && length(d$gradientStops) > 1) {
+    rb <- d$rampBox
+    stops <- vapply(d$gradientStops, function(s) color(s, op), character(1))
+    n_cols <- 128L
+    ramp_fn <- grDevices::colorRampPalette(stops, alpha = TRUE)
+    strip <- matrix(ramp_fn(n_cols), nrow = 1L, ncol = n_cols)
+    grid::grid.raster(strip,
+      x = grid::unit(rb$x + rb$width / 2 + dx, "native"),
+      y = grid::unit(rb$y + rb$height / 2 + dy, "native"),
+      width = grid::unit(rb$width, "native"),
+      height = grid::unit(rb$height, "native"),
+      interpolate = TRUE)
+  } else if (!is.null(d$singleSwatchBox) && !is.null(d$singleColor)) {
+    sb <- d$singleSwatchBox
+    grid::grid.rect(x = grid::unit(sb$x + sb$width / 2 + dx, "native"),
+      y = grid::unit(sb$y + sb$height / 2 + dy, "native"),
+      width = grid::unit(sb$width, "native"),
+      height = grid::unit(sb$height, "native"),
+      gp = grid::gpar(fill = color(d$singleColor, op), col = NA))
+  }
+  for (lbl in d$scaleLabels) {
+    if (is.null(lbl$text) || !nzchar(lbl$text) || is.null(lbl$box)) next
+    lb <- lbl$box
+    align <- if (is.null(lbl$align)) "start" else lbl$align
+    tx <- if (align == "end") lb$x + lb$width else if (align == "middle") lb$x + lb$width / 2 else lb$x
+    just_x <- switch(align, start = "left", end = "right", "center")
+    fs <- (if (is.null(lbl$fontSize)) 10 else lbl$fontSize) * SETTINGS$legend_font_multiplier * SETTINGS$output_scale * 72 / 96
+    lbl_col <- if (is.null(lbl$color)) d$color else lbl$color
+    grid::grid.text(lbl$text, x = grid::unit(tx + dx, "native"),
+      y = grid::unit(lb$y + lb$height / 2 + dy, "native"), just = c(just_x, "center"),
+      gp = grid::gpar(col = color(lbl_col), fontsize = fs))
   }
 }
 
@@ -397,6 +461,7 @@ paint_map <- function() {
   paint_host_plants()
   paint_figure()
   paint_legend()
+  paint_density_legend()
   paint_scale()
   paint_attribution()
   grid::popViewport()

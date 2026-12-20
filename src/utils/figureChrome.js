@@ -17,6 +17,30 @@ function clipLine(a, b, width, height) {
   return [start, end].map(t => [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t])
 }
 
+const DATA_COLLISION_LAYERS = ['points-layer', 'clusters', 'heatmap-hex-fill', 'range-fill']
+
+function rectsOverlap(a, b) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+}
+
+function hitsRenderedData(map, rect) {
+  if (typeof map?.queryRenderedFeatures !== 'function') return false
+  try {
+    const layers = typeof map.getLayer === 'function'
+      ? DATA_COLLISION_LAYERS.filter(id => map.getLayer(id))
+      : DATA_COLLISION_LAYERS
+    if (!layers.length) return false
+    const pad = 2
+    const hits = map.queryRenderedFeatures(
+      [[rect.x - pad, rect.y - pad], [rect.x + rect.width + pad, rect.y + rect.height + pad]],
+      { layers }
+    )
+    return Array.isArray(hits) && hits.length > 0
+  } catch {
+    return false
+  }
+}
+
 export function graticule(map, width, height) {
   const bounds = map.getBounds()
   const west = bounds.getWest(), east = bounds.getEast()
@@ -40,7 +64,7 @@ export function graticule(map, width, height) {
       if (!points) continue
       const deg = longitude ? ((value + 540) % 360) - 180 : value
       const suffix = !i ? '' : longitude ? (deg < 0 ? 'W' : 'E') : (deg < 0 ? 'S' : 'N')
-      lines.push({ points, label: +Math.abs(deg).toFixed(6) + '°' + suffix })
+      lines.push({ points, longitude, label: +Math.abs(deg).toFixed(6) + '°' + suffix })
     }
   }
   return lines
@@ -78,8 +102,9 @@ export function fitScaleBar(length, label, maxLength) {
 export function scaleBarGroup(x, y, length, label, s, dark) {
   const ink = dark ? '#f8fafc' : '#1e293b'
   const paper = dark ? '#0f172a' : '#ffffff'
-  const fontSize = Math.max(8, 11 * s)
-  const barH = Math.max(3, 4 * s)
+  // 12px CSS at desktop preview -> ~26.3px (~6.3 pt) at 180 mm @ 300 DPI.
+  const fontSize = Math.max(8.5, 12 * s)
+  const barH = Math.max(3, 4.2 * s)
   const padX = Math.max(3, 4 * s)
   const topPad = fontSize + 5 * s
   const type = { fill: ink, 'font-size': fontSize, 'font-family': 'Arial, sans-serif', y: y - 4 * s }
@@ -90,6 +115,19 @@ export function scaleBarGroup(x, y, length, label, s, dark) {
     { tag: 'text', text: '0', attrs: { ...type, x, 'text-anchor': 'start' } },
     { tag: 'text', text: label, attrs: { ...type, x: x + length, 'text-anchor': 'end' } },
   ] }
+}
+
+function measureChildRect(container, selector) {
+  const el = container?.querySelector?.(selector)
+  if (!el) return null
+  if (typeof container.getBoundingClientRect === 'function' && typeof el.getBoundingClientRect === 'function') {
+    const cr = container.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    if (r.width > 0 && r.height > 0) {
+      return { x: r.left - cr.left, y: r.top - cr.top, width: r.width, height: r.height }
+    }
+  }
+  return null
 }
 
 export function figureChrome(map, settings, dark) {
@@ -118,13 +156,14 @@ export function figureChrome(map, settings, dark) {
       points: points.map(p => p.map(v => +v.toFixed(2)).join(',')).join(' '), fill, stroke, 'stroke-width': weight,
     } })
   }
+
   const title = settings.title?.trim() || ''
-  const size = title ? Math.min(14, (width / s - 125) / (title.length * 0.65)) : 0
-  const titleWidth = title ? Math.min(width - 100 * s, (title.length * size * 0.65 + 24) * s) : 0
+  const size = title ? Math.min(15, (width / s - 125) / (title.length * 0.65)) : 0
+  const titleWidth = title ? Math.min(width - 108 * s, (title.length * size * 0.65 + 24) * s) : 0
+  const titleY = 6 * s
+  const titleH = 26 * s
   const hasNorthArrow = Boolean(settings.includeNorthArrow || Math.abs(map.getBearing()) > 0.01)
 
-  // Measure bottom-right overlays (attribution, scale bar, density colorbar) so right-edge
-  // graticule labels and the scale bar never collide on desktop or mobile frames.
   const credit = settings.includeAttribution ? container.querySelector('.maplibregl-ctrl-attrib') : null
   const creditH = credit?.offsetHeight || 0
   const scale = container.querySelector('.maplibregl-ctrl-scale')
@@ -133,71 +172,146 @@ export function figureChrome(map, settings, dark) {
   const fittedScale = settings.includeScaleBar && scale?.textContent
     ? fitScaleBar(parseFloat(scale.style.width), scale.textContent.trim(), maxScaleLen)
     : null
-  const scaleTopFromBottom = fittedScale
-    ? (creditH ? creditH + (width < 500 ? 5 : 10) : 7) + 8 * s + Math.max(8, 11 * s) + 9 * s
-    : (creditH ? creditH + 8 : 10)
-  const densityEl = settings.includeLegend !== false ? container.querySelector('.density-legend') : null
-  const densityBottomClear = densityEl && densityEl.offsetHeight > 0
-    ? Math.max(scaleTopFromBottom, (width < 500 ? 52 : 76) + densityEl.offsetHeight + 10)
-    : scaleTopFromBottom + 8
+  const scaleX = fittedScale ? Math.max(8 * s, width - fittedScale.length - scalePadRight) : 0
+  const scaleMargin = creditH ? creditH + (width < 500 ? 5 : 10) : 7
+  const scaleY = fittedScale ? height - scaleMargin - 8 * s : 0
+  const scaleFont = Math.max(8.5, 12 * s)
+
+  // Collect screen-space chrome obstacle rects so graticule labels never collide with chrome.
+  const obstacles = []
+  if (settings.panelBadge) {
+    obstacles.push({ x: 8 * s, y: 8 * s, width: 34 * s, height: 34 * s })
+  }
+  if (title) {
+    obstacles.push({ x: (width - titleWidth) / 2 - 6 * s, y: titleY - 2 * s, width: titleWidth + 12 * s, height: titleH + 6 * s })
+  }
+  if (hasNorthArrow) {
+    obstacles.push({ x: width - 52 * s, y: 2 * s, width: 42 * s, height: 54 * s })
+  }
+  if (fittedScale) {
+    obstacles.push({
+      x: scaleX - 6 * s,
+      y: scaleY - scaleFont - 8 * s,
+      width: fittedScale.length + 12 * s,
+      height: scaleFont + 16 * s,
+    })
+  }
+  if (creditH > 0) {
+    const creditRect = measureChildRect(container, '.maplibregl-ctrl-attrib')
+    obstacles.push(creditRect || { x: width * 0.55, y: height - creditH - 8, width: width * 0.45, height: creditH + 8 })
+  }
+  if (settings.includeLegend !== false) {
+    const legendRect = measureChildRect(container, '.legend-container')
+    if (legendRect) obstacles.push(legendRect)
+    const densityRect = measureChildRect(container, '.density-legend')
+    if (densityRect) {
+      obstacles.push(densityRect)
+    } else {
+      const densityEl = container.querySelector('.density-legend')
+      if (densityEl && densityEl.offsetHeight > 0) {
+        const bottomGap = width < 500 ? 48 : 72
+        const dW = densityEl.offsetWidth || (width < 500 ? 136 : 176)
+        obstacles.push({
+          x: width - dW - 14,
+          y: height - bottomGap - densityEl.offsetHeight - 6,
+          width: dW + 14,
+          height: densityEl.offsetHeight + 12,
+        })
+      }
+    }
+  }
 
   if (settings.showCoordinates) {
     group('graticule')
-    const labelFontSize = Math.max(7.5, 9.5 * s)
+    // 11.5px CSS at desktop preview -> ~25.2px (~6.1 pt) at 180 mm @ 300 DPI.
+    const labelFontSize = Math.max(8, 11.5 * s)
     const labelScale = labelFontSize / s
-    const topLeftClear = settings.panelBadge ? 52 * s : 28 * s
-    const topRightClear = hasNorthArrow ? 62 * s : 28 * s
-    const bottomLeftClear = 210 * s
-    const bottomRightClear = Math.max(140 * s, fittedScale ? fittedScale.length + scalePadRight + 24 : 90 * s)
-    const rightTopClear = hasNorthArrow ? 62 * s : 22 * s
-    const rightBottomClear = Math.min(height * 0.55, densityBottomClear)
-    const placedTopX = []
-    const placedBottomX = []
-    const placedRightY = []
-    const minHorizGap = labelFontSize * 4.4
-    const minVertGap = labelFontSize * 2.2
+    const placedLabels = []
+    const minHorizGap = labelFontSize * 4.2
+    const minVertGap = labelFontSize * 2.1
 
-    const drawTickLabel = (label, x, y, anchor) => {
+    const labelBoxFor = (label, x, y, anchor) => {
       const w = label.length * labelFontSize * 0.62 + 6
       const h = labelFontSize + 3
       const rx = anchor === 'end' ? x - w + 3 : anchor === 'start' ? x - 3 : x - w / 2
-      rect(rx, y - labelFontSize * 0.85, w, h, paper, { rx: 2, 'fill-opacity': 0.78 })
+      const ry = y - labelFontSize * 0.85
+      return { x: rx, y: ry, width: w, height: h }
+    }
+
+    const canPlaceLabel = (edge, pos, box) => {
+      if (box.x < 1.5 || box.y < 1.5 || box.x + box.width > width - 1.5 || box.y + box.height > height - 1.5) {
+        return false
+      }
+      if (obstacles.some(obs => rectsOverlap(box, obs))) return false
+      if (hitsRenderedData(map, box)) return false
+      for (const prev of placedLabels) {
+        if (prev.edge !== edge) continue
+        const gap = edge === 'top' || edge === 'bottom' ? minHorizGap : minVertGap
+        if (Math.abs(prev.pos - pos) < gap) return false
+      }
+      return true
+    }
+
+    const drawTickLabel = (edge, pos, label, x, y, anchor, box) => {
+      placedLabels.push({ edge, pos })
+      rect(box.x, box.y, box.width, box.height, paper, { rx: 2, 'fill-opacity': 0.84 })
       text(label, x, y, labelScale, anchor)
     }
 
-    for (const { points, label } of graticule(map, width, height)) {
+    // Consistent axis preference across panels:
+    // - Meridians (longitude) prefer top edge, falling back to bottom when blocked (skipping if both collide with chrome/data).
+    // - Parallels (latitude) prefer right edge, falling back to left when blocked (skipping if both collide with chrome/data).
+    const topY = Math.max(12, 16 * s)
+    const bottomY = height - Math.max(5, 7 * s)
+
+    for (const { points, longitude, label } of graticule(map, width, height)) {
       path(points, 'none', ink, 0.5)
       marks.at(-1).attrs['stroke-opacity'] = 0.18
+
+      const candidates = []
       for (const [x, y] of points) {
         const top = y < 1
+        const bottom = y > height - 1
         const left = x < 1
-        const horizontal = top || y > height - 1
+        const right = x > width - 1
+        const horizontal = top || bottom
         const dx = horizontal ? 0 : (left ? 5 : -5) * s
         const dy = horizontal ? (top ? 5 : -5) * s : 0
         path([[x, y], [x + dx, y + dy]], 'none', ink, 1)
-        const halfLabelW = label.length * labelFontSize * 0.34 + 6
-        const underTitle = titleWidth && Math.abs(x - width / 2) < titleWidth / 2 + halfLabelW + 6 * s
-        if (horizontal) {
-          if (top && !underTitle && x > topLeftClear + halfLabelW && x < width - topRightClear - halfLabelW) {
-            if (placedTopX.every(px => Math.abs(px - x) >= minHorizGap)) {
-              placedTopX.push(x)
-              drawTickLabel(label, x, Math.max(11, 15 * s), 'middle')
-            }
-          } else if (!top && underTitle && x > bottomLeftClear && x < width - bottomRightClear) {
-            if (placedBottomX.every(px => Math.abs(px - x) >= minHorizGap)) {
-              placedBottomX.push(x)
-              drawTickLabel(label, x, height - Math.max(5, 7 * s), 'middle')
-            }
-          }
-        } else if (!left && y > rightTopClear && y < height - rightBottomClear) {
-          if (placedRightY.every(py => Math.abs(py - y) >= minVertGap)) {
-            placedRightY.push(y)
-            drawTickLabel(label, x + dx * 1.5, y + 3 * s, 'end')
-          }
+
+        if (longitude && horizontal) {
+          candidates.push({
+            edge: top ? 'top' : 'bottom',
+            priority: top ? 0 : 1,
+            pos: x,
+            x,
+            y: top ? topY : bottomY,
+            anchor: 'middle',
+          })
+        } else if (!longitude && !horizontal) {
+          const sideInset = Math.max(6, 7.5 * s)
+          candidates.push({
+            edge: right ? 'right' : 'left',
+            priority: right ? 0 : 1,
+            pos: y,
+            x: left ? sideInset : width - sideInset,
+            y: y + 3.5 * s,
+            anchor: left ? 'start' : 'end',
+          })
+        }
+      }
+
+      candidates.sort((a, b) => a.priority - b.priority)
+      for (const c of candidates) {
+        const box = labelBoxFor(label, c.x, c.y, c.anchor)
+        if (canPlaceLabel(c.edge, c.pos, box)) {
+          drawTickLabel(c.edge, c.pos, label, c.x, c.y, c.anchor, box)
+          break
         }
       }
     }
   }
+
   if (settings.panelBadge) {
     group('panel-badge')
     rect(10 * s, 10 * s, 30 * s, 30 * s, paper, { rx: 2 })
@@ -205,8 +319,8 @@ export function figureChrome(map, settings, dark) {
   }
   if (title) {
     group('figure-title')
-    rect((width - titleWidth) / 2, 10 * s, titleWidth, 28 * s, paper, { rx: 4, 'fill-opacity': 0.94 })
-    text(title, width / 2, (24 + size * 0.35) * s, size, 'middle', {
+    rect((width - titleWidth) / 2, titleY, titleWidth, titleH, paper, { rx: 4, 'fill-opacity': 0.94 })
+    text(title, width / 2, titleY + titleH / 2 + size * 0.35 * s, size, 'middle', {
       'font-weight': 600, 'font-style': /^[A-Z][a-z]+ [a-z]+( [a-z]+)?$/.test(title) ? 'italic' : 'normal',
     })
   }
@@ -219,13 +333,10 @@ export function figureChrome(map, settings, dark) {
     path([point(0, -14), point(6, 10), point(0, 6), point(-6, 10)], paper, ink, s)
     path([point(0, -14), point(0, 6), point(-6, 10)], ink, ink, s)
     const [x, y] = point(0, -21)
-    text('N', x, y + 4 * s, 11, 'middle', { 'font-weight': 700 })
+    text('N', x, y + 4 * s, 12, 'middle', { 'font-weight': 700 })
   }
   if (fittedScale && Number.isFinite(fittedScale.length) && fittedScale.length > 0) {
-    const x = Math.max(8 * s, width - fittedScale.length - scalePadRight)
-    const margin = creditH ? creditH + (width < 500 ? 5 : 10) : 7
-    const y = height - margin - 8 * s
-    groups.push(scaleBarGroup(x, y, fittedScale.length, fittedScale.label, s, dark))
+    groups.push(scaleBarGroup(scaleX, scaleY, fittedScale.length, fittedScale.label, s, dark))
   }
   if (settings.showNeatline) {
     group('neatline')

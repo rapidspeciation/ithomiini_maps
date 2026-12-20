@@ -29,14 +29,14 @@ describe('locality arrow anchors', () => {
     const spec = leaderImageSpec(30, 6)
     expect(spec).toMatchObject({ length: 30, radius: 6, emphasized: false })
     const icon = drawLocalityLeader(spec)
-    expect(icon).toMatchObject({ width: 16, height: 64, pixelRatio: 2 })
+    expect(icon).toMatchObject({ width: 18, height: 64, pixelRatio: 2 })
     const pixels = []
     for (let i = 0; i < icon.data.length; i += 4) {
       if (icon.data[i + 3]) pixels.push([...icon.data.slice(i, i + 4)])
     }
     expect(pixels).toContainEqual([29, 43, 40, 255])
     expect(pixels).toContainEqual([255, 255, 255, 255])
-    expect(pixels.length).toBeLessThan(250)
+    expect(pixels.length).toBeLessThan(350)
     expect(leaderImageSpec(30.4, 6).id).toBe(spec.id)
     expect(leaderImageSpec(30, 6, true).id).not.toBe(spec.id)
   })

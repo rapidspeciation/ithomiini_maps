@@ -9,7 +9,7 @@ import GalleryPhotoLightbox from '../GalleryPhotoLightbox.vue'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
 import { getImageUrlCandidates, getProxiedUrl, getProxyState, resetProxyStateForTest, setR2ConfigForTest } from '../../utils/imageProxy'
-import { ensureWingBoxes, resetWingBoxesForTest } from '../../composables/useWingBoxes'
+import { ensureWingBoxes, resetWingBoxesForTest, resetWingSplitMetaForTest } from '../../composables/useWingBoxes'
 import { hasColorLut, resetColorCalibrationForTest } from '../../composables/useColorCalibration'
 import { resetGalleryViewOptionsForTest } from '../../composables/useGalleryViewOptions'
 
@@ -196,14 +196,30 @@ describe('ImageGallery', () => {
     CAM070000d: [{ box: [0.1, 0.2, 0.5, 0.7], file: 'DORSAL' }],
     CAM070000v: [{ box: [0.3, 0.1, 0.9, 0.8], file: 'VENTRAL' }],
   }
+  const pairSplitMeta = {
+    CAM070000d: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+    CAM070000v: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+  }
 
   it.each([
     ['CAM070000d', 'Ventral'],
     ['CAM070000v', 'Dorsal'],
-  ])('labels only the side without a LUT when %s is calibrated in both split and side-by-side views', async (key, original) => {
+  ])('labels only the side without a LUT when %s is calibrated in both side-by-side (desktop default) and split views', async (key, original) => {
     resetWingBoxesForTest(pairBoxes)
+    resetWingSplitMetaForTest(pairSplitMeta)
     resetColorCalibrationForTest({ [key]: '29zhvsHGl5qgZWVqMzU5ExQW' })
     const { host } = await mountGallery({ features: [pair] })
+    // Desktop defaults to side-by-side view
+    expect(host.querySelector('[data-pair-mode="side-by-side"]').getAttribute('aria-pressed')).toBe('true')
+    for (const name of ['Dorsal', 'Ventral']) {
+      const img = host.querySelector(`[data-side="${name}"]`)
+      const note = name === original ? ' · Original color' : ''
+      expect(img.closest('.wing-panel').querySelector('.wing-label').textContent).toBe(name + note)
+    }
+
+    // 1-click toggle to Split (D | V)
+    host.querySelector('[data-pair-mode="split"]').click()
+    await nextTick()
     const checkSplitLabels = enabled => {
       for (const name of ['Dorsal', 'Ventral']) {
         const img = host.querySelector(`[data-side="${name}"]`)
@@ -221,15 +237,6 @@ describe('ImageGallery', () => {
     toggle.click()
     await nextTick()
     checkSplitLabels(true)
-
-    // Switch to side-by-side mode and verify full labels too
-    host.querySelector('[data-testid="pair-view-toggle"] button:nth-child(2)').click()
-    await nextTick()
-    for (const name of ['Dorsal', 'Ventral']) {
-      const img = host.querySelector(`[data-side="${name}"]`)
-      const note = name === original ? ' · Original color' : ''
-      expect(img.closest('.wing-panel').querySelector('.wing-label').textContent).toBe(name + note)
-    }
   })
 
   it('zooms a pair incrementally for small trackpad wheel and pinch events', async () => {
@@ -248,8 +255,12 @@ describe('ImageGallery', () => {
 
   it('keeps dorsal keyboard access after ventral fails and clears the error on navigation', async () => {
     getProxyState().mode.value = 'off' // One direct candidate per side.
+    resetWingBoxesForTest(pairBoxes)
+    resetWingSplitMetaForTest(pairSplitMeta)
     const nextPair = { ...records[1], ventral_image_url: 'https://example.org/next-v.jpg' }
     const { host } = await mountGallery({ features: [pair, nextPair] })
+    host.querySelector('[data-pair-mode="split"]').click()
+    await nextTick()
     const [dorsal, ventral] = host.querySelectorAll('.split-half img')
     dorsal.dispatchEvent(new Event('load'))
     ventral.dispatchEvent(new Event('error'))
@@ -284,14 +295,19 @@ describe('ImageGallery', () => {
     expect(host.querySelector('.photo-pair')).toBeNull()
   })
 
-  it('defaults paired specimens to Split-Composite with per-side filters, lightbox Split/D/V toggle, side-by-side switch, and single-stage restore', async () => {
+  it('defaults paired specimens to Side-by-side on desktop with 1-click Split (D | V) toggle, per-side filters, lightbox Split/D/V + locked zoom, and single-stage restore', async () => {
     resetWingBoxesForTest(pairBoxes)
+    resetWingSplitMetaForTest(pairSplitMeta)
     resetColorCalibrationForTest({ CAM070000d: '29zhvsHGl5qgZWVqMzU5ExQW', CAM070000v: '1tjcuLvAkZOaYGBlMDI2ExMV' })
     const { host } = await mountGallery({ features: [pair, records[1]] })
 
-    // Defaults to Split-Composite view
+    // Desktop defaults to Side-by-side view with 1-click Split (D | V) toggle
+    expect(host.querySelector('.photo-pair')).not.toBeNull()
+    expect(host.querySelector('[data-pair-mode="side-by-side"]').getAttribute('aria-pressed')).toBe('true')
+    host.querySelector('[data-pair-mode="split"]').click()
+    await nextTick()
     expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
-    expect(host.querySelector('[data-testid="pair-view-toggle"] button:nth-child(1)').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('[data-pair-mode="split"]').getAttribute('aria-pressed')).toBe('true')
     const images = [...host.querySelectorAll('.gallery-image')]
     expect(images.map(img => img.dataset.side)).toEqual(['Dorsal', 'Ventral'])
     for (const img of images) {
@@ -326,7 +342,16 @@ describe('ImageGallery', () => {
     expect(lbVentralBtn.getAttribute('aria-pressed')).toBe('true')
     lbSplitBtn.click()
     await nextTick()
+    await nextTick()
     expect(document.querySelector('.gallery-lightbox [data-testid="split-wing-composite"]')).not.toBeNull()
+    const lbZoom = document.querySelector('[data-testid="lightbox-split-zoom"]')
+    expect(lbZoom).not.toBeNull()
+    lbZoom.querySelector('[aria-label="Zoom in split photo"]').click()
+    await nextTick()
+    expect(parseInt(lbZoom.querySelector('.lb-zoom-readout').textContent)).toBeGreaterThan(100)
+    lbZoom.querySelector('[aria-label="Reset split zoom"]').click()
+    await nextTick()
+    expect(parseInt(lbZoom.querySelector('.lb-zoom-readout').textContent)).toBe(100)
     lbDorsalBtn.click()
     await nextTick()
     expect(document.querySelector('.gallery-lightbox img').src).toContain('DORSAL')
@@ -344,7 +369,7 @@ describe('ImageGallery', () => {
     expect(images[0].style.transform).not.toBe(zoomedTransform)
 
     // Switch to Side-by-side mode -> renders .photo-pair with unzoomed WingPhotos
-    host.querySelector('[data-testid="pair-view-toggle"] button:nth-child(2)').click()
+    host.querySelector('[data-pair-mode="side-by-side"]').click()
     await nextTick()
     expect(host.querySelector('.photo-pair')).not.toBeNull()
     const sideImages = [...host.querySelectorAll('.gallery-image')]
@@ -366,7 +391,13 @@ describe('ImageGallery', () => {
       CAM070000d: [{ box: [0.34, 0.31, 0.48, 0.6], file: 'DORSAL', layout: 'l', seam_x: 0.494, l_box: [0.34, 0.31, 0.48, 0.6] }],
       CAM070000v: [{ box: [0.35, 0.31, 0.49, 0.59], file: 'VENTRAL', layout: 'l', seam_x: 0.502, l_box: [0.35, 0.31, 0.49, 0.59] }],
     })
+    resetWingSplitMetaForTest({
+      CAM070000d: { seam_x: 0.494, layout: 'l', l_box: [0.34, 0.31, 0.48, 0.6] },
+      CAM070000v: { seam_x: 0.502, layout: 'l', l_box: [0.35, 0.31, 0.49, 0.59] },
+    })
     const { host } = await mountGallery({ features: [pair] })
+    host.querySelector('[data-pair-mode="split"]').click()
+    await nextTick()
     const images = [...host.querySelectorAll('.gallery-image')]
     for (const img of images) {
       for (const [key, value] of Object.entries({ clientWidth: 400, clientHeight: 300, naturalWidth: 1600, naturalHeight: 1200 })) {
@@ -879,5 +910,88 @@ describe('ImageGallery', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+
+  it('defaults automatically to Split (D | V) on compact mobile viewports (<= 767.98px)', async () => {
+    const origMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn((query) => ({
+      matches: query.includes('max-width: 767.98px'),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+    try {
+      resetWingBoxesForTest(pairBoxes)
+      resetWingSplitMetaForTest(pairSplitMeta)
+      const { host } = await mountGallery({ features: [pair] })
+      expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
+      expect(host.querySelector('[data-pair-mode="split"]').getAttribute('aria-pressed')).toBe('true')
+    } finally {
+      window.matchMedia = origMatchMedia
+    }
+  })
+
+  it('never mirrors handwritten tray labels in full-photo mode for a mirrored 2-wing pair and exits lightbox Split if delayed metadata is u', async () => {
+    const mirroredMeta = {
+      CAM070000d: { seam_x: 0.49, layout: 'l', l_box: [0.33, 0.31, 0.47, 0.58] },
+      CAM070000v: { seam_x: 0.49, layout: 'l', l_box: [0.33, 0.31, 0.47, 0.58] },
+    }
+    resetWingBoxesForTest(pairBoxes)
+    resetWingSplitMetaForTest(mirroredMeta)
+    const { host } = await mountGallery({ features: [pair] })
+    // Switch to Split (D | V) while Zoom to wings is ON -> Split is active
+    host.querySelector('[data-pair-mode="split"]').click()
+    await nextTick()
+    expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
+    for (const img of host.querySelectorAll('.split-half img')) {
+      for (const [key, value] of Object.entries({ clientWidth: 400, clientHeight: 300, naturalWidth: 1600, naturalHeight: 1200 })) {
+        Object.defineProperty(img, key, { configurable: true, value })
+      }
+      img.dispatchEvent(new Event('load'))
+    }
+    await nextTick()
+    await nextTick()
+    expect(host.querySelector('[data-badge="Ventral"]').textContent).toContain('↔')
+
+    // Turn Zoom to wings OFF -> falls back to unmirrored side-by-side (never mirrors tray labels)
+    host.querySelector('[data-testid="toggle-zoom-wings"]').click()
+    await nextTick()
+    expect(host.querySelector('[data-testid="split-wing-composite"]')).toBeNull()
+    expect(host.querySelector('.photo-pair')).not.toBeNull()
+
+    // Turn Zoom to wings back ON -> Split is restored automatically
+    host.querySelector('[data-testid="toggle-zoom-wings"]').click()
+    await nextTick()
+    expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
+
+    // Open Lightbox in Split and toggle full tray -> renders unmirrored .lb-tray-pair
+    const [dorsalImg, ventralImg] = host.querySelectorAll('.split-half img')
+    dorsalImg.dispatchEvent(new Event('load'))
+    ventralImg.dispatchEvent(new Event('load'))
+    await nextTick()
+    dorsalImg.click()
+    await nextTick()
+    document.querySelector('[data-testid="lightbox-view-toggle"] button:nth-child(1)').click()
+    await nextTick()
+    expect(document.querySelector('.gallery-lightbox [data-testid="split-wing-composite"]')).not.toBeNull()
+    document.querySelector('.gallery-lightbox [data-testid="lightbox-toggle-tray"]').click()
+    await nextTick()
+    expect(document.querySelector('.gallery-lightbox [data-testid="lightbox-tray-pair"]')).not.toBeNull()
+    expect(document.querySelector('.gallery-lightbox [data-testid="split-wing-composite"]')).toBeNull()
+
+    // Delayed metadata disqualifying pair as 'u' exits Lightbox Split immediately
+    resetWingSplitMetaForTest({
+      CAM070000d: { seam_x: 0.5, layout: 'u' },
+      CAM070000v: { seam_x: 0.49, layout: 'l', l_box: [0.33, 0.31, 0.47, 0.58] },
+    })
+    await nextTick()
+    const remainingBtns = [...document.querySelectorAll('.gallery-lightbox [data-testid="lightbox-view-toggle"] button')]
+    expect(remainingBtns.map(b => b.textContent.trim())).toEqual(['Dorsal', 'Ventral'])
+    expect(remainingBtns[0].getAttribute('aria-pressed')).toBe('true')
+    expect(document.querySelector('.gallery-lightbox [data-testid="lightbox-tray-pair"]')).toBeNull()
   })
 })

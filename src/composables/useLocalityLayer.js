@@ -30,7 +30,7 @@ const interpolateRadius = (stops, zoom) => {
 
 /** Native text and leaders share a screen-space placement, then render in MapLibre. */
 // `obstacles()`: boxes { x, y, width, height } (CSS px of the canvas) labels must stay clear of.
-export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles = () => [] } = {}) {
+export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles = () => [], textScale = () => 1 } = {}) {
   const planning = usePlanningStore()
   const store = useDataStore()
   let generation = 0
@@ -55,6 +55,8 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   let frameId
   let inFlightRefresh = null
   let lastHighlightKey = null
+  let lastLabelFontPx = null
+  let lastLabelIconScale = null
   const sourceContents = new Map()
   // Labels of the latest layout, as drawn (for export metadata).
   let placed = []
@@ -150,12 +152,15 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     if (!m.getSource(HIGHLIGHT_SOURCE)) lastHighlightKey = null
     ensureSource(HIGHLIGHT_SOURCE, [], false)
     const before = markerBeforeId()
+    const scale = Math.max(0.55, Math.min(1.5, Number(textScale()) || 1))
+    const fontPx = Math.max(7.5, Math.round(12 * scale * 10) / 10)
+    const iconScale = Math.max(0.65, scale)
     const textLayout = {
       'text-field': ['get', 'label'], 'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
-      'text-size': 12, 'text-anchor': 'center', 'text-justify': 'center',
+      'text-size': fontPx, 'text-anchor': 'center', 'text-justify': 'center',
       'text-offset': ['get', 'textOffset'], 'text-max-width': 30, 'text-padding': 4,
       'text-allow-overlap': true, 'text-ignore-placement': false, 'text-optional': false,
-      'icon-image': ['get', 'arrowImage'], 'icon-size': 1, 'icon-anchor': 'top',
+      'icon-image': ['get', 'arrowImage'], 'icon-size': iconScale, 'icon-anchor': 'top',
       'icon-rotate': ['get', 'arrowRotation'], 'icon-rotation-alignment': 'viewport',
       'icon-pitch-alignment': 'viewport', 'icon-allow-overlap': true,
       'icon-ignore-placement': true, 'icon-optional': false, 'icon-padding': 0,
@@ -164,12 +169,23 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     const palette = LOCALITY_PALETTES[theme()]
     const textPaint = { 'text-color': palette.text, 'text-halo-color': palette.halo,
       'text-halo-width': 1.5, 'text-halo-blur': 0.5 }
+    const scaleChanged = lastLabelFontPx !== fontPx || lastLabelIconScale !== iconScale
     if (!m.getLayer(LABELS)) m.addLayer({
       id: LABELS, source: SOURCE, type: 'symbol', layout: textLayout, paint: textPaint,
     }, before)
+    else if (scaleChanged) {
+      m.setLayoutProperty(LABELS, 'text-size', fontPx)
+      m.setLayoutProperty(LABELS, 'icon-size', iconScale)
+    }
     if (!m.getLayer(CALLOUTS)) m.addLayer({
       id: CALLOUTS, source: CALLOUT_SOURCE, type: 'symbol', layout: textLayout, paint: textPaint,
     }, before)
+    else if (scaleChanged) {
+      m.setLayoutProperty(CALLOUTS, 'text-size', fontPx)
+      m.setLayoutProperty(CALLOUTS, 'icon-size', iconScale)
+    }
+    lastLabelFontPx = fontPx
+    lastLabelIconScale = iconScale
     if (!m.getLayer(HIGHLIGHT)) m.addLayer({
       id: HIGHLIGHT, source: HIGHLIGHT_SOURCE, type: 'circle',
       paint: {
@@ -197,15 +213,22 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     return isDarkBasemap() ? 'dark' : 'light'
   }
 
+  function currentFontPx() {
+    const scale = Math.max(0.55, Math.min(1.5, Number(textScale()) || 1))
+    return Math.max(7.5, Math.round(12 * scale * 10) / 10)
+  }
+
   function measure(text) {
-    if (measureCache.has(text)) return measureCache.get(text)
+    const fontPx = currentFontPx()
+    const key = `${fontPx}:${text}`
+    if (measureCache.has(key)) return measureCache.get(key)
     if (!measureContext && typeof document !== 'undefined') {
       measureContext = document.createElement('canvas').getContext('2d')
-      if (measureContext) measureContext.font = '600 12px "Open Sans", Arial, sans-serif'
     }
+    if (measureContext) measureContext.font = `600 ${fontPx}px "Open Sans", Arial, sans-serif`
     const measured = measureContext?.measureText(text).width
-    const width = measured > 0 ? measured : text.length * 7
-    measureCache.set(text, width)
+    const width = measured > 0 ? measured : text.length * (fontPx * 0.58)
+    measureCache.set(key, width)
     return width
   }
 
@@ -218,7 +241,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     const center = m.getCenter?.()
     const { width, height } = mapSize(m)
     return [m.getZoom().toFixed(3), center?.lng?.toFixed(5), center?.lat?.toFixed(5),
-      m.getBearing?.().toFixed(2), m.getPitch?.().toFixed(2), width, height]
+      m.getBearing?.().toFixed(2), m.getPitch?.().toFixed(2), width, height, currentFontPx()]
   }
 
   function markerObstacles(m, renderedMarkers) {
@@ -283,9 +306,11 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
       const [anchorLng, anchorLat] = item.coordinates
       const length = Math.hypot(leader.shaft[0].x - anchor.x, leader.shaft[0].y - anchor.y)
       const sprite = leaderImageSpec(length, item.leaderRadius, item.selected, theme())
+      const fontPx = currentFontPx()
       const properties = { ...item.feature.properties, label: text, labelKey: item.key,
         anchorLng, anchorLat, selected: item.selected, priority: item.priority,
-        textOffset: [(center.x - anchor.x) / 12, (center.y - anchor.y) / 12],
+        fontSize: fontPx,
+        textOffset: [(center.x - anchor.x) / fontPx, (center.y - anchor.y) / fontPx],
         arrowImage: sprite.id, arrowLength: sprite.length, arrowRadius: sprite.radius, arrowTheme: sprite.theme,
         arrowRotation: leader.arrowhead.rotation,
         // The placed box (CSS px of the canvas), for export metadata.
@@ -602,6 +627,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
       arrowRotation: p.arrowRotation,
       arrowTheme: p.arrowTheme,
       selected: Boolean(p.selected),
+      fontSize: p.fontSize || 12,
       clusterId: p.clusterId ?? null,
       anchorKey: p.anchorKey ?? null,
       siteId: p.siteId ?? null,

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { useLegendBaseData } from '../useLegendItemData'
+import { ref } from 'vue'
+import { useLegendBaseData, useLegendDisplayData } from '../useLegendItemData'
 
 // The legend's own counts and species groups, from the composable Legend.vue uses (replaces legendLogic.test.js,
 // which tested copies of these functions written inside the test).
@@ -52,5 +53,46 @@ describe('legend counts and groups (useLegendBaseData)', () => {
       { hiddenItems: [], effectiveGroupBy: 'species', isGrouped: true }, false)
     expect(base.legendCounts.value).toEqual({})
     expect(base.itemGroupMap.value).toEqual({})
+  })
+
+  it('sums only truncated colored species in morePointCount without double-counting Other or Unknown rows', () => {
+    const colored = Array.from({ length: 12 }, (_, i) => `Sp ${i + 1}`)
+    const speciesFeatures = [
+      ...colored.flatMap((name, i) => Array.from({ length: 20 - i }, () => record(name, 'sub'))),
+      ...Array.from({ length: 50 }, () => record('Rare species', 'sub')),
+      ...Array.from({ length: 7 }, () => record('Unknown', 'Unknown')),
+    ]
+    const activeColorMap = Object.fromEntries(colored.map((name, i) => [name, `#${String(i).padStart(6, '0')}`]))
+    const dataStore = {
+      displayGeoJSON: { features: speciesFeatures },
+      colorBy: 'species',
+      colorByAttribute: 'scientific_name',
+      activeColorMap,
+      baseColorMap: activeColorMap,
+      coloredLabels: new Set(colored),
+      colorPlan: { hasOther: true, otherCount: 1, otherColor: '#94a3b8' },
+    }
+    const legendStore = {
+      hiddenItems: [],
+      effectiveGroupBy: 'none',
+      isGrouped: false,
+      showCounts: true,
+      sortBy: 'abundance',
+      sortOrder: 'desc',
+      customLabels: {},
+      customColors: {},
+      collapsedSpecies: [],
+      isItemVisible: () => true,
+      getSpeciesDisplayName: () => '',
+      displayNameFormat: 'full',
+      groupingSettings: { showHeaders: true },
+      isNonTaxonomyGroupBy: false,
+    }
+    const base = useLegendBaseData(dataStore, legendStore, false)
+    const display = useLegendDisplayData(base, dataStore, legendStore, () => 10, ref(true))
+    // 12 colored species with maxVisible=10 -> 2 truncated species (Sp 11 = 10, Sp 12 = 9 -> sum = 19)
+    // Other (50) and Unknown (7) are rendered as separate rows and MUST NOT be added to morePointCount!
+    expect(display.moreCount.value).toBe(2)
+    expect(display.morePointCount.value).toBe(19)
   })
 })

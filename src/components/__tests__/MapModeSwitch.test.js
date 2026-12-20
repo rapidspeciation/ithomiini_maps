@@ -151,14 +151,14 @@ describe('sidebar map settings', () => {
     expect(buttons().map(b => b.textContent.trim())).toEqual(['Exact', '1 km', '2.5 km', '10 km'])
     expect(host.querySelector('[data-grid-option="1"]').getAttribute('aria-pressed')).toBe('true')
     expect(host.querySelector('.site-grid-hint').textContent).toBe(
-      'Groups records within each 1 km cell into one marker (display only; raw coordinates exported).'
+      'Groups records within 1 km on the map.'
     )
 
     host.querySelector('[data-grid-option="10"]').click()
     await nextTick()
     expect(store.siteGridKm).toBe(10)
     expect(host.querySelector('[data-grid-option="10"]').getAttribute('aria-pressed')).toBe('true')
-    expect(host.querySelector('.site-grid-hint').textContent).toContain('10 km cell')
+    expect(host.querySelector('.site-grid-hint').textContent).toContain('10 km')
 
     host.querySelector('[data-grid-option="exact"]').click()
     await nextTick()

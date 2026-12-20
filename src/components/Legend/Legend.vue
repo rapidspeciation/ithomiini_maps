@@ -371,7 +371,7 @@ watch(isExportMode, (enabled, wasEnabled) => {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const dotSize = computed(() => Math.max(10, Math.min(20, dataStore.mapStyle.pointSize * 1.4)))
-const fontSize = computed(() => Math.round((isExportMode.value ? 12 : 14) * legendStore.textScale))
+const fontSize = computed(() => Math.round((isExportMode.value ? 13 : 14) * legendStore.textScale))
 const toolbarBelow = computed(() => corner.value.startsWith('top') || (posY.value ?? 100) < 60)
 const toolbarRight = computed(() => stickyEdge.value.right || posX.value > containerBounds.value.width / 2)
 const toolbarInside = computed(() => {
@@ -387,8 +387,13 @@ const boundedMaxHeight = computed(() => {
     posX.value + layoutWidth * scale > containerBounds.value.width - bottomControlsWidth.value
   const reserve = overlapsControls ? bottomControlsHeight.value : 0
   const topSpace = Math.max(STICKY_MARGIN, topBadgeReserve.value)
-  return Math.min(maxLegendHeight.value,
-    Math.max(120, Math.floor((containerBounds.value.height - topSpace - STICKY_MARGIN - reserve) / scale)))
+  const availH = containerBounds.value.height - topSpace - STICKY_MARGIN - reserve
+  // Keep narrow mobile export previews compact so the legend does not dominate the frame.
+  const compactCap = isExportMode.value && containerBounds.value.width <= 500
+    ? Math.floor((containerBounds.value.height * 0.56) / scale)
+    : maxLegendHeight.value
+  return Math.min(maxLegendHeight.value, compactCap,
+    Math.max(120, Math.floor(availH / scale)))
 })
 
 const positionStyle = computed(() => {

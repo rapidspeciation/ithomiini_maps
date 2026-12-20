@@ -4,7 +4,7 @@ import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { generateRScript } from './rExport/rScriptGenerator'
 import { generateReadme } from './rExport/htmlReadmeGenerators'
-import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, snapshotLegend, snapshotControls } from './rExport/snapshot'
+import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, snapshotDensityLegend, snapshotLegend, snapshotControls } from './rExport/snapshot'
 import { resolveHexRamp } from './heatmap'
 import { MAP_STYLES } from './mapStyles'
 import { groupRecordsBySite, mergeSiteSummaries, summarizeSites } from './sites'
@@ -362,7 +362,22 @@ async function exportForRLocked(map) {
       } : null
     }
   }
-  const legend = snapshotLegend(container)
+  const includeLegend = store.exportSettings.enabled ? store.exportSettings.includeLegend !== false : true
+  const hexMaxCount = isHeatmapHex && ranges?.features?.length
+    ? Math.max(0, ...ranges.features.map(f => Number(f.properties?.value ?? f.properties?.count) || 0))
+    : (mode === 'ranges' && rangeMethod === 'hexbin' && ranges?.features?.length
+      ? Math.max(0, ...ranges.features.map(f => Number(f.properties?.count) || 0))
+      : 0)
+  const legend = {
+    ...(includeLegend ? snapshotLegend(container) : { visible: false, rows: [] }),
+    density: snapshotDensityLegend(container, {
+      mode,
+      isDark,
+      hexMaxCount,
+      heatmapSettings: store.heatmapSettings,
+      includeLegend,
+    }),
+  }
   const files = {
     'data.geojson': strToU8(dataText),
     'records.geojson': strToU8(recordsText),

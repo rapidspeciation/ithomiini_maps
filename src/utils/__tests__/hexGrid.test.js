@@ -67,8 +67,8 @@ describe('buildHexGrid O(N) aggregation, metrics, and ticks', () => {
       // Cell A: 4 records, 3 unique individuals (ID1 duplicated), 2 species (Mechanitis polymnia x3, Ithomia salapia x1)
       pt(-77.6, -1.0, { id: 'ID1', scientific_name: 'Mechanitis polymnia' }),
       pt(-77.6, -1.0, { id: 'ID1', scientific_name: 'Mechanitis polymnia' }),
-      pt(-77.61, -1.01, { id: 'ID2', scientific_name: 'Mechanitis polymnia' }),
-      pt(-77.62, -1.01, { id: 'ID3', scientific_name: 'Ithomia salapia' }),
+      pt(-77.601, -1.001, { id: 'ID2', scientific_name: 'Mechanitis polymnia' }),
+      pt(-77.602, -1.001, { id: 'ID3', scientific_name: 'Ithomia salapia' }),
       // Cell B: 1 individual, 1 species
       pt(-70.0, -5.0, { id: 'ID4', scientific_name: 'Tithorea harmonia' }),
       // Cell C: 100 individuals of 1 species (max cell -> density = 1, Cell B = 1 -> density = 0)
@@ -102,6 +102,13 @@ describe('buildHexGrid O(N) aggregation, metrics, and ticks', () => {
     expect(bySp.features).toHaveLength(3) // Cell D excluded
     expect(bySp._maxValue).toBe(2)
     expect(bySp._ticks).toEqual([1, 2])
+
+    // Verify hexSizeKm=50 corresponds to ~50 km corner-to-corner width (not 100 km)
+    const ring = cellA.geometry.coordinates[0]
+    const lngs = ring.map(p => p[0])
+    const widthKm = (Math.max(...lngs) - Math.min(...lngs)) * 111.32 * Math.cos(-1.0 * Math.PI / 180)
+    expect(widthKm).toBeGreaterThan(45)
+    expect(widthKm).toBeLessThan(55)
   })
 
   it('computes exact log-scale ticks and interpolates ramp colors smoothly', () => {

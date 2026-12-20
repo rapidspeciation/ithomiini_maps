@@ -6,11 +6,13 @@ import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
 import PointPopup from '../PointPopup.vue'
 import { getProxyState, resetProxyStateForTest } from '../../utils/imageProxy'
+import { resetWingBoxesForTest, resetWingSplitMetaForTest } from '../../composables/useWingBoxes'
 
 const mounted = []
 afterEach(() => {
   for (const { app, host } of mounted.splice(0)) { app.unmount(); host.remove() }
   resetProxyStateForTest()
+  resetWingBoxesForTest()
 })
 
 function mount(props) {
@@ -140,21 +142,34 @@ describe('PointPopup', () => {
     expect(useDataStore().gallerySelection.individualId).toBe('CAM99999')
   })
 
-  it('defaults paired specimens to split composite, switches Split/D/V without opening the gallery, resets between individuals and hides single-side controls', async () => {
-    const pair = { ...points[0], image_url: 'https://example.org/d.jpg', ventral_image_url: 'https://example.org/v.jpg' }
+  it('defaults paired specimens to Dorsal on desktop with 1-click Split/D/V switching, defaults to Split on mobile, resets between individuals and hides single-side controls', async () => {
+    resetWingBoxesForTest({
+      CAM00001d: [{ box: [0.35, 0.3, 0.65, 0.6], file: 'DRIVE_D1' }],
+      CAM00001v: [{ box: [0.35, 0.3, 0.65, 0.6], file: 'DRIVE_V1' }],
+    })
+    resetWingSplitMetaForTest({
+      CAM00001d: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+      CAM00001v: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+    })
+    const pair = { ...points[0], image_url: 'https://drive.google.com/uc?id=DRIVE_D1', ventral_image_url: 'https://drive.google.com/uc?id=DRIVE_V1' }
     const single = { ...points[0], id: 'CAM00002', image_url: 'https://example.org/single.jpg' }
     const open = vi.fn()
     const props = { coordinates: { lat: -1, lng: -77.6 }, points: [pair, single], onOpenGallery: open }
     const host = mount(props)
     const visible = () => host.querySelector('.photo-container > img[aria-hidden="false"]').src
+    // Desktop defaults to classic Dorsal with Split button right beside D / V
+    expect(host.querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('D')
+    expect(visible()).toContain('DRIVE_D1')
+    host.querySelector('[aria-label="Split dorsal and ventral"]').click()
+    await nextTick()
     expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
     expect(host.querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('Split')
     host.querySelector('[aria-label="Dorsal"]').click()
     await nextTick()
-    expect(visible()).toContain('d.jpg')
+    expect(visible()).toContain('DRIVE_D1')
     host.querySelector('[aria-label="Ventral"]').click()
     await nextTick()
-    expect(visible()).toContain('v.jpg')
+    expect(visible()).toContain('DRIVE_V1')
     expect(host.querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('V')
     expect(open).not.toHaveBeenCalled()
     host.querySelector('.expand-btn').click()
@@ -168,8 +183,28 @@ describe('PointPopup', () => {
     select.value = '0'
     select.dispatchEvent(new Event('change'))
     await nextTick()
-    expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
-    expect(mount(props).querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('Split')
+    expect(host.querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('D')
+
+    // Mobile (<= 767.98px) automatically defaults to Split
+    const origMatchMedia = window.matchMedia
+    window.matchMedia = vi.fn((query) => ({
+      matches: query.includes('max-width: 767.98px'),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+    try {
+      const mobileHost = mount(props)
+      await nextTick()
+      expect(mobileHost.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
+      expect(mobileHost.querySelector('.photo-sides [aria-pressed="true"]').textContent).toBe('Split')
+    } finally {
+      window.matchMedia = origMatchMedia
+    }
   })
 
   it('returns to dorsal and removes the switch when the last ventral candidate fails', async () => {
@@ -445,14 +480,53 @@ describe('PointPopup', () => {
   })
 
   it('renders D/V split-composite alongside the 1 km grid badge for grouped paired specimens', async () => {
+    resetWingBoxesForTest({
+      CAM042388d: [{ box: [0.35, 0.3, 0.65, 0.6], file: 'DRIVE_D1' }],
+      CAM042388v: [{ box: [0.35, 0.3, 0.65, 0.6], file: 'DRIVE_V1' }],
+    })
+    resetWingSplitMetaForTest({
+      CAM042388d: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+      CAM042388v: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+    })
     const groupedPaired = [
-      { ...points[0], id: 'CAM042388', lat: -1.000, lng: -77.600, image_url: 'https://example.org/d1.jpg', ventral_image_url: 'https://example.org/v1.jpg' },
-      { ...points[0], id: 'CAM042389', lat: -1.002, lng: -77.602, image_url: 'https://example.org/d2.jpg', ventral_image_url: 'https://example.org/v2.jpg' },
+      { ...points[0], id: 'CAM042388', lat: -1.000, lng: -77.600, image_url: 'https://drive.google.com/uc?id=DRIVE_D1', ventral_image_url: 'https://drive.google.com/uc?id=DRIVE_V1' },
+      { ...points[0], id: 'CAM042389', lat: -1.002, lng: -77.602, image_url: 'https://drive.google.com/uc?id=DRIVE_D2', ventral_image_url: 'https://drive.google.com/uc?id=DRIVE_V2' },
     ]
     const host = mount({ coordinates: { lat: -1.001, lng: -77.601 }, points: groupedPaired, spreadKm: 0.28 })
     await nextTick()
     expect(host.querySelector('.grid-cell-badge')?.textContent).toContain('· 1 km grid')
+    host.querySelector('[aria-label="Split dorsal and ventral"]').click()
+    await nextTick()
     expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
     expect(host.querySelector('.photo-sides [aria-pressed="true"]')?.textContent).toBe('Split')
+  })
+
+  it('keeps non-Drive field photo pairs and pending metadata pairs out of Split mode', async () => {
+    const fieldPair = {
+      ...points[0],
+      id: 'INAT12345',
+      image_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg',
+      ventral_image_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/2/medium.jpg',
+    }
+    resetWingSplitMetaForTest({
+      INAT12345d: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+      INAT12345v: { seam_x: 0.49, layout: 'lr', l_box: [0.36, 0.34, 0.47, 0.6], r_box: [0.51, 0.34, 0.62, 0.6] },
+    })
+    const fieldHost = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [fieldPair] })
+    await nextTick()
+    expect(fieldHost.querySelector('[data-testid="split-wing-composite"]')).toBeNull()
+    expect(fieldHost.querySelector('[aria-label="Split dorsal and ventral"]')).toBeNull()
+
+    // Pending metadata (splitMetaStatus === 'idle' / null) must not enable Split either
+    resetWingBoxesForTest(null)
+    const drivePair = {
+      ...points[0],
+      id: 'CAM00001',
+      image_url: 'https://drive.google.com/uc?id=DRIVE_D1',
+      ventral_image_url: 'https://drive.google.com/uc?id=DRIVE_V1',
+    }
+    const pendingHost = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [drivePair] })
+    await nextTick()
+    expect(pendingHost.querySelector('[data-testid="split-wing-composite"]')).toBeNull()
   })
 })

@@ -11,9 +11,9 @@ const legendStore = useLegendStore()
 
 const siteGridHint = computed(() => {
   if (store.siteGridKm === 0) {
-    return 'Shows one marker per exact coordinate (~1 m; raw coordinates exported).'
+    return 'One marker per exact coordinate.'
   }
-  return `Groups records within each ${siteGridLabelFor(store.siteGridKm)} cell into one marker (display only; raw coordinates exported).`
+  return `Groups records within ${siteGridLabelFor(store.siteGridKm)} on the map.`
 })
 
 // Toggle legend visibility
@@ -211,10 +211,10 @@ function resetRangeSettings() {
       </div>
 
       <div v-if="store.heatmapSettings.style === 'hex'" class="setting-row" data-heatmap-hex-size>
-        <label>Hex size <span class="unit-label">(km)</span></label>
+        <label>Hex width</label>
         <div class="slider-group">
           <input type="range" min="10" max="200" step="5" v-model.number="store.heatmapSettings.hexSize" />
-          <span class="slider-value">{{ store.heatmapSettings.hexSize }}km</span>
+          <span class="slider-value">{{ store.heatmapSettings.hexSize }} km</span>
         </div>
       </div>
 
@@ -265,10 +265,10 @@ function resetRangeSettings() {
 
       <!-- Hex Density controls -->
       <div v-if="store.rangeSettings.method === 'hexbin'" class="setting-row">
-        <label>Cell size <span class="unit-label">(km)</span></label>
+        <label>Cell width</label>
         <div class="slider-group">
           <input type="range" min="10" max="200" step="10" v-model.number="store.rangeSettings.hexSize" />
-          <span class="slider-value">{{ store.rangeSettings.hexSize }}km</span>
+          <span class="slider-value">{{ store.rangeSettings.hexSize }} km</span>
         </div>
       </div>
 

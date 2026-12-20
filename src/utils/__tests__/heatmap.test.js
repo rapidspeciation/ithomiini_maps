@@ -71,7 +71,7 @@ describe('heatmap P95 normalization & site pre-aggregation', () => {
 
     expect(hotSite.properties.heat_weight).toBeCloseTo(PEAK_HEAT_WEIGHT, 5)
     // Because P95 ignores the single 4000-record outlier, a 1-record site stays bright (well above MIN_HEAT_WEIGHT)
-    expect(loneSite.properties.heat_weight).toBeGreaterThan(0.8)
+    expect(loneSite.properties.heat_weight).toBeGreaterThan(0.55)
     expect(loneSite.properties.heat_weight).toBeLessThan(hotSite.properties.heat_weight)
   })
 
@@ -152,7 +152,7 @@ describe('heatmap expressions, palettes, and settings normalization', () => {
     expect(rad[10]).toBe(Math.round(28 * 1.45)) // z=14
 
     const inten = buildHeatmapIntensityExpression(1)
-    expect(inten).toEqual(['interpolate', ['linear'], ['zoom'], 3, 0.65, 8, 1.1, 13, 1.8])
+    expect(inten).toEqual(['interpolate', ['linear'], ['zoom'], 3, 0.45, 8, 0.9, 13, 1.6])
 
     expect(buildHeatmapOpacityExpression(0.8, true)).toEqual(['interpolate', ['linear'], ['zoom'], 12, 0.8, 15, 0])
     expect(buildHeatmapOpacityExpression(0.8, false)).toBe(0.8)

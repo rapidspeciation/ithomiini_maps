@@ -97,4 +97,40 @@ describe('figureChrome cross-slice & mobile geometry', () => {
       expect(label.attrs.y).toBeLessThan(densityTopY + 4)
     }
   })
+
+  it('uses opposite-edge fallback or skips graticule labels colliding with rendered map data while preserving ticks and print-legible typography', () => {
+    const map = makeMockMap({ width: 640, height: 426, scaleWidth: 140, scaleLabel: '500 km', creditHeight: 16, bounds: [-85, -20, -45, 10] })
+    // Mock rendered data features colliding at both top and bottom near 70°W (x = 240)
+    map.getLayer = (id) => (id === 'heatmap-hex-fill' ? { id } : null)
+    map.queryRenderedFeatures = (bbox) => {
+      const [[x0, y0], [x1, y1]] = bbox
+      if (x0 <= 255 && x1 >= 225 && (y0 <= 40 || y1 >= 386)) {
+        return [{ layer: { id: 'heatmap-hex-fill' } }]
+      }
+      return []
+    }
+    const groups = figureChrome(map, {
+      enabled: true,
+      showNeatline: true,
+      showCoordinates: true,
+      includeScaleBar: true,
+      includeAttribution: true,
+      includeNorthArrow: true,
+      title: 'Ithomiini density',
+      uiScale: 1,
+    }, false)
+
+    const grat = groups.find(g => g.id === 'graticule')
+    const texts = grat.marks.filter(m => m.tag === 'text')
+    // 70°W collides on both top and bottom -> label skipped, tick retained
+    expect(texts.some(t => t.text === '70°W')).toBe(false)
+    expect(grat.marks.filter(m => m.tag === 'polyline').length).toBeGreaterThanOrEqual(4)
+    // Print-legible font sizes (>= 11.5px in preview -> >= 6pt at 180 mm @ 300 DPI)
+    for (const t of texts) {
+      expect(Number(t.attrs['font-size'])).toBeGreaterThanOrEqual(11.5)
+    }
+    const scale = groups.find(g => g.id === 'scale-bar')
+    const scaleTexts = scale.marks.filter(m => m.tag === 'text')
+    expect(Number(scaleTexts[0].attrs['font-size'])).toBeGreaterThanOrEqual(12)
+  })
 })

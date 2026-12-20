@@ -311,5 +311,21 @@ describe('useViewStore', () => {
     }
     window.history.replaceState({}, '', '/')
   })
+
+  it('reproduces shared link defaults for omitted grid and heat_* params regardless of recipient localStorage', () => {
+    localStorage.setItem('app-persist-enabled', 'true')
+    localStorage.setItem('app-site-grid-km', '10')
+    localStorage.setItem('app-heatmap-settings', JSON.stringify({
+      style: 'hex', metric: 'species', palette: 'viridis', radius: 28, intensity: 1, opacity: 0.85, hexSize: 25,
+    }))
+    window.history.replaceState({}, '', '/?viz=heatmap&style=positron')
+    const store = useViewStore()
+    store.restoreVisualizationFromURL()
+    expect(store.siteGridKm).toBe(1)
+    expect(store.heatmapSettings).toMatchObject({
+      style: 'kde', metric: 'individuals', palette: 'auto', hexSize: 50,
+    })
+    window.history.replaceState({}, '', '/')
+  })
 })
 

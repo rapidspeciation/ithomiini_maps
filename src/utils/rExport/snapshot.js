@@ -3,7 +3,8 @@ import { isSpeciesLevelRecord } from '../taxonRank'
 import { DYNAMIC_COLORS } from '../constants'
 import { generateHexBins, generateRangePolygons } from '../rangePolygons'
 import { buildHexGrid, interpolateHexColor } from '../hexGrid'
-import { resolveHexRamp } from '../heatmap'
+import { resolveHeatmapRamp, resolveHexRamp } from '../heatmap'
+import { HEX_RAMP } from '../../composables/useDataLayer'
 import { foldMinorSegments } from '../sites'
 
 const GROUP_ATTRIBUTES = {
@@ -189,27 +190,35 @@ export function snapshotLegend(container) {
     const transform = value => style.textTransform === 'uppercase' ? value.toUpperCase() : value
     const shape = el.querySelector('.legend-shape')
     const shapeMark = shape?.querySelector('circle, rect, polygon')
-    const count = el.querySelector('.legend-count')
-    const countStyle = count ? window.getComputedStyle(count) : null
+    const moreDot = !shape ? el.querySelector('.more-dot') : null
+    const count = el.querySelector('.legend-count, .more-count, .subspecies-count')
+    const countVisible = Boolean(count && visible(count))
+    const countStyle = countVisible ? window.getComputedStyle(count) : null
     const rowStyle = window.getComputedStyle(el)
+    const dotVisible = Boolean(moreDot && visible(moreDot))
+    const dotStyle = dotVisible ? window.getComputedStyle(moreDot) : null
     rows.push({
-      type, label: transform(rawLabel), count: count?.textContent?.trim() || null,
+      type, label: transform(rawLabel), count: countVisible ? count.textContent.trim() : null,
       box: relative(el), textBox: relative(textEl),
       lines: textLines(textEl).map(line => ({ ...line, text: transform(line.text) })),
       color: style.color, fontSize: parseFloat(style.fontSize) * renderedScale,
       fontWeight: style.fontWeight, fontStyle: style.fontStyle,
-      dividerColor: type === 'title' ? rowStyle.borderBottomColor : null,
-      dividerWidth: type === 'title' ? parseFloat(rowStyle.borderBottomWidth) * renderedScale : 0,
-      countBox: count ? relative(count) : null,
+      dividerColor: type === 'title' ? rowStyle.borderBottomColor : (type === 'more' ? rowStyle.borderTopColor : null),
+      dividerWidth: type === 'title'
+        ? parseFloat(rowStyle.borderBottomWidth) * renderedScale
+        : (type === 'more' ? parseFloat(rowStyle.borderTopWidth) * renderedScale : 0),
+      countBox: countVisible ? relative(count) : null,
       countColor: countStyle?.color || null,
       countFontSize: countStyle ? parseFloat(countStyle.fontSize) * renderedScale : null,
-      shapeBox: shape ? relative(shape) : null,
-      shapeType: shapeMark?.tagName?.toLowerCase() === 'rect' ? 'square'
-        : shapeMark?.tagName?.toLowerCase() === 'polygon'
-          ? shapeMark.getAttribute('points')?.startsWith('16,4 29') ? 'triangle' : 'rhombus'
-          : 'circle',
-      shapeColor: shapeMark?.getAttribute('fill') || null,
-      shapeStroke: shapeMark?.getAttribute('stroke') || null
+      shapeBox: shape ? relative(shape) : (dotVisible ? relative(moreDot) : null),
+      shapeType: shape
+        ? (shapeMark?.tagName?.toLowerCase() === 'rect' ? 'square'
+          : shapeMark?.tagName?.toLowerCase() === 'polygon'
+            ? shapeMark.getAttribute('points')?.startsWith('16,4 29') ? 'triangle' : 'rhombus'
+            : 'circle')
+        : (dotVisible ? 'dot' : 'circle'),
+      shapeColor: shape ? (shapeMark?.getAttribute('fill') || null) : (dotStyle?.backgroundColor || null),
+      shapeStroke: shape ? (shapeMark?.getAttribute('stroke') || null) : null
     })
   })
   const style = window.getComputedStyle(element)
@@ -219,6 +228,88 @@ export function snapshotLegend(container) {
     background: style.backgroundColor,
     border: style.borderColor,
     rows
+  }
+}
+
+export function snapshotDensityLegend(container, {
+  mode = 'points',
+  isDark = false,
+  hexMaxCount = 0,
+  heatmapSettings = null,
+  includeLegend = true,
+} = {}) {
+  if (!includeLegend || !container) return { visible: false }
+  const densityEl = container.querySelector('.density-legend')
+  if (!densityEl || !visible(densityEl)) return { visible: false }
+
+  const mapRect = container.getBoundingClientRect()
+  const relative = el => {
+    const r = el.getBoundingClientRect()
+    return { x: r.x - mapRect.x, y: r.y - mapRect.y, width: r.width, height: r.height }
+  }
+  const style = window.getComputedStyle(densityEl)
+  const titleNode = densityEl.querySelector('strong')
+  const rampNode = densityEl.querySelector('.density-ramp')
+  const swatchNode = densityEl.querySelector('.density-swatch')
+  const singleNode = densityEl.querySelector('.density-single')
+  const scaleSpans = [...densityEl.querySelectorAll('.density-scale span')]
+  const isHeatmapHex = mode === 'heatmap' && heatmapSettings?.style === 'hex'
+  const isRangeHex = mode === 'ranges'
+  const isHex = isHeatmapHex || isRangeHex
+  const activeHexRamp = isHeatmapHex ? resolveHexRamp(heatmapSettings?.palette, isDark) : HEX_RAMP
+  const gradientStops = isHex
+    ? [...activeHexRamp]
+    : [...resolveHeatmapRamp(heatmapSettings?.palette, isDark).slice(1)]
+
+  const scaleLabels = scaleSpans.map((span, idx) => {
+    const s = window.getComputedStyle(span)
+    return {
+      text: span.textContent.trim(),
+      box: relative(span),
+      color: s.color,
+      fontSize: parseFloat(s.fontSize) || 10,
+      align: idx === scaleSpans.length - 1 && scaleSpans.length > 1
+        ? 'end'
+        : (idx > 0 && idx < scaleSpans.length - 1 ? 'middle' : 'start'),
+    }
+  })
+
+  if (singleNode && visible(singleNode) && !scaleLabels.length) {
+    const s = window.getComputedStyle(singleNode)
+    const swatchBox = swatchNode && visible(swatchNode) ? relative(swatchNode) : null
+    const singleBox = relative(singleNode)
+    const textX = swatchBox ? swatchBox.x + swatchBox.width + 6 : singleBox.x
+    scaleLabels.push({
+      text: singleNode.textContent.trim(),
+      box: { x: textX, y: singleBox.y, width: Math.max(0, singleBox.x + singleBox.width - textX), height: singleBox.height },
+      color: s.color,
+      fontSize: parseFloat(s.fontSize) || 11,
+      align: 'start',
+    })
+  }
+
+  return {
+    visible: true,
+    mode,
+    metric: isHeatmapHex ? (heatmapSettings?.metric || 'individuals') : null,
+    hexSizeKm: isHeatmapHex ? (heatmapSettings?.hexSize || 50) : null,
+    box: relative(densityEl),
+    background: style.backgroundColor,
+    border: style.borderColor,
+    borderWidth: parseFloat(style.borderTopWidth) || 1,
+    borderRadius: parseFloat(style.borderTopLeftRadius) || 4,
+    color: style.color,
+    title: titleNode?.textContent?.trim() || '',
+    titleBox: titleNode && visible(titleNode) ? relative(titleNode) : null,
+    titleFontSize: titleNode ? parseFloat(window.getComputedStyle(titleNode).fontSize) || 11 : 11,
+    rampBox: rampNode && visible(rampNode) ? relative(rampNode) : null,
+    rampOpacity: rampNode ? parseFloat(window.getComputedStyle(rampNode).opacity || '1') : (swatchNode ? parseFloat(window.getComputedStyle(swatchNode).opacity || '1') : 1),
+    gradientStops: rampNode && visible(rampNode) ? gradientStops : null,
+    singleSwatchBox: swatchNode && visible(swatchNode) ? relative(swatchNode) : null,
+    singleColor: swatchNode && visible(swatchNode)
+      ? (isHex && hexMaxCount <= 1 ? activeHexRamp[activeHexRamp.length - 1] : window.getComputedStyle(swatchNode).backgroundColor)
+      : null,
+    scaleLabels,
   }
 }
 

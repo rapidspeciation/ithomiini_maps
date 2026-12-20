@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { getImageUrlCandidates, notifyTierFailed, notifyTierLoaded, getProxyState, checkWsrvForUrl, extractGoogleDriveFileId } from '../utils/imageProxy'
@@ -9,7 +10,7 @@ import { useGalleryViewOptions } from '../composables/useGalleryViewOptions'
 import { useWingBoxes } from '../composables/useWingBoxes'
 import { useColorCalibration } from '../composables/useColorCalibration'
 import { computeWingFrameTransform } from '../utils/wingBoxes'
-import { canUseSplitComposite, resolveSideSplitMeta } from '../utils/wingComposite'
+import { evaluatePairSplitEligibility } from '../utils/wingComposite'
 import { panzoomInteractionMode, SCALE_EPSILON, shouldPanzoomCapturePointer } from '../utils/photoInteraction'
 import GallerySidebar from './GallerySidebar.vue'
 import GalleryThumbnailStrip from './GalleryThumbnailStrip.vue'
@@ -93,7 +94,7 @@ const canResetView = computed(() =>
 
 // Wing zoom, ColorChecker calibration, & D/V split mode (defaults: zoom ON, color ON, split ON)
 const { zoomWings, calibrateColors, pairViewMode } = useGalleryViewOptions()
-const { boxStatus, ensureWingSplitMeta } = useWingBoxes()
+const { boxStatus, splitMetaStatus, ensureWingSplitMeta } = useWingBoxes()
 const { lutStatus, hasColorLut } = useColorCalibration()
 const lightboxOpen = ref(false)
 
@@ -495,16 +496,28 @@ const ventralOnly = computed(() =>
   galleryMode.value === 'butterflies' && !ventral.value && currentSpecimen.value?.image_side === 'ventral'
 )
 const { info: ventralInfo, filterId: ventralFilterId } = useWingPhoto(() => ventral.value)
-const canSplitCurrent = computed(() => {
-  if (!ventral.value) return false
-  const dMeta = resolveSideSplitMeta({ boxes: currentWingInfo.value.boxes, splitMeta: currentWingInfo.value.splitMeta })
-  const vMeta = resolveSideSplitMeta({ boxes: ventralInfo.value.boxes, splitMeta: ventralInfo.value.splitMeta })
-  return canUseSplitComposite(dMeta, vMeta, {
-    hasDriveFileD: Boolean(extractGoogleDriveFileId(currentSpecimen.value?.image_url)),
-    hasDriveFileV: Boolean(extractGoogleDriveFileId(ventral.value?.image_url)),
+const pairSplitEval = computed(() => {
+  if (!ventral.value) return { eligible: false, requiresMirror: false }
+  return evaluatePairSplitEligibility({
+    dorsalInfo: currentWingInfo.value,
+    ventralInfo: ventralInfo.value,
+    splitMetaStatus: splitMetaStatus.value,
   })
 })
-const isSplitPairView = computed(() => Boolean(ventral.value && canSplitCurrent.value && pairViewMode.value === 'split'))
+const isCompactViewport = useMediaQuery('(max-width: 767.98px)')
+const canSplitCurrent = computed(() => pairSplitEval.value.eligible)
+const pairRequiresMirrorCurrent = computed(() => pairSplitEval.value.requiresMirror)
+const effectivePairViewMode = computed(() => (
+  pairViewMode.value === 'auto'
+    ? (isCompactViewport.value ? 'split' : 'side-by-side')
+    : pairViewMode.value
+))
+// Never mirror handwritten tray labels in full-photo mode: fall back to unmirrored side-by-side
+// when Zoom to wings is off for a mirrored 2-wing pair, restoring Split when Zoom to wings returns.
+const isSplitPairView = computed(() => Boolean(
+  ventral.value && canSplitCurrent.value && effectivePairViewMode.value === 'split' &&
+  !(pairRequiresMirrorCurrent.value && !zoomWings.value)
+))
 const pairKey = computed(() => ventral.value && `${currentSpecimen.value.image_url}|${ventral.value.image_url}`)
 const pairStatus = ref({})
 const lightboxSide = ref('')
@@ -1502,20 +1515,23 @@ watch(currentIndex, () => {
                 <button
                   type="button"
                   class="pair-mode-btn"
-                  :class="{ active: pairViewMode === 'split' }"
-                  :aria-pressed="pairViewMode === 'split'"
-                  @click="pairViewMode = 'split'"
+                  data-pair-mode="side-by-side"
+                  :class="{ active: effectivePairViewMode === 'side-by-side' }"
+                  :aria-pressed="effectivePairViewMode === 'side-by-side'"
+                  @click="pairViewMode = 'side-by-side'"
                 >
-                  Split
+                  Side-by-side
                 </button>
                 <button
                   type="button"
                   class="pair-mode-btn"
-                  :class="{ active: pairViewMode === 'side-by-side' }"
-                  :aria-pressed="pairViewMode === 'side-by-side'"
-                  @click="pairViewMode = 'side-by-side'"
+                  data-pair-mode="split"
+                  :class="{ active: effectivePairViewMode === 'split' }"
+                  :aria-pressed="effectivePairViewMode === 'split'"
+                  :title="pairRequiresMirrorCurrent && !zoomWings ? 'Full-photo mode stays unmirrored to preserve tray labels; enable Zoom to wings for Split (D | V)' : 'Combine dorsal left and ventral right along the body seam'"
+                  @click="pairViewMode = 'split'"
                 >
-                  Side-by-side
+                  Split (D | V)
                 </button>
               </div>
               <button
@@ -1604,6 +1620,7 @@ watch(currentIndex, () => {
         :dorsal-filter-id="activeColorFilterId"
         :ventral-filter-id="ventralFilterId"
         :can-split="canSplitCurrent"
+        :requires-mirror="pairRequiresMirrorCurrent"
         :initial-view="lightboxInitialView"
         :can-calibrate-pair="galleryMode === 'butterflies' && calibrateColors && hasColorLutForCurrent"
         @close="closePhotoLightbox"

@@ -1295,7 +1295,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
             arrowRadius: item.arrowRadius || 0,
             arrowRotation: item.arrowRotation || 0,
             selected: Boolean(item.selected),
-            fontSize: 12,
+            fontSize: item.fontSize || 12,
             textColor: palette.text,
             haloColor: palette.halo,
             arrowInkColor: inkHex,

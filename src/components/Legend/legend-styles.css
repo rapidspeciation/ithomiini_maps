@@ -86,7 +86,7 @@
   transition: none;
 }
 .is-export .legend-title {
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--print-muted);
   font-weight: 700;
   letter-spacing: .06em;
@@ -104,6 +104,7 @@
 }
 .is-export .more-count,
 .is-export :deep(.legend-item .legend-count) {
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   margin-left: auto;
   color: var(--print-muted);

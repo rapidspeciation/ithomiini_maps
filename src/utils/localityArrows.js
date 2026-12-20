@@ -26,17 +26,18 @@ export function leaderImageSpec(length, radius, emphasized = false, theme = 'lig
 /** A thin leader and small filled triangle, anchored at the original map point. */
 export function drawLocalityLeader({ length, radius, emphasized = false, theme = 'light' }) {
   const { ink: inkColor, outline } = LOCALITY_PALETTES[theme] || LOCALITY_PALETTES.light
-  const width = 16, height = (length + 2) * 2, pixelRatio = 2
+  const width = 18, height = (length + 2) * 2, pixelRatio = 2
+  const cx = width / 2
   const data = new Uint8Array(width * height * 4)
   const tip = radius * pixelRatio
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const px = x + 0.5, py = y + 0.5
-      const outer = inTriangle(px, py, [8, tip], [2, tip + 12], [14, tip + 12])
-      const inner = inTriangle(px, py, [8, tip + 1], [3, tip + 11], [13, tip + 11])
-      const shaft = py >= tip + 10 && py <= length * pixelRatio && Math.abs(px - 8) <= 2.25
+      const outer = inTriangle(px, py, [cx, Math.max(0, tip - 1.5)], [cx - 7, tip + 13.5], [cx + 7, tip + 13.5])
+      const inner = inTriangle(px, py, [cx, tip + 1], [cx - 5, tip + 11], [cx + 5, tip + 11])
+      const shaft = py >= tip + 10 && py <= length * pixelRatio && Math.abs(px - cx) <= 2.9
       if (!outer && !shaft) continue
-      const ink = inner || (shaft && Math.abs(px - 8) <= (emphasized ? 1.25 : 0.8))
+      const ink = inner || (shaft && Math.abs(px - cx) <= (emphasized ? 1.25 : 0.85))
       const index = (y * width + x) * 4
       const [r, g, b] = ink ? inkColor : outline
       data[index] = r
