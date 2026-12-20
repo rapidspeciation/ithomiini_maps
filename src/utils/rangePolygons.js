@@ -1,4 +1,5 @@
-import { concave, convex, buffer, area, bbox, hexGrid, booleanPointInPolygon, featureCollection, point } from '@turf/turf'
+import { concave, convex, buffer, area, featureCollection, point } from '@turf/turf'
+import { buildHexGrid } from './hexGrid'
 import { log } from './logger'
 
 const GROUP_KEYS = {
@@ -14,7 +15,7 @@ function cacheKey(features, settings) {
   const len = features.length
   const first = features[0]?.properties?.id || ''
   const last = features[len - 1]?.properties?.id || ''
-  return `${settings.method || 'hulls'}|${len}|${first}|${last}|${settings.groupBy}|${settings.bufferKm}|${settings.minPoints}|${settings.hexSize || 50}`
+  return `${settings.method || 'hulls'}|${len}|${first}|${last}|${settings.groupBy}|${settings.bufferKm}|${settings.minPoints}|${settings.hexSize || 50}|${settings.metric || 'records'}`
 }
 
 function groupFeatures(features, groupBy) {
@@ -85,83 +86,29 @@ function calculateAreaKm2(polygon) {
   }
 }
 
-export function generateHexBins(geojson, settings) {
+export function generateHexBins(geojson, settings = {}) {
   if (!geojson?.features?.length) {
-    return featureCollection([])
+    const empty = featureCollection([])
+    empty._maxCount = 0
+    empty._maxValue = 0
+    empty._ticks = []
+    return empty
   }
 
-  const { hexSize = 50 } = settings
+  const { hexSize = 50, metric = 'records' } = settings
 
-  const key = cacheKey(geojson.features, { ...settings, method: 'hexbin' })
+  const key = cacheKey(geojson.features, { ...settings, method: 'hexbin', metric })
   if (_cache.key === key && _cache.result) {
     return _cache.result
   }
 
   log.perf.start('generateHexBins')
 
-  const dataBbox = bbox(geojson)
-  const pad = hexSize / 111 * 1.5
-  const paddedBbox = [
-    dataBbox[0] - pad,
-    dataBbox[1] - pad,
-    dataBbox[2] + pad,
-    dataBbox[3] + pad,
-  ]
-
-  const grid = hexGrid(paddedBbox, hexSize, { units: 'kilometers' })
-
-  // Spatial index: bucket points into rough grid cells for fast lookup
-  const cellSize = hexSize / 111
-  const pointBuckets = new Map()
-  for (const feature of geojson.features) {
-    const [lng, lat] = feature.geometry.coordinates
-    const bx = Math.floor(lng / cellSize)
-    const by = Math.floor(lat / cellSize)
-    const bKey = `${bx},${by}`
-    if (!pointBuckets.has(bKey)) pointBuckets.set(bKey, [])
-    pointBuckets.get(bKey).push(feature)
-  }
-
-  let maxCount = 0
-  const nonEmptyHexes = []
-
-  for (const hex of grid.features) {
-    const hexBbox = bbox(hex)
-    const minBx = Math.floor(hexBbox[0] / cellSize) - 1
-    const maxBx = Math.floor(hexBbox[2] / cellSize) + 1
-    const minBy = Math.floor(hexBbox[1] / cellSize) - 1
-    const maxBy = Math.floor(hexBbox[3] / cellSize) + 1
-
-    let count = 0
-    for (let bx = minBx; bx <= maxBx; bx++) {
-      for (let by = minBy; by <= maxBy; by++) {
-        const candidates = pointBuckets.get(`${bx},${by}`)
-        if (!candidates) continue
-        for (const pt of candidates) {
-          if (booleanPointInPolygon(pt, hex)) count++
-        }
-      }
-    }
-
-    if (count > 0) {
-      hex.properties = { count }
-      nonEmptyHexes.push(hex)
-      if (count > maxCount) maxCount = count
-    }
-  }
-
-  // Log-scale normalization so a single hotspot doesn't wash out everything else
-  const logMax = Math.log1p(maxCount)
-  for (const hex of nonEmptyHexes) {
-    hex.properties.density = logMax > 0 ? Math.log1p(hex.properties.count) / logMax : 0
-  }
-
-  const result = featureCollection(nonEmptyHexes)
-  result._maxCount = maxCount
+  const result = buildHexGrid(geojson, { hexSizeKm: hexSize, metric })
 
   _cache = { key, result }
 
-  log.perf.end('generateHexBins', `${grid.features.length} cells → ${nonEmptyHexes.length} non-empty, max=${maxCount}`)
+  log.perf.end('generateHexBins', `${result.features.length} non-empty hex cells, max=${result._maxCount}`)
 
   return result
 }

@@ -37,6 +37,15 @@ describe('link parameters', () => {
     }
     expect(describeURLParams('?grid=5')).toEqual({ applied: {}, ignored: ['grid'] })
   })
+  it('accepts valid heatmap URL params and ignores invalid ones', () => {
+    expect(describeURLParams('?viz=heatmap&heat_style=hex&heat_metric=species&heat_palette=viridis&heat_hex=35'))
+      .toEqual({
+        applied: { viz: 'heatmap', heat_style: 'hex', heat_metric: 'species', heat_palette: 'viridis', heat_hex: '35' },
+        ignored: [],
+      })
+    expect(describeURLParams('?heat_style=contour&heat_metric=mass&heat_palette=rainbow&heat_hex=500').ignored)
+      .toEqual(['heat_style', 'heat_metric', 'heat_palette', 'heat_hex'])
+  })
   it('reports a repeated name, and map_view next to a usable bbox, as ignored', () => {
     const { applied, ignored } = describeURLParams('?sex=female&sex=male&map_view=-77,-1,8&bbox=-78,-1.3,-77,-0.4', { styleKeys: [] })
     expect(applied).toEqual({ sex: 'female', bbox: [-78, -1.3, -77, -0.4] })

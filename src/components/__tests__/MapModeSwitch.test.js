@@ -174,4 +174,25 @@ describe('sidebar map settings', () => {
     await nextTick()
     expect(host.querySelector('[data-site-grid-control]')).toBeNull()
   })
+
+  it('renders Style, Metric, Palette, and conditional Hex size controls in Heatmap settings', async () => {
+    const { host, store } = mount(SidebarMapSettings)
+    store.visualizationMode = 'heatmap'
+    await nextTick()
+
+    expect(host.querySelector('[data-heatmap-style="kde"]').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('[data-heatmap-metric="individuals"]').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('[data-heatmap-palette="auto"]').getAttribute('aria-pressed')).toBe('true')
+    expect(host.querySelector('[data-heatmap-hex-size]')).toBeNull()
+    expect(host.textContent).toContain('Fade to clickable sites on zoom')
+
+    host.querySelector('[data-heatmap-style="hex"]').click()
+    host.querySelector('[data-heatmap-metric="species"]').click()
+    host.querySelector('[data-heatmap-palette="viridis"]').click()
+    await nextTick()
+
+    expect(store.heatmapSettings).toMatchObject({ style: 'hex', metric: 'species', palette: 'viridis' })
+    expect(host.querySelector('[data-heatmap-hex-size]')).not.toBeNull()
+    expect(host.textContent).not.toContain('Fade to clickable sites on zoom')
+  })
 })

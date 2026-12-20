@@ -30,7 +30,8 @@ import { waitForMapIdle } from '../utils/mapImageExport'
 import { readClusterLeaves } from '../utils/clusterLeaves'
 import { useLocalityLayer } from '../composables/useLocalityLayer'
 import { useClusterComposition } from '../composables/useClusterComposition'
-import { HEATMAP_RAMPS, HEX_RAMP, visibleSiteRadius } from '../composables/useDataLayer'
+import { HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from '../composables/useDataLayer'
+import { computeLogTicks } from '../utils/hexGrid'
 import SiteComparison from './SiteComparison.vue'
 import { useThemeStore } from '../stores/theme'
 import ThemeMenu from './ThemeMenu.vue'
@@ -335,11 +336,38 @@ watch(
   }
 )
 
-// The heatmap key shows the ramp drawn on the current basemap (useDataLayer.js).
-const hexRamp = `linear-gradient(90deg, ${HEX_RAMP.join(', ')})`
-// Ranges as hex density: the key appears once hexagons are drawn.
-const showHexKey = computed(() => store.visualizationMode === 'ranges' && store.rangeSettings.method === 'hexbin' && hexMaxCount.value > 0)
-const densityRamp = computed(() => `linear-gradient(90deg, ${HEATMAP_RAMPS[isDarkBasemap() ? 'dark' : 'light'].slice(1).join(', ')})`)
+// The heatmap & hex density key reflects the active palette, metric, and basemap.
+const isHeatmapHex = computed(() => store.visualizationMode === 'heatmap' && store.heatmapSettings.style === 'hex')
+const isRangesHex = computed(() => store.visualizationMode === 'ranges' && store.rangeSettings.method === 'hexbin')
+const showHexKey = computed(() => (isHeatmapHex.value || isRangesHex.value) && hexMaxCount.value > 0)
+const activeHexRampStops = computed(() =>
+  isHeatmapHex.value ? resolveHexRamp(store.heatmapSettings.palette, isDarkBasemap()) : HEX_RAMP
+)
+const hexRamp = computed(() => `linear-gradient(90deg, ${activeHexRampStops.value.join(', ')})`)
+const hexLegendOpacity = computed(() =>
+  isHeatmapHex.value ? store.heatmapSettings.opacity : store.rangeSettings.opacity
+)
+const hexLegendTitle = computed(() => {
+  if (isHeatmapHex.value) {
+    return store.heatmapSettings.metric === 'species' ? 'Species per hex' : 'Individuals per hex'
+  }
+  return 'Records per hexagon'
+})
+const hexLegendTooltip = computed(() => {
+  const size = isHeatmapHex.value ? store.heatmapSettings.hexSize : store.rangeSettings.hexSize
+  return `Log scale · ${size} km hex cells`
+})
+const hexSingleLabel = computed(() => {
+  if (isHeatmapHex.value) {
+    return store.heatmapSettings.metric === 'species' ? '1 species' : '1 individual'
+  }
+  return '1 record'
+})
+const hexTicks = computed(() => computeLogTicks(hexMaxCount.value))
+const densityRamp = computed(() => `linear-gradient(90deg, ${resolveHeatmapRamp(store.heatmapSettings.palette, isDarkBasemap()).slice(1).join(', ')})`)
+const kdeLegendTitle = computed(() =>
+  store.heatmapSettings.metric === 'species' ? 'Species richness' : 'Individual density'
+)
 
 // Map layer dropdown
 const showMapLayerDropdown = ref(false)
@@ -1076,19 +1104,19 @@ defineExpose({
       :class="{ 'map-export-preview': store.exportSettings.enabled, 'north-up': northUp }"
       :style="mapContainerStyle"
     >
-      <div v-if="store.visualizationMode === 'heatmap' && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" title="Relative to the filtered records, not abundance">
-        <strong>Record density</strong>
-        <div class="density-ramp" :style="{ background: densityRamp }"></div><div class="density-scale"><span>Lower</span><span>Higher</span></div>
+      <div v-if="store.visualizationMode === 'heatmap' && !isHeatmapHex && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" title="P95-normalized log density relative to the filtered records">
+        <strong>{{ kdeLegendTitle }}</strong>
+        <div class="density-ramp" :style="{ background: densityRamp }"></div><div class="density-scale"><span>Low</span><span>High (P95+)</span></div>
       </div>
-      <!-- Ranges, hex density: what the hexagon colours count (log scale, so a few busy cells do not wash out the rest). -->
-      <div v-else-if="showHexKey && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" title="Colour on a log scale">
-        <strong>Records per hexagon</strong>
+      <!-- Interactive Hex Grid (Heatmap Hex or Ranges Hex Density): exact log-scale numeric ticks. -->
+      <div v-else-if="showHexKey && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" :title="hexLegendTooltip">
+        <strong>{{ hexLegendTitle }}</strong>
         <!-- Ramp and swatch at the layer's fill opacity, so they match the hexagons. -->
         <template v-if="hexMaxCount > 1">
-          <div class="density-ramp" :style="{ background: hexRamp, opacity: store.rangeSettings.opacity }"></div><div class="density-scale"><span>1</span><span>{{ hexMaxCount.toLocaleString() }}</span></div>
+          <div class="density-ramp" :style="{ background: hexRamp, opacity: hexLegendOpacity }"></div><div class="density-scale"><span v-for="tick in hexTicks" :key="tick">{{ tick.toLocaleString() }}</span></div>
         </template>
-        <!-- One record per hexagon at most: one colour, not a scale from 1 to 1. -->
-        <div v-else class="density-single"><span class="density-swatch" :style="{ background: HEX_RAMP[HEX_RAMP.length - 1], opacity: store.rangeSettings.opacity }"></span>1 record</div>
+        <!-- Single maximum value: one swatch instead of a 1-to-1 gradient. -->
+        <div v-else class="density-single"><span class="density-swatch" :style="{ background: activeHexRampStops[activeHexRampStops.length - 1], opacity: hexLegendOpacity }"></span>{{ hexSingleLabel }}</div>
       </div>
       <div v-if="store.exportMode" class="export-title-strip">{{ exportTitleText }}</div>
       <!-- Legend Component (customizable, draggable) -->
@@ -1466,10 +1494,11 @@ defineExpose({
 <style scoped src="./map-container-styles.css"></style>
 
 <style scoped>
-.density-legend { position: absolute; z-index: 3; bottom: 64px; right: 10px; width: 168px; padding: 8px 10px; border-radius: 8px; color: var(--color-text-primary); background: var(--color-bg-secondary); border: 1px solid var(--color-border); font-size: 12px; pointer-events: auto; }
+.density-legend { position: absolute; z-index: 3; bottom: 64px; right: 10px; width: 176px; padding: 8px 10px; border-radius: 8px; color: var(--color-text-primary); background: var(--color-bg-secondary); border: 1px solid var(--color-border); font-size: 12px; pointer-events: auto; }
 .density-legend strong { display: block; margin-bottom: 8px; }
 .density-ramp { height: 9px; border-radius: 3px; }
-.density-scale { display: flex; justify-content: space-between; margin-top: 4px; }
+.density-scale { display: flex; justify-content: space-between; margin-top: 4px; font-variant-numeric: tabular-nums; font-size: 11px; }
+:deep(.hex-hover-popup) { pointer-events: none; }
 .density-single { display: flex; align-items: center; gap: 8px; }
 .density-swatch { width: 14px; height: 14px; border-radius: 3px; }
 /* Docked panel on a laptop (the map is about 340 px wide): the key goes up under the Field sites tab, clear of the

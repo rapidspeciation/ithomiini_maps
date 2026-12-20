@@ -3,7 +3,9 @@ import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { generateRScript } from './rExport/rScriptGenerator'
 import { generateReadme } from './rExport/htmlReadmeGenerators'
-import { resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, snapshotLegend, snapshotControls } from './rExport/snapshot'
+import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, snapshotLegend, snapshotControls } from './rExport/snapshot'
+import { resolveHexRamp } from './heatmap'
+import { MAP_STYLES } from './mapStyles'
 import { groupRecordsBySite, mergeSiteSummaries, summarizeSites } from './sites'
 import { getSingleSpeciesName } from './taxonRank'
 import { readClusterLeaves } from './clusterLeaves'
@@ -40,7 +42,8 @@ const shortHash = commitHash.substring(0, 7)
 const SCIENTIFIC_LAYERS = [
   'points-layer', 'points-hover', 'points-glow', 'points-highlight', 'clusters', 'cluster-count',
   'cluster-points-layer', 'cluster-extent-dynamic', 'cluster-extent-dynamic-outline',
-  'heatmap-layer', 'range-fill', 'range-outline', 'range-points'
+  'heatmap-layer', 'heatmap-sites-layer', 'heatmap-hex-fill', 'heatmap-hex-outline', 'heatmap-hex-hover',
+  'range-fill', 'range-outline', 'range-points'
 ]
 const overlayLayer = id => id === 'host-plant-layer' || id.startsWith('sdm-layer')
 async function renderedFrame(map) {
@@ -194,7 +197,9 @@ async function exportForRLocked(map) {
 
   const mode = store.visualizationMode
   const rangeMethod = store.rangeSettings.method
-  const rasterVisualization = mode === 'heatmap' || mode === 'clusters'
+  const isHeatmapHex = mode === 'heatmap' && store.heatmapSettings?.style === 'hex'
+  const isDark = MAP_STYLES[store.basemap]?.theme === 'night' || store.basemap === 'satellite'
+  const rasterVisualization = (mode === 'heatmap' && !isHeatmapHex) || mode === 'clusters'
   const container = map.getContainer()
   const canvas = map.getCanvas()
   const width = container.clientWidth
@@ -211,6 +216,7 @@ async function exportForRLocked(map) {
     style: map.getStyle().name, layerIds: map.getStyle().layers.map(layer => layer.id),
     filters: store.filters, colorBy: store.colorBy, activeColorMap: store.activeColorMap,
     mode: store.visualizationMode,
+    heatmap: store.heatmapSettings,
     range: store.rangeSettings, mapStyle: store.mapStyle,
     colored: [...store.coloredLabels], hidden: legendStore.hiddenItems,
     sizeByIndividuals: store.sizeByIndividuals,
@@ -290,7 +296,9 @@ async function exportForRLocked(map) {
   const drawPoints = mode === 'points' || (mode === 'ranges' && store.rangeSettings.showPoints)
   const ranges = mode === 'ranges'
     ? resolveRangeFeatures(geo, store.rangeSettings, store.activeColorMap, project)
-    : null
+    : isHeatmapHex
+      ? resolveHeatmapHexFeatures({ type: 'FeatureCollection', features: visibleRecords }, store.heatmapSettings, { isDark, project })
+      : null
   const dataGeoJSON = {
     type: 'FeatureCollection',
     metadata: { appCommit: commitHash, colorBy: store.colorBy,
@@ -315,7 +323,8 @@ async function exportForRLocked(map) {
     displayedRecordCount: visibleRecords.length,
     displayedMarkerCount: features.length,
     mode,
-    rangeMethod: mode === 'ranges' ? rangeMethod : null,
+    heatmapStyle: mode === 'heatmap' ? store.heatmapSettings?.style || 'kde' : null,
+    rangeMethod: mode === 'ranges' ? rangeMethod : (isHeatmapHex ? 'hexbin' : null),
     colorBy: store.colorBy,
     colorAttribute: store.colorByAttribute,
     basemapStyle: map.getStyle().name || 'See source style in the web app',
@@ -342,6 +351,12 @@ async function exportForRLocked(map) {
         fillOpacity: store.rangeSettings.opacity,
         outlineWidth: rangeMethod === 'hexbin' ? 0.5 : interpolate(zoom, [[3, 0.3], [8, 0.8], [14, 1.5]]),
         outlineOpacity: rangeMethod === 'hexbin' ? 0.15 : Math.min(0.6, store.rangeSettings.opacity * 0.7)
+      } : isHeatmapHex ? {
+        fillOpacity: store.heatmapSettings.opacity,
+        outlineWidth: 0.6,
+        outlineOpacity: isDark ? 0.22 : 0.18,
+        outlineColor: isDark ? '#ffffff' : '#0f172a',
+        hexStops: [...resolveHexRamp(store.heatmapSettings.palette, isDark)],
       } : null
     }
   }

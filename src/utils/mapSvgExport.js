@@ -25,9 +25,10 @@ import { LOCALITY_PALETTES } from './localityArrows'
 import { MAP_STYLES } from './mapStyles'
 import { DYNAMIC_COLORS } from './constants'
 import { generateHexBins, generateRangePolygons } from './rangePolygons'
+import { buildHexGrid, interpolateHexColor as interpolateRampColor } from './hexGrid'
+import { resolveHeatmapRamp, resolveHexRamp } from './heatmap'
 import {
   BORDER_SCALE_STOPS,
-  HEATMAP_RAMPS,
   HEX_RAMP,
   interpolateZoom,
   POINT_CIRCLE_SCALE_STOPS,
@@ -60,6 +61,10 @@ const NON_BASEMAP_LAYER_IDS = new Set([
   'cluster-extent-dynamic',
   'cluster-extent-dynamic-outline',
   'heatmap-layer',
+  'heatmap-sites-layer',
+  'heatmap-hex-fill',
+  'heatmap-hex-outline',
+  'heatmap-hex-hover',
   'range-fill',
   'range-outline',
   'range-points',
@@ -362,7 +367,7 @@ function measureTextLines(el, originRect) {
   return fallbackText ? [{ text: fallbackText, box: relativeRect(el.getBoundingClientRect(), originRect) }] : []
 }
 
-function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxCount, bearing }) {
+function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxCount, bearing, heatmapSettings = null }) {
   const widthCss = canvasRect.width
   const chrome = {}
 
@@ -512,10 +517,13 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
     const swatchNode = densityEl.querySelector('.density-swatch')
     const singleNode = densityEl.querySelector('.density-single')
     const scaleSpans = [...densityEl.querySelectorAll('.density-scale span')]
-    const isHex = mode === 'ranges'
+    const isHeatmapHex = mode === 'heatmap' && heatmapSettings?.style === 'hex'
+    const isRangeHex = mode === 'ranges'
+    const isHex = isHeatmapHex || isRangeHex
+    const activeHexRamp = isHeatmapHex ? resolveHexRamp(heatmapSettings?.palette, isDark) : HEX_RAMP
     const gradientStops = isHex
-      ? HEX_RAMP
-      : HEATMAP_RAMPS[isDark ? 'dark' : 'light'].slice(1)
+      ? activeHexRamp
+      : resolveHeatmapRamp(heatmapSettings?.palette, isDark).slice(1)
     const scaleLabels = scaleSpans.map((span, idx) => {
       const s = window.getComputedStyle(span)
       return {
@@ -523,7 +531,9 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
         box: relativeRect(span.getBoundingClientRect(), canvasRect),
         color: s.color,
         fontSize: parseFloat(s.fontSize) || 10,
-        align: idx === scaleSpans.length - 1 && scaleSpans.length > 1 ? 'end' : 'start',
+        align: idx === scaleSpans.length - 1 && scaleSpans.length > 1
+          ? 'end'
+          : (idx > 0 && idx < scaleSpans.length - 1 ? 'middle' : 'start'),
       }
     })
     if (singleNode && isElementVisible(singleNode) && !scaleLabels.length) {
@@ -555,7 +565,7 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
       rampOpacity: rampNode ? parseFloat(window.getComputedStyle(rampNode).opacity || '1') : (swatchNode ? parseFloat(window.getComputedStyle(swatchNode).opacity || '1') : 1),
       gradientStops: rampNode && isElementVisible(rampNode) ? gradientStops : null,
       singleSwatchBox: swatchNode && isElementVisible(swatchNode) ? relativeRect(swatchNode.getBoundingClientRect(), canvasRect) : null,
-      singleColor: swatchNode && isElementVisible(swatchNode) ? (isHex && hexMaxCount <= 1 ? HEX_RAMP[HEX_RAMP.length - 1] : window.getComputedStyle(swatchNode).backgroundColor) : null,
+      singleColor: swatchNode && isElementVisible(swatchNode) ? (isHex && hexMaxCount <= 1 ? activeHexRamp[activeHexRamp.length - 1] : window.getComputedStyle(swatchNode).backgroundColor) : null,
       scaleLabels,
     }
   }
@@ -791,6 +801,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
         height: container.clientHeight,
         filters: store.filters,
         mode: store.visualizationMode,
+        heatmapSettings: store.heatmapSettings,
         colorBy: store.colorBy,
         basemap: store.basemap,
         mapStyle: store.mapStyle,
@@ -1050,10 +1061,49 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       }
     }
 
-    // 4. Collect Range Polygons / Hexbins & ALL Visible Range Points
+    // 4. Collect Range Polygons / Hexbins, Heatmap Hex Grid & ALL Visible Range Points
     let ranges = null
     const rangePoints = []
-    if (mode === 'ranges') {
+    const isHeatmapHex = mode === 'heatmap' && store.heatmapSettings?.style === 'hex'
+    if (isHeatmapHex) {
+      const heatSettings = store.heatmapSettings
+      let hexGeo = collectGeojsonSourceData(map, 'heatmap-hex-source')
+      if (!hexGeo && visibleRecords.length) {
+        hexGeo = buildHexGrid(
+          { type: 'FeatureCollection', features: visibleRecords },
+          { hexSizeKm: heatSettings.hexSize, metric: heatSettings.metric }
+        )
+      }
+      if (hexGeo?.features?.length) {
+        const hexRamp = resolveHexRamp(heatSettings.palette, isDark)
+        const strokeColor = isDark ? '#ffffff' : '#0f172a'
+        const strokeOpacity = isDark ? 0.22 : 0.18
+        const projectedHexFeatures = []
+        for (const feature of hexGeo.features) {
+          const geom = feature.geometry
+          if (!geom || geom.type !== 'Polygon') continue
+          const fillColor = interpolateRampColor(feature.properties?.density, hexRamp)
+          const { minLng, maxLng } = ringLngRange(geom.coordinates)
+          const offsets = worldOffsetsForLngSpan(minLng, maxLng, viewLngRange, renderWorldCopies)
+          for (const k of offsets) {
+            const projectedRings = geom.coordinates.map(ring => projectRingWithOffset(map, ring, 360 * k))
+            if (!bboxIntersectsViewport(projectedRings.flat(), widthCss, heightCss, 12)) continue
+            projectedHexFeatures.push({
+              geometryType: 'Polygon',
+              coordinates: projectedRings,
+              fillColor,
+              fillOpacity: heatSettings.opacity,
+              strokeColor,
+              strokeWidth: 0.6,
+              strokeOpacity,
+            })
+          }
+        }
+        if (projectedHexFeatures.length) {
+          ranges = { features: projectedHexFeatures }
+        }
+      }
+    } else if (mode === 'ranges') {
       const rangeSettings = store.rangeSettings
       const isHex = rangeSettings.method === 'hexbin'
       let rangeGeo = collectGeojsonSourceData(map, 'range-source')
@@ -1311,6 +1361,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       isDark,
       hexMaxCount,
       bearing,
+      heatmapSettings: store.heatmapSettings,
     })
 
     // 10. Pause derived-overlay refreshes & hide all non-basemap overlays via 0-opacity (0 ms transition)
@@ -1354,9 +1405,9 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       throw new Error('Captured basemap PNG is invalid or empty. Wait for tiles to finish loading and retry.')
     }
 
-    // 11. Optional transparent heatmap capture pass
+    // 11. Optional transparent heatmap capture pass (Smooth KDE only; Hex Grid exports as native vector polygons)
     let heatmap = null
-    if (mode === 'heatmap' && map.getLayer('heatmap-layer')) {
+    if (mode === 'heatmap' && !isHeatmapHex && map.getLayer('heatmap-layer')) {
       for (const layer of basemapLayers) {
         if (!map.getLayer(layer.id)) continue
         if (VISIBILITY_HIDE_TYPES.has(layer.type)) {
@@ -1372,7 +1423,8 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
           }
         }
       }
-      const heatOpacity = store.heatmapSettings?.opacity ?? 0.8
+      const savedHeatOpacity = savedPaint.find(entry => entry.layerId === 'heatmap-layer' && entry.prop === 'heatmap-opacity')?.value
+      const heatOpacity = savedHeatOpacity !== undefined ? savedHeatOpacity : (store.heatmapSettings?.opacity ?? 0.8)
       map.setPaintProperty('heatmap-layer', 'heatmap-opacity-transition', { duration: 0, delay: 0 })
       map.setPaintProperty('heatmap-layer', 'heatmap-opacity', heatOpacity)
       await waitForRenderedFrame(map)

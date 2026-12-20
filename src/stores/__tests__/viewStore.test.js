@@ -221,6 +221,49 @@ describe('useViewStore', () => {
     window.history.replaceState({}, '', '/')
   })
 
+  it('persists, syncs, restores, and resets heatmap style, metric, palette, and hexSize URL params', async () => {
+    localStorage.setItem('app-persist-enabled', 'true')
+    window.history.replaceState({}, '', '/')
+    const store = useViewStore()
+    expect(store.heatmapSettings).toMatchObject({
+      style: 'kde',
+      metric: 'individuals',
+      palette: 'auto',
+      radius: 28,
+      hexSize: 50,
+    })
+
+    store.visualizationMode = 'heatmap'
+    store.heatmapSettings.style = 'hex'
+    store.heatmapSettings.metric = 'species'
+    store.heatmapSettings.palette = 'viridis'
+    store.heatmapSettings.hexSize = 25
+    await nextTick()
+
+    const params = new URLSearchParams(window.location.search)
+    expect(params.get('viz')).toBe('heatmap')
+    expect(params.get('heat_style')).toBe('hex')
+    expect(params.get('heat_metric')).toBe('species')
+    expect(params.get('heat_palette')).toBe('viridis')
+    expect(params.get('heat_hex')).toBe('25')
+    expect(JSON.parse(localStorage.getItem('app-heatmap-settings'))).toMatchObject({
+      style: 'hex', metric: 'species', palette: 'viridis', hexSize: 25,
+    })
+
+    // Restore from URL and ignore bogus values
+    window.history.replaceState({}, '', '/?viz=heatmap&heat_style=kde&heat_metric=individuals&heat_palette=auto&heat_hex=999')
+    store.restoreVisualizationFromURL()
+    expect(store.heatmapSettings.style).toBe('kde')
+    expect(store.heatmapSettings.metric).toBe('individuals')
+    expect(store.heatmapSettings.palette).toBe('auto')
+    expect(store.heatmapSettings.hexSize).toBe(25)
+
+    store.resetVisualizationState()
+    await nextTick()
+    expect(store.heatmapSettings).toMatchObject({ style: 'kde', metric: 'individuals', palette: 'auto', hexSize: 50 })
+    window.history.replaceState({}, '', '/')
+  })
+
   it('never alters raw CSV/GeoJSON coordinates or SDM store state when siteGridKm changes', async () => {
     window.history.replaceState({}, '', '/')
     const dataset = useDatasetStore()

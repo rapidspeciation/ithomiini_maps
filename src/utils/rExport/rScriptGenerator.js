@@ -179,8 +179,8 @@ paint_ranges <- function() {
   style <- view$layers$rangeStyle
   for (feature in ranges$features) {
     props <- feature$properties
-    if (view$rangeMethod == "hexbin") {
-      stops <- c("#FFE57F", "#FFCA28", "#FFA726", "#FF7043", "#F44336", "#C62828")
+    if (identical(view$rangeMethod, "hexbin")) {
+      stops <- if (!is.null(style$hexStops) && length(style$hexStops) == 6) unlist(style$hexStops) else c("#FFE57F", "#FFCA28", "#FFA726", "#FF7043", "#F44336", "#C62828")
       density <- as.numeric(props$density)
       # The browser interpolates these colors continuously; this uses the
       # exact six stops and linearly mixes neighboring RGB values.
@@ -188,7 +188,8 @@ paint_ranges <- function() {
       a <- grDevices::col2rgb(stops[i])[, 1]; b <- grDevices::col2rgb(stops[i + 1])[, 1]
       rgb <- round(a + (b - a) * (t - (i - 1)))
       fill_color <- grDevices::rgb(rgb[1], rgb[2], rgb[3], maxColorValue = 255)
-      outline <- color("#000000", style$outlineOpacity)
+      outline_hex <- if (!is.null(style$outlineColor)) style$outlineColor else "#000000"
+      outline <- color(outline_hex, style$outlineOpacity)
     } else {
       fill_color <- props$color
       outline <- color(fill_color, style$outlineOpacity)
@@ -243,9 +244,9 @@ paint_host_plants <- function() {
 
 paint_sdm <- function() {
   if (!SETTINGS$show_sdm || is.null(view$layers$sdmRasters)) return(invisible(NULL))
-  # An aggregate heatmap/cluster background already contains SDM pixels at
+  # An aggregate raster heatmap/cluster background already contains SDM pixels at
   # the browser layer order; do not paint its separate SDM PNG a second time.
-  if (view$mode %in% c("heatmap", "clusters") && SETTINGS$background == "captured") return(invisible(NULL))
+  if (!is.null(view$layers$rasterComposite) && SETTINGS$background == "captured") return(invisible(NULL))
   for (layer in view$layers$sdmRasters) {
     corners <- layer$corners
     x <- vapply(corners, function(point) point[[1]], numeric(1))
