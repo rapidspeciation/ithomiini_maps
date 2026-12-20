@@ -443,4 +443,16 @@ describe('PointPopup', () => {
     const clusterHost = mount({ coordinates: { lat: -1.0, lng: -77.6 }, points: groupedMultiSpecies, isCluster: true, spreadKm: 0.25 })
     expect(clusterHost.querySelector('.grid-cell-badge')).toBeNull()
   })
+
+  it('renders D/V split-composite alongside the 1 km grid badge for grouped paired specimens', async () => {
+    const groupedPaired = [
+      { ...points[0], id: 'CAM042388', lat: -1.000, lng: -77.600, image_url: 'https://example.org/d1.jpg', ventral_image_url: 'https://example.org/v1.jpg' },
+      { ...points[0], id: 'CAM042389', lat: -1.002, lng: -77.602, image_url: 'https://example.org/d2.jpg', ventral_image_url: 'https://example.org/v2.jpg' },
+    ]
+    const host = mount({ coordinates: { lat: -1.001, lng: -77.601 }, points: groupedPaired, spreadKm: 0.28 })
+    await nextTick()
+    expect(host.querySelector('.grid-cell-badge')?.textContent).toContain('· 1 km grid')
+    expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
+    expect(host.querySelector('.photo-sides [aria-pressed="true"]')?.textContent).toBe('Split')
+  })
 })

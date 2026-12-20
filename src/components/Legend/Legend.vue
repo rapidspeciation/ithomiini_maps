@@ -68,6 +68,8 @@ const showLevelSwitch = computed(() => !isExportMode.value && COLOR_LEVELS.some(
 
 const bottomAttributionMargin = computed(() => bottomControlsHeight.value)
 const uiScale = computed(() => dataStore.exportSettings.uiScale)
+const exportChromeScale = computed(() => (Number(uiScale.value) || 1) * Math.min(1, containerBounds.value.width / 620))
+const topBadgeReserve = computed(() => (isExportMode.value && dataStore.exportSettings.panelBadge ? Math.ceil(42 * exportChromeScale.value) : 0))
 const renderScale = computed(() => (isExportMode.value ? Number(uiScale.value) || 1 : 1) *
   (scaleOverride.value?.scale ?? legendStore.scale) *
   (isExportMode.value ? Math.min(1, containerBounds.value.width / 620) : 1))
@@ -103,6 +105,7 @@ const {
   prevContainerBounds,
   bottomAttributionMargin,
   bottomControlWidth: bottomControlsWidth,
+  topReserve: topBadgeReserve,
   legendStore,
   props,
   isExportMode,
@@ -295,7 +298,7 @@ watch(scaleOverride, () => {
 })
 
 watch(
-  [effectiveHeight, bottomAttributionMargin, bottomControlsWidth, renderScale],
+  [effectiveHeight, bottomAttributionMargin, bottomControlsWidth, topBadgeReserve, renderScale],
   () => {
     nextTick(() => repositionAfterSizeChange())
   }
@@ -383,8 +386,9 @@ const boundedMaxHeight = computed(() => {
   const overlapsControls = bottomControlsWidth.value > 0 &&
     posX.value + layoutWidth * scale > containerBounds.value.width - bottomControlsWidth.value
   const reserve = overlapsControls ? bottomControlsHeight.value : 0
+  const topSpace = Math.max(STICKY_MARGIN, topBadgeReserve.value)
   return Math.min(maxLegendHeight.value,
-    Math.max(120, Math.floor((containerBounds.value.height - 2 * STICKY_MARGIN - reserve) / scale)))
+    Math.max(120, Math.floor((containerBounds.value.height - topSpace - STICKY_MARGIN - reserve) / scale)))
 })
 
 const positionStyle = computed(() => {

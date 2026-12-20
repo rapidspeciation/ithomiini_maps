@@ -116,6 +116,27 @@
   border-radius: 4px;
   bottom: 72px;
 }
+.map-export-preview.no-scale .density-legend {
+  bottom: 34px;
+}
+.map-export-preview.no-scale.no-credits .density-legend {
+  bottom: 12px;
+}
+@container (max-width: 500px) {
+  .map-export-preview .density-legend {
+    bottom: 48px;
+    right: 6px;
+    width: 136px;
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+  .map-export-preview.no-scale .density-legend {
+    bottom: 24px;
+  }
+  .map-export-preview.no-scale.no-credits .density-legend {
+    bottom: 8px;
+  }
+}
 
 /* MapLibre Controls Customization */
 :deep(.maplibregl-ctrl-top-right) {

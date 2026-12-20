@@ -1,0 +1,100 @@
+import { describe, it, expect } from 'vitest'
+import { figureChrome, fitScaleBar } from '../figureChrome'
+
+function makeMockMap({ width = 374, height = 249, scaleWidth = 190, scaleLabel = '1000 km', creditHeight = 14, densityHeight = 0, bounds = [-85, -20, -45, 10] } = {}) {
+  const [west, south, east, north] = bounds
+  const container = {
+    clientWidth: width,
+    clientHeight: height,
+    querySelector(selector) {
+      if (selector === '.maplibregl-ctrl-scale') {
+        return { style: { width: `${scaleWidth}px` }, textContent: scaleLabel }
+      }
+      if (selector === '.maplibregl-ctrl-attrib') {
+        return creditHeight ? { offsetHeight: creditHeight } : null
+      }
+      if (selector === '.density-legend') {
+        return densityHeight ? { offsetHeight: densityHeight } : null
+      }
+      return null
+    },
+  }
+  return {
+    getContainer: () => container,
+    getBearing: () => 0,
+    getBounds: () => ({
+      getWest: () => west,
+      getEast: () => east,
+      getSouth: () => south,
+      getNorth: () => north,
+    }),
+    project: ([lng, lat]) => ({
+      x: ((lng - west) / (east - west)) * width,
+      y: ((north - lat) / (north - south)) * height,
+    }),
+  }
+}
+
+describe('figureChrome cross-slice & mobile geometry', () => {
+  it('subdivides wide scale bars with exact metric parity on narrow mobile frames', () => {
+    const halved = fitScaleBar(190, '1000 km', 135)
+    expect(halved.length).toBeCloseTo(95, 2)
+    expect(halved.label).toBe('500 km')
+
+    const thirdStep = fitScaleBar(180, '300 km', 130)
+    expect(thirdStep.length).toBeCloseTo(120, 2)
+    expect(thirdStep.label).toBe('200 km')
+
+    const toMeters = fitScaleBar(180, '1 km', 100)
+    expect(toMeters.length).toBeCloseTo(90, 2)
+    expect(toMeters.label).toBe('500 m')
+
+    const desktopOk = fitScaleBar(160, '500 km', 280)
+    expect(desktopOk).toEqual({ length: 160, label: '500 km' })
+  })
+
+  it('keeps scale bar inside a 374px mobile export frame without clipping or dominating the width', () => {
+    const map = makeMockMap({ width: 374, height: 249, scaleWidth: 196, scaleLabel: '2000 km', creditHeight: 14 })
+    const groups = figureChrome(map, {
+      enabled: true,
+      showNeatline: true,
+      includeScaleBar: true,
+      includeAttribution: true,
+      includeNorthArrow: true,
+      showCoordinates: true,
+      panelBadge: 'A',
+      title: 'Mechanitis polymnia',
+      uiScale: 1,
+    }, false)
+
+    const scaleGroup = groups.find(g => g.id === 'scale-bar')
+    expect(scaleGroup).toBeTruthy()
+    const barRect = scaleGroup.marks[1].attrs
+    expect(barRect.width).toBeLessThanOrEqual(374 * 0.36 + 1)
+    expect(barRect.x).toBeGreaterThan(0)
+    expect(barRect.x + barRect.width).toBeLessThan(374)
+    expect(scaleGroup.marks[4].text).toBe('1000 km')
+  })
+
+  it('keeps right-edge graticule labels clear of the density colorbar in Heatmap/Hex export mode', () => {
+    const map = makeMockMap({ width: 640, height: 426, scaleWidth: 140, scaleLabel: '500 km', creditHeight: 16, densityHeight: 62 })
+    const groups = figureChrome(map, {
+      enabled: true,
+      showNeatline: true,
+      showCoordinates: true,
+      includeLegend: true,
+      includeScaleBar: true,
+      includeAttribution: true,
+      includeNorthArrow: true,
+      uiScale: 1,
+    }, false)
+
+    const grat = groups.find(g => g.id === 'graticule')
+    expect(grat).toBeTruthy()
+    const rightLabels = grat.marks.filter(m => m.tag === 'text' && m.attrs['text-anchor'] === 'end')
+    const densityTopY = 426 - (76 + 62 + 10)
+    for (const label of rightLabels) {
+      expect(label.attrs.y).toBeLessThan(densityTopY + 4)
+    }
+  })
+})

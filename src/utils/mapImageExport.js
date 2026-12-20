@@ -37,7 +37,7 @@ export function includeExportNode(node, settings) {
   if (!classes) return true
   if (classes.contains('maplibregl-ctrl-top-right') || classes.contains('export-info-badge') ||
       classes.contains('legend-toolbar') || classes.contains('resize-zone')) return false
-  if (!settings.includeLegend && classes.contains('legend-container')) return false
+  if (!settings.includeLegend && (classes.contains('legend-container') || classes.contains('density-legend'))) return false
   if (!settings.includeScaleBar && classes.contains('maplibregl-ctrl-scale')) return false
   if (!settings.includeAttribution && classes.contains('maplibregl-ctrl-attrib')) return false
   return true

@@ -8,7 +8,7 @@ const CORNERS = new Set(['top-left', 'top-right', 'bottom-left', 'bottom-right']
 // transform-origin: top left, so CSS scaling cannot move that corner.
 export function useLegendPosition({
   legendRef, getEffectiveWidth, containerBounds, prevContainerBounds,
-  bottomAttributionMargin, bottomControlWidth = ref(0), legendStore, props,
+  bottomAttributionMargin, bottomControlWidth = ref(0), topReserve = ref(0), legendStore, props,
   isExportMode = ref(false), renderScale = ref(1)
 }) {
   const posX = ref(legendStore.position.x ?? MARGIN)
@@ -47,8 +47,9 @@ export function useLegendPosition({
     const overlapsControls = bottomControlWidth.value > 0 &&
       clampedX + size.width > frame.width - bottomControlWidth.value
     const bottomReserve = overlapsControls ? bottomAttributionMargin.value : 0
-    const maxY = Math.max(MARGIN, frame.height - size.height - MARGIN - bottomReserve)
-    return { x: clampedX, y: Math.max(MARGIN, Math.min(maxY, y)) }
+    const minY = Math.max(MARGIN, Number(topReserve.value) || 0)
+    const maxY = Math.max(minY, frame.height - size.height - MARGIN - bottomReserve)
+    return { x: clampedX, y: Math.max(minY, Math.min(maxY, y)) }
   }
 
   function anchoredPosition(frame = bounds()) {

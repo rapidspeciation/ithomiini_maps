@@ -406,7 +406,7 @@ function updateWarning() {
   if (Math.abs(map.value.getPitch()) > 0.01) warnings.push('Reset tilt for SVG')
   emit('figure-warning', warnings.join(' · '))
 }
-watch([() => store.exportSettings, currentStyle], () => {
+watch([() => store.exportSettings, currentStyle, () => store.visualizationMode, () => store.heatmapSettings], () => {
   figureObserver?.disconnect()
   if (!store.exportSettings.enabled) return
   if (showEnhancedPopup.value) closeEnhancedPopup()
@@ -1155,9 +1155,9 @@ defineExpose({
         <div v-else class="density-single"><span class="density-swatch" :style="{ background: activeHexRampStops[activeHexRampStops.length - 1], opacity: hexLegendOpacity }"></span>{{ hexSingleLabel }}</div>
       </div>
       <div v-if="store.exportMode" class="export-title-strip">{{ exportTitleText }}</div>
-      <!-- Legend Component (customizable, draggable) -->
+      <!-- Legend Component (customizable, draggable; hidden in heatmap mode where density colorbar is the key) -->
       <Legend
-        v-if="store.exportSettings.includeLegend || !store.exportSettings.enabled"
+        v-if="(store.exportSettings.includeLegend || !store.exportSettings.enabled) && store.visualizationMode !== 'heatmap'"
         ref="legendRef"
         :container-ref="mapContainer"
       />
