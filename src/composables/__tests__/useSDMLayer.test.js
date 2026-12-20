@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import * as GeoTIFF from 'geotiff'
 import { useSDMStore } from '../../stores/sdm'
+import { useDatasetStore } from '../../stores/datasetStore'
+import { useFilterStore } from '../../stores/filterStore'
 import { detectUint8Raster, mergeRasterBuffers, useSDMLayer } from '../useSDMLayer'
 
 // The committed TIFFs are read and decoded for real, but once per file for the whole test file:
@@ -569,5 +571,59 @@ describe('useSDMLayer', () => {
     expect(layer.getSuitabilityAt(-77.5, 0.5)[0].value).toBeCloseTo(0.75, 5)
     // col 3: core 0.02 wins over ext 0.9, and 0.02 < 0.05 -> excluded/transparent
     expect(layer.getSuitabilityAt(-76.5, 0.5)).toBeNull()
+  })
+
+  it('keeps active multi-tribe SDMs intact across tribe/mimicry switches and toggles core+extension URLs', async () => {
+    const dataset = useDatasetStore()
+    const filters = useFilterStore()
+    dataset.allFeatures = [
+      { id: 'I1', source: 'Sanger Institute', tribe: 'Ithomiini', scientific_name: 'Mechanitis polymnia', mimicry_ring: 'tiger', lat: -1, lng: -78 },
+      { id: 'H1', source: 'Sanger Institute', tribe: 'Heliconiini', scientific_name: 'Heliconius melpomene', mimicry_ring: 'Unknown', lat: -1, lng: -78 },
+      { id: 'A1', source: 'Sanger Institute', tribe: 'Haeterini', scientific_name: 'Cithaerias aurora', mimicry_ring: 'Unknown', lat: -1, lng: -78 },
+    ]
+    filters.filters.tribe = ['Ithomiini']
+    filters.filters.mimicry = ['tiger']
+    expect(filters.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['I1'])
+
+    const { map, store, layer } = setup(['Heliconius melpomene', 'Cithaerias aurora'])
+    store.showFullExtent = true
+    await layer.updateLayer()
+
+    const urls = fetch.mock.calls.map(([u]) => String(u))
+    expect(urls).toEqual(expect.arrayContaining([
+      expect.stringContaining('heliconius_melpomene_ensemble_core.tif'),
+      expect.stringContaining('heliconius_melpomene_ensemble_extension.tif'),
+      expect.stringContaining('cithaerias_aurora_ensemble_core.tif'),
+      expect.stringContaining('cithaerias_aurora_ensemble_extension.tif'),
+    ]))
+    expect(map.getLayer('sdm-layer-0')).toBeTruthy()
+    expect(map.getLayer('sdm-layer-1')).toBeTruthy()
+
+    // Switching tribe filter with an active mimicry filter leaves the independent SDM overlay intact
+    filters.filters.tribe = ['Heliconiini']
+    await settle()
+    expect(filters.filteredGeoJSON.features).toHaveLength(0)
+    expect(map.getLayer('sdm-layer-0')).toBeTruthy()
+    expect(map.getLayer('sdm-layer-1')).toBeTruthy()
+
+    filters.filters.mimicry = []
+    filters.filters.tribe = ['Haeterini']
+    await settle()
+    expect(filters.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['A1'])
+    expect(map.getLayer('sdm-layer-0')).toBeTruthy()
+    expect(map.getLayer('sdm-layer-1')).toBeTruthy()
+
+    // Toggling showFullExtent false -> true switches cleanly between core-only and core+extension
+    fetch.mockClear()
+    store.showFullExtent = false
+    await settle()
+    expect(map.getLayer('sdm-layer-0')).toBeTruthy()
+    expect(map.getLayer('sdm-layer-1')).toBeTruthy()
+    expect(fetch).not.toHaveBeenCalled()
+
+    store.showFullExtent = true
+    await settle()
+    expect(map.getLayer('sdm-layer-0')).toBeTruthy()
+    expect(map.getLayer('sdm-layer-1')).toBeTruthy()
   })
 })

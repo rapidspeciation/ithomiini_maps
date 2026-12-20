@@ -1,5 +1,13 @@
 # Ithomiini Species Distribution Modelling Pipeline
 
+> **Active production pipeline (`v4`):** The live Wings Atlas suitability rasters (`public/data/sdm/`, 332 species across Ithomiini [237], Heliconiini *s.l.* [71: 64 Heliconiini *s.s.* + 7 Argynnini], and Haeterini [24], evaluated on the Neotropical grid up to 25° N) and Paper 1 results are produced by the self-contained **v4 Balanced Random Forest** pipeline in [`sdm/v4/`](./v4/README.md) (`frozen_v4_recipe.json`, SHA-256 `7b1c5d6ea387d75fec9a2bb07b5e1e3c98b6fd6890782135a7bf14a05ea3b29c`).
+>
+> **Archived `v3` ensemble pipeline:** The legacy scripts in `sdm/` (`04_run_sdm.py`, `sdm_modeling.py`, `config.yaml`, `SDM_METHODS.md`, using MaxEnt + RF + XGBoost, 5 km thinning, and `cloud_cover`) are retained for historical reference and legacy unit tests (`test/test_sdm_core.py`).
+
+---
+
+## Archived v3 Pipeline Documentation
+
 Ensemble SDM pipeline for ~400 Neotropical Ithomiini butterfly species, using occurrence records from the Ithomiini Maps project.
 
 ## Quick Start

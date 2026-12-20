@@ -1,0 +1,180 @@
+{
+  "recipe_name": "v4_full_frozen",
+  "version": "4.0",
+  "created_utc": "2026-12-15",
+  "status": "FROZEN_PRE_TEST36_CONFIRM",
+  "sealed_firewall_status_at_freeze": {
+    "test36_opened": false,
+    "reserved_transects_opened": false,
+    "dore_opened": false,
+    "test36_expected_sha256": "eb359a9d52e9641a745287702ad4bf65f03e751562b8a058053d954d2cc1e64a",
+    "reserved_transects_expected_sha256": "798cc083cc315331b98eb8d322509580ae51fee6a5e05d62987e4bdfd303ee56"
+  },
+  "occurrence_hygiene": {
+    "sources": [
+      "map_points_sanger.json",
+      "map_points_inaturalist.json",
+      "map_points_gbif_unam.json",
+      "map_points_gbif_other.json"
+    ],
+    "exclude_dore_from_training": true,
+    "uncertainty_qc_mode": "le10km",
+    "max_known_uncertainty_m": 10000.0,
+    "keep_missing_uncertainty": true,
+    "training_thin_km_geodesic": 1.0,
+    "source_priority": {
+      "sanger": 0,
+      "inaturalist": 1,
+      "gbif_unam": 2,
+      "gbif_other": 3
+    }
+  },
+  "accessible_area_and_background": {
+    "background_arm": "B0_uniform",
+    "background_weighting": "area_weighted_cos_lat",
+    "m_train_mode": "dref_hull_3deg",
+    "m_train_buffer_deg": 3.0,
+    "n_bg_target": 10000,
+    "small_m_policy": "retain_all_land_pixels_with_explicit_cos_lat_weights",
+    "tgb_used": false
+  },
+  "predictors_and_resolution": {
+    "training_resolution": "1km",
+    "training_resolution_deg": 0.008333333333333333,
+    "atlas_export_resolution": "5km",
+    "atlas_export_resolution_deg": 0.05,
+    "predictor_spec_key": "climate_elev_tri",
+    "n_features": 11,
+    "predictors": [
+      "bio1",
+      "bio2",
+      "bio4",
+      "bio5",
+      "bio6",
+      "bio12",
+      "bio13",
+      "bio14",
+      "bio15",
+      "elevation",
+      "TRI"
+    ],
+    "cmip6_projectable": true,
+    "extraction_method": "rasterio.transform.rowcol",
+    "tri_definition": "1-km mean absolute elevation difference to valid 8 neighbors on elevation_neotropics.tif (m; 0 on isolated land pixel)",
+    "bio12_handling": "raw_ceiling_6553.5_mm"
+  },
+  "learner_and_calibration": {
+    "arm_id": "w3_bal_rf_oob",
+    "learner_class": "BalancedDownsampledRFWithOOB",
+    "learner_family": "valavi_downsampled_balanced_rf",
+    "output_interpretation": "relative_habitat_suitability",
+    "n_estimators": 500,
+    "max_depth": 12,
+    "min_samples_leaf_formula": "max(2, n_pres // 25)",
+    "max_features": "sqrt",
+    "presence_sampling": "bootstrap_n_pres_with_replacement",
+    "background_sampling": "cos_lat_weighted_n_pres_with_replacement",
+    "thr_10p_method": "exact_out_of_bag_training_presences_10th_percentile",
+    "unified_across_all_tiers": true,
+    "ensemble_used": false,
+    "evaluation_seeds": [11, 22, 33]
+  },
+  "val30_performance_and_loo_attribution": {
+    "v4_full": {
+      "mean_oof_cbi": 0.89617,
+      "median_oof_cbi": 0.94484,
+      "mean_seed_sd": 0.0156,
+      "mean_auc_within_fold": 0.84795,
+      "mean_max_tss": 0.7034,
+      "mean_omit10_oob": 0.22586,
+      "n_nan_cbi": 0,
+      "neg_cbi_count": 0,
+      "transfer28_cbi": 0.89282,
+      "transfer28_dirA_cbi": 0.91793,
+      "transfer28_dirB_cbi": 0.88597,
+      "transfer28_auc": 0.91193,
+      "transfer28_omit10": 0.0979,
+      "delta_vs_w05_v3_maxent_cbi": 0.18237,
+      "delta_vs_w05_v3_maxent_ci95": [0.12304, 0.24486],
+      "all_guardrails_pass": true
+    },
+    "loo_ablations_vs_v4_full": {
+      "w4_loo_no_oob_thr": {
+        "component_removed": "exact_oob_thr_10p",
+        "mean_oof_cbi": 0.89617,
+        "delta_cbi": 0.0,
+        "delta_cbi_ci95": [0.0, 0.0],
+        "mean_omit10": 0.54463,
+        "delta_omit10": 0.31877,
+        "guardrails_pass": false,
+        "decision": "KEEP_COMPONENT (mandatory omission guardrail fails without OOB thr_10p: 0.2259 -> 0.5446)"
+      },
+      "w4_loo_no_tri_plus_cloud": {
+        "component_removed": "TRI_replacing_cloud_cover",
+        "mean_oof_cbi": 0.8782,
+        "delta_cbi": -0.01798,
+        "delta_cbi_ci95": [-0.04019, 0.00005],
+        "mean_auc": 0.84186,
+        "delta_auc": -0.00609,
+        "mean_omit10": 0.22587,
+        "guardrails_pass": true,
+        "decision": "KEEP_COMPONENT (removing TRI drops CBI -0.0180 [97.4% boot < 0], drops AUC -0.0061, hurts 10-19 -0.0658, and breaks CMIP6 projectability; equal p=11)"
+      },
+      "w4_loo_no_bal_rf": {
+        "component_removed": "valavi_downsampled_bal_rf",
+        "mean_oof_cbi": 0.76265,
+        "delta_cbi": -0.13352,
+        "delta_cbi_ci95": [-0.19151, -0.0818],
+        "mean_auc": 0.80875,
+        "delta_auc": -0.0392,
+        "mean_omit10": 0.25829,
+        "guardrails_pass": true,
+        "decision": "KEEP_COMPONENT (largest single gain: -0.1335 CBI, -0.0392 AUC, worse on 27/30 species)"
+      },
+      "w4_loo_no_1km_vs_28km": {
+        "component_removed": "1km_training_grain_vs_0.25deg_Dore",
+        "mean_oof_cbi": 0.86404,
+        "delta_cbi": -0.03214,
+        "delta_cbi_ci95": [-0.0613, -0.00161],
+        "mean_auc": 0.83493,
+        "delta_auc": -0.01302,
+        "mean_omit10": 0.22957,
+        "guardrails_pass": true,
+        "decision": "KEEP_COMPONENT (1 km strictly beats 0.25 deg Doré grain: -0.0321 CBI ci95_hi<0, -0.0130 AUC ci95_hi<0, worse on 25/30 species)"
+      },
+      "w4_loo_no_1km_vs_5km": {
+        "component_removed": "1km_training_grain_vs_5km_0.05deg",
+        "mean_oof_cbi": 0.89303,
+        "delta_cbi": -0.00315,
+        "delta_cbi_ci95": [-0.02244, 0.0172],
+        "mean_auc": 0.85196,
+        "delta_auc": 0.00401,
+        "mean_omit10": 0.22056,
+        "guardrails_pass": true,
+        "decision": "KEEP_1KM_TRAIN_AND_VALIDATE_5KM_EXPORT (1 km edges 5 km by +0.0032 CBI across 16/30 species and 3/4 regions incl. Andes +0.0118 and preserves Paper 2 1-km fidelity; 5 km tie validates 0.05 deg Atlas export)"
+      },
+      "w4_loo_no_uniform_B0": {
+        "component_removed": "B0_uniform_vs_B3a_hybrid70_TGB",
+        "mean_oof_cbi": 0.84847,
+        "delta_cbi": -0.04771,
+        "delta_cbi_ci95": [-0.09498, -0.01277],
+        "mean_auc": 0.8063,
+        "delta_auc": -0.04164,
+        "mean_omit10": 0.19485,
+        "transfer28_cbi": 0.86337,
+        "delta_transfer28_cbi": -0.02945,
+        "delta_transfer28_ci95": [-0.0656, 0.00524],
+        "guardrails_pass": true,
+        "decision": "KEEP_COMPONENT (removing B0_uniform hurts CV -0.0477 ci95_hi<0, AUC -0.0416, and Transfer28 -0.0295 / DirA -0.1082)"
+      }
+    }
+  },
+  "preregistered_test36_comparators": [
+    "w4_confirm_v4_test36",
+    "v3_maxent_base11_1km",
+    "v3_rf_base11_1km",
+    "v3_gbm_base11_1km",
+    "spatial_null_kde",
+    "w3_ens_raw_mean_top2_diagnostic"
+  ]
+}

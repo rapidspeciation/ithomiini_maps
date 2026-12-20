@@ -22,11 +22,20 @@ if (!tablePath) {
 // Short reference tokens in the table, written out for the page.
 const REFERENCE_NAMES = {
   vdh2025: 'van der Heijden et al. 2025',
+  'van der heijden et al. 2025': 'van der Heijden et al. 2025',
   'boa 2024': 'Butterflies of America 2024',
   boa2024: 'Butterflies of America 2024',
+  'butterflies of america 2024': 'Butterflies of America 2024',
   'doré 2022': 'Doré et al. 2022',
   'dore 2022': 'Doré et al. 2022',
+  'doré et al. 2022': 'Doré et al. 2022',
   'fox 1960': 'Fox 1960',
+  'lamas 2004': 'Lamas 2004',
+  lamas2004: 'Lamas 2004',
+  'zhang et al. 2019': 'Zhang et al. 2019',
+  zhang2019: 'Zhang et al. 2019',
+  'kozak et al. 2015': 'Kozak et al. 2015',
+  kozak2015: 'Kozak et al. 2015',
 }
 
 const formatReference = (source = '') => {
@@ -63,7 +72,8 @@ for (const line of lines.slice(1)) {
   const oldName = clean(cells[oldColumn])
   const currentName = clean(cells[currentColumn])
   if (!oldName || !currentName || oldName === currentName) continue
-  const oldParts = oldName.split(' ')
+  const oldBase = oldName.replace(/ \(No subspecies described\)$/, '')
+  const oldParts = oldBase.split(' ')
   const currentParts = currentName.split(' ')
   if (oldParts.length < 2 || oldParts.length > 3 || currentParts.length < 2 || currentParts.length > 3) {
     throw new Error(`Expected a species or subspecies name: "${oldName}" -> "${currentName}"`)
@@ -93,7 +103,7 @@ corrections.sort((a, b) => a.current_name.localeCompare(b.current_name) || a.old
 fs.writeFileSync(outputPath, `${JSON.stringify({
   metadata: {
     description: 'Old butterfly names in the occurrence data and their current names. The app applies them when it loads the data.',
-    taxonomy: 'van der Heijden et al. 2025 where it covers the genus, otherwise Butterflies of America 2024. Named colour forms are kept as subspecies labels.',
+    taxonomy: 'van der Heijden et al. 2025 where it covers Ithomiini genera; otherwise Butterflies of America 2024 and Lamas (2004) broad-species operational checklist (with Zhang et al. 2019 for Dione/Agraulis and Kozak et al. 2015 for Heliconius/Laparus/Neruda; retaining broad operational aggregates for Dione vanillae and Dryas iulia because tens of thousands of species-only occurrence records lack subspecies labels needed to split them post-hoc following Núñez et al. 2022). Named colour forms are kept as subspecies labels.',
     generated_at: new Date().toISOString(),
     correction_count: corrections.length,
   },

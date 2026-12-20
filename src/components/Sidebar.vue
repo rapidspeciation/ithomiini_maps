@@ -822,7 +822,7 @@ const updateExportHeight = (value) => {
             :class="{ active: store.filters.tribe.includes(tribe) }"
             @click="toggleTribe(tribe)">{{ tribe }}</button>
         </div>
-        <p class="filter-hint" style="margin-bottom: 12px">Doré records, mimicry rings and distribution models cover Ithomiini.</p>
+        <p class="filter-hint" style="margin-bottom: 12px">Doré records and mimicry rings cover Ithomiini; distribution models cover Ithomiini, Heliconiini and Haeterini (Neotropical grid up to 25° N).</p>
         <div class="source-header">
           <label class="section-label">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1239,7 +1239,7 @@ const updateExportHeight = (value) => {
             class="filter-stack-item"
           >
             <FilterSelect
-              label="Model Species"
+              label="Model Species (all modelled species across tribes)"
               v-model="sdmStore.selectedSpecies"
               :options="sdmStore.availableSpecies"
               placeholder="Select up to 2 species..."
@@ -1359,7 +1359,7 @@ const updateExportHeight = (value) => {
             </label>
 
             <p class="filter-hint">
-              {{ sdmStore.nSpecies }} Ithomiini species modelled · {{ sdmStore.metadata?.modelling?.label || 'Ensemble model' }}
+              {{ sdmStore.nSpecies }} species modelled across Ithomiini, Heliconiini s.l. (incl. Argynnini) &amp; Haeterini (≤25° N Neotropical grid) · {{ sdmStore.metadata?.modelling?.label || 'Ensemble model' }}
             </p>
           </div>
         </div>

@@ -1,6 +1,6 @@
 # Wings Atlas
 
-Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapped Sanger/Ikiam collection. Sanger loads first. Select tribes before enabling iNaturalist, UNAM or Other GBIF to limit downloads. Doré records, mimicry rings and 226 fitted distribution models cover Ithomiini.
+Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapped Sanger/Ikiam collection. Sanger loads first. Select tribes before enabling iNaturalist, UNAM or Other GBIF to limit downloads. Doré records and mimicry rings cover Ithomiini; 332 fitted distribution models cover Ithomiini, Heliconiini *s.l.* and Haeterini across the Neotropical grid up to 25° N.
 
 ## 🔗 [Live Application](https://rapidspeciation.github.io/ithomiini_maps/)
 
@@ -60,7 +60,7 @@ Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapp
 3. **GBIF**: External occurrence enrichment (includes iNaturalist data)
 
 ### 🌍 Species Distribution Models
-- The atlas retains the published balanced random forest models for 226 Ithomiini species. The occurrence refresh leaves those predictions unchanged.
+- The atlas provides frozen v4 Balanced Random Forest distribution models for 332 species across Ithomiini (237), Heliconiini *s.l.* (71: 64 Heliconiini *s.s.* + 7 Argynnini), and Haeterini (24), evaluated on the Neotropical grid up to 25° N (temperate-extending species reflect their Neotropical range only).
 - **Interactive visualization**: Toggle predicted distributions on the map with suitability heatmaps, response curves, and confidence ratings
 - **Full methodology**: See [`sdm/SDM_METHODS.md`](sdm/SDM_METHODS.md) for detailed pipeline documentation
 

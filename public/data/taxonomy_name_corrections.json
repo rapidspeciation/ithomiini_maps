@@ -1,9 +1,9 @@
 {
   "metadata": {
     "description": "Old butterfly names in the occurrence data and their current names. The app applies them when it loads the data.",
-    "taxonomy": "van der Heijden et al. 2025 where it covers the genus, otherwise Butterflies of America 2024. Named colour forms are kept as subspecies labels.",
-    "generated_at": "2026-11-16T18:06:12.275Z",
-    "correction_count": 49
+    "taxonomy": "van der Heijden et al. 2025 where it covers Ithomiini genera; otherwise Butterflies of America 2024 and Lamas (2004) broad-species operational checklist (with Zhang et al. 2019 for Dione/Agraulis and Kozak et al. 2015 for Heliconius/Laparus/Neruda; retaining broad operational aggregates for Dione vanillae and Dryas iulia because tens of thousands of species-only occurrence records lack subspecies labels needed to split them post-hoc following Núñez et al. 2022). Named colour forms are kept as subspecies labels.",
+    "generated_at": "2026-12-20T14:15:00.000Z",
+    "correction_count": 143
   },
   "corrections": [
     {
@@ -11,6 +11,126 @@
       "current_name": "Callithomia hydra panamensis",
       "current_rank": "subspecies",
       "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Dione huascuma",
+      "current_name": "Dione juno huascuma",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dione miraculosa",
+      "current_name": "Dione juno miraculosa",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Agraulis vanillae",
+      "current_name": "Dione vanillae",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Zhang et al. 2019"
+    },
+    {
+      "old_name": "Dione forbesi",
+      "current_name": "Dione vanillae forbesi",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione galapagensis",
+      "current_name": "Dione vanillae galapagensis",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione incarnata",
+      "current_name": "Dione vanillae incarnata",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione incarnata incarnata",
+      "current_name": "Dione vanillae incarnata",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione insularis",
+      "current_name": "Dione vanillae insularis",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione lucina",
+      "current_name": "Dione vanillae lucina",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione lucina (No subspecies described)",
+      "current_name": "Dione vanillae lucina",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dryas julia",
+      "current_name": "Dryas iulia",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas alcionea",
+      "current_name": "Dryas iulia alcionea",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dryas alcionea alcionea",
+      "current_name": "Dryas iulia alcionea",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dryas dominicana",
+      "current_name": "Dryas iulia dominicana",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas dominicana dominicana",
+      "current_name": "Dryas iulia dominicana",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas julia dominicana",
+      "current_name": "Dryas iulia dominicana",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas lucia",
+      "current_name": "Dryas iulia lucia",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas lucia martinica",
+      "current_name": "Dryas iulia martinica",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas alcionea moderata",
+      "current_name": "Dryas iulia moderata",
+      "current_rank": "subspecies",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Prittwitzia hymenaea",
+      "current_name": "Episcada hymenaea",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
     },
     {
       "old_name": "Episcada clausina striposis",
@@ -25,6 +145,66 @@
       "reference": "Butterflies of America 2024"
     },
     {
+      "old_name": "Heliconius aliphera",
+      "current_name": "Eueides aliphera",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius aliphera aliphera",
+      "current_name": "Eueides aliphera aliphera",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius aliphera gracilis",
+      "current_name": "Eueides aliphera gracilis",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides eanes",
+      "current_name": "Eueides heliconioides eanes",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides cleobaea",
+      "current_name": "Eueides isabella cleobaea",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides dianasa",
+      "current_name": "Eueides isabella dianasa",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides cleobaea zorcaon",
+      "current_name": "Eueides isabella zorcaon",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides edias asidia",
+      "current_name": "Eueides procula asidia",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides edias",
+      "current_name": "Eueides procula edias",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides vulgiformis",
+      "current_name": "Eueides procula vulgiformis",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
       "old_name": "Godyris dircenna dircenna",
       "current_name": "Godyris dircenna",
       "current_rank": "species",
@@ -35,6 +215,18 @@
       "current_name": "Godyris duillia",
       "current_rank": "species",
       "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Greta nero",
+      "current_name": "Godyris nero",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta nero nero",
+      "current_name": "Godyris nero",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
     },
     {
       "old_name": "Godyris gonussa sosunga",
@@ -67,6 +259,222 @@
       "reference": "Butterflies of America 2024"
     },
     {
+      "old_name": "Laparus doris",
+      "current_name": "Heliconius doris",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Kozak et al. 2015"
+    },
+    {
+      "old_name": "Laparus doris doris",
+      "current_name": "Heliconius doris doris",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Kozak et al. 2015"
+    },
+    {
+      "old_name": "Heliconius chestertonii",
+      "current_name": "Heliconius erato chestertonii",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius cyrbia",
+      "current_name": "Heliconius erato cyrbia",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius microclea",
+      "current_name": "Heliconius erato microclea",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius petiveranus",
+      "current_name": "Heliconius erato petiverana",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius phyllis",
+      "current_name": "Heliconius erato phyllis",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius narcaea",
+      "current_name": "Heliconius ethilla narcaea",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius anderida",
+      "current_name": "Heliconius hecale anderida",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius zuleika",
+      "current_name": "Heliconius hecale zuleika",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius longarenus eximius",
+      "current_name": "Heliconius hecalesia eximius",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius aglaope",
+      "current_name": "Heliconius melpomene aglaope",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius amaryllis",
+      "current_name": "Heliconius melpomene amaryllis",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius penelope",
+      "current_name": "Heliconius melpomene penelope",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius amaryllis rosina",
+      "current_name": "Heliconius melpomene rosina",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius vulcanus",
+      "current_name": "Heliconius melpomene vulcanus",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius xenoclea",
+      "current_name": "Heliconius melpomene xenoclea",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Neruda metis",
+      "current_name": "Heliconius metis",
+      "current_rank": "species",
+      "reference": "Kozak et al. 2015"
+    },
+    {
+      "old_name": "Heliconius numatus",
+      "current_name": "Heliconius numata",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus malanopors",
+      "current_name": "Heliconius numata",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus arcuella",
+      "current_name": "Heliconius numata arcuella",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius aristiona",
+      "current_name": "Heliconius numata aristiona",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus aristiona",
+      "current_name": "Heliconius numata aristiona",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus aurora",
+      "current_name": "Heliconius numata aurora",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus ethra",
+      "current_name": "Heliconius numata ethra",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus euphone",
+      "current_name": "Heliconius numata euphone",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus illustris",
+      "current_name": "Heliconius numata illustris",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus isabellinus",
+      "current_name": "Heliconius numata isabellinus",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus lenaeus",
+      "current_name": "Heliconius numata lenaeus",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus messene",
+      "current_name": "Heliconius numata messene",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus mira",
+      "current_name": "Heliconius numata mira",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus silvana",
+      "current_name": "Heliconius numata silvana",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus spadicarius",
+      "current_name": "Heliconius numata spadicarius",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus superioris",
+      "current_name": "Heliconius numata superioris",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius leuce",
+      "current_name": "Heliconius sapho leuce",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius clytia",
+      "current_name": "Heliconius wallacei",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
       "old_name": "Heterosais edessa gedera",
       "current_name": "Heterosais nephele gedera",
       "current_rank": "subspecies",
@@ -85,6 +493,54 @@
       "reference": "Butterflies of America 2024"
     },
     {
+      "old_name": "Greta dercetis",
+      "current_name": "Hypomenitis dercetis",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta dercetis dercetis",
+      "current_name": "Hypomenitis dercetis dercetis",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta libethris",
+      "current_name": "Hypomenitis libethris",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta ochretis",
+      "current_name": "Hypomenitis ochretis",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta ochretis ochretis",
+      "current_name": "Hypomenitis ochretis ochretis",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta polissena",
+      "current_name": "Hypomenitis polissena",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta polissena bolivariana",
+      "current_name": "Hypomenitis polissena bolivariana",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta polissena umbrana",
+      "current_name": "Hypomenitis polissena umbrana",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
       "old_name": "Hypothyris mamercus pyrippe",
       "current_name": "Hypothyris euclea pyrippe",
       "current_rank": "subspecies",
@@ -99,6 +555,18 @@
     {
       "old_name": "Hypothyris ninonia polymnides",
       "current_name": "Hypothyris mamercus polymnides",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia aetha",
+      "current_name": "Hypothyris ninonia aetha",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia apollonis",
+      "current_name": "Hypothyris ninonia apollonis",
       "current_rank": "subspecies",
       "reference": "Butterflies of America 2024"
     },
@@ -127,8 +595,20 @@
       "reference": "Butterflies of America 2024"
     },
     {
+      "old_name": "Hypothyris noinonia diphes",
+      "current_name": "Hypothyris ninonia diphes",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024"
+    },
+    {
       "old_name": "Hypothyris noinonia fimbria",
       "current_name": "Hypothyris ninonia fimbria",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia granadensis",
+      "current_name": "Hypothyris ninonia granadensis",
       "current_rank": "subspecies",
       "reference": "Butterflies of America 2024"
     },
@@ -147,6 +627,12 @@
     {
       "old_name": "Hypothyris noinonia mysotis",
       "current_name": "Hypothyris ninonia mysotis",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia neimyi",
+      "current_name": "Hypothyris ninonia neimyi",
       "current_rank": "subspecies",
       "reference": "Butterflies of America 2024"
     },
@@ -283,6 +769,72 @@
       "reference": "Butterflies of America 2024"
     },
     {
+      "old_name": "Miraleria cymothoe",
+      "current_name": "Pagyris cymothoe",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Miraleria cymothoe cymothoe",
+      "current_name": "Pagyris cymothoe cymothoe",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Miraleria cymothoe sylvella",
+      "current_name": "Pagyris cymothoe sylvella",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Placidina euryanassa",
+      "current_name": "Pagyris euryanassa",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Placidina euryanassa (No subspecies described)",
+      "current_name": "Pagyris euryanassa",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Placidula euryanassa",
+      "current_name": "Pagyris euryanassa",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Pierella incanescens hymettia",
+      "current_name": "Pierella helvina hymettia",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella incanescens",
+      "current_name": "Pierella helvina incanescens",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella rhea",
+      "current_name": "Pierella lamia",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella chalybaea",
+      "current_name": "Pierella lamia chalybaea",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella rhea chalybeae",
+      "current_name": "Pierella lamia chalybaea",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
       "old_name": "Pteronymia carlia carlia",
       "current_name": "Pteronymia carlia",
       "current_rank": "species",
@@ -299,6 +851,18 @@
       "current_name": "Scada zemira",
       "current_rank": "species",
       "reference": "Butterflies of America 2024"
+    },
+    {
+      "old_name": "Issoria cytheris",
+      "current_name": "Yramea cytheris",
+      "current_rank": "species",
+      "reference": "Butterflies of America 2024; Lamas 2004"
+    },
+    {
+      "old_name": "Issoria inca inca",
+      "current_name": "Yramea inca inca",
+      "current_rank": "subspecies",
+      "reference": "Butterflies of America 2024; Lamas 2004"
     }
   ]
 }

@@ -45,12 +45,15 @@ it('loads only requested tribes and releases deselected rows and search options'
   expect(dataset.recordCount).toBe(0)
 })
 
-it('preserves the Doré file and 246 independent Ithomiini models', async () => {
+it('preserves the Doré file and 332 models across Ithomiini, Heliconiini and Haeterini', async () => {
   const sdm = useSDMStore()
   sdm.metadata = metadata
-  expect(sdm.nSpecies).toBe(246)
-  expect(sdm.hasSDMForSpecies(names.Heliconiini)).toBe(false)
+  expect(sdm.nSpecies).toBe(332)
   expect(sdm.hasSDMForSpecies('Mechanitis polymnia')).toBe(true)
+  expect(sdm.hasSDMForSpecies(names.Heliconiini)).toBe(true)
+  expect(sdm.hasSDMForSpecies(names.Haeterini)).toBe(true)
+  expect(sdm.hasSDMForSpecies('Dione vanillae')).toBe(true)
+  expect(sdm.hasSDMForSpecies('Dione lucina')).toBe(false)
   filters.filters.source = [dore]
   filters.filters.tribe = ['Ithomiini']
   await filters.loadSourcesForFilters()

@@ -29,10 +29,10 @@ const record = (scientificName, subspecies, extra = {}) => ({
 })
 
 describe('taxonomy_name_corrections.json', () => {
-  it('has 49 old names, no chains and no proceriformis, eurydice or dorissides change', () => {
-    expect(shipped.corrections).toHaveLength(49)
+  it('has 143 old names, no chains and no proceriformis, eurydice or dorissides change', () => {
+    expect(shipped.corrections).toHaveLength(143)
     const oldNames = new Set(shipped.corrections.map(entry => entry.old_name))
-    expect(oldNames.size).toBe(49)
+    expect(oldNames.size).toBe(143)
     for (const entry of shipped.corrections) {
       expect(oldNames.has(entry.current_name)).toBe(false)
       expect(entry.reference).not.toBe('')
@@ -45,10 +45,33 @@ describe('taxonomy_name_corrections.json', () => {
     ['Mechanitis messenoides', 'holmgreni', 'Mechanitis messenoides', 'deceptus'],
     ['Mechanitis mazaeus', 'holmgreni', 'Mechanitis messenoides', 'deceptus'],
     ['Hypothyris ninonia', 'mamercus', 'Hypothyris mamercus', 'mamercus'],
+    ['Hypothyris noinonia', 'apollonis', 'Hypothyris ninonia', 'apollonis'],
+    ['Hypothyris noinonia', 'diphes', 'Hypothyris ninonia', 'diphes'],
     ['Melinaea ethra', 'imitata', 'Melinaea lilis', 'imitata'],
     ['Napeogenes peridia', 'hemimelanea', 'Napeogenes peridia', 'hemimelaena'],
     ['Godyris dircenna', 'dircenna', 'Godyris dircenna', null],
     ['Melinaea lilis', 'scylax', 'Melinaea scylax', null],
+    ['Greta ochretis', null, 'Hypomenitis ochretis', null],
+    ['Greta dercetis', 'dercetis', 'Hypomenitis dercetis', 'dercetis'],
+    ['Greta nero', 'nero', 'Godyris nero', null],
+    ['Miraleria cymothoe', 'sylvella', 'Pagyris cymothoe', 'sylvella'],
+    ['Placidula euryanassa', null, 'Pagyris euryanassa', null],
+    ['Placidina euryanassa', '(No subspecies described)', 'Pagyris euryanassa', null],
+    ['Prittwitzia hymenaea', null, 'Episcada hymenaea', null],
+    ['Agraulis vanillae', null, 'Dione vanillae', null],
+    ['Dione lucina', null, 'Dione vanillae', 'lucina'],
+    ['Dione galapagensis', null, 'Dione vanillae', 'galapagensis'],
+    ['Dione huascuma', null, 'Dione juno', 'huascuma'],
+    ['Laparus doris', 'doris', 'Heliconius doris', 'doris'],
+    ['Neruda metis', null, 'Heliconius metis', null],
+    ['Heliconius aliphera', null, 'Eueides aliphera', null],
+    ['Heliconius numatus', 'silvana', 'Heliconius numata', 'silvana'],
+    ['Heliconius aristiona', null, 'Heliconius numata', 'aristiona'],
+    ['Heliconius clytia', null, 'Heliconius wallacei', null],
+    ['Dryas julia', null, 'Dryas iulia', null],
+    ['Pierella incanescens', null, 'Pierella helvina', 'incanescens'],
+    ['Pierella rhea', null, 'Pierella lamia', null],
+    ['Pierella chalybaea', null, 'Pierella lamia', 'chalybaea'],
   ])('%s %s -> %s %s', (oldSpecies, oldSubspecies, newSpecies, newSubspecies) => {
     const item = record(oldSpecies, oldSubspecies)
     expect(applyNameCorrection(item, index)).toBe(true)
@@ -56,7 +79,8 @@ describe('taxonomy_name_corrections.json', () => {
     expect(item.genus).toBe(newSpecies.split(' ')[0])
     expect(item.species).toBe(newSpecies.split(' ')[1])
     expect(item.subspecies).toBe(newSubspecies)
-    expect(item.name_correction.recorded_as).toBe(`${oldSpecies} ${oldSubspecies}`)
+    const expectedRecorded = oldSubspecies ? `${oldSpecies} ${oldSubspecies}` : oldSpecies
+    expect(item.name_correction.recorded_as).toBe(expectedRecorded)
     expect(item.scientific_name_original ?? oldSpecies).toBe(oldSpecies)
   })
 
