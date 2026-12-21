@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-19 04:20:28 UTC",
+    "generated_at": "2026-12-21 14:34:55 UTC",
     "gbif_api": "https://api.gbif.org/v1",
     "backbone": "GBIF Backbone Taxonomy",
     "higher_constraints": {
@@ -11,20 +11,15 @@
       "family": "Nymphalidae"
     },
     "cache_stats": {
-      "api_built_at": "2026-12-17 18:43:35 UTC",
+      "api_built_at": "2026-12-18 00:49:24 UTC",
       "source": "GBIF Backbone Taxonomy via species/search API",
-      "genera_fetched": 183,
-      "total_taxa": 15818,
-      "total_species": 3129,
-      "total_subspecies": 3942,
-      "total_synonyms": 6695
+      "genera_fetched": 202,
+      "total_taxa": 17352,
+      "total_species": 3399,
+      "total_subspecies": 4381,
+      "total_synonyms": 7372
     },
-    "api_fallback_calls": 35,
-    "reused_exact_curation_results": {
-      "previous_exact_input": 3226,
-      "new": 72,
-      "previous_generated_at": "2026-12-18 00:51:53 UTC"
-    }
+    "api_fallback_calls": 392
   },
   "quality_assessment": {
     "total_records": 304724,
@@ -177307,15 +177302,13 @@
       "original_scientific_name": "Yramea inca",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "DOUBTFUL",
         "gbifKey": 9918215,
         "canonicalName": "Yramea inca",
         "scientificName": "Yramea inca",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=-5; score=161; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -177327,7 +177320,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Yramea inca",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],
@@ -183782,15 +183775,13 @@
       "original_scientific_name": "Yramea cytheris",
       "species_match": {
         "matchType": "EXACT",
-        "source": "api_fallback",
+        "source": "cache",
         "status": "DOUBTFUL",
         "gbifKey": 10312760,
         "canonicalName": "Yramea cytheris",
         "scientificName": "Yramea cytheris",
         "rank": "SPECIES",
-        "synonym": false,
-        "confidence": 100,
-        "note": "Similarity: name=110; authorship=0; classification=50; rank=6; status=-5; score=161; singleMatch=5"
+        "synonym": false
       },
       "subspecies_match": null,
       "accepted_name": {
@@ -183802,7 +183793,7 @@
       },
       "recognized_subspecies": [],
       "curated_name": "Yramea cytheris",
-      "curation_basis": "GBIF API",
+      "curation_basis": "GBIF",
       "literature_action": null,
       "status": "verified",
       "flags": [],

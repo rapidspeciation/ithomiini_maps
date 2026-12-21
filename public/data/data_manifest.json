@@ -179,9 +179,9 @@
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/heliconiini_gbif_other_001.json",
       "count": 21641,
-      "bytes": 19999915,
+      "bytes": 19999911,
       "species_count": 94,
-      "gzip_bytes": 1112649
+      "gzip_bytes": 1112641
     },
     {
       "id": "heliconiini_gbif_other_002",
@@ -189,9 +189,9 @@
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/heliconiini_gbif_other_002.json",
       "count": 19233,
-      "bytes": 17882351,
+      "bytes": 17882327,
       "species_count": 107,
-      "gzip_bytes": 1025422
+      "gzip_bytes": 1025379
     },
     {
       "id": "haeterini_gbif_other_001",
@@ -228,20 +228,20 @@
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_001.json",
-      "count": 20467,
-      "bytes": 19999056,
+      "count": 20468,
+      "bytes": 19999850,
       "species_count": 75,
-      "gzip_bytes": 1844710
+      "gzip_bytes": 1844495
     },
     {
       "id": "heliconiini_inaturalist_002",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_002.json",
-      "count": 20458,
-      "bytes": 19999139,
+      "count": 20459,
+      "bytes": 19999903,
       "species_count": 75,
-      "gzip_bytes": 1846933
+      "gzip_bytes": 1846680
     },
     {
       "id": "heliconiini_inaturalist_003",
@@ -249,9 +249,9 @@
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_003.json",
       "count": 20450,
-      "bytes": 19999315,
+      "bytes": 19999189,
       "species_count": 74,
-      "gzip_bytes": 1844302
+      "gzip_bytes": 1844074
     },
     {
       "id": "heliconiini_inaturalist_004",
@@ -259,9 +259,9 @@
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_004.json",
       "count": 20461,
-      "bytes": 19999162,
+      "bytes": 19999074,
       "species_count": 80,
-      "gzip_bytes": 1843293
+      "gzip_bytes": 1843061
     },
     {
       "id": "heliconiini_inaturalist_005",
@@ -269,19 +269,19 @@
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_005.json",
       "count": 20458,
-      "bytes": 19999864,
+      "bytes": 19999567,
       "species_count": 78,
-      "gzip_bytes": 1845219
+      "gzip_bytes": 1844910
     },
     {
       "id": "heliconiini_inaturalist_006",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_006.json",
-      "count": 777,
-      "bytes": 759264,
+      "count": 775,
+      "bytes": 757365,
       "species_count": 43,
-      "gzip_bytes": 70879
+      "gzip_bytes": 70735
     },
     {
       "id": "haeterini_inaturalist_001",
@@ -1165,5 +1165,5 @@
     }
   },
   "image_supplement": "map_points_images.json",
-  "generated_at": "2026-12-19T04:20:37Z"
+  "generated_at": "2026-12-21T14:35:06Z"
 }
