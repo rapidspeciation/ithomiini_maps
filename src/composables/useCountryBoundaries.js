@@ -107,7 +107,9 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
     try {
       map.value.addSource('country-boundaries', {
         type: 'geojson',
-        data: width ? sharedData : data
+        data: width ? sharedData : data,
+        // Printed at several times the screen resolution, simplified lines look angular.
+        ...(width && { tolerance: 0.05 })
       })
 
       map.value.addLayer({
