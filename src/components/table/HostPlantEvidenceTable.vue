@@ -98,6 +98,11 @@ const { columnFilters, setFilter } = useTableColumnFilters()
         <td v-if="visibleColumns.host" class="cell-host" :class="{ 'has-accepted-host': row.accepted_host }">
           <em class="reported-host-name">{{ row.host }}</em>
           <span v-if="row.accepted_host" class="accepted-host-name">→ <em>{{ row.accepted_host }}</em></span>
+          <span
+            v-if="row.source_record_count > 1"
+            class="merged-records"
+            :title="`${row.source_record_count} source records merged`"
+          >{{ row.source_record_count }} records</span>
         </td>
         <td v-if="visibleColumns.reported_as" class="cell-long-text">
           <em v-if="row.reported_as">{{ row.reported_as }}</em>
@@ -110,18 +115,21 @@ const { columnFilters, setFilter } = useTableColumnFilters()
             {{ row.evidence_display }}
           </span>
         </td>
-        <td v-if="visibleColumns.evidence" class="cell-long-text">{{ row.evidence }}</td>
+        <td v-if="visibleColumns.evidence" class="cell-long-text">
+          <p v-for="item in row.evidenceItems" :key="item" class="merged-item">{{ item }}</p>
+          <span v-if="row.evidenceItems.length === 0">—</span>
+        </td>
         <td v-if="visibleColumns.source" class="cell-long-text">
-          <a
-            v-if="row.source_url"
-            :href="row.source_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="source-link"
-          >
-            {{ row.source }}
-          </a>
-          <span v-else>{{ row.source }}</span>
+          <p v-for="link in row.sourceLinks" :key="`${link.label}|${link.url}`" class="merged-item">
+            <a
+              v-if="link.url"
+              :href="link.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="source-link"
+            >{{ link.label }}</a>
+            <template v-else>{{ link.label }}</template>
+          </p>
         </td>
         <td v-if="visibleColumns.gbif_records" class="cell-records">{{ row.gbif_records.toLocaleString() }}</td>
         <td v-if="visibleColumns.mapped">
@@ -129,7 +137,10 @@ const { columnFilters, setFilter } = useTableColumnFilters()
             {{ row.mapped ? 'Yes' : 'No' }}
           </span>
         </td>
-        <td v-if="visibleColumns.notes" class="cell-long-text">{{ row.notes || '—' }}</td>
+        <td v-if="visibleColumns.notes" class="cell-long-text">
+          <p v-for="item in row.noteItems" :key="item" class="merged-item">{{ item }}</p>
+          <span v-if="row.noteItems.length === 0">—</span>
+        </td>
       </tr>
       <tr v-if="rows.length === 0">
         <td :colspan="columns.length" class="empty-state">
@@ -176,6 +187,27 @@ const { columnFilters, setFilter } = useTableColumnFilters()
   color: var(--color-text-secondary);
   font-size: 0.78rem;
   line-height: 1.35;
+}
+
+.merged-item {
+  margin: 0;
+}
+
+.merged-item + .merged-item {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--color-border);
+}
+
+.merged-records {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  font-size: 0.68rem;
+  white-space: nowrap;
 }
 
 .mapped-badge {

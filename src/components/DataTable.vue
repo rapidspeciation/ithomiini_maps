@@ -29,14 +29,17 @@ import {
   HOST_BUTTERFLY_ANCHOR,
   HOST_BUTTERFLY_COLUMNS,
   HOST_EVIDENCE_COLUMNS,
+  HOST_RECORDS_CSV_COLUMN,
   buildHostPlantButterflyRows,
   buildHostPlantEvidenceRows,
+  buildHostPlantTaxonRows,
   compareHostPlantButterflyRows,
   compareHostPlantEvidenceRows,
   filterHostPlantButterflyRows,
   filterHostPlantEvidenceRows,
   hostButterflyCsvValue,
   hostEvidenceCsvValue,
+  nonOverlappingHostRows,
 } from '../utils/hostPlantTable'
 import ThemeMenu from './ThemeMenu.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
@@ -53,6 +56,8 @@ const openImageGallery = inject('openImageGallery')
 
 const tableView = ref('records')
 const hostPlantTableMode = ref('butterflies')
+// Off: repeated records merged and covered genus/family rows left out. On: everything the sources say.
+const showAllHostRecords = ref(false)
 const expandedHostButterflies = ref(new Set())
 const showColumnSettings = ref(false)
 const showColumnFilters = ref(false)
@@ -188,8 +193,13 @@ const speciesSort = useTableSort(filteredSpeciesData, {
 })
 
 // 3. Host plants pipelines (build -> filter -> useTableSort)
-const hostPlantEvidenceRows = computed(() => buildHostPlantEvidenceRows(activeButterflySpecies.value, hostPlantStore))
-const hostPlantButterflyRows = computed(() => buildHostPlantButterflyRows(hostPlantEvidenceRows.value))
+const hostPlantTaxonRows = computed(() => buildHostPlantTaxonRows(activeButterflySpecies.value, hostPlantStore))
+const hostPlantEvidenceRows = computed(() => (showAllHostRecords.value
+  ? buildHostPlantEvidenceRows(activeButterflySpecies.value, hostPlantStore)
+  : nonOverlappingHostRows(hostPlantTaxonRows.value)))
+const hostPlantButterflyRows = computed(() =>
+  buildHostPlantButterflyRows(hostPlantTaxonRows.value, { includeOverlapping: showAllHostRecords.value })
+)
 
 const filteredHostPlantButterflyRows = computed(() =>
   filterHostPlantButterflyRows(hostPlantButterflyRows.value, columnFilters.value)
@@ -231,7 +241,19 @@ const {
   resetPage,
 } = useTablePagination(activeSortedRows, {
   defaultPageSize: 50,
-  resetOn: [rawData, tableView, hostPlantTableMode],
+  resetOn: [rawData, tableView, hostPlantTableMode, showAllHostRecords],
+})
+
+const activeCountLabel = computed(() => {
+  if (tableView.value === 'species') return 'species'
+  if (tableView.value !== 'hostplants') return 'records'
+  const one = activeTableCount.value === 1
+  if (hostPlantTableMode.value === 'butterflies') return one ? 'butterfly' : 'butterflies'
+  if (showAllHostRecords.value) return one ? 'source record' : 'source records'
+  // The same plant feeds several butterflies, so a mixed list counts pairs, not plants.
+  const severalButterflies = new Set(activeSortedRows.value.map(row => row.butterfly)).size > 1
+  if (severalButterflies) return 'butterfly–host pairs'
+  return one ? 'host plant' : 'host plants'
 })
 
 watch(tableView, (view) => {
@@ -262,11 +284,15 @@ const exportTableCsv = () => {
     return
   }
   if (tableView.value === 'hostplants' && hostPlantTableMode.value === 'butterflies') {
-    downloadTableCsv('host_plants_by_butterfly', activeHostButterflyColumns.value, hostButterflySort.sortedData.value, hostButterflyCsvValue)
+    const name = showAllHostRecords.value ? 'host_plants_by_butterfly_all_records' : 'host_plants_by_butterfly'
+    downloadTableCsv(name, [...activeHostButterflyColumns.value, HOST_RECORDS_CSV_COLUMN], hostButterflySort.sortedData.value, hostButterflyCsvValue)
     return
   }
   if (tableView.value === 'hostplants') {
-    downloadTableCsv('host_plants_evidence', activeHostEvidenceColumns.value, hostEvidenceSort.sortedData.value, hostEvidenceCsvValue)
+    const [name, columns] = showAllHostRecords.value
+      ? ['host_plants_source_records', activeHostEvidenceColumns.value]
+      : ['host_plants_evidence', [...activeHostEvidenceColumns.value, HOST_RECORDS_CSV_COLUMN]]
+    downloadTableCsv(name, columns, hostEvidenceSort.sortedData.value, hostEvidenceCsvValue)
     return
   }
   const cols = activeColumns.value.filter(c => c.key !== 'photo')
@@ -286,13 +312,7 @@ const exportTableCsv = () => {
       <template #leading>
         <span class="record-count">
           <strong>{{ activeTableCount.toLocaleString() }}</strong>
-          {{
-            tableView === 'species'
-              ? 'species'
-              : tableView === 'hostplants'
-                ? (hostPlantTableMode === 'butterflies' ? 'butterflies' : 'host records')
-                : 'records'
-          }}
+          {{ activeCountLabel }}
           <span v-if="activeFilterCount > 0" class="filter-indicator">(filtered)</span>
         </span>
         <span v-if="activeTableCount > 0" class="page-info">
@@ -330,6 +350,28 @@ const exportTableCsv = () => {
             :class="{ active: hostPlantTableMode === 'evidence' }"
             @click="hostPlantTableMode = 'evidence'"
           >Evidence rows</button>
+        </div>
+
+        <div
+          v-if="tableView === 'hostplants'"
+          class="view-mode-toggle sub-toggle host-records-toggle"
+          role="group"
+          aria-label="Repeated host records"
+        >
+          <button
+            type="button"
+            :class="{ active: !showAllHostRecords }"
+            :aria-pressed="!showAllHostRecords"
+            title="Each host plant once per butterfly, with its sources merged"
+            @click="showAllHostRecords = false"
+          >Deduplicated</button>
+          <button
+            type="button"
+            :class="{ active: showAllHostRecords }"
+            :aria-pressed="showAllHostRecords"
+            title="Everything the sources report, including repeats and genus-only or family-only records"
+            @click="showAllHostRecords = true"
+          >All source records</button>
         </div>
 
         <select v-model="pageSize" class="page-size-select table-secondary" aria-label="Rows per page">
@@ -438,6 +480,7 @@ const exportTableCsv = () => {
         :columns="activeHostButterflyColumns"
         :visible-columns="visibleHostButterflyColumns"
         :expanded="expandedHostButterflies"
+        :show-all-records="showAllHostRecords"
         :show-column-filters="showColumnFilters"
         :sort-key="hostButterflySort.sortKey.value"
         :sort-direction="hostButterflySort.sortDirection.value"
@@ -573,6 +616,12 @@ const exportTableCsv = () => {
   color: var(--color-accent-text);
 }
 
+/* The group clips its corners, so the focus ring sits inside the button. */
+.view-mode-toggle button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
 .view-mode-toggle.sub-toggle button {
   font-size: 0.72rem;
   padding: 6px 10px;
@@ -682,6 +731,7 @@ const exportTableCsv = () => {
 }
 
 .table-wrapper {
+  container-type: inline-size;
   flex: 1;
   overflow: auto;
   min-width: 0;

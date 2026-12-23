@@ -14,6 +14,7 @@ defineProps({
   columns: { type: Array, required: true },
   visibleColumns: { type: Object, required: true },
   expanded: { type: Object, required: true },
+  showAllRecords: { type: Boolean, default: false },
   showColumnFilters: { type: Boolean, default: false },
   sortKey: { type: String, default: 'butterfly' },
   sortDirection: { type: String, default: 'asc' },
@@ -77,9 +78,9 @@ const { columnFilters, setFilter } = useTableColumnFilters()
             <div class="host-chip-list compact">
               <span
                 v-for="plant in row.hostPlants.slice(0, 8)"
-                :key="plant.name"
+                :key="plant.id"
                 class="host-chip"
-                :class="hostLevelClass(plant.host_id_level || plant.rank)"
+                :class="[hostLevelClass(plant.host_id_level), { overlapping: plant.overlap }]"
                 :title="hostDisplayTitle(plant)"
               >
                 <span class="host-chip-names" :class="{ 'has-accepted-name': plant.accepted_name }">
@@ -105,7 +106,7 @@ const { columnFilters, setFilter } = useTableColumnFilters()
           <td v-if="visibleColumns.occurrence_backed_count" class="cell-records">{{ row.occurrence_backed_count }}</td>
           <td v-if="visibleColumns.sources">
             <span class="source-list compact-source-list">
-              <template v-for="source in row.sourceLinks.slice(0, 2)" :key="source.label">
+              <template v-for="source in row.sourceLinks.slice(0, 2)" :key="`${source.label}|${source.url}`">
                 <a
                   v-if="source.url"
                   :href="source.url"
@@ -120,35 +121,40 @@ const { columnFilters, setFilter } = useTableColumnFilters()
           </td>
         </tr>
         <tr v-if="expanded.has(row.butterfly)" class="host-expanded-row">
-          <td class="host-expanded-spacer" aria-hidden="true"></td>
-          <td :colspan="Math.max(1, columns.length - 1)">
-            <div class="host-expanded-panel">
-              <div
-                v-for="level in hostPlantStore.hostIdLevels"
-                :key="level.key"
-                class="host-confidence-block"
-              >
-                <div class="host-confidence-heading">
-                  <span class="confidence-pill" :class="level.key">
-                    {{ level.label }}
-                  </span>
-                  <span>{{ hostPlantsByHostIdLevel(row.hostPlants)[level.key].length }} taxa</span>
-                </div>
-                <div class="host-chip-list expanded">
-                  <span
-                    v-for="plant in hostPlantsByHostIdLevel(row.hostPlants)[level.key]"
-                    :key="plant.name"
-                    class="host-chip"
-                    :class="hostLevelClass(plant.host_id_level || plant.rank)"
-                    :title="hostDisplayTitle(plant)"
-                  >
-                    <span class="host-chip-names" :class="{ 'has-accepted-name': plant.accepted_name }">
-                      <em class="reported-name">{{ plant.name }}</em>
-                      <span v-if="plant.accepted_name" class="accepted-name">→ <em>{{ plant.accepted_name }}</em></span>
+          <td :colspan="columns.length">
+            <div class="host-expanded-content">
+              <p v-if="!showAllRecords && row.consolidation" class="host-consolidation">{{ row.consolidation }}</p>
+              <p v-else-if="showAllRecords && row.hostPlants.some(plant => plant.overlap)" class="host-consolidation">
+                Dashed: already covered by a more precise host of this butterfly
+              </p>
+              <div class="host-expanded-panel">
+                <div
+                  v-for="level in hostPlantStore.hostIdLevels"
+                  :key="level.key"
+                  class="host-confidence-block"
+                >
+                  <div class="host-confidence-heading">
+                    <span class="confidence-pill" :class="level.key">
+                      {{ level.label }}
                     </span>
-                    <span v-if="plant.gbif_records > 0" class="chip-count">{{ plant.gbif_records.toLocaleString() }}</span>
-                  </span>
-                  <span v-if="hostPlantsByHostIdLevel(row.hostPlants)[level.key].length === 0" class="text-muted">—</span>
+                    <span>{{ row.counts[level.key] }} {{ row.counts[level.key] === 1 ? 'taxon' : 'taxa' }}</span>
+                  </div>
+                  <div class="host-chip-list expanded">
+                    <span
+                      v-for="plant in hostPlantsByHostIdLevel(row.hostPlants)[level.key]"
+                      :key="plant.id"
+                      class="host-chip"
+                      :class="[hostLevelClass(plant.host_id_level), { overlapping: plant.overlap }]"
+                      :title="hostDisplayTitle(plant)"
+                    >
+                      <span class="host-chip-names" :class="{ 'has-accepted-name': plant.accepted_name }">
+                        <em class="reported-name">{{ plant.name }}</em>
+                        <span v-if="plant.accepted_name" class="accepted-name">→ <em>{{ plant.accepted_name }}</em></span>
+                      </span>
+                      <span v-if="plant.gbif_records > 0" class="chip-count">{{ plant.gbif_records.toLocaleString() }}</span>
+                    </span>
+                    <span v-if="row.counts[level.key] === 0" class="text-muted">—</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -309,6 +315,17 @@ const { columnFilters, setFilter } = useTableColumnFilters()
   color: #fda4af;
 }
 
+.host-chip.overlapping {
+  border-style: dashed;
+  border-color: currentColor !important;
+}
+
+.host-consolidation {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+}
+
 .host-chip.more {
   cursor: pointer;
   color: #60a5fa;
@@ -334,15 +351,17 @@ const { columnFilters, setFilter } = useTableColumnFilters()
   padding: 8px 14px;
 }
 
-.host-expanded-row .host-expanded-spacer {
-  background: rgba(0, 0, 0, 0.06);
-  padding: 0;
+/* The table is wider than the screen: keep the drawer inside the part that shows (.table-wrapper). */
+.host-expanded-content {
+  position: sticky;
+  left: 14px;
+  width: calc(100cqi - 28px);
 }
 
 .host-expanded-panel {
   display: grid;
   gap: 8px;
-  max-height: 180px;
+  max-height: 320px;
   overflow-y: auto;
   padding-right: 4px;
 }

@@ -207,6 +207,101 @@ it('preserves expanded host-plant butterfly rows when switching to Evidence rows
   }
 })
 
+it('switches host plants between deduplicated and all source records, in the table and the CSV', async () => {
+  const host = document.createElement('div')
+  const pinia = createPinia()
+  const app = createApp(DataTable).use(pinia).provide('openImageGallery', () => {})
+  const specimen = { source: 'Sanger Institute', lat: 1, lng: 2, genus: 'Greta', taxon_rank: 'SPECIES' }
+  useDatasetStore(pinia).allFeatures = [
+    { ...specimen, id: '1', scientific_name: 'Greta oto' },
+    { ...specimen, id: '2', scientific_name: 'Greta morgane' },
+  ]
+  useDatasetStore(pinia).loading = false
+  const hpStore = useHostPlantStore(pinia)
+  vi.spyOn(hpStore, 'loadMetadata').mockResolvedValue()
+  const record = {
+    butterfly_taxon: 'Greta oto',
+    host_taxon_name: 'Cestrum nocturnum',
+    host_taxon_rank: 'species',
+    host_id_level: 'species',
+    host_plant_family: 'Solanaceae',
+    evidence_detail: 'Larvae found.',
+  }
+  hpStore.associations = [
+    { ...record, id: 'a', evidence_level: 'literature', citation_for_ui: 'Beccaloni 2008', doi_or_url: 'https://example.org/a' },
+    { ...record, id: 'b', evidence_level: 'direct', citation_for_ui: 'Young 1979', doi_or_url: 'https://example.org/b' },
+    { ...record, id: 'c', evidence_level: 'literature', host_taxon_name: 'Cestrum', host_taxon_rank: 'genus', host_id_level: 'genus', citation_for_ui: 'Lamas 1985' },
+  ]
+  const blob = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv')
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  app.mount(host)
+  const count = () => host.querySelector('.record-count').textContent.trim().replace(/\s+/g, ' ')
+  const press = async (label) => {
+    [...host.querySelectorAll('.view-mode-toggle button')].find(button => button.textContent === label).click()
+    await nextTick()
+  }
+  const exportCsv = async () => {
+    host.querySelector('.table-toolbar__export').click()
+    const text = await blob.mock.calls.at(-1)[0].text()
+    return { name: download.mock.instances.at(-1).download, lines: text.split('\r\n') }
+  }
+  const pills = () => [...host.querySelectorAll('.host-butterfly-row .confidence-pill')].map(pill => pill.textContent)
+  const drawer = () => [...host.querySelectorAll('.host-confidence-block')].map(block => String(block.querySelectorAll('.host-chip').length))
+  try {
+    await press('Host Plants')
+    const toggle = [...host.querySelectorAll('.host-records-toggle button')]
+    expect(toggle.map(button => button.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
+    expect(count()).toBe('1 butterfly')
+    host.querySelector('.row-expand-btn').click()
+    await nextTick()
+    expect(pills()).toEqual(['1', '0', '0'])
+    expect(drawer()).toEqual(pills())
+    expect(host.querySelector('.host-consolidation').textContent)
+      .toBe('Consolidated from 3 source records (1 repeated citation, 1 overlapping genus-only record)')
+    let csv = await exportCsv()
+    expect(csv.name).toMatch(/^ithomiini_host_plants_by_butterfly_\d/)
+    expect(csv.lines[0]).toMatch(/,Records$/)
+    expect(csv.lines[1]).toMatch(/^Greta oto,Cestrum nocturnum,1,0,0,.*,3$/)
+
+    await press('All source records')
+    expect(count()).toBe('1 butterfly')
+    expect(pills()).toEqual(['1', '1', '0'])
+    expect(drawer()).toEqual(pills())
+    expect(host.querySelectorAll('.host-expanded-panel .host-chip.overlapping')).toHaveLength(1)
+    expect((await exportCsv()).name).toMatch(/_by_butterfly_all_records_/)
+
+    await press('Evidence rows')
+    expect(count()).toBe('3 source records')
+    expect(host.querySelectorAll('.evidence-table tbody tr')).toHaveLength(3)
+    expect(host.querySelector('.merged-records')).toBeNull()
+    csv = await exportCsv()
+    expect(csv.name).toMatch(/_host_plants_source_records_/)
+    expect(csv.lines).toHaveLength(4)
+    expect(csv.lines[0]).not.toContain('Records,')
+    expect(csv.lines[0]).toMatch(/,Notes$/)
+
+    await press('Deduplicated')
+    expect(count()).toBe('1 host plant')
+    expect(host.querySelector('.merged-records').textContent).toBe('2 records')
+    expect([...host.querySelectorAll('.evidence-table .source-link')].map(a => a.getAttribute('href')))
+      .toEqual(['https://example.org/b', 'https://example.org/a'])
+    expect(host.querySelector('.evidence-table .confidence-pill').textContent.trim()).toBe('Observed')
+    csv = await exportCsv()
+    expect(csv.name).toMatch(/_host_plants_evidence_/)
+    expect(csv.lines).toHaveLength(2)
+    expect(csv.lines[0]).toMatch(/,Notes,Records$/)
+    expect(csv.lines[1]).toContain('Young 1979; Beccaloni 2008')
+    expect(csv.lines[1]).toMatch(/,2$/)
+
+    hpStore.associations = [...hpStore.associations, { ...record, id: 'd', butterfly_taxon: 'Greta morgane', evidence_level: 'direct' }]
+    await nextTick()
+    expect(count()).toBe('2 butterfly–host pairs')
+  } finally {
+    app.unmount()
+  }
+})
+
 it('falls back sequentially from R2 -> wsrv -> lh3 in RecordsTable without skipping lh3', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })))
   setR2ConfigForTest({ base: 'https://wings-media.ithomiini-ikiam.com', hasThumbs: true })

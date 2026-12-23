@@ -167,7 +167,8 @@ describe('useHostPlantStore', () => {
       }),
       expect.objectContaining({
         label: 'Callithomia alexirrhoe',
-        meta: '0 species · 1 genus · 1 family · 0 observed · 1 reported · 1 needs check',
+        // The family-only record is covered by the genus.
+        meta: '0 species · 1 genus · 0 family · 0 observed · 0 reported · 1 needs check',
       }),
     ])
   })

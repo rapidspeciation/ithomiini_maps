@@ -1,6 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { getHostPlantImage, hostPlantRecordToFeature } from '../utils/hostPlantGallery'
+import {
+  evidenceLevelForAssociation,
+  groupHostPlantAssociations,
+  hostIdLevelForAssociation,
+} from '../utils/hostPlantTable'
 import { makeRegionTest } from '../utils/countryLookup'
 import { useViewStore } from './viewStore'
 
@@ -181,20 +186,6 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
   }
 
 
-  function hostIdLevelForAssociation(association) {
-    return ['species', 'genus', 'family'].includes(association?.host_id_level)
-      ? association.host_id_level
-      : (['species', 'genus', 'family'].includes(association?.host_taxon_rank) ? association.host_taxon_rank : 'family')
-  }
-
-  function evidenceLevelForAssociation(association) {
-    if (['direct', 'literature', 'needs_check'].includes(association?.evidence_level)) return association.evidence_level
-    const bucket = confidenceBucket(association?.confidence)
-    if (bucket === 'high') return 'direct'
-    if (bucket === 'medium') return 'literature'
-    return 'needs_check'
-  }
-
   function normalizeHostIdLevelSelection(selection = ['species']) {
     const raw = selection instanceof Set ? Array.from(selection) : (Array.isArray(selection) ? selection : [selection])
     const values = raw.filter(level => ['species', 'genus', 'family'].includes(level))
@@ -232,31 +223,35 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
       && normalizeEvidenceSelection(evidenceSelection).has(evidenceLevelForAssociation(association))
   }
 
-  function hostFilterCountsForAssociations(sourceAssociations) {
+  // Host plants per butterfly, counted as the table's default view shows them:
+  // repeated records merged, and no genus or family that a finer host covers.
+  const hostGroupsByButterfly = computed(() => {
+    const byButterfly = new Map()
+    for (const group of groupHostPlantAssociations(associations.value, taxaBySlug.value)) {
+      if (group.overlap) continue
+      const list = byButterfly.get(group.butterfly) || []
+      list.push(group)
+      byButterfly.set(group.butterfly, list)
+    }
+    return byButterfly
+  })
+
+  function hostFilterCountsForGroups(groups) {
     const hostIdCounts = { species: 0, genus: 0, family: 0 }
     const evidenceCounts = { direct: 0, literature: 0, needs_check: 0 }
-    for (const association of sourceAssociations) {
-      hostIdCounts[hostIdLevelForAssociation(association)] += 1
-      evidenceCounts[evidenceLevelForAssociation(association)] += 1
+    for (const group of groups) {
+      hostIdCounts[group.host_id_level] += 1
+      evidenceCounts[group.evidence_level] += 1
     }
     return { hostIdCounts, evidenceCounts }
   }
 
   function getButterflyOptionsForHostPlants(search = '') {
     const query = (search || '').trim().toLowerCase()
-    const byButterfly = new Map()
-    for (const association of associations.value) {
-      const name = association.butterfly_taxon
-      if (!name) continue
-      if (query && !name.toLowerCase().includes(query)) continue
-      const list = byButterfly.get(name) || []
-      list.push(association)
-      byButterfly.set(name, list)
-    }
-    return Array.from(byButterfly.entries())
-      .map(([name, butterflyAssociations]) => {
-        const { hostIdCounts, evidenceCounts } = hostFilterCountsForAssociations(butterflyAssociations)
-        const total = butterflyAssociations.length
+    return Array.from(hostGroupsByButterfly.value.entries())
+      .filter(([name]) => !query || name.toLowerCase().includes(query))
+      .map(([name, groups]) => {
+        const { hostIdCounts, evidenceCounts } = hostFilterCountsForGroups(groups)
         return {
           label: name,
           value: name,
@@ -269,11 +264,10 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
           counts: { ...hostIdCounts, ...evidenceCounts },
           hostIdCounts,
           evidenceCounts,
-          total,
+          total: groups.length,
           searchText: name.toLowerCase(),
         }
       })
-      .filter(option => option.total > 0)
       .sort((a, b) => a.label.localeCompare(b.label))
   }
 
