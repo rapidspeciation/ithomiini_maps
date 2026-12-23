@@ -66,8 +66,8 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
 
   const evidenceLevels = [
     { key: 'direct', label: 'Observed', description: 'Observed host use: eggs, larvae, feeding, oviposition, or rearing.' },
-    { key: 'literature', label: 'Reported', description: 'Host use reported by a catalogue, paper, expert source, or captive/lab record without checked direct-use details.' },
-    { key: 'needs_check', label: 'Needs check', description: 'Unresolved or audit-level records.' },
+    { key: 'literature', label: 'Reported', description: 'Host use reported by a catalogue, paper or expert source, without checked direct-use details.' },
+    { key: 'needs_check', label: 'Needs check', description: 'Doubtful or unresolved records, and those known only from captive or laboratory rearing.' },
   ]
 
   const galleryPhotoContextOptions = [

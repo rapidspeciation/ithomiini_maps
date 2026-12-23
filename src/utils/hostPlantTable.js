@@ -197,7 +197,8 @@ function hostPlantRow(group, associations, hostPlantStore, labelFor) {
   const evidenceLevel = evidenceLevelForAssociation(association)
   const evidenceDisplay = hostPlantStore.evidenceLevels.find(level => level.key === evidenceLevel)?.label || 'Needs check'
   const family = association.host_plant_family || taxon?.family || '—'
-  const reportedAs = distinct(associations.map(a => a.host_plant_name_verbatim))
+  // One record can already carry several reported names.
+  const reportedAs = distinct(associations.flatMap(a => String(a.host_plant_name_verbatim || '').split('; ')))
   const evidenceItems = distinct(associations.map(a =>
     cleanHostNote(a.evidence_detail) || cleanHostNote(a.evidence_basis) || a.evidence_type))
   const noteItems = distinct(associations.map(a => cleanHostNote(a.notes_for_web_app) || cleanHostNote(a.caveats)))
@@ -225,7 +226,8 @@ function hostPlantRow(group, associations, hostPlantStore, labelFor) {
     evidenceItems,
     source,
     sourceLinks,
-    gbif_records: taxon?.occurrence_count || 0,
+    // The map shows at most 2,000 points per species; this is how many places GBIF has.
+    gbif_records: taxon?.gbif_record_count ?? taxon?.occurrence_count ?? 0,
     mapped: (taxon?.occurrence_count || 0) > 0,
     notes: noteItems.join('; '),
     noteItems,

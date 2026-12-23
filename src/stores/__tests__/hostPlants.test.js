@@ -175,6 +175,12 @@ describe('useHostPlantStore', () => {
     ])
   })
 
+  it('explains captive records under Needs check, where they are classified', () => {
+    const text = Object.fromEntries(useHostPlantStore().evidenceLevels.map(level => [level.key, level.description]))
+    expect(text.needs_check).toMatch(/captive or laboratory/)
+    expect(text.direct + text.literature).not.toMatch(/captive|lab/i)
+  })
+
   it('applies evidence selections to butterfly-expanded host taxa', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url) => ({
       ok: true,

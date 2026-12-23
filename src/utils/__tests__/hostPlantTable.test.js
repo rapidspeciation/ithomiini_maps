@@ -58,6 +58,14 @@ describe('host plant rows', () => {
     expect(cleanHostNote(null)).toBe('')
   })
 
+  it('shows how many places GBIF has, not the limited number of map points', () => {
+    const plant = { slug: 'solanum torvum', canonical_name: 'Solanum torvum', rank: 'species', occurrence_count: 2000 }
+    expect(taxonRows([association('a', 'Solanum torvum')], [{ ...plant, gbif_record_count: 4160 }])[0])
+      .toMatchObject({ gbif_records: 4160, mapped: true })
+    expect(taxonRows([association('a', 'Solanum torvum')], [plant])[0].gbif_records).toBe(2000)
+    expect(taxonRows([association('a', 'Solanum torvum')])[0]).toMatchObject({ gbif_records: 0, mapped: false })
+  })
+
   it('merges records of one butterfly, host and rank without losing a source', () => {
     const [row, ...rest] = taxonRows([
       association('a', 'Solanum torvum', { evidence_level: 'needs_check', notes_for_web_app: `Andes.  ${TODO}` }),
@@ -143,24 +151,29 @@ describe('host plant rows on the published data', () => {
     const covered = level => rows.filter(row => row.overlap && row.host_id_level === level)
     const records = list => list.reduce((sum, row) => sum + row.source_record_count, 0)
 
-    expect(associations).toHaveLength(863)
-    expect(rows).toHaveLength(769)
-    expect(records(rows)).toBe(863)
-    expect(new Set(rows.map(row => row.butterfly)).size).toBe(112)
-    expect([covered('genus').length, records(covered('genus'))]).toEqual([84, 127])
-    expect([covered('family').length, records(covered('family'))]).toEqual([22, 37])
-    expect(kept).toHaveLength(663)
-    expect(countBy(kept, 'host_id_level')).toEqual({ species: 644, genus: 19 })
-    expect(countBy(rows, 'evidence_level')).toEqual({ direct: 303, literature: 427, needs_check: 39 })
+    expect(associations).toHaveLength(2549)
+    expect(rows).toHaveLength(1778)
+    expect(records(rows)).toBe(2549)
+    expect(new Set(rows.map(row => row.butterfly)).size).toBe(207)
+    const tribeOf = new Map(associations.map(a => [a.butterfly_taxon, { tribe: a.butterfly_tribe }]))
+    expect(countBy([...tribeOf.values()], 'tribe')).toEqual({ Ithomiini: 132, Heliconiini: 69, Haeterini: 6 })
+    expect([covered('genus').length, records(covered('genus'))]).toEqual([126, 155])
+    expect([covered('family').length, records(covered('family'))]).toEqual([48, 61])
+    expect(kept).toHaveLength(1604)
+    expect(countBy(kept, 'host_id_level')).toEqual({ species: 1552, genus: 50, family: 2 })
+    expect(countBy(rows, 'evidence_level')).toEqual({ direct: 299, literature: 1255, needs_check: 224 })
 
     const polymnia = rowsFor(kept, 'Mechanitis polymnia')
-    expect(records(rowsFor(rows, 'Mechanitis polymnia'))).toBe(61)
-    expect(countBy(polymnia, 'host_id_level')).toEqual({ species: 47 })
-    expect(countBy(polymnia, 'evidence_level')).toEqual({ direct: 31, literature: 15, needs_check: 1 })
+    expect(records(rowsFor(rows, 'Mechanitis polymnia'))).toBe(98)
+    expect(countBy(polymnia, 'host_id_level')).toEqual({ species: 55, family: 1 })
+    expect(countBy(polymnia, 'evidence_level')).toEqual({ direct: 18, literature: 35, needs_check: 3 })
     const loreta = rowsFor(kept, 'Dircenna loreta')
     expect(records(rowsFor(rows, 'Dircenna loreta'))).toBe(6)
     expect(countBy(loreta, 'host_id_level')).toEqual({ species: 5 })
-    expect(countBy(loreta, 'evidence_level')).toEqual({ direct: 3, literature: 2 })
+    expect(countBy(loreta, 'evidence_level')).toEqual({ literature: 5 })
+    expect(countBy(rowsFor(kept, 'Heliconius charithonia'), 'evidence_level')).toEqual({ direct: 7, literature: 30 })
+    expect(countBy(rowsFor(kept, 'Haetera piera'), 'evidence_level')).toEqual({ direct: 3, needs_check: 1 })
+    expect(countBy(rowsFor(kept, 'Yramea cytheris'), 'evidence_level')).toEqual({ literature: 1 })
   })
 
   it('keeps every record, source URL and reported name, and shows no pipeline reminder', () => {
@@ -174,7 +187,7 @@ describe('host plant rows on the published data', () => {
       const names = row.reported_as.split('; ')
       for (const id of row.source_ids) {
         expect(urls).toContain(byId.get(id).doi_or_url)
-        expect(row.reported_as).toContain(byId.get(id).host_plant_name_verbatim || '')
+        for (const name of (byId.get(id).host_plant_name_verbatim || '').split('; ')) expect(row.reported_as).toContain(name)
       }
       expect(new Set(names).size).toBe(names.length)
     }
@@ -183,25 +196,25 @@ describe('host plant rows on the published data', () => {
 
   it.each([false, true])('counts exactly the host plants it lists (with covered ones: %s)', (includeOverlapping) => {
     const rows = buildHostPlantButterflyRows(taxonRows(associations, taxa), { includeOverlapping })
-    expect(rows).toHaveLength(112)
+    expect(rows).toHaveLength(207)
     for (const row of rows) {
       const drawer = hostPlantsByHostIdLevel(row.hostPlants)
       expect(row.counts).toEqual({ species: drawer.species.length, genus: drawer.genus.length, family: drawer.family.length })
       expect(row.host_count).toBe(row.counts.species + row.counts.genus + row.counts.family)
     }
     const polymnia = rows.find(row => row.butterfly === 'Mechanitis polymnia')
-    expect(polymnia.counts).toEqual({ species: 47, genus: includeOverlapping ? 3 : 0, family: 0 })
-    expect(polymnia.source_record_count).toBe(61)
+    expect(polymnia.counts).toEqual({ species: 55, genus: includeOverlapping ? 3 : 0, family: includeOverlapping ? 2 : 1 })
+    expect(polymnia.source_record_count).toBe(98)
     if (includeOverlapping) {
-      expect(polymnia.consolidation).toBe('50 host names from 61 source records (see Evidence rows for individual citations). '
+      expect(polymnia.consolidation).toBe('60 host names from 98 source records (see Evidence rows for individual citations). '
         + 'Dashed: already covered by a more precise host of this butterfly.')
       expect(rows.some(row => row.hides_stronger_genus_record)).toBe(false)
       return
     }
     expect(rows.filter(row => row.hides_stronger_genus_record).map(row => row.butterfly).sort())
-      .toEqual(['Dircenna adina', 'Ithomia diasia', 'Ithomia salapia'])
+      .toEqual(['Euptoieta claudia', 'Haetera piera', 'Hypoleria ocalea', 'Scada karschina'])
     expect(polymnia.consolidation)
-      .toBe('Consolidated from 61 source records (6 additional records for listed hosts, 8 overlapping genus-only records)')
+      .toBe('Consolidated from 98 source records (36 additional records for listed hosts, 5 overlapping genus-only records, 1 overlapping family-only record)')
     expect(rows.find(row => row.butterfly === 'Dircenna loreta').consolidation)
       .toBe('Consolidated from 6 source records (1 overlapping genus-only record)')
   })
@@ -228,10 +241,10 @@ describe('host plant rows on the published data', () => {
   it('gives the sidebar picker the same counts as the default table', () => {
     const table = buildHostPlantButterflyRows(taxonRows(associations, taxa))
     const options = new Map(store.getButterflyOptionsForHostPlants().map(option => [option.value, option]))
-    expect(options.size).toBe(112)
+    expect(options.size).toBe(207)
     for (const row of table) expect(options.get(row.butterfly).hostIdCounts).toEqual(row.counts)
     expect(options.get('Mechanitis polymnia').meta)
-      .toBe('31 observed · 15 reported · 1 needs check')
+      .toBe('18 observed · 35 reported · 3 needs check')
     // The map's genus overlay still finds the covered genera.
     expect(store.getTaxaForButterflies(['Mechanitis polymnia'], {
       hostIdLevels: ['genus'], evidenceLevels: ['direct', 'literature', 'needs_check'],
@@ -239,6 +252,6 @@ describe('host plant rows on the published data', () => {
   })
 
   it('groups without a taxon list', () => {
-    expect(groupHostPlantAssociations(associations).filter(group => !group.overlap)).toHaveLength(663)
+    expect(groupHostPlantAssociations(associations).filter(group => !group.overlap)).toHaveLength(1604)
   })
 })
