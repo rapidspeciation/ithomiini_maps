@@ -85,9 +85,13 @@ export const getSpatialCheck = (row) => row.spatial_check || 'OK'
 
 export const getSpatialCheckTooltip = (row) => {
   const status = getSpatialCheck(row)
-  return status === 'OK'
-    ? 'Coordinates fall on land within the Neotropical study area'
-    : 'Flagged by automated coordinate check (outside Neotropical study area or >5 km offshore)'
+  if (status === 'OK') {
+    return 'Coordinates fall on land within the Neotropical study area'
+  }
+  if (status.startsWith('Not checked')) {
+    return '0.25° (~28 km) published grid-cell centroid; point-level ocean screening is not applied'
+  }
+  return 'Flagged by automated coordinate check (outside Neotropical study area or >5 km offshore)'
 }
 
 export function filterRecordRows(data, activeFilters, columnFilters, store) {

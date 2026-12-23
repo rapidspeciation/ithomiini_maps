@@ -1,0 +1,3491 @@
+{
+  "source_doi": "10.5281/zenodo.5777452",
+  "species_count": 388,
+  "spatial_check": "Not checked (0.25° grid centroid)",
+  "decisions": {
+    "Aeria elara": {
+      "scientific_name": "Aeria elara",
+      "genus": "Aeria",
+      "species": "elara",
+      "curation_status": "verified",
+      "curated_name": "Aeria elara",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Aeria eurimedia": {
+      "scientific_name": "Aeria eurimedia",
+      "genus": "Aeria",
+      "species": "eurimedia",
+      "curation_status": "verified",
+      "curated_name": "Aeria eurimedia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Aeria olena": {
+      "scientific_name": "Aeria olena",
+      "genus": "Aeria",
+      "species": "olena",
+      "curation_status": "verified",
+      "curated_name": "Aeria olena",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Aremfoxia ferra": {
+      "scientific_name": "Aremfoxia ferra",
+      "genus": "Aremfoxia",
+      "species": "ferra",
+      "curation_status": "verified",
+      "curated_name": "Aremfoxia ferra",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Athesis acrisione": {
+      "scientific_name": "Athesis acrisione",
+      "genus": "Athesis",
+      "species": "acrisione",
+      "curation_status": "verified",
+      "curated_name": "Athesis acrisione",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Athesis clearista": {
+      "scientific_name": "Athesis clearista",
+      "genus": "Athesis",
+      "species": "clearista",
+      "curation_status": "verified",
+      "curated_name": "Athesis clearista",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Athesis vitrala": {
+      "scientific_name": "Athesis vitrala",
+      "genus": "Athesis",
+      "species": "vitrala",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Athesis vitrala",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Athyrtis mechanitis": {
+      "scientific_name": "Athyrtis mechanitis",
+      "genus": "Athyrtis",
+      "species": "mechanitis",
+      "curation_status": "verified",
+      "curated_name": "Athyrtis mechanitis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Brevioleria aelia": {
+      "scientific_name": "Brevioleria aelia",
+      "genus": "Brevioleria",
+      "species": "aelia",
+      "curation_status": "verified",
+      "curated_name": "Brevioleria aelia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Brevioleria arzalia": {
+      "scientific_name": "Brevioleria arzalia",
+      "genus": "Brevioleria",
+      "species": "arzalia",
+      "curation_status": "verified",
+      "curated_name": "Brevioleria arzalia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Brevioleria coenina": {
+      "scientific_name": "Brevioleria coenina",
+      "genus": "Brevioleria",
+      "species": "coenina",
+      "curation_status": "verified",
+      "curated_name": "Brevioleria coenina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Brevioleria nsp1": {
+      "scientific_name": "Brevioleria nsp1",
+      "genus": "Brevioleria",
+      "species": "nsp1",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Brevioleria nsp1",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Brevioleria plisthenes": {
+      "scientific_name": "Brevioleria plisthenes",
+      "genus": "Brevioleria",
+      "species": "plisthenes",
+      "curation_status": "verified_literature",
+      "curated_name": "Brevioleria plisthenes",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Brevioleria plisthenes"
+    },
+    "Brevioleria seba": {
+      "scientific_name": "Brevioleria seba",
+      "genus": "Brevioleria",
+      "species": "seba",
+      "curation_status": "verified",
+      "curated_name": "Brevioleria seba",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Callithomia alexirrhoe": {
+      "scientific_name": "Callithomia alexirrhoe",
+      "genus": "Callithomia",
+      "species": "alexirrhoe",
+      "curation_status": "verified",
+      "curated_name": "Callithomia alexirrhoe",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Callithomia hezia": {
+      "scientific_name": "Callithomia hezia",
+      "genus": "Callithomia",
+      "species": "hezia",
+      "curation_status": "verified",
+      "curated_name": "Callithomia hezia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Callithomia hydra": {
+      "scientific_name": "Callithomia hydra",
+      "genus": "Callithomia",
+      "species": "hydra",
+      "curation_status": "verified",
+      "curated_name": "Callithomia hydra",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Callithomia lenea": {
+      "scientific_name": "Callithomia lenea",
+      "genus": "Callithomia",
+      "species": "lenea",
+      "curation_status": "verified",
+      "curated_name": "Callithomia lenea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ceratinia cayana": {
+      "scientific_name": "Ceratinia cayana",
+      "genus": "Ceratinia",
+      "species": "cayana",
+      "curation_status": "verified",
+      "curated_name": "Ceratinia cayana",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ceratinia iolaia": {
+      "scientific_name": "Ceratinia iolaia",
+      "genus": "Ceratinia",
+      "species": "iolaia",
+      "curation_status": "verified",
+      "curated_name": "Ceratinia iolaia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ceratinia neso": {
+      "scientific_name": "Ceratinia neso",
+      "genus": "Ceratinia",
+      "species": "neso",
+      "curation_status": "verified",
+      "curated_name": "Ceratinia neso",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ceratinia poecila": {
+      "scientific_name": "Ceratinia poecila",
+      "genus": "Ceratinia",
+      "species": "poecila",
+      "curation_status": "verified",
+      "curated_name": "Ceratinia poecila",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ceratinia tutia": {
+      "scientific_name": "Ceratinia tutia",
+      "genus": "Ceratinia",
+      "species": "tutia",
+      "curation_status": "verified",
+      "curated_name": "Ceratinia tutia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Dircenna adina": {
+      "scientific_name": "Dircenna adina",
+      "genus": "Dircenna",
+      "species": "adina",
+      "curation_status": "verified",
+      "curated_name": "Dircenna adina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Dircenna dero": {
+      "scientific_name": "Dircenna dero",
+      "genus": "Dircenna",
+      "species": "dero",
+      "curation_status": "verified",
+      "curated_name": "Dircenna dero",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Dircenna jemina": {
+      "scientific_name": "Dircenna jemina",
+      "genus": "Dircenna",
+      "species": "jemina",
+      "curation_status": "verified",
+      "curated_name": "Dircenna jemina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Dircenna klugii": {
+      "scientific_name": "Dircenna klugii",
+      "genus": "Dircenna",
+      "species": "klugii",
+      "curation_status": "verified",
+      "curated_name": "Dircenna klugii",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Dircenna loreta": {
+      "scientific_name": "Dircenna loreta",
+      "genus": "Dircenna",
+      "species": "loreta",
+      "curation_status": "verified",
+      "curated_name": "Dircenna loreta",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Dircenna olyras": {
+      "scientific_name": "Dircenna olyras",
+      "genus": "Dircenna",
+      "species": "olyras",
+      "curation_status": "verified",
+      "curated_name": "Dircenna olyras",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Elzunia humboldt": {
+      "scientific_name": "Elzunia humboldt",
+      "genus": "Elzunia",
+      "species": "humboldt",
+      "curation_status": "verified_literature",
+      "curated_name": "Elzunia humboldt",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Elzunia humboldt"
+    },
+    "Elzunia pavonii": {
+      "scientific_name": "Elzunia pavonii",
+      "genus": "Elzunia",
+      "species": "pavonii",
+      "curation_status": "verified",
+      "curated_name": "Elzunia pavonii",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada apuleia": {
+      "scientific_name": "Episcada apuleia",
+      "genus": "Episcada",
+      "species": "apuleia",
+      "curation_status": "verified",
+      "curated_name": "Episcada apuleia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada clausina": {
+      "scientific_name": "Episcada clausina",
+      "genus": "Episcada",
+      "species": "clausina",
+      "curation_status": "verified",
+      "curated_name": "Episcada clausina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada doto": {
+      "scientific_name": "Episcada doto",
+      "genus": "Episcada",
+      "species": "doto",
+      "curation_status": "verified_literature",
+      "curated_name": "Episcada doto",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Episcada doto"
+    },
+    "Episcada hemixanthe": {
+      "scientific_name": "Episcada hemixanthe",
+      "genus": "Episcada",
+      "species": "hemixanthe",
+      "curation_status": "verified",
+      "curated_name": "Episcada hemixanthe",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada hymen": {
+      "scientific_name": "Episcada hymen",
+      "genus": "Episcada",
+      "species": "hymen",
+      "curation_status": "verified_literature",
+      "curated_name": "Episcada hymen",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Episcada hymen"
+    },
+    "Episcada hymenaea": {
+      "scientific_name": "Episcada hymenaea",
+      "genus": "Episcada",
+      "species": "hymenaea",
+      "curation_status": "verified",
+      "curated_name": "Episcada hymenaea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada mira": {
+      "scientific_name": "Episcada mira",
+      "genus": "Episcada",
+      "species": "mira",
+      "curation_status": "verified",
+      "curated_name": "Episcada mira",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada nsp": {
+      "scientific_name": "Episcada nsp",
+      "genus": "Episcada",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Episcada nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Episcada nsp1": {
+      "scientific_name": "Episcada nsp1",
+      "genus": "Episcada",
+      "species": "nsp1",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Episcada nsp1",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Episcada philoclea": {
+      "scientific_name": "Episcada philoclea",
+      "genus": "Episcada",
+      "species": "philoclea",
+      "curation_status": "verified",
+      "curated_name": "Episcada philoclea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada pichita": {
+      "scientific_name": "Episcada pichita",
+      "genus": "Episcada",
+      "species": "pichita",
+      "curation_status": "verified",
+      "curated_name": "Episcada pichita",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada polita": {
+      "scientific_name": "Episcada polita",
+      "genus": "Episcada",
+      "species": "polita",
+      "curation_status": "verified",
+      "curated_name": "Episcada polita",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada salvinia": {
+      "scientific_name": "Episcada salvinia",
+      "genus": "Episcada",
+      "species": "salvinia",
+      "curation_status": "verified",
+      "curated_name": "Episcada salvinia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada striposis": {
+      "scientific_name": "Episcada striposis",
+      "genus": "Episcada",
+      "species": "striposis",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Episcada striposis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Episcada sulphurea": {
+      "scientific_name": "Episcada sulphurea",
+      "genus": "Episcada",
+      "species": "sulphurea",
+      "curation_status": "verified",
+      "curated_name": "Episcada sulphurea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada sylpha": {
+      "scientific_name": "Episcada sylpha",
+      "genus": "Episcada",
+      "species": "sylpha",
+      "curation_status": "verified",
+      "curated_name": "Episcada sylpha",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada sylvo": {
+      "scientific_name": "Episcada sylvo",
+      "genus": "Episcada",
+      "species": "sylvo",
+      "curation_status": "verified",
+      "curated_name": "Episcada sylvo",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada ticidella": {
+      "scientific_name": "Episcada ticidella",
+      "genus": "Episcada",
+      "species": "ticidella",
+      "curation_status": "verified",
+      "curated_name": "Episcada ticidella",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada trapezula": {
+      "scientific_name": "Episcada trapezula",
+      "genus": "Episcada",
+      "species": "trapezula",
+      "curation_status": "verified",
+      "curated_name": "Episcada trapezula",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada vitrea": {
+      "scientific_name": "Episcada vitrea",
+      "genus": "Episcada",
+      "species": "vitrea",
+      "curation_status": "verified",
+      "curated_name": "Episcada vitrea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Episcada zajciwi": {
+      "scientific_name": "Episcada zajciwi",
+      "genus": "Episcada",
+      "species": "zajciwi",
+      "curation_status": "verified",
+      "curated_name": "Episcada zajciwi",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Epityches eupompe": {
+      "scientific_name": "Epityches eupompe",
+      "genus": "Epityches",
+      "species": "eupompe",
+      "curation_status": "verified",
+      "curated_name": "Epityches eupompe",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Eutresis dilucida": {
+      "scientific_name": "Eutresis dilucida",
+      "genus": "Eutresis",
+      "species": "dilucida",
+      "curation_status": "verified",
+      "curated_name": "Eutresis dilucida",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Eutresis hypereia": {
+      "scientific_name": "Eutresis hypereia",
+      "genus": "Eutresis",
+      "species": "hypereia",
+      "curation_status": "verified",
+      "curated_name": "Eutresis hypereia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Forbestra equicola": {
+      "scientific_name": "Forbestra equicola",
+      "genus": "Forbestra",
+      "species": "equicola",
+      "curation_status": "verified",
+      "curated_name": "Forbestra equicola",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Forbestra olivencia": {
+      "scientific_name": "Forbestra olivencia",
+      "genus": "Forbestra",
+      "species": "olivencia",
+      "curation_status": "verified",
+      "curated_name": "Forbestra olivencia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Forbestra proceris": {
+      "scientific_name": "Forbestra proceris",
+      "genus": "Forbestra",
+      "species": "proceris",
+      "curation_status": "verified",
+      "curated_name": "Forbestra proceris",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Genus1 nsp1": {
+      "scientific_name": "Genus1 nsp1",
+      "genus": "Genus1",
+      "species": "nsp1",
+      "curation_status": "not_curated"
+    },
+    "Genus2 andromica": {
+      "scientific_name": "Genus2 andromica",
+      "genus": "Genus2",
+      "species": "andromica",
+      "curation_status": "not_curated"
+    },
+    "Genus2 annette": {
+      "scientific_name": "Genus2 annette",
+      "genus": "Genus2",
+      "species": "annette",
+      "curation_status": "not_curated"
+    },
+    "Godyris crinippa": {
+      "scientific_name": "Godyris crinippa",
+      "genus": "Godyris",
+      "species": "crinippa",
+      "curation_status": "verified",
+      "curated_name": "Godyris crinippa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Godyris dircenna": {
+      "scientific_name": "Godyris dircenna",
+      "genus": "Godyris",
+      "species": "dircenna",
+      "curation_status": "verified",
+      "curated_name": "Godyris dircenna",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Godyris duillia": {
+      "scientific_name": "Godyris duillia",
+      "genus": "Godyris",
+      "species": "duillia",
+      "curation_status": "verified",
+      "curated_name": "Godyris duillia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Godyris hewitsoni": {
+      "scientific_name": "Godyris hewitsoni",
+      "genus": "Godyris",
+      "species": "hewitsoni",
+      "curation_status": "verified",
+      "curated_name": "Godyris hewitsoni",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Godyris kedema": {
+      "scientific_name": "Godyris kedema",
+      "genus": "Godyris",
+      "species": "kedema",
+      "curation_status": "verified",
+      "curated_name": "Godyris kedema",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Godyris lauta": {
+      "scientific_name": "Godyris lauta",
+      "genus": "Godyris",
+      "species": "lauta",
+      "curation_status": "verified_literature",
+      "curated_name": "Godyris lauta",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Godyris lauta"
+    },
+    "Godyris nepos": {
+      "scientific_name": "Godyris nepos",
+      "genus": "Godyris",
+      "species": "nepos",
+      "curation_status": "verified",
+      "curated_name": "Godyris nepos",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Godyris nero": {
+      "scientific_name": "Godyris nero",
+      "genus": "Godyris",
+      "species": "nero",
+      "curation_status": "verified",
+      "curated_name": "Godyris nero",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Godyris panthyale": {
+      "scientific_name": "Godyris panthyale",
+      "genus": "Godyris",
+      "species": "panthyale",
+      "curation_status": "verified",
+      "curated_name": "Godyris panthyale",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Godyris sappho": {
+      "scientific_name": "Godyris sappho",
+      "genus": "Godyris",
+      "species": "sappho",
+      "curation_status": "verified_literature",
+      "curated_name": "Godyris sappho",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Godyris sappho"
+    },
+    "Godyris zavaleta": {
+      "scientific_name": "Godyris zavaleta",
+      "genus": "Godyris",
+      "species": "zavaleta",
+      "curation_status": "verified",
+      "curated_name": "Godyris zavaleta",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Greta clavijoi": {
+      "scientific_name": "Greta clavijoi",
+      "genus": "Greta",
+      "species": "clavijoi",
+      "curation_status": "verified_literature",
+      "curated_name": "Greta clavijoi",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Greta clavijoi"
+    },
+    "Greta cubana": {
+      "scientific_name": "Greta cubana",
+      "genus": "Greta",
+      "species": "cubana",
+      "curation_status": "verified",
+      "curated_name": "Greta cubana",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Greta diaphanus": {
+      "scientific_name": "Greta diaphanus",
+      "genus": "Greta",
+      "species": "diaphanus",
+      "curation_status": "verified",
+      "curated_name": "Greta diaphanus",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Greta morgane": {
+      "scientific_name": "Greta morgane",
+      "genus": "Greta",
+      "species": "morgane",
+      "curation_status": "verified",
+      "curated_name": "Greta morgane",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Haenschia derama": {
+      "scientific_name": "Haenschia derama",
+      "genus": "Haenschia",
+      "species": "derama",
+      "curation_status": "verified",
+      "curated_name": "Haenschia derama",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Haenschia sidonia": {
+      "scientific_name": "Haenschia sidonia",
+      "genus": "Haenschia",
+      "species": "sidonia",
+      "curation_status": "verified",
+      "curated_name": "Haenschia sidonia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Heterosais edessa": {
+      "scientific_name": "Heterosais edessa",
+      "genus": "Heterosais",
+      "species": "edessa",
+      "curation_status": "verified",
+      "curated_name": "Heterosais edessa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Heterosais giulia": {
+      "scientific_name": "Heterosais giulia",
+      "genus": "Heterosais",
+      "species": "giulia",
+      "curation_status": "verified",
+      "curated_name": "Heterosais giulia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Heterosais nephele": {
+      "scientific_name": "Heterosais nephele",
+      "genus": "Heterosais",
+      "species": "nephele",
+      "curation_status": "verified",
+      "curated_name": "Heterosais nephele",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalenna alidella": {
+      "scientific_name": "Hyalenna alidella",
+      "genus": "Hyalenna",
+      "species": "alidella",
+      "curation_status": "verified",
+      "curated_name": "Hyalenna alidella",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalenna buckleyi": {
+      "scientific_name": "Hyalenna buckleyi",
+      "genus": "Hyalenna",
+      "species": "buckleyi",
+      "curation_status": "verified",
+      "curated_name": "Hyalenna buckleyi",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalenna paradoxa": {
+      "scientific_name": "Hyalenna paradoxa",
+      "genus": "Hyalenna",
+      "species": "paradoxa",
+      "curation_status": "verified",
+      "curated_name": "Hyalenna paradoxa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalenna pascua": {
+      "scientific_name": "Hyalenna pascua",
+      "genus": "Hyalenna",
+      "species": "pascua",
+      "curation_status": "verified",
+      "curated_name": "Hyalenna pascua",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalenna perasippa": {
+      "scientific_name": "Hyalenna perasippa",
+      "genus": "Hyalenna",
+      "species": "perasippa",
+      "curation_status": "verified_literature",
+      "curated_name": "Hyalenna perasippa",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hyalenna perasippa"
+    },
+    "Hyalenna sulmona": {
+      "scientific_name": "Hyalenna sulmona",
+      "genus": "Hyalenna",
+      "species": "sulmona",
+      "curation_status": "verified",
+      "curated_name": "Hyalenna sulmona",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris antea": {
+      "scientific_name": "Hyalyris antea",
+      "genus": "Hyalyris",
+      "species": "antea",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris antea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris coeno": {
+      "scientific_name": "Hyalyris coeno",
+      "genus": "Hyalyris",
+      "species": "coeno",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris coeno",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris excelsa": {
+      "scientific_name": "Hyalyris excelsa",
+      "genus": "Hyalyris",
+      "species": "excelsa",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris excelsa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris fiammetta": {
+      "scientific_name": "Hyalyris fiammetta",
+      "genus": "Hyalyris",
+      "species": "fiammetta",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris fiammetta",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris juninensis": {
+      "scientific_name": "Hyalyris juninensis",
+      "genus": "Hyalyris",
+      "species": "juninensis",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris juninensis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris lactea": {
+      "scientific_name": "Hyalyris lactea",
+      "genus": "Hyalyris",
+      "species": "lactea",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris lactea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris latilimbata": {
+      "scientific_name": "Hyalyris latilimbata",
+      "genus": "Hyalyris",
+      "species": "latilimbata",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris latilimbata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris leptalina": {
+      "scientific_name": "Hyalyris leptalina",
+      "genus": "Hyalyris",
+      "species": "leptalina",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris leptalina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris mestra": {
+      "scientific_name": "Hyalyris mestra",
+      "genus": "Hyalyris",
+      "species": "mestra",
+      "curation_status": "verified_literature",
+      "curated_name": "Hyalyris mestra",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hyalyris mestra"
+    },
+    "Hyalyris ocna": {
+      "scientific_name": "Hyalyris ocna",
+      "genus": "Hyalyris",
+      "species": "ocna",
+      "curation_status": "verified_literature",
+      "curated_name": "Hyalyris ocna",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hyalyris ocna"
+    },
+    "Hyalyris oulita": {
+      "scientific_name": "Hyalyris oulita",
+      "genus": "Hyalyris",
+      "species": "oulita",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris oulita",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris praxilla": {
+      "scientific_name": "Hyalyris praxilla",
+      "genus": "Hyalyris",
+      "species": "praxilla",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris praxilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyalyris schlingeri": {
+      "scientific_name": "Hyalyris schlingeri",
+      "genus": "Hyalyris",
+      "species": "schlingeri",
+      "curation_status": "verified_literature",
+      "curated_name": "Hyalyris schlingeri",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hyalyris schlingeri"
+    },
+    "Hyalyris yasunina": {
+      "scientific_name": "Hyalyris yasunina",
+      "genus": "Hyalyris",
+      "species": "yasunina",
+      "curation_status": "verified",
+      "curated_name": "Hyalyris yasunina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypoleria adasa": {
+      "scientific_name": "Hypoleria adasa",
+      "genus": "Hypoleria",
+      "species": "adasa",
+      "curation_status": "verified",
+      "curated_name": "Hypoleria adasa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypoleria alema": {
+      "scientific_name": "Hypoleria alema",
+      "genus": "Hypoleria",
+      "species": "alema",
+      "curation_status": "verified",
+      "curated_name": "Hypoleria alema",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypoleria asellia": {
+      "scientific_name": "Hypoleria asellia",
+      "genus": "Hypoleria",
+      "species": "asellia",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypoleria asellia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypoleria asellia"
+    },
+    "Hypoleria aureliana": {
+      "scientific_name": "Hypoleria aureliana",
+      "genus": "Hypoleria",
+      "species": "aureliana",
+      "curation_status": "verified",
+      "curated_name": "Hypoleria aureliana",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypoleria lavinia": {
+      "scientific_name": "Hypoleria lavinia",
+      "genus": "Hypoleria",
+      "species": "lavinia",
+      "curation_status": "verified",
+      "curated_name": "Hypoleria lavinia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypoleria mulviana": {
+      "scientific_name": "Hypoleria mulviana",
+      "genus": "Hypoleria",
+      "species": "mulviana",
+      "curation_status": "verified",
+      "curated_name": "Hypoleria mulviana",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypoleria ocalea": {
+      "scientific_name": "Hypoleria ocalea",
+      "genus": "Hypoleria",
+      "species": "ocalea",
+      "curation_status": "verified",
+      "curated_name": "Hypoleria ocalea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypoleria sarepta": {
+      "scientific_name": "Hypoleria sarepta",
+      "genus": "Hypoleria",
+      "species": "sarepta",
+      "curation_status": "verified",
+      "curated_name": "Hypoleria sarepta",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypoleria xenophis": {
+      "scientific_name": "Hypoleria xenophis",
+      "genus": "Hypoleria",
+      "species": "xenophis",
+      "curation_status": "verified",
+      "curated_name": "Hypoleria xenophis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypomenitis alphesiboea": {
+      "scientific_name": "Hypomenitis alphesiboea",
+      "genus": "Hypomenitis",
+      "species": "alphesiboea",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis alphesiboea",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis alphesiboea"
+    },
+    "Hypomenitis candida": {
+      "scientific_name": "Hypomenitis candida",
+      "genus": "Hypomenitis",
+      "species": "candida",
+      "curation_status": "verified",
+      "curated_name": "Hypomenitis candida",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypomenitis depauperata": {
+      "scientific_name": "Hypomenitis depauperata",
+      "genus": "Hypomenitis",
+      "species": "depauperata",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis depauperata",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis depauperata"
+    },
+    "Hypomenitis dercetis": {
+      "scientific_name": "Hypomenitis dercetis",
+      "genus": "Hypomenitis",
+      "species": "dercetis",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis dercetis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis dercetis"
+    },
+    "Hypomenitis enigma": {
+      "scientific_name": "Hypomenitis enigma",
+      "genus": "Hypomenitis",
+      "species": "enigma",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis enigma",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis enigma"
+    },
+    "Hypomenitis esula": {
+      "scientific_name": "Hypomenitis esula",
+      "genus": "Hypomenitis",
+      "species": "esula",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis esula",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis esula"
+    },
+    "Hypomenitis gabiglooris": {
+      "scientific_name": "Hypomenitis gabiglooris",
+      "genus": "Hypomenitis",
+      "species": "gabiglooris",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis gabiglooris",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis gabiglooris"
+    },
+    "Hypomenitis gardneri": {
+      "scientific_name": "Hypomenitis gardneri",
+      "genus": "Hypomenitis",
+      "species": "gardneri",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis gardneri",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis gardneri"
+    },
+    "Hypomenitis hermana": {
+      "scientific_name": "Hypomenitis hermana",
+      "genus": "Hypomenitis",
+      "species": "hermana",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis hermana",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis hermana"
+    },
+    "Hypomenitis jamesiana": {
+      "scientific_name": "Hypomenitis jamesiana",
+      "genus": "Hypomenitis",
+      "species": "jamesiana",
+      "curation_status": "verified",
+      "curated_name": "Hypomenitis jamesiana",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypomenitis libethris": {
+      "scientific_name": "Hypomenitis libethris",
+      "genus": "Hypomenitis",
+      "species": "libethris",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis libethris",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis libethris"
+    },
+    "Hypomenitis lojana": {
+      "scientific_name": "Hypomenitis lojana",
+      "genus": "Hypomenitis",
+      "species": "lojana",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis lojana",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis lojana"
+    },
+    "Hypomenitis lydia": {
+      "scientific_name": "Hypomenitis lydia",
+      "genus": "Hypomenitis",
+      "species": "lydia",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis lydia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis lydia"
+    },
+    "Hypomenitis nsp": {
+      "scientific_name": "Hypomenitis nsp",
+      "genus": "Hypomenitis",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Hypomenitis nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Hypomenitis nspC": {
+      "scientific_name": "Hypomenitis nspC",
+      "genus": "Hypomenitis",
+      "species": "nspC",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Hypomenitis nspC",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Hypomenitis nspD": {
+      "scientific_name": "Hypomenitis nspD",
+      "genus": "Hypomenitis",
+      "species": "nspD",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Hypomenitis nspD",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Hypomenitis nspE": {
+      "scientific_name": "Hypomenitis nspE",
+      "genus": "Hypomenitis",
+      "species": "nspE",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Hypomenitis nspE",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Hypomenitis ochretis": {
+      "scientific_name": "Hypomenitis ochretis",
+      "genus": "Hypomenitis",
+      "species": "ochretis",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis ochretis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis ochretis"
+    },
+    "Hypomenitis oneidodes": {
+      "scientific_name": "Hypomenitis oneidodes",
+      "genus": "Hypomenitis",
+      "species": "oneidodes",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis oneidodes",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis oneidodes"
+    },
+    "Hypomenitis ortygia": {
+      "scientific_name": "Hypomenitis ortygia",
+      "genus": "Hypomenitis",
+      "species": "ortygia",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis ortygia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis ortygia"
+    },
+    "Hypomenitis polissena": {
+      "scientific_name": "Hypomenitis polissena",
+      "genus": "Hypomenitis",
+      "species": "polissena",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypomenitis polissena",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypomenitis polissena"
+    },
+    "Hypomenitis theudelinda": {
+      "scientific_name": "Hypomenitis theudelinda",
+      "genus": "Hypomenitis",
+      "species": "theudelinda",
+      "curation_status": "verified",
+      "curated_name": "Hypomenitis theudelinda",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyposcada anchiala": {
+      "scientific_name": "Hyposcada anchiala",
+      "genus": "Hyposcada",
+      "species": "anchiala",
+      "curation_status": "verified",
+      "curated_name": "Hyposcada anchiala",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyposcada attilodes": {
+      "scientific_name": "Hyposcada attilodes",
+      "genus": "Hyposcada",
+      "species": "attilodes",
+      "curation_status": "verified",
+      "curated_name": "Hyposcada attilodes",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyposcada dujardini": {
+      "scientific_name": "Hyposcada dujardini",
+      "genus": "Hyposcada",
+      "species": "dujardini",
+      "curation_status": "verified_literature",
+      "curated_name": "Hyposcada dujardini",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hyposcada dujardini"
+    },
+    "Hyposcada gallardi": {
+      "scientific_name": "Hyposcada gallardi",
+      "genus": "Hyposcada",
+      "species": "gallardi",
+      "curation_status": "verified_literature",
+      "curated_name": "Hyposcada gallardi",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hyposcada gallardi"
+    },
+    "Hyposcada illinissa": {
+      "scientific_name": "Hyposcada illinissa",
+      "genus": "Hyposcada",
+      "species": "illinissa",
+      "curation_status": "verified",
+      "curated_name": "Hyposcada illinissa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyposcada kena": {
+      "scientific_name": "Hyposcada kena",
+      "genus": "Hyposcada",
+      "species": "kena",
+      "curation_status": "verified",
+      "curated_name": "Hyposcada kena",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyposcada nsp": {
+      "scientific_name": "Hyposcada nsp",
+      "genus": "Hyposcada",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Hyposcada nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Hyposcada schausi": {
+      "scientific_name": "Hyposcada schausi",
+      "genus": "Hyposcada",
+      "species": "schausi",
+      "curation_status": "verified",
+      "curated_name": "Hyposcada schausi",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyposcada taliata": {
+      "scientific_name": "Hyposcada taliata",
+      "genus": "Hyposcada",
+      "species": "taliata",
+      "curation_status": "verified",
+      "curated_name": "Hyposcada taliata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyposcada virginiana": {
+      "scientific_name": "Hyposcada virginiana",
+      "genus": "Hyposcada",
+      "species": "virginiana",
+      "curation_status": "verified",
+      "curated_name": "Hyposcada virginiana",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hyposcada zarepha": {
+      "scientific_name": "Hyposcada zarepha",
+      "genus": "Hyposcada",
+      "species": "zarepha",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Hyposcada zarepha",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Hypothyris anastasia": {
+      "scientific_name": "Hypothyris anastasia",
+      "genus": "Hypothyris",
+      "species": "anastasia",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris anastasia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris cantobrica": {
+      "scientific_name": "Hypothyris cantobrica",
+      "genus": "Hypothyris",
+      "species": "cantobrica",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypothyris cantobrica",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypothyris cantobrica"
+    },
+    "Hypothyris daphnis": {
+      "scientific_name": "Hypothyris daphnis",
+      "genus": "Hypothyris",
+      "species": "daphnis",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris daphnis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris euclea": {
+      "scientific_name": "Hypothyris euclea",
+      "genus": "Hypothyris",
+      "species": "euclea",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris euclea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris fluonia": {
+      "scientific_name": "Hypothyris fluonia",
+      "genus": "Hypothyris",
+      "species": "fluonia",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris fluonia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris gemella": {
+      "scientific_name": "Hypothyris gemella",
+      "genus": "Hypothyris",
+      "species": "gemella",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypothyris gemella",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypothyris gemella"
+    },
+    "Hypothyris leprieuri": {
+      "scientific_name": "Hypothyris leprieuri",
+      "genus": "Hypothyris",
+      "species": "leprieuri",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypothyris leprieuri",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypothyris leprieuri"
+    },
+    "Hypothyris lycaste": {
+      "scientific_name": "Hypothyris lycaste",
+      "genus": "Hypothyris",
+      "species": "lycaste",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris lycaste",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris maenas": {
+      "scientific_name": "Hypothyris maenas",
+      "genus": "Hypothyris",
+      "species": "maenas",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypothyris maenas",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypothyris maenas"
+    },
+    "Hypothyris mamercus": {
+      "scientific_name": "Hypothyris mamercus",
+      "genus": "Hypothyris",
+      "species": "mamercus",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris mamercus",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris mansuetus": {
+      "scientific_name": "Hypothyris mansuetus",
+      "genus": "Hypothyris",
+      "species": "mansuetus",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris mansuetus",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris moebiusi": {
+      "scientific_name": "Hypothyris moebiusi",
+      "genus": "Hypothyris",
+      "species": "moebiusi",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris moebiusi",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris ninonia": {
+      "scientific_name": "Hypothyris ninonia",
+      "genus": "Hypothyris",
+      "species": "ninonia",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris ninonia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris nsp": {
+      "scientific_name": "Hypothyris nsp",
+      "genus": "Hypothyris",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Hypothyris nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Hypothyris semifulva": {
+      "scientific_name": "Hypothyris semifulva",
+      "genus": "Hypothyris",
+      "species": "semifulva",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris semifulva",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris thea": {
+      "scientific_name": "Hypothyris thea",
+      "genus": "Hypothyris",
+      "species": "thea",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris thea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris vallonia": {
+      "scientific_name": "Hypothyris vallonia",
+      "genus": "Hypothyris",
+      "species": "vallonia",
+      "curation_status": "verified",
+      "curated_name": "Hypothyris vallonia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Hypothyris xanthostola": {
+      "scientific_name": "Hypothyris xanthostola",
+      "genus": "Hypothyris",
+      "species": "xanthostola",
+      "curation_status": "verified_literature",
+      "curated_name": "Hypothyris xanthostola",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Hypothyris xanthostola"
+    },
+    "Ithomia adelinda": {
+      "scientific_name": "Ithomia adelinda",
+      "genus": "Ithomia",
+      "species": "adelinda",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Ithomia adelinda",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Ithomia agnosia": {
+      "scientific_name": "Ithomia agnosia",
+      "genus": "Ithomia",
+      "species": "agnosia",
+      "curation_status": "verified",
+      "curated_name": "Ithomia agnosia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia amarilla": {
+      "scientific_name": "Ithomia amarilla",
+      "genus": "Ithomia",
+      "species": "amarilla",
+      "curation_status": "verified",
+      "curated_name": "Ithomia amarilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia arduinna": {
+      "scientific_name": "Ithomia arduinna",
+      "genus": "Ithomia",
+      "species": "arduinna",
+      "curation_status": "verified",
+      "curated_name": "Ithomia arduinna",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia avella": {
+      "scientific_name": "Ithomia avella",
+      "genus": "Ithomia",
+      "species": "avella",
+      "curation_status": "verified",
+      "curated_name": "Ithomia avella",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia celemia": {
+      "scientific_name": "Ithomia celemia",
+      "genus": "Ithomia",
+      "species": "celemia",
+      "curation_status": "verified",
+      "curated_name": "Ithomia celemia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia cleora": {
+      "scientific_name": "Ithomia cleora",
+      "genus": "Ithomia",
+      "species": "cleora",
+      "curation_status": "verified_literature",
+      "curated_name": "Ithomia cleora",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ithomia cleora"
+    },
+    "Ithomia diasia": {
+      "scientific_name": "Ithomia diasia",
+      "genus": "Ithomia",
+      "species": "diasia",
+      "curation_status": "verified",
+      "curated_name": "Ithomia diasia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia drymo": {
+      "scientific_name": "Ithomia drymo",
+      "genus": "Ithomia",
+      "species": "drymo",
+      "curation_status": "verified",
+      "curated_name": "Ithomia drymo",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia eleonora": {
+      "scientific_name": "Ithomia eleonora",
+      "genus": "Ithomia",
+      "species": "eleonora",
+      "curation_status": "verified_literature",
+      "curated_name": "Ithomia eleonora",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ithomia eleonora"
+    },
+    "Ithomia ellara": {
+      "scientific_name": "Ithomia ellara",
+      "genus": "Ithomia",
+      "species": "ellara",
+      "curation_status": "verified",
+      "curated_name": "Ithomia ellara",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia heraldica": {
+      "scientific_name": "Ithomia heraldica",
+      "genus": "Ithomia",
+      "species": "heraldica",
+      "curation_status": "verified",
+      "curated_name": "Ithomia heraldica",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia hyala": {
+      "scientific_name": "Ithomia hyala",
+      "genus": "Ithomia",
+      "species": "hyala",
+      "curation_status": "verified",
+      "curated_name": "Ithomia hyala",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia hymettia": {
+      "scientific_name": "Ithomia hymettia",
+      "genus": "Ithomia",
+      "species": "hymettia",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Ithomia hymettia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Ithomia iphianassa": {
+      "scientific_name": "Ithomia iphianassa",
+      "genus": "Ithomia",
+      "species": "iphianassa",
+      "curation_status": "verified",
+      "curated_name": "Ithomia iphianassa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia jucunda": {
+      "scientific_name": "Ithomia jucunda",
+      "genus": "Ithomia",
+      "species": "jucunda",
+      "curation_status": "verified_literature",
+      "curated_name": "Ithomia jucunda",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ithomia jucunda"
+    },
+    "Ithomia lagusa": {
+      "scientific_name": "Ithomia lagusa",
+      "genus": "Ithomia",
+      "species": "lagusa",
+      "curation_status": "verified",
+      "curated_name": "Ithomia lagusa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia leila": {
+      "scientific_name": "Ithomia leila",
+      "genus": "Ithomia",
+      "species": "leila",
+      "curation_status": "verified_literature",
+      "curated_name": "Ithomia leila",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ithomia leila"
+    },
+    "Ithomia lichyi": {
+      "scientific_name": "Ithomia lichyi",
+      "genus": "Ithomia",
+      "species": "lichyi",
+      "curation_status": "verified",
+      "curated_name": "Ithomia lichyi",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia patilla": {
+      "scientific_name": "Ithomia patilla",
+      "genus": "Ithomia",
+      "species": "patilla",
+      "curation_status": "verified",
+      "curated_name": "Ithomia patilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia praeithomia": {
+      "scientific_name": "Ithomia praeithomia",
+      "genus": "Ithomia",
+      "species": "praeithomia",
+      "curation_status": "verified_literature",
+      "curated_name": "Ithomia praeithomia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ithomia praeithomia"
+    },
+    "Ithomia pseudoagalla": {
+      "scientific_name": "Ithomia pseudoagalla",
+      "genus": "Ithomia",
+      "species": "pseudoagalla",
+      "curation_status": "verified",
+      "curated_name": "Ithomia pseudoagalla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia salapia": {
+      "scientific_name": "Ithomia salapia",
+      "genus": "Ithomia",
+      "species": "salapia",
+      "curation_status": "verified",
+      "curated_name": "Ithomia salapia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia terra": {
+      "scientific_name": "Ithomia terra",
+      "genus": "Ithomia",
+      "species": "terra",
+      "curation_status": "verified",
+      "curated_name": "Ithomia terra",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ithomia terraEAST": {
+      "scientific_name": "Ithomia terraEAST",
+      "genus": "Ithomia",
+      "species": "terraEAST",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Ithomia terraEAST",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Ithomia xenos": {
+      "scientific_name": "Ithomia xenos",
+      "genus": "Ithomia",
+      "species": "xenos",
+      "curation_status": "verified",
+      "curated_name": "Ithomia xenos",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Mcclungia cymo": {
+      "scientific_name": "Mcclungia cymo",
+      "genus": "Mcclungia",
+      "species": "cymo",
+      "curation_status": "verified",
+      "curated_name": "Mcclungia cymo",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Mechanitis lysimnia": {
+      "scientific_name": "Mechanitis lysimnia",
+      "genus": "Mechanitis",
+      "species": "lysimnia",
+      "curation_status": "verified",
+      "curated_name": "Mechanitis lysimnia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Mechanitis macrinus": {
+      "scientific_name": "Mechanitis lysimnia",
+      "genus": "Mechanitis",
+      "species": "lysimnia",
+      "curation_status": "synonym_resolved",
+      "scientific_name_original": "Mechanitis macrinus",
+      "curated_name": "Mechanitis lysimnia",
+      "curation_basis": "GBIF Synonym",
+      "literature_action": null
+    },
+    "Mechanitis mazaeus": {
+      "scientific_name": "Mechanitis mazaeus",
+      "genus": "Mechanitis",
+      "species": "mazaeus",
+      "curation_status": "verified",
+      "curated_name": "Mechanitis mazaeus",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Mechanitis menapis": {
+      "scientific_name": "Mechanitis menapis",
+      "genus": "Mechanitis",
+      "species": "menapis",
+      "curation_status": "verified",
+      "curated_name": "Mechanitis menapis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Mechanitis messenoides": {
+      "scientific_name": "Mechanitis messenoides",
+      "genus": "Mechanitis",
+      "species": "messenoides",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Mechanitis messenoides",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Mechanitis polymnia": {
+      "scientific_name": "Mechanitis polymnia",
+      "genus": "Mechanitis",
+      "species": "polymnia",
+      "curation_status": "verified",
+      "curated_name": "Mechanitis polymnia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Megoleria orestilla": {
+      "scientific_name": "Megoleria orestilla",
+      "genus": "Megoleria",
+      "species": "orestilla",
+      "curation_status": "verified",
+      "curated_name": "Megoleria orestilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Megoleria susiana": {
+      "scientific_name": "Megoleria susiana",
+      "genus": "Megoleria",
+      "species": "susiana",
+      "curation_status": "verified",
+      "curated_name": "Megoleria susiana",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea ethra": {
+      "scientific_name": "Melinaea ethra",
+      "genus": "Melinaea",
+      "species": "ethra",
+      "curation_status": "verified",
+      "curated_name": "Melinaea ethra",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea idae": {
+      "scientific_name": "Melinaea idae",
+      "genus": "Melinaea",
+      "species": "idae",
+      "curation_status": "verified",
+      "curated_name": "Melinaea idae",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea isocomma": {
+      "scientific_name": "Melinaea isocomma",
+      "genus": "Melinaea",
+      "species": "isocomma",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Melinaea isocomma",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Melinaea lilis": {
+      "scientific_name": "Melinaea lilis",
+      "genus": "Melinaea",
+      "species": "lilis",
+      "curation_status": "verified",
+      "curated_name": "Melinaea lilis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea ludovica": {
+      "scientific_name": "Melinaea ludovica",
+      "genus": "Melinaea",
+      "species": "ludovica",
+      "curation_status": "verified",
+      "curated_name": "Melinaea ludovica",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea marsaeus": {
+      "scientific_name": "Melinaea marsaeus",
+      "genus": "Melinaea",
+      "species": "marsaeus",
+      "curation_status": "verified",
+      "curated_name": "Melinaea marsaeus",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea menophilus": {
+      "scientific_name": "Melinaea menophilus",
+      "genus": "Melinaea",
+      "species": "menophilus",
+      "curation_status": "verified",
+      "curated_name": "Melinaea menophilus",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea mnasias": {
+      "scientific_name": "Melinaea mnasias",
+      "genus": "Melinaea",
+      "species": "mnasias",
+      "curation_status": "verified",
+      "curated_name": "Melinaea mnasias",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea mneme": {
+      "scientific_name": "Melinaea mneme",
+      "genus": "Melinaea",
+      "species": "mneme",
+      "curation_status": "verified",
+      "curated_name": "Melinaea mneme",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea mnemopsis": {
+      "scientific_name": "Melinaea mnemopsis",
+      "genus": "Melinaea",
+      "species": "mnemopsis",
+      "curation_status": "verified_literature",
+      "curated_name": "Melinaea mnemopsis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Melinaea mnemopsis"
+    },
+    "Melinaea mothone": {
+      "scientific_name": "Melinaea mothone",
+      "genus": "Melinaea",
+      "species": "mothone",
+      "curation_status": "verified_literature",
+      "curated_name": "Melinaea mothone",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Melinaea mothone"
+    },
+    "Melinaea satevis": {
+      "scientific_name": "Melinaea satevis",
+      "genus": "Melinaea",
+      "species": "satevis",
+      "curation_status": "verified",
+      "curated_name": "Melinaea satevis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Melinaea scylax": {
+      "scientific_name": "Melinaea scylax",
+      "genus": "Melinaea",
+      "species": "scylax",
+      "curation_status": "verified_literature",
+      "curated_name": "Melinaea scylax",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Melinaea scylax"
+    },
+    "Methona confusa": {
+      "scientific_name": "Methona confusa",
+      "genus": "Methona",
+      "species": "confusa",
+      "curation_status": "verified",
+      "curated_name": "Methona confusa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Methona curvifascia": {
+      "scientific_name": "Methona curvifascia",
+      "genus": "Methona",
+      "species": "curvifascia",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Methona curvifascia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Methona grandior": {
+      "scientific_name": "Methona grandior",
+      "genus": "Methona",
+      "species": "grandior",
+      "curation_status": "verified",
+      "curated_name": "Methona grandior",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Methona maxima": {
+      "scientific_name": "Methona maxima",
+      "genus": "Methona",
+      "species": "maxima",
+      "curation_status": "verified",
+      "curated_name": "Methona maxima",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Methona megisto": {
+      "scientific_name": "Methona megisto",
+      "genus": "Methona",
+      "species": "megisto",
+      "curation_status": "verified",
+      "curated_name": "Methona megisto",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Methona singularis": {
+      "scientific_name": "Methona singularis",
+      "genus": "Methona",
+      "species": "singularis",
+      "curation_status": "verified",
+      "curated_name": "Methona singularis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Methona themisto": {
+      "scientific_name": "Methona themisto",
+      "genus": "Methona",
+      "species": "themisto",
+      "curation_status": "verified",
+      "curated_name": "Methona themisto",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes aethra": {
+      "scientific_name": "Napeogenes aethra",
+      "genus": "Napeogenes",
+      "species": "aethra",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes aethra",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes apulia": {
+      "scientific_name": "Napeogenes apulia",
+      "genus": "Napeogenes",
+      "species": "apulia",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes apulia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes benigna": {
+      "scientific_name": "Napeogenes benigna",
+      "genus": "Napeogenes",
+      "species": "benigna",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Napeogenes benigna",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Napeogenes cranto": {
+      "scientific_name": "Napeogenes cranto",
+      "genus": "Napeogenes",
+      "species": "cranto",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes cranto",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes duessa": {
+      "scientific_name": "Napeogenes duessa",
+      "genus": "Napeogenes",
+      "species": "duessa",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes duessa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes flossina": {
+      "scientific_name": "Napeogenes flossina",
+      "genus": "Napeogenes",
+      "species": "flossina",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes flossina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes garwoodae": {
+      "scientific_name": "Napeogenes garwoodae",
+      "genus": "Napeogenes",
+      "species": "garwoodae",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes garwoodae",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes glycera": {
+      "scientific_name": "Napeogenes glycera",
+      "genus": "Napeogenes",
+      "species": "glycera",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes glycera",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes gracilis": {
+      "scientific_name": "Napeogenes gracilis",
+      "genus": "Napeogenes",
+      "species": "gracilis",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Napeogenes gracilis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Napeogenes harbona": {
+      "scientific_name": "Napeogenes harbona",
+      "genus": "Napeogenes",
+      "species": "harbona",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes harbona",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes inachia": {
+      "scientific_name": "Napeogenes inachia",
+      "genus": "Napeogenes",
+      "species": "inachia",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes inachia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes larilla": {
+      "scientific_name": "Napeogenes larilla",
+      "genus": "Napeogenes",
+      "species": "larilla",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes larilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes larina": {
+      "scientific_name": "Napeogenes larina",
+      "genus": "Napeogenes",
+      "species": "larina",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes larina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes lycora": {
+      "scientific_name": "Napeogenes lycora",
+      "genus": "Napeogenes",
+      "species": "lycora",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes lycora",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes nsp1": {
+      "scientific_name": "Napeogenes nsp1",
+      "genus": "Napeogenes",
+      "species": "nsp1",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Napeogenes nsp1",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Napeogenes nsp2": {
+      "scientific_name": "Napeogenes nsp2",
+      "genus": "Napeogenes",
+      "species": "nsp2",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Napeogenes nsp2",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Napeogenes peridia": {
+      "scientific_name": "Napeogenes peridia",
+      "genus": "Napeogenes",
+      "species": "peridia",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes peridia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes pharo": {
+      "scientific_name": "Napeogenes pharo",
+      "genus": "Napeogenes",
+      "species": "pharo",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes pharo",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes rhezia": {
+      "scientific_name": "Napeogenes rhezia",
+      "genus": "Napeogenes",
+      "species": "rhezia",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes rhezia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes sodalis": {
+      "scientific_name": "Napeogenes sodalis",
+      "genus": "Napeogenes",
+      "species": "sodalis",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Napeogenes sodalis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Napeogenes stella": {
+      "scientific_name": "Napeogenes stella",
+      "genus": "Napeogenes",
+      "species": "stella",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes stella",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes sulphureophila": {
+      "scientific_name": "Napeogenes sulphureophila",
+      "genus": "Napeogenes",
+      "species": "sulphureophila",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Napeogenes sulphureophila",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Napeogenes sylphis": {
+      "scientific_name": "Napeogenes sylphis",
+      "genus": "Napeogenes",
+      "species": "sylphis",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes sylphis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes tolosa": {
+      "scientific_name": "Napeogenes tolosa",
+      "genus": "Napeogenes",
+      "species": "tolosa",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes tolosa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes verticilla": {
+      "scientific_name": "Napeogenes verticilla",
+      "genus": "Napeogenes",
+      "species": "verticilla",
+      "curation_status": "verified",
+      "curated_name": "Napeogenes verticilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Napeogenes zurippa": {
+      "scientific_name": "Napeogenes zurippa",
+      "genus": "Napeogenes",
+      "species": "zurippa",
+      "curation_status": "verified_literature",
+      "curated_name": "Napeogenes zurippa",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Napeogenes zurippa"
+    },
+    "Oleria aegle": {
+      "scientific_name": "Oleria aegle",
+      "genus": "Oleria",
+      "species": "aegle",
+      "curation_status": "verified",
+      "curated_name": "Oleria aegle",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria agarista": {
+      "scientific_name": "Oleria agarista",
+      "genus": "Oleria",
+      "species": "agarista",
+      "curation_status": "verified",
+      "curated_name": "Oleria agarista",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria alexina": {
+      "scientific_name": "Oleria alexina",
+      "genus": "Oleria",
+      "species": "alexina",
+      "curation_status": "verified",
+      "curated_name": "Oleria alexina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria amalda": {
+      "scientific_name": "Oleria amalda",
+      "genus": "Oleria",
+      "species": "amalda",
+      "curation_status": "verified",
+      "curated_name": "Oleria amalda",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria antaxis": {
+      "scientific_name": "Oleria antaxis",
+      "genus": "Oleria",
+      "species": "antaxis",
+      "curation_status": "verified",
+      "curated_name": "Oleria antaxis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria aquata": {
+      "scientific_name": "Oleria aquata",
+      "genus": "Oleria",
+      "species": "aquata",
+      "curation_status": "verified",
+      "curated_name": "Oleria aquata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria assimilis": {
+      "scientific_name": "Oleria assimilis",
+      "genus": "Oleria",
+      "species": "assimilis",
+      "curation_status": "verified",
+      "curated_name": "Oleria assimilis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria astrea": {
+      "scientific_name": "Oleria astrea",
+      "genus": "Oleria",
+      "species": "astrea",
+      "curation_status": "verified",
+      "curated_name": "Oleria astrea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria athalina": {
+      "scientific_name": "Oleria athalina",
+      "genus": "Oleria",
+      "species": "athalina",
+      "curation_status": "verified",
+      "curated_name": "Oleria athalina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria attalia": {
+      "scientific_name": "Oleria attalia",
+      "genus": "Oleria",
+      "species": "attalia",
+      "curation_status": "verified",
+      "curated_name": "Oleria attalia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria baizana": {
+      "scientific_name": "Oleria baizana",
+      "genus": "Oleria",
+      "species": "baizana",
+      "curation_status": "verified",
+      "curated_name": "Oleria baizana",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria bifurcata": {
+      "scientific_name": "Oleria bifurcata",
+      "genus": "Oleria",
+      "species": "bifurcata",
+      "curation_status": "verified",
+      "curated_name": "Oleria bifurcata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria bioculata": {
+      "scientific_name": "Oleria bioculata",
+      "genus": "Oleria",
+      "species": "bioculata",
+      "curation_status": "verified",
+      "curated_name": "Oleria bioculata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria boyeri": {
+      "scientific_name": "Oleria boyeri",
+      "genus": "Oleria",
+      "species": "boyeri",
+      "curation_status": "verified_literature",
+      "curated_name": "Oleria boyeri",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Oleria boyeri"
+    },
+    "Oleria cyrene": {
+      "scientific_name": "Oleria cyrene",
+      "genus": "Oleria",
+      "species": "cyrene",
+      "curation_status": "verified",
+      "curated_name": "Oleria cyrene",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria deronda": {
+      "scientific_name": "Oleria deronda",
+      "genus": "Oleria",
+      "species": "deronda",
+      "curation_status": "verified",
+      "curated_name": "Oleria deronda",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria derondina": {
+      "scientific_name": "Oleria derondina",
+      "genus": "Oleria",
+      "species": "derondina",
+      "curation_status": "verified",
+      "curated_name": "Oleria derondina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria didymaea": {
+      "scientific_name": "Oleria didymaea",
+      "genus": "Oleria",
+      "species": "didymaea",
+      "curation_status": "verified",
+      "curated_name": "Oleria didymaea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria enania": {
+      "scientific_name": "Oleria enania",
+      "genus": "Oleria",
+      "species": "enania",
+      "curation_status": "verified",
+      "curated_name": "Oleria enania",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria estella": {
+      "scientific_name": "Oleria estella",
+      "genus": "Oleria",
+      "species": "estella",
+      "curation_status": "verified",
+      "curated_name": "Oleria estella",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria fasciata": {
+      "scientific_name": "Oleria fasciata",
+      "genus": "Oleria",
+      "species": "fasciata",
+      "curation_status": "verified",
+      "curated_name": "Oleria fasciata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria flora": {
+      "scientific_name": "Oleria flora",
+      "genus": "Oleria",
+      "species": "flora",
+      "curation_status": "verified",
+      "curated_name": "Oleria flora",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria fumata": {
+      "scientific_name": "Oleria fumata",
+      "genus": "Oleria",
+      "species": "fumata",
+      "curation_status": "verified",
+      "curated_name": "Oleria fumata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria gunilla": {
+      "scientific_name": "Oleria gunilla",
+      "genus": "Oleria",
+      "species": "gunilla",
+      "curation_status": "verified",
+      "curated_name": "Oleria gunilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria ilerdina": {
+      "scientific_name": "Oleria ilerdina",
+      "genus": "Oleria",
+      "species": "ilerdina",
+      "curation_status": "verified",
+      "curated_name": "Oleria ilerdina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria makrena": {
+      "scientific_name": "Oleria makrena",
+      "genus": "Oleria",
+      "species": "makrena",
+      "curation_status": "verified",
+      "curated_name": "Oleria makrena",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria nsp": {
+      "scientific_name": "Oleria nsp",
+      "genus": "Oleria",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Oleria nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Oleria nsp1": {
+      "scientific_name": "Oleria nsp1",
+      "genus": "Oleria",
+      "species": "nsp1",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Oleria nsp1",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Oleria onega": {
+      "scientific_name": "Oleria onega",
+      "genus": "Oleria",
+      "species": "onega",
+      "curation_status": "verified",
+      "curated_name": "Oleria onega",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria padilla": {
+      "scientific_name": "Oleria padilla",
+      "genus": "Oleria",
+      "species": "padilla",
+      "curation_status": "verified",
+      "curated_name": "Oleria padilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria paula": {
+      "scientific_name": "Oleria paula",
+      "genus": "Oleria",
+      "species": "paula",
+      "curation_status": "verified",
+      "curated_name": "Oleria paula",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria phenomoe": {
+      "scientific_name": "Oleria phenomoe",
+      "genus": "Oleria",
+      "species": "phenomoe",
+      "curation_status": "verified",
+      "curated_name": "Oleria phenomoe",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria quadrata": {
+      "scientific_name": "Oleria quadrata",
+      "genus": "Oleria",
+      "species": "quadrata",
+      "curation_status": "verified",
+      "curated_name": "Oleria quadrata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria quintina": {
+      "scientific_name": "Oleria quintina",
+      "genus": "Oleria",
+      "species": "quintina",
+      "curation_status": "verified",
+      "curated_name": "Oleria quintina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria radina": {
+      "scientific_name": "Oleria radina",
+      "genus": "Oleria",
+      "species": "radina",
+      "curation_status": "verified",
+      "curated_name": "Oleria radina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria rubescens": {
+      "scientific_name": "Oleria rubescens",
+      "genus": "Oleria",
+      "species": "rubescens",
+      "curation_status": "verified",
+      "curated_name": "Oleria rubescens",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria santineza": {
+      "scientific_name": "Oleria santineza",
+      "genus": "Oleria",
+      "species": "santineza",
+      "curation_status": "verified",
+      "curated_name": "Oleria santineza",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria sexmaculata": {
+      "scientific_name": "Oleria sexmaculata",
+      "genus": "Oleria",
+      "species": "sexmaculata",
+      "curation_status": "verified",
+      "curated_name": "Oleria sexmaculata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria similigena": {
+      "scientific_name": "Oleria similigena",
+      "genus": "Oleria",
+      "species": "similigena",
+      "curation_status": "verified",
+      "curated_name": "Oleria similigena",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria synnova": {
+      "scientific_name": "Oleria synnova",
+      "genus": "Oleria",
+      "species": "synnova",
+      "curation_status": "verified",
+      "curated_name": "Oleria synnova",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria thiemei": {
+      "scientific_name": "Oleria thiemei",
+      "genus": "Oleria",
+      "species": "thiemei",
+      "curation_status": "verified",
+      "curated_name": "Oleria thiemei",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria tigilla": {
+      "scientific_name": "Oleria tigilla",
+      "genus": "Oleria",
+      "species": "tigilla",
+      "curation_status": "verified",
+      "curated_name": "Oleria tigilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria tremona": {
+      "scientific_name": "Oleria tremona",
+      "genus": "Oleria",
+      "species": "tremona",
+      "curation_status": "verified",
+      "curated_name": "Oleria tremona",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria vicina": {
+      "scientific_name": "Oleria vicina",
+      "genus": "Oleria",
+      "species": "vicina",
+      "curation_status": "verified",
+      "curated_name": "Oleria vicina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria victorine": {
+      "scientific_name": "Oleria victorine",
+      "genus": "Oleria",
+      "species": "victorine",
+      "curation_status": "verified",
+      "curated_name": "Oleria victorine",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria zea": {
+      "scientific_name": "Oleria zea",
+      "genus": "Oleria",
+      "species": "zea",
+      "curation_status": "verified",
+      "curated_name": "Oleria zea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Oleria zelica": {
+      "scientific_name": "Oleria zelica",
+      "genus": "Oleria",
+      "species": "zelica",
+      "curation_status": "verified",
+      "curated_name": "Oleria zelica",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Ollantaya aegineta": {
+      "scientific_name": "Ollantaya aegineta",
+      "genus": "Ollantaya",
+      "species": "aegineta",
+      "curation_status": "verified_literature",
+      "curated_name": "Ollantaya aegineta",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ollantaya aegineta"
+    },
+    "Ollantaya canilla": {
+      "scientific_name": "Ollantaya canilla",
+      "genus": "Ollantaya",
+      "species": "canilla",
+      "curation_status": "verified_literature",
+      "curated_name": "Ollantaya canilla",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ollantaya canilla"
+    },
+    "Ollantaya nsp": {
+      "scientific_name": "Ollantaya nsp",
+      "genus": "Ollantaya",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Ollantaya nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Ollantaya olerioides": {
+      "scientific_name": "Ollantaya olerioides",
+      "genus": "Ollantaya",
+      "species": "olerioides",
+      "curation_status": "verified_literature",
+      "curated_name": "Ollantaya olerioides",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Ollantaya olerioides"
+    },
+    "Olyras crathis": {
+      "scientific_name": "Olyras crathis",
+      "genus": "Olyras",
+      "species": "crathis",
+      "curation_status": "verified",
+      "curated_name": "Olyras crathis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Olyras insignis": {
+      "scientific_name": "Olyras insignis",
+      "genus": "Olyras",
+      "species": "insignis",
+      "curation_status": "verified",
+      "curated_name": "Olyras insignis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Olyras theon": {
+      "scientific_name": "Olyras theon",
+      "genus": "Olyras",
+      "species": "theon",
+      "curation_status": "verified_literature",
+      "curated_name": "Olyras theon",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Olyras theon"
+    },
+    "Pachacutia baroni": {
+      "scientific_name": "Pachacutia baroni",
+      "genus": "Pachacutia",
+      "species": "baroni",
+      "curation_status": "verified_literature",
+      "curated_name": "Pachacutia baroni",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pachacutia baroni"
+    },
+    "Pachacutia cleomella": {
+      "scientific_name": "Pachacutia cleomella",
+      "genus": "Pachacutia",
+      "species": "cleomella",
+      "curation_status": "verified_literature",
+      "curated_name": "Pachacutia cleomella",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pachacutia cleomella"
+    },
+    "Pachacutia germaini": {
+      "scientific_name": "Pachacutia germaini",
+      "genus": "Pachacutia",
+      "species": "germaini",
+      "curation_status": "verified_literature",
+      "curated_name": "Pachacutia germaini",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pachacutia germaini"
+    },
+    "Pachacutia mantura": {
+      "scientific_name": "Pachacutia mantura",
+      "genus": "Pachacutia",
+      "species": "mantura",
+      "curation_status": "verified_literature",
+      "curated_name": "Pachacutia mantura",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pachacutia mantura"
+    },
+    "Pagyris cymothoe": {
+      "scientific_name": "Pagyris cymothoe",
+      "genus": "Pagyris",
+      "species": "cymothoe",
+      "curation_status": "verified",
+      "curated_name": "Pagyris cymothoe",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pagyris priscilla": {
+      "scientific_name": "Pagyris priscilla",
+      "genus": "Pagyris",
+      "species": "priscilla",
+      "curation_status": "verified_literature",
+      "curated_name": "Pagyris priscilla",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pagyris priscilla"
+    },
+    "Pagyris ulla": {
+      "scientific_name": "Pagyris ulla",
+      "genus": "Pagyris",
+      "species": "ulla",
+      "curation_status": "verified",
+      "curated_name": "Pagyris ulla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Paititia neglecta": {
+      "scientific_name": "Paititia neglecta",
+      "genus": "Paititia",
+      "species": "neglecta",
+      "curation_status": "verified",
+      "curated_name": "Paititia neglecta",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Patricia demylus": {
+      "scientific_name": "Patricia demylus",
+      "genus": "Patricia",
+      "species": "demylus",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Patricia demylus",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Patricia dercyllidas": {
+      "scientific_name": "Patricia dercyllidas",
+      "genus": "Patricia",
+      "species": "dercyllidas",
+      "curation_status": "verified",
+      "curated_name": "Patricia dercyllidas",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Patricia hewitsonii": {
+      "scientific_name": "Patricia hewitsonii",
+      "genus": "Patricia",
+      "species": "hewitsonii",
+      "curation_status": "verified",
+      "curated_name": "Patricia hewitsonii",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Patricia oligyrtis": {
+      "scientific_name": "Patricia oligyrtis",
+      "genus": "Patricia",
+      "species": "oligyrtis",
+      "curation_status": "verified_literature",
+      "curated_name": "Patricia oligyrtis",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Patricia oligyrtis"
+    },
+    "Placidina euryanassa": {
+      "scientific_name": "Placidina euryanassa",
+      "genus": "Placidina",
+      "species": "euryanassa",
+      "curation_status": "verified",
+      "curated_name": "Placidina euryanassa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pseudoscada acilla": {
+      "scientific_name": "Pseudoscada acilla",
+      "genus": "Pseudoscada",
+      "species": "acilla",
+      "curation_status": "verified",
+      "curated_name": "Pseudoscada acilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pseudoscada erruca": {
+      "scientific_name": "Pseudoscada erruca",
+      "genus": "Pseudoscada",
+      "species": "erruca",
+      "curation_status": "verified",
+      "curated_name": "Pseudoscada erruca",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pseudoscada florula": {
+      "scientific_name": "Pseudoscada florula",
+      "genus": "Pseudoscada",
+      "species": "florula",
+      "curation_status": "verified",
+      "curated_name": "Pseudoscada florula",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pseudoscada timnaCOSTARICA": {
+      "scientific_name": "Pseudoscada timnaCOSTARICA",
+      "genus": "Pseudoscada",
+      "species": "timnaCOSTARICA",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Pseudoscada timnaCOSTARICA",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Pseudoscada timnaEASTERN": {
+      "scientific_name": "Pseudoscada timnaEASTERN",
+      "genus": "Pseudoscada",
+      "species": "timnaEASTERN",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Pseudoscada timnaEASTERN",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Pseudoscada timnaWESTERN": {
+      "scientific_name": "Pseudoscada timnaWESTERN",
+      "genus": "Pseudoscada",
+      "species": "timnaWESTERN",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Pseudoscada timnaWESTERN",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Pteronymia alcmena": {
+      "scientific_name": "Pteronymia alcmena",
+      "genus": "Pteronymia",
+      "species": "alcmena",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia alcmena",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia aletta": {
+      "scientific_name": "Pteronymia aletta",
+      "genus": "Pteronymia",
+      "species": "aletta",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia aletta",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia alicia": {
+      "scientific_name": "Pteronymia alicia",
+      "genus": "Pteronymia",
+      "species": "alicia",
+      "curation_status": "verified_literature",
+      "curated_name": "Pteronymia alicia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pteronymia alicia"
+    },
+    "Pteronymia alida": {
+      "scientific_name": "Pteronymia alida",
+      "genus": "Pteronymia",
+      "species": "alida",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia alida",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia alina": {
+      "scientific_name": "Pteronymia alina",
+      "genus": "Pteronymia",
+      "species": "alina",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Pteronymia alina",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Pteronymia alissa": {
+      "scientific_name": "Pteronymia alissa",
+      "genus": "Pteronymia",
+      "species": "alissa",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia alissa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia andreas": {
+      "scientific_name": "Pteronymia andreas",
+      "genus": "Pteronymia",
+      "species": "andreas",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia andreas",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia artena": {
+      "scientific_name": "Pteronymia artena",
+      "genus": "Pteronymia",
+      "species": "artena",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia artena",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia asopo": {
+      "scientific_name": "Pteronymia asopo",
+      "genus": "Pteronymia",
+      "species": "asopo",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia asopo",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia calgiria": {
+      "scientific_name": "Pteronymia calgiria",
+      "genus": "Pteronymia",
+      "species": "calgiria",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia calgiria",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia carlia": {
+      "scientific_name": "Pteronymia carlia",
+      "genus": "Pteronymia",
+      "species": "carlia",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia carlia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia cotytto": {
+      "scientific_name": "Pteronymia cotytto",
+      "genus": "Pteronymia",
+      "species": "cotytto",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia cotytto",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia cuneata": {
+      "scientific_name": "Pteronymia cuneata",
+      "genus": "Pteronymia",
+      "species": "cuneata",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia cuneata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia dispar": {
+      "scientific_name": "Pteronymia dispar",
+      "genus": "Pteronymia",
+      "species": "dispar",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia dispar",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia donella": {
+      "scientific_name": "Pteronymia donella",
+      "genus": "Pteronymia",
+      "species": "donella",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia donella",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia dorothyae": {
+      "scientific_name": "Pteronymia dorothyae",
+      "genus": "Pteronymia",
+      "species": "dorothyae",
+      "curation_status": "verified_literature",
+      "curated_name": "Pteronymia dorothyae",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pteronymia dorothyae"
+    },
+    "Pteronymia euritea": {
+      "scientific_name": "Pteronymia euritea",
+      "genus": "Pteronymia",
+      "species": "euritea",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia euritea",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia forsteri": {
+      "scientific_name": "Pteronymia forsteri",
+      "genus": "Pteronymia",
+      "species": "forsteri",
+      "curation_status": "verified_literature",
+      "curated_name": "Pteronymia forsteri",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pteronymia forsteri"
+    },
+    "Pteronymia fulvimargo": {
+      "scientific_name": "Pteronymia fulvimargo",
+      "genus": "Pteronymia",
+      "species": "fulvimargo",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia fulvimargo",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia fumida": {
+      "scientific_name": "Pteronymia fumida",
+      "genus": "Pteronymia",
+      "species": "fumida",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia fumida",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia gertschi": {
+      "scientific_name": "Pteronymia gertschi",
+      "genus": "Pteronymia",
+      "species": "gertschi",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia gertschi",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia glauca": {
+      "scientific_name": "Pteronymia glauca",
+      "genus": "Pteronymia",
+      "species": "glauca",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia glauca",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia granica": {
+      "scientific_name": "Pteronymia granica",
+      "genus": "Pteronymia",
+      "species": "granica",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia granica",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia hara": {
+      "scientific_name": "Pteronymia hara",
+      "genus": "Pteronymia",
+      "species": "hara",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia hara",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia inania": {
+      "scientific_name": "Pteronymia inania",
+      "genus": "Pteronymia",
+      "species": "inania",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia inania",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia latilla": {
+      "scientific_name": "Pteronymia latilla",
+      "genus": "Pteronymia",
+      "species": "latilla",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia latilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia laura": {
+      "scientific_name": "Pteronymia laura",
+      "genus": "Pteronymia",
+      "species": "laura",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia laura",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia lonera": {
+      "scientific_name": "Pteronymia lonera",
+      "genus": "Pteronymia",
+      "species": "lonera",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia lonera",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia luisa": {
+      "scientific_name": "Pteronymia luisa",
+      "genus": "Pteronymia",
+      "species": "luisa",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia luisa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia mariannae": {
+      "scientific_name": "Pteronymia mariannae",
+      "genus": "Pteronymia",
+      "species": "mariannae",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia mariannae",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia medellina": {
+      "scientific_name": "Pteronymia medellina",
+      "genus": "Pteronymia",
+      "species": "medellina",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia medellina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia nsp": {
+      "scientific_name": "Pteronymia nsp",
+      "genus": "Pteronymia",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Pteronymia nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Pteronymia nsp1": {
+      "scientific_name": "Pteronymia nsp1",
+      "genus": "Pteronymia",
+      "species": "nsp1",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Pteronymia nsp1",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Pteronymia obscuratus": {
+      "scientific_name": "Pteronymia obscuratus",
+      "genus": "Pteronymia",
+      "species": "obscuratus",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia obscuratus",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia olimba": {
+      "scientific_name": "Pteronymia olimba",
+      "genus": "Pteronymia",
+      "species": "olimba",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia olimba",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia oneida": {
+      "scientific_name": "Pteronymia oneida",
+      "genus": "Pteronymia",
+      "species": "oneida",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia oneida",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia ozia": {
+      "scientific_name": "Pteronymia ozia",
+      "genus": "Pteronymia",
+      "species": "ozia",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia ozia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia parva": {
+      "scientific_name": "Pteronymia parva",
+      "genus": "Pteronymia",
+      "species": "parva",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia parva",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia peteri": {
+      "scientific_name": "Pteronymia peteri",
+      "genus": "Pteronymia",
+      "species": "peteri",
+      "curation_status": "verified_literature",
+      "curated_name": "Pteronymia peteri",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Pteronymia peteri"
+    },
+    "Pteronymia picta": {
+      "scientific_name": "Pteronymia picta",
+      "genus": "Pteronymia",
+      "species": "picta",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia picta",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia primula": {
+      "scientific_name": "Pteronymia primula",
+      "genus": "Pteronymia",
+      "species": "primula",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia primula",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia rufocincta": {
+      "scientific_name": "Pteronymia rufocincta",
+      "genus": "Pteronymia",
+      "species": "rufocincta",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia rufocincta",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia sao": {
+      "scientific_name": "Pteronymia sao",
+      "genus": "Pteronymia",
+      "species": "sao",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia sao",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia serrata": {
+      "scientific_name": "Pteronymia serrata",
+      "genus": "Pteronymia",
+      "species": "serrata",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia serrata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia sexpunctata": {
+      "scientific_name": "Pteronymia sexpunctata",
+      "genus": "Pteronymia",
+      "species": "sexpunctata",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia sexpunctata",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia simplex": {
+      "scientific_name": "Pteronymia simplex",
+      "genus": "Pteronymia",
+      "species": "simplex",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia simplex",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia tamina": {
+      "scientific_name": "Pteronymia tamina",
+      "genus": "Pteronymia",
+      "species": "tamina",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia tamina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia teresita": {
+      "scientific_name": "Pteronymia teresita",
+      "genus": "Pteronymia",
+      "species": "teresita",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia teresita",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia thabena": {
+      "scientific_name": "Pteronymia thabena",
+      "genus": "Pteronymia",
+      "species": "thabena",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia thabena",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia ticida": {
+      "scientific_name": "Pteronymia ticida",
+      "genus": "Pteronymia",
+      "species": "ticida",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia ticida",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia tucuna": {
+      "scientific_name": "Pteronymia tucuna",
+      "genus": "Pteronymia",
+      "species": "tucuna",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia tucuna",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia veiaEAST": {
+      "scientific_name": "Pteronymia veiaEAST",
+      "genus": "Pteronymia",
+      "species": "veiaEAST",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Pteronymia veiaEAST",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Pteronymia vestilla": {
+      "scientific_name": "Pteronymia vestilla",
+      "genus": "Pteronymia",
+      "species": "vestilla",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia vestilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Pteronymia zerlina": {
+      "scientific_name": "Pteronymia zerlina",
+      "genus": "Pteronymia",
+      "species": "zerlina",
+      "curation_status": "verified",
+      "curated_name": "Pteronymia zerlina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Sais rosalia": {
+      "scientific_name": "Sais rosalia",
+      "genus": "Sais",
+      "species": "rosalia",
+      "curation_status": "verified",
+      "curated_name": "Sais rosalia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Scada karschina": {
+      "scientific_name": "Scada karschina",
+      "genus": "Scada",
+      "species": "karschina",
+      "curation_status": "verified",
+      "curated_name": "Scada karschina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Scada kusa": {
+      "scientific_name": "Scada kusa",
+      "genus": "Scada",
+      "species": "kusa",
+      "curation_status": "verified",
+      "curated_name": "Scada kusa",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Scada reckia": {
+      "scientific_name": "Scada reckia",
+      "genus": "Scada",
+      "species": "reckia",
+      "curation_status": "synonym_resolved",
+      "curated_name": "Scada reckia",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": null
+    },
+    "Scada zemira": {
+      "scientific_name": "Scada zemira",
+      "genus": "Scada",
+      "species": "zemira",
+      "curation_status": "verified_literature",
+      "curated_name": "Scada zemira",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Scada zemira"
+    },
+    "Scada zibia": {
+      "scientific_name": "Scada zibia",
+      "genus": "Scada",
+      "species": "zibia",
+      "curation_status": "verified",
+      "curated_name": "Scada zibia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Thyridia psidii": {
+      "scientific_name": "Thyridia psidii",
+      "genus": "Thyridia",
+      "species": "psidii",
+      "curation_status": "verified",
+      "curated_name": "Thyridia psidii",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Tithorea harmonia": {
+      "scientific_name": "Tithorea harmonia",
+      "genus": "Tithorea",
+      "species": "harmonia",
+      "curation_status": "verified",
+      "curated_name": "Tithorea harmonia",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Tithorea pacifica": {
+      "scientific_name": "Tithorea pacifica",
+      "genus": "Tithorea",
+      "species": "pacifica",
+      "curation_status": "verified_literature",
+      "curated_name": "Tithorea pacifica",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Tithorea pacifica"
+    },
+    "Tithorea tarricina": {
+      "scientific_name": "Tithorea tarricina",
+      "genus": "Tithorea",
+      "species": "tarricina",
+      "curation_status": "verified",
+      "curated_name": "Tithorea tarricina",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Veladyris cytharista": {
+      "scientific_name": "Veladyris cytharista",
+      "genus": "Veladyris",
+      "species": "cytharista",
+      "curation_status": "verified_literature",
+      "curated_name": "Veladyris cytharista",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Veladyris cytharista"
+    },
+    "Veladyris electrea": {
+      "scientific_name": "Veladyris electrea",
+      "genus": "Veladyris",
+      "species": "electrea",
+      "curation_status": "verified_literature",
+      "curated_name": "Veladyris electrea",
+      "curation_basis": "Ref. Taxonomy",
+      "literature_action": "sanger_taxonomy_verified:Veladyris electrea"
+    },
+    "Veladyris nsp": {
+      "scientific_name": "Veladyris nsp",
+      "genus": "Veladyris",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Veladyris nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Veladyris pardalis": {
+      "scientific_name": "Veladyris pardalis",
+      "genus": "Veladyris",
+      "species": "pardalis",
+      "curation_status": "verified",
+      "curated_name": "Veladyris pardalis",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Velamysta desmondi": {
+      "scientific_name": "Velamysta desmondi",
+      "genus": "Velamysta",
+      "species": "desmondi",
+      "curation_status": "verified",
+      "curated_name": "Velamysta desmondi",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Velamysta nsp": {
+      "scientific_name": "Velamysta nsp",
+      "genus": "Velamysta",
+      "species": "nsp",
+      "curation_status": "higher_rank_only",
+      "curated_name": "Velamysta nsp",
+      "curation_basis": "GBIF API",
+      "literature_action": null
+    },
+    "Velamysta peninna": {
+      "scientific_name": "Velamysta peninna",
+      "genus": "Velamysta",
+      "species": "peninna",
+      "curation_status": "verified",
+      "curated_name": "Velamysta peninna",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Velamysta phengites": {
+      "scientific_name": "Velamysta phengites",
+      "genus": "Velamysta",
+      "species": "phengites",
+      "curation_status": "verified",
+      "curated_name": "Velamysta phengites",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    },
+    "Velamysta pupilla": {
+      "scientific_name": "Velamysta pupilla",
+      "genus": "Velamysta",
+      "species": "pupilla",
+      "curation_status": "verified",
+      "curated_name": "Velamysta pupilla",
+      "curation_basis": "GBIF",
+      "literature_action": null
+    }
+  }
+}

@@ -13,6 +13,7 @@ import TimeSlider from './TimeSlider.vue'
 import SidebarMapSettings from './SidebarMapSettings.vue'
 import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
+import { displayTribeLabel } from '../utils/constants'
 import { statusFilters, statusFilterFor, selectedStatuses, replaceStatuses } from '../utils/statusFilters'
 import config from '../config'
 
@@ -140,7 +141,7 @@ const SOURCE_META = {
   },
   'Dore et al. (2022)': {
     label: 'Doré 2022',
-    tooltip: 'Doré et al. 2022 — published Neotropical Ithomiini compilation',
+    tooltip: 'Doré et al. (2022) — 19,271 species-level 0.25° grid-cell records (CC-BY-4.0, modified; doi:10.5281/zenodo.5777452 & 10.5281/zenodo.5777463)',
   },
   'iNaturalist': {
     label: 'iNaturalist',
@@ -631,10 +632,10 @@ hostPlantStore.loadMetadata().catch(() => {})
           <button type="button" class="filter-tile" :aria-pressed="!store.filters.tribe.length"
             :class="{ active: !store.filters.tribe.length }"
             @click="store.filters.tribe = []">All</button>
-          <button v-for="tribe in [...(store.manifest?.tribes || []), 'Other Meier Group taxa']" :key="tribe" type="button"
+          <button v-for="tribe in [...(store.manifest?.tribes || []), 'Other Sanger taxa']" :key="tribe" type="button"
             class="filter-tile" :aria-pressed="store.filters.tribe.includes(tribe)"
             :class="{ active: store.filters.tribe.includes(tribe) }"
-            @click="toggleTribe(tribe)">{{ tribe }}</button>
+            @click="toggleTribe(tribe)">{{ displayTribeLabel(tribe) }}</button>
         </div>
         <p class="filter-hint" style="margin-bottom: 12px">Doré records and mimicry rings cover Ithomiini; distribution models cover Ithomiini, Heliconiini and Haeterini (Neotropical grid up to 25° N).</p>
         <div class="source-header">

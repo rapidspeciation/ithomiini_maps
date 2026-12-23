@@ -63,11 +63,13 @@ jobs:
           pip install -r scripts/requirements.txt pytest
           pip install --no-deps -e .
 
-      - name: Restore public Doré Zenodo cache
+      - name: Restore public Doré Zenodo ZIP cache
         uses: actions/cache@v4
         with:
-          path: .cache/dore_public
-          key: dore-public-zenodo-v1-${{ hashFiles('scripts/fetch_dore_public_zenodo.py') }}
+          path: |
+            .cache/dore_public/Ithomiini_grid_cell_records.zip
+            .cache/dore_public/Mimicry_Classification_Archive.zip
+          key: dore-public-zenodo-v2-${{ hashFiles('scripts/fetch_dore_public_zenodo.py') }}
 
       - name: Fetch and verify public Doré CC-BY-4.0 Zenodo archives
         run: python scripts/fetch_dore_public_zenodo.py --out-dir .cache/dore_public
@@ -208,6 +210,7 @@ jobs:
             public/data/goat_lepidoptera.json \
             public/data/wing_boxes_app.json \
             public/data/color_luts.json \
+            scripts/dore_curation_decisions.json \
             scripts/sequencing_evidence.json
           if git diff --cached --quiet; then
             echo "changes=false" >> $GITHUB_OUTPUT

@@ -149,3 +149,133 @@ def test_zenodo_fetcher_fails_closed_on_tampered_archive(tmp_path):
     bad_zip.write_bytes(b"corrupted")
     with pytest.raises(ValueError, match="size mismatch"):
         fetcher.verify_zip(bad_zip, fetcher.ZENODO_SOURCES["grid_cell_records"])
+
+
+def test_unlisted_subspecies_congener_conflict_returns_unknown_and_nonconflict_is_propagated():
+    pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
+    for sci, ssp in [
+        ("Pteronymia teresita", "thabena"),
+        ("Melinaea ethra", "parallelis"),
+        ("Melinaea ethra", "kayei"),
+        ("Melinaea ethra", "mnemopsis"),
+        ("Napeogenes aethra", "otaxes"),
+        ("Napeogenes aethra", "deucalion"),
+        ("Godyris nepos", "hewitsoni"),
+    ]:
+        res = pipeline.lookup_mimicry_assignment(sci, ssp)
+        assert res["mimicry_ring"] == "Unknown", (sci, ssp, res)
+        assert res["assignment_level"] == "unassigned"
+
+    # Non-conflicting unlisted subspecies uses propagated confidence (never exact),
+    # while species-only lookup on a monotypic species retains exact confidence.
+    direct = pipeline.lookup_mimicry_assignment("Ithomia patilla", None)
+    assert direct["mimicry_ring"] == "Lerida"
+    assert direct["assignment_level"] == "species_direct"
+    assert direct["confidence"] == "exact"
+
+    unlisted = pipeline.lookup_mimicry_assignment("Ithomia patilla", "patilla")
+    assert unlisted["mimicry_ring"] == "Lerida"
+    assert unlisted["confidence"] == "propagated_unambiguous"
+
+
+def test_c1_retains_prior_synonym_ring_when_display_target_absent():
+    pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
+    rules = pipeline.load_display_name_rules(ROOT / "public" / "data" / "taxonomy_name_corrections.json")
+    assert rules.get("Placidina euryanassa") == "Pagyris euryanassa"
+
+    rec = {
+        "tribe": "Ithomiini", "source": "iNaturalist",
+        "scientific_name": "Placidina euryanassa", "genus": "Placidina", "species": "euryanassa",
+        "subspecies": None, "taxon_rank": "SPECIES", "sex": None,
+        "mimicry_ring": "Lysimnia", "mimicry_assignment_level": "species_direct",
+        "mimicry_assignment_confidence": "exact", "mimicry_source_taxon": "Placidina euryanassa",
+    }
+    assert pipeline.apply_display_rule_mimicry(rec, rules) is False
+    assert rec["mimicry_ring"] == "Lysimnia"
+
+
+def test_zenodo_fetcher_tampered_xlsx_corrupt_zip_self_heal_and_retries(tmp_path, monkeypatch):
+    import shutil
+    from scripts import fetch_dore_public_zenodo as fetcher
+
+    real_cache = ROOT / ".cache" / "dore_public"
+    for spec in fetcher.ZENODO_SOURCES.values():
+        shutil.copy2(real_cache / spec["zip_name"], tmp_path / spec["zip_name"])
+
+    # Normal extraction succeeds and verifies extracted XLSX digests
+    receipt = fetcher.fetch_and_extract(tmp_path, verify_only=False)
+    assert all(r["xlsx_verified"] for r in receipt.values())
+
+    # Tampered extracted workbook fails closed under --verify-only
+    grid_xlsx = Path(receipt["grid_cell_records"]["xlsx_path"])
+    grid_xlsx.write_bytes(b"tampered workbook bytes")
+    with pytest.raises(ValueError, match="size mismatch"):
+        fetcher.fetch_and_extract(tmp_path, verify_only=True)
+
+    # Normal run atomically re-extracts from the verified ZIP to repair the tampered workbook
+    repaired = fetcher.fetch_and_extract(tmp_path, verify_only=False)
+    assert repaired["grid_cell_records"]["xlsx_verified"] is True
+
+    # Corrupt cached ZIP fails closed under --verify-only
+    grid_zip = tmp_path / fetcher.ZENODO_SOURCES["grid_cell_records"]["zip_name"]
+    valid_zip_bytes = (real_cache / fetcher.ZENODO_SOURCES["grid_cell_records"]["zip_name"]).read_bytes()
+    grid_zip.write_bytes(b"corrupt zip")
+    with pytest.raises(ValueError, match="size mismatch"):
+        fetcher.fetch_and_extract(tmp_path, verify_only=True)
+
+    # Normal run self-heals a corrupt cached ZIP once (and retries transient 503 before succeeding)
+    attempts = []
+
+    class FakeResp:
+        def __init__(self, status_code, content=b""):
+            self.status_code = status_code
+            self.content = content
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise fetcher.requests.HTTPError(f"HTTP {self.status_code}")
+
+    def fake_get(url, timeout=60):
+        attempts.append(url)
+        if len(attempts) == 1:
+            return FakeResp(503)
+        return FakeResp(200, valid_zip_bytes)
+
+    monkeypatch.setattr(fetcher.requests, "get", fake_get)
+    monkeypatch.setattr(fetcher.time, "sleep", lambda _: None)
+    healed = fetcher.fetch_and_extract(tmp_path, verify_only=False)
+    assert len(attempts) == 2
+    assert healed["grid_cell_records"]["zip_verified"] is True
+
+
+def test_build_dore_public_layer_parity_and_fail_loud(tmp_path):
+    import json
+
+    # Fail-loud on missing, malformed, or incomplete curation decisions table
+    with pytest.raises(FileNotFoundError):
+        pipeline.build_dore_public_layer(
+            output_path=tmp_path / "dore.json",
+            decisions_path=tmp_path / "missing.json",
+        )
+    bad_json = tmp_path / "bad.json"
+    bad_json.write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="Malformed JSON"):
+        pipeline.build_dore_public_layer(output_path=tmp_path / "dore.json", decisions_path=bad_json)
+    incomplete = tmp_path / "incomplete.json"
+    incomplete.write_text(json.dumps({"decisions": {"Aeria elara": {}}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="Unreviewed Doré taxa"):
+        pipeline.build_dore_public_layer(output_path=tmp_path / "dore.json", decisions_path=incomplete)
+
+    # Parity check against published public/data/map_points_dore.json
+    built_path = pipeline.build_dore_public_layer(output_path=tmp_path / "built_dore.json")
+    built = json.loads(built_path.read_text(encoding="utf-8"))
+    published = json.loads((ROOT / "public" / "data" / "map_points_dore.json").read_text(encoding="utf-8"))
+    assert len(built) == len(published) == pipeline.EXPECTED_DORE_RECORDS
+    fields = (
+        "id", "scientific_name", "scientific_name_original", "curation_status",
+        "curation_basis", "curated_name", "country", "mimicry_ring",
+        "mimicry_ring_male", "mimicry_ring_female", "spatial_check",
+    )
+    for b_row, p_row in zip(built, published):
+        assert tuple(b_row.get(k) for k in fields) == tuple(p_row.get(k) for k in fields)
+        assert b_row["spatial_check"] == pipeline.DORE_SPATIAL_CHECK

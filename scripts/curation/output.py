@@ -48,6 +48,9 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
     # Ithomiini records renamed on display resolve against their post-rename
     # taxon without mutating stored source names.
     from scripts.process_data import (
+        DORE_CURATION_DECISIONS_PATH,
+        DORE_SPATIAL_CHECK,
+        EXPECTED_DORE_RECORDS,
         apply_display_rule_mimicry,
         build_mimicry_lookup,
         load_display_name_rules,
@@ -65,6 +68,8 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
             val = rec.get(ring_field)
             if val and val not in ("Unknown", "Sex-dependent"):
                 rec[ring_field] = normalize_mimicry(val)
+        if rec.get("source") == DORE_SOURCE:
+            rec["spatial_check"] = DORE_SPATIAL_CHECK
         if 'country' in rec:
             rec['country'] = standardize_country(rec['country'])
 
@@ -73,6 +78,16 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
         if rec["source"] == "GBIF":
             rec["source"] = "GBIF (Other Institutions)"
         source_groups.setdefault(rec["source"], []).append(rec)
+
+    # Fail closed if the Doré Zenodo 5777452 layer is missing or truncated, and
+    # refresh scripts/dore_curation_decisions.json so deploy builds stay identical.
+    dore_rows = source_groups.get(DORE_SOURCE, [])
+    if len(dore_rows) != EXPECTED_DORE_RECORDS:
+        raise RuntimeError(
+            f"Doré Zenodo 5777452 count mismatch in write_app_outputs: "
+            f"got {len(dore_rows)}, expected {EXPECTED_DORE_RECORDS}"
+        )
+    _write_dore_curation_decisions(dore_rows, DORE_CURATION_DECISIONS_PATH, DORE_SPATIAL_CHECK)
 
     # Generate image supplement
     _write_image_supplement(curated_records, source_groups)
@@ -201,10 +216,49 @@ def tribe_taxa(source_groups):
             for tribe, taxa in index.items()}
 
 
+def _write_dore_curation_decisions(dore_rows, decisions_path, spatial_check):
+    """Persist deterministic species-level curation decisions for Zenodo 5777452."""
+    decisions = {}
+    for rec in dore_rows:
+        orig_sci = rec.get("scientific_name_original") or rec["scientific_name"]
+        entry = {
+            "scientific_name": rec["scientific_name"],
+            "genus": rec["genus"],
+            "species": rec["species"],
+            "curation_status": rec.get("curation_status", "not_curated"),
+        }
+        if rec.get("scientific_name_original"):
+            entry["scientific_name_original"] = rec["scientific_name_original"]
+        if "curated_name" in rec:
+            entry["curated_name"] = rec["curated_name"]
+        if "curation_basis" in rec:
+            entry["curation_basis"] = rec["curation_basis"]
+        if "literature_action" in rec:
+            entry["literature_action"] = rec["literature_action"]
+        decisions[orig_sci] = entry
+    payload = {
+        "source_doi": "10.5281/zenodo.5777452",
+        "species_count": len(decisions),
+        "spatial_check": spatial_check,
+        "decisions": dict(sorted(decisions.items())),
+    }
+    Path(decisions_path).write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+
 def _write_manifest(source_groups):
     """Version 2 retains single-file metadata for Sanger and Doré."""
+    from scripts.process_data import EXPECTED_DORE_RECORDS
+
     if set(source_groups) - SOURCE_DATA_FILES.keys():
         raise ValueError("Unrecognized source")
+    dore_count = len(source_groups.get(DORE_SOURCE, []))
+    if dore_count != EXPECTED_DORE_RECORDS:
+        raise RuntimeError(
+            f"Refusing to write manifest with invalid Doré record count: "
+            f"{dore_count} != {EXPECTED_DORE_RECORDS}"
+        )
     chunks, sources = [], {}
     for source, filename in SOURCE_DATA_FILES.items():
         if source == "GBIF":

@@ -48,7 +48,7 @@ class MimicryLookupTests(unittest.TestCase):
             "Country": "Ecuador",
         }])
         with patch.object(pd, "read_excel", return_value=frame):
-            record = process_data.load_local_data().iloc[0].to_dict()
+            record = process_data.load_local_data(expected_rows=None).iloc[0].to_dict()
         for result in [record, process_data.lookup_mimicry_assignment("Testus mixed", "alpha"),
                        process_data.lookup_mimicry_assignment("Testus mixed", None, "unknown")]:
             self.assertEqual(result["mimicry_ring"], "Sex-dependent")

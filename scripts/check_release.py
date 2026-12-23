@@ -41,6 +41,7 @@ def validate(root):
         else:
             assert info['chunks'] == [c['id'] for c in manifest['chunks'] if c['source'] == source]
         assert totals[source] == info['records'], source
+    assert totals.get('Dore et al. (2022)') == 19271, totals.get('Dore et al. (2022)')
     assert set(totals) == set(manifest['sources'])
     caches = {'gbif_occurrences.json', 'map_points.json', 'gbif_taxonomy_cache.json',
               'gbif_taxon_keys.json', 'sanger_taxonomy.csv', 'host_plant_occurrences.json'}

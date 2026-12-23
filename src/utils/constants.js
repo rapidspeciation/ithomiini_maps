@@ -40,5 +40,15 @@ export const DYNAMIC_COLORS = [
   '#6699CC', '#999933', '#CC6677', '#855C75', '#DC3220'
 ]
 
+// Display labels for internal source and tribe keys (preserve raw keys in data/URLs)
+export const SOURCE_DISPLAY_LABELS = {
+  'Sanger Institute': 'Meier Group',
+}
+
+export const displaySourceLabel = (source) => SOURCE_DISPLAY_LABELS[source] || source || 'Unknown'
+
+export const displayTribeLabel = (tribe) =>
+  tribe === 'Other Sanger taxa' ? 'Other Meier Group taxa' : tribe
+
 // Get status color with fallback
 export const getStatusColor = (status) => STATUS_COLORS[status] || '#6b7280'

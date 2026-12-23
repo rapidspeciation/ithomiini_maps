@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import { generateSpeciesBorderColors } from '../../utils/colors'
 import { applyAbbreviationFormat } from '../../utils/abbreviations'
+import { displaySourceLabel } from '../../utils/constants'
 
 // Map groupBy setting to GeoJSON property name
 const groupByPropertyMap = {
@@ -112,6 +113,10 @@ export function useLegendBaseData(dataStore, legendStore, isExportMode) {
   }
 
   function formatLabel(itemLabel, groupName) {
+    if (dataStore.colorBy === 'source') {
+      return displaySourceLabel(itemLabel)
+    }
+
     const isGroupedBySpecies = legendStore.effectiveGroupBy === 'species'
 
     if (dataStore.colorBy === 'subspecies' && !isGroupedBySpecies) {
@@ -195,6 +200,7 @@ export function useLegendBaseData(dataStore, legendStore, isExportMode) {
       if (!colored.has(label)) continue
       items.push({
         label,
+        displayLabel: dataStore.colorBy === 'source' ? displaySourceLabel(label) : label,
         color,
         defaultColor: baseMap[label] || color,
         customLabel: legendStore.customLabels[label] || '',
@@ -311,7 +317,9 @@ function buildGroupData({
   getGroupBorderColor
 }) {
   let customLabel = legendStore.getSpeciesDisplayName(groupName)
-  if (!customLabel && legendStore.displayNameFormat !== 'firstLetterGenus') {
+  if (!customLabel && legendStore.effectiveGroupBy === 'source') {
+    customLabel = displaySourceLabel(groupName)
+  } else if (!customLabel && legendStore.displayNameFormat !== 'firstLetterGenus') {
     customLabel = applyAbbreviationFormat(groupName, legendStore.displayNameFormat)
   }
 
@@ -382,6 +390,7 @@ export function useLegendDisplayData(base, dataStore, legendStore, getEffectiveM
         if (colorMap.value[label]) {
           items.push({
             label,
+            displayLabel: dataStore.colorBy === 'source' ? displaySourceLabel(label) : label,
             color: colorMap.value[label],
             defaultColor: baseMap[label] || colorMap.value[label],
             customLabel: legendStore.customLabels[label] || '',

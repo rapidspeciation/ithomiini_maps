@@ -225,7 +225,7 @@
         "Sinilia",
         "Susiana",
         "Theudelinda",
-        "Ticidam"
+        "Ticida-M"
       ],
       "countries_list": [
         "Brazil",
@@ -411,7 +411,7 @@
         "Sinilia",
         "Susiana",
         "Thabena-F",
-        "Ticidam",
+        "Ticida-M",
         "Vestilla"
       ],
       "countries_list": [
@@ -566,7 +566,7 @@
         "Susiana",
         "Thabena-F",
         "Theudelinda",
-        "Ticidam",
+        "Ticida-M",
         "Umbrosa",
         "Vestilla"
       ],
@@ -988,7 +988,7 @@
       "Susiana",
       "Thabena-F",
       "Theudelinda",
-      "Ticidam",
+      "Ticida-M",
       "Umbrosa",
       "Vestilla"
     ],
@@ -1685,7 +1685,7 @@
       }
     },
     {
-      "mimicry_ring": "Ticidam",
+      "mimicry_ring": "Ticida-M",
       "total_records": 248,
       "unique_species": 8,
       "unique_subspecies": 7,

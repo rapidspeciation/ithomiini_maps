@@ -13,6 +13,7 @@ import { useDataStore } from '../stores/data'
 import { dateDisplayParts } from '../utils/dateHelpers'
 import SpecimenStatus from './SpecimenStatus.vue'
 import { SANGER } from '../utils/sequencing'
+import { displaySourceLabel } from '../utils/constants'
 import { getGoatUrl, parseBioprojectIds } from '../utils/goatHelpers'
 import { usePopupSelection } from '../composables/usePopupSelection'
 import { computeClusterStats, countUniqueIndividuals } from '../utils/clusterStats'
@@ -584,7 +585,7 @@ const bioprojects = computed(() => {
           <!-- Source -->
           <div class="detail-row">
             <span class="detail-label">Source:</span>
-            <span class="detail-value">{{ currentIndividual?.source || 'Unknown' }}</span>
+            <span class="detail-value">{{ displaySourceLabel(currentIndividual?.source) }}</span>
           </div>
 
           <!-- Sequencing / Record type -->

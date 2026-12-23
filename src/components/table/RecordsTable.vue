@@ -2,7 +2,7 @@
 import WingPhoto from '../WingPhoto.vue'
 import { useDataStore } from '../../stores/data'
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
-import { getStatusColor } from '../../utils/constants'
+import { getStatusColor, displaySourceLabel } from '../../utils/constants'
 import { getCorrectionInfo, getGoatUrl } from '../../utils/goatHelpers'
 import { mimicryLabel } from '../../utils/mimicry'
 import { displayRecordId, recordIdTitle } from '../../utils/recordId'
@@ -166,7 +166,7 @@ function picturedSpecimen(row) {
             @change="setFilter(col.key, $event.target.value)"
           >
             <option value="">All</option>
-            <option v-for="val in uniqueValues(col.key)" :key="val" :value="val">{{ val }}</option>
+            <option v-for="val in uniqueValues(col.key)" :key="val" :value="val">{{ col.key === 'source' ? displaySourceLabel(val) : val }}</option>
           </select>
 
           <input
@@ -285,7 +285,7 @@ function picturedSpecimen(row) {
           </span>
         </td>
         <td v-if="visibleColumns.source" class="cell-source">
-          {{ row.source }}
+          {{ displaySourceLabel(row.source) }}
         </td>
         <td v-if="visibleColumns.spatial_check" class="cell-spatial-check" :title="getSpatialCheckTooltip(row)">
           {{ getSpatialCheck(row) }}

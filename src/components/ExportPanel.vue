@@ -298,6 +298,44 @@ const activeTab = ref(props.initialTab || 'export')
           </p>
         </div>
 
+        <!-- Doré et al. (2022) CC-BY-4.0 Data Attribution -->
+        <div class="gbif-citation-section dore-citation-section">
+          <label class="citation-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+            Doré et al. (2022) Data Attribution (CC-BY-4.0)
+          </label>
+          <div class="gbif-citation-box">
+            <p class="gbif-citation-text">
+              Published Ithomiini 0.25° grid-cell occurrences (19,271 species-level rows) from Willmott et al. (2021) / Doré et al. (2022)
+              and subspecies mimicry classification from Doré et al. (2021), licensed under
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC-BY-4.0</a>.
+              Modified from the source Zenodo archives (standardized country names, taxonomic curation, normalized <code>TICIDAM</code> to <code>Ticida-M</code>, and mapped to the Wings Atlas schema).
+            </p>
+            <div class="dore-links">
+              <a
+                href="https://doi.org/10.5281/zenodo.5777452"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="gbif-link"
+              >
+                Grid-cell records (doi:10.5281/zenodo.5777452)
+              </a>
+              <a
+                href="https://doi.org/10.5281/zenodo.5777463"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="gbif-link"
+              >
+                Mimicry classification (doi:10.5281/zenodo.5777463)
+              </a>
+            </div>
+          </div>
+        </div>
+
         <!-- GBIF Data Citation -->
         <div v-if="store.gbifCitation" class="gbif-citation-section">
           <label class="citation-label">
@@ -696,6 +734,12 @@ const activeTab = ref(props.initialTab || 'export')
 .gbif-link svg {
   width: 14px;
   height: 14px;
+}
+
+.dore-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .gbif-stats {

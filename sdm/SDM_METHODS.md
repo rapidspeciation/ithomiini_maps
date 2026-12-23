@@ -18,7 +18,7 @@ This document details the species distribution modelling (SDM) pipeline develope
 
 ### Excluded: Dore et al. (2022)
 
-The Dore et al. (2022) dataset (28,927 records, 387 species) was excluded from the SDM pipeline despite being the largest single dataset. This dataset reports occurrences as centroids of 0.25° grid cells (~28 km), not actual collection localities. Including grid centroids would:
+The Doré et al. (2022) / Willmott et al. (2021) dataset (19,271 species-level 0.25° grid-cell records across 388 taxa, [doi:10.5281/zenodo.5777452](https://doi.org/10.5281/zenodo.5777452), CC-BY-4.0; formerly 28,927 subspecies-level workbook rows) was excluded from the SDM pipeline despite being a major distribution reference. This dataset reports occurrences as centroids of 0.25° grid cells (~28 km), not actual collection localities. Including grid centroids would:
 
 1. Introduce false spatial precision — a point at a grid centroid does not represent where the butterfly was actually collected within that ~28 km cell.
 2. Conflict with the ~1 km resolution of the CHELSA environmental layers — the environmental values at a grid centroid may not represent conditions at the true collection site.

@@ -76,7 +76,7 @@ describe('source URL parameter', () => {
 describe('shared atlas scope', () => {
   beforeEach(() => setActivePinia(createPinia()))
   const detailed = 'Satyrini, Subtribe Euptychiina'
-  it.each([[[]], [[detailed]], [['Haeterini', 'Heliconiini']], [['Other Meier Group taxa']], [[detailed, 'Ithomiini']]])(
+  it.each([[[]], [[detailed]], [['Haeterini', 'Heliconiini']], [['Other Sanger taxa']], [[detailed, 'Ithomiini']]])(
     'round trips an empty source selection and tribe list %j', tribe => {
       const store = useFilterStore()
       store.filters.source = []
@@ -93,11 +93,12 @@ describe('shared atlas scope', () => {
       expect(restored.filters.tribe).toEqual(tribe)
     })
 
-  it('normalizes legacy Other Sanger taxa URLs to Other Meier Group taxa', () => {
-    window.history.replaceState({}, '', '/?tribe=Other+Sanger+taxa')
+  it('accepts Other Meier Group taxa URL alias and normalizes legacy Ticidam mimicry URLs to Ticida-M', () => {
+    window.history.replaceState({}, '', '/?tribe=Other+Meier+Group+taxa&mim=Ticidam,Lerida')
     const store = useFilterStore()
     store.restoreFiltersFromURL()
     window.history.replaceState({}, '', '/')
-    expect(store.filters.tribe).toEqual(['Other Meier Group taxa'])
+    expect(store.filters.tribe).toEqual(['Other Sanger taxa'])
+    expect(store.filters.mimicry).toEqual(['Ticida-M', 'Lerida'])
   })
 })

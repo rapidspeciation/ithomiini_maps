@@ -3,6 +3,7 @@ import { mimicryLabel } from '../utils/mimicry'
 import { computed, ref } from 'vue'
 import SpecimenStatus from './SpecimenStatus.vue'
 import { SANGER } from '../utils/sequencing'
+import { displaySourceLabel } from '../utils/constants'
 import { effectiveProxyMode, getProxyState, isR2Enabled, setProxyMode } from '../utils/imageProxy'
 import GallerySearchSelect from './GallerySearchSelect.vue'
 import { displayRecordId } from '../utils/recordId'
@@ -88,7 +89,7 @@ const individualOptions = computed(() =>
     value: ind.gallery_id || `${ind.id || ''}|${ind.image_url || ''}`,
     label: displayRecordId(ind.id),
     meta: ind.observation_date || ind.country || '',
-    searchText: [ind.id, ind.observation_date, ind.country, ind.source].filter(Boolean).join(' '),
+    searchText: [ind.id, ind.observation_date, ind.country, ind.source, displaySourceLabel(ind.source)].filter(Boolean).join(' '),
   }))
 )
 const hostButterflySummary = computed(() => {
@@ -320,7 +321,7 @@ function statusClass(tier) {
       <!-- Source -->
       <div class="detail-row">
         <span class="detail-label">Source:</span>
-        <span class="detail-value">{{ currentSpecimen?.source || 'Unknown' }}</span>
+        <span class="detail-value">{{ displaySourceLabel(currentSpecimen?.source) }}</span>
       </div>
 
       <!-- Sequencing / Record type -->

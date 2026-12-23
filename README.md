@@ -55,9 +55,9 @@ Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapp
 - **Reproducibility**: Version-controlled data with Git commit hash
 
 ### 📊 Data Sources
-1. **Dore et al. (2022)**: 28,927 published occurrence records with mimicry data
-2. **Sanger Institute**: Collection records and photos, with sequencing evidence from a ToLQC snapshot
-3. **GBIF**: External occurrence enrichment (includes iNaturalist data)
+1. **Doré et al. (2022) / Willmott et al. (2021)**: 19,271 published species-level 0.25° grid-cell occurrence records ([doi:10.5281/zenodo.5777452](https://doi.org/10.5281/zenodo.5777452)) and subspecies mimicry classification ([doi:10.5281/zenodo.5777463](https://doi.org/10.5281/zenodo.5777463)), licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Fetched on demand at build time (excluded from git); modified from the original Zenodo archives (standardized country names, taxonomic curation, `TICIDAM` → `Ticida-M` normalization, and JSON schema conversion).
+2. **Meier Group collection (Sanger Institute / Ikiam)**: Collection records and photos, with sequencing evidence from a Wellcome Sanger ToLQC snapshot.
+3. **GBIF**: External occurrence enrichment (includes iNaturalist and UNAM data; subject to record-level GBIF licenses: CC0 1.0, CC BY 4.0, CC BY-NC 4.0).
 
 ### 🌍 Species Distribution Models
 - The atlas provides frozen v4 Balanced Random Forest distribution models for 332 species across Ithomiini (237), Heliconiini *s.l.* (71: 64 Heliconiini *s.s.* + 7 Argynnini), and Haeterini (24), evaluated on the Neotropical grid up to 25° N (temperate-extending species reflect their Neotropical range only).
@@ -108,6 +108,12 @@ For enabling all features including database updates and premium map tiles, see 
 # From the repository root (Python 3.11+): install dependencies and the editable package
 pip install -r scripts/requirements.txt
 python -m pip install --no-deps -e .
+
+# Fetch and verify public CC-BY-4.0 Doré Zenodo archives (pinned MD5 + SHA-256)
+python scripts/fetch_dore_public_zenodo.py --out-dir .cache/dore_public
+
+# Build only the gitignored Doré map layer (needed for local Vite dev/build & release checks)
+python scripts/process_data.py --build-dore-layer
 
 # Download GBIF data (run this first if you need GBIF records)
 python scripts/gbif_download_api.py
@@ -247,4 +253,9 @@ Additional output fields:
 
 ## License
 
-MIT License - See LICENSE file for details
+## License
+
+Code in this repository is licensed under the MIT License (see `LICENSE`). Third-party datasets fetched or displayed by the application retain their own licenses and are excluded from the MIT code license:
+- **Doré et al. (2021, 2022) / Willmott et al. (2021)** ([doi:10.5281/zenodo.5777452](https://doi.org/10.5281/zenodo.5777452), [doi:10.5281/zenodo.5777463](https://doi.org/10.5281/zenodo.5777463)): [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (modified: standardized country names, taxonomic curation, `TICIDAM` → `Ticida-M` normalization, and schema conversion).
+- **GBIF occurrence downloads** (including iNaturalist and UNAM): record-level CC0 1.0, CC BY 4.0, and CC BY-NC 4.0 licenses per the GBIF download DOI (`public/data/gbif_citation.json`).
+- **GoaT** (Genomes on a Tree) and **Wellcome Sanger ToLQC** metadata: subject to their respective open-data terms.

@@ -791,7 +791,7 @@ defineExpose({
           v-show="item.visible !== false || showEditUI"
           :key="item.label"
           :class="{ scientific: ['species', 'subspecies', 'genus'].includes(dataStore.colorBy) && !/^(other|unknown|unidentified)\b/i.test(item.label) }"
-          :label="item.label"
+          :label="item.displayLabel || item.label"
           :color="item.color"
           :default-color="item.defaultColor"
           :custom-label="item.customLabel"
