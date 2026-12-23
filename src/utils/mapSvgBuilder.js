@@ -819,10 +819,10 @@ function renderLegend(legend) {
         'fill-opacity': countColor.opacity < 1 ? countColor.opacity : undefined,
       })}>${escapeXml(row.count)}</text>`)
     }
-    if (row.type === 'title' && row.dividerWidth > 0 && row.dividerColor && row.box) {
+    if (row.dividerWidth > 0 && row.dividerColor && row.box) {
       const divColor = parseCssColor(row.dividerColor)
       if (divColor.opacity > 0) {
-        const yLine = round2(row.box.y + row.box.height)
+        const yLine = round2(row.type === 'title' ? row.box.y + row.box.height : row.box.y)
         rowParts.push(`<line${formatAttrs({
           x1: round2(row.box.x),
           y1: yLine,
@@ -930,8 +930,11 @@ function renderDensityLegend(density) {
   return `<g id="density-legend">${parts.join('')}</g>`
 }
 
-function renderFigureGroup({ id, marks }) {
-  const content = marks.map(({ tag, attrs, text }) =>
+function renderFigureGroup({ id, marks, gradients = [] }) {
+  const defs = gradients.map(gradient => `<linearGradient id="${gradient.id}">` +
+    gradient.stops.map(stop => `<stop${formatAttrs({ offset: stop.offset, 'stop-color': parseCssColor(stop.color).hex })}/>`).join('') +
+    '</linearGradient>').join('')
+  const content = (defs && `<defs>${defs}</defs>`) + marks.map(({ tag, attrs, text }) =>
     `<${tag}${formatAttrs(attrs)}>${escapeXml(text ?? '')}</${tag}>`).join('')
   return `<g id="${id}">${content}</g>`
 }
@@ -1149,6 +1152,8 @@ export function buildHybridSvg(scene) {
     renderNorthArrow(scene?.chrome?.northArrow),
     renderAttribution(scene?.chrome?.attribution),
   ].filter(Boolean)
+  // A figure draws the map at its place on the paper; the viewBox is the paper, so the printed size stays exact.
+  const { paper } = scene
   const chromeXml = chromeParts.length ? `<g id="map-chrome">${chromeParts.join('')}</g>` : ''
 
   return [
@@ -1158,13 +1163,16 @@ export function buildHybridSvg(scene) {
       'xmlns:xlink': 'http://www.w3.org/1999/xlink',
       width: scene.printSize ? scene.printSize.width + 'mm' : scene.output?.width ?? width,
       height: scene.printSize ? scene.printSize.height + 'mm' : scene.output?.height ?? height,
-      viewBox: `0 0 ${width} ${height}`,
+      viewBox: paper ? `0 0 ${round2(paper.paperWidth)} ${round2(paper.paperHeight)}` : `0 0 ${width} ${height}`,
       'font-family': DEFAULT_UI_FONT,
     })}>`,
     `<defs>${defs.join('')}</defs>`,
+    paper && `<rect id="paper" width="${round2(paper.paperWidth)}" height="${round2(paper.paperHeight)}" fill="${paper.color}"/>`,
+    paper && `<g id="figure" transform="translate(${round2(paper.left)} ${round2(paper.top)})">`,
     basemapXml,
     ...orderedGroups,
     chromeXml,
+    paper && '</g>',
     '</svg>',
   ].filter(Boolean).join('\n')
 }

@@ -726,8 +726,9 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
     await window.testApp.mapEngineRef.waitForVisualReady()
     const chromeExport = await window.testApp.exportHybridSvg()
     const canvasRect = map.getCanvas().getBoundingClientRect()
+    const doc = new DOMParser().parseFromString(chromeExport.svg, 'image/svg+xml')
+    const paper = document.querySelector('.figure-paper').getBoundingClientRect()
     const parseRect = (id) => {
-      const doc = new DOMParser().parseFromString(chromeExport.svg, 'image/svg+xml')
       const r = doc.querySelector(`#${id} rect`)
       if (!r) return null
       return {
@@ -752,11 +753,23 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
     const chromeDiffs = {
       legend: boxDiff(parseRect('legend'), domRect('.legend-container')),
       scaleBar: boxDiff(parseRect('scale-bar'), domRect('.figure-overlay #scale-bar rect')),
-      attribution: boxDiff(parseRect('attribution'), domRect('.maplibregl-ctrl-attrib')),
+    }
+    // The credit is plain text in the paper margin, below the map in both the preview and the SVG.
+    const [svgCredit, liveCredit] = [doc, document.querySelector('.figure-overlay')].map(root => {
+      const text = root.querySelector('#attribution text')
+      return { x: Number(text.getAttribute('x')), y: Number(text.getAttribute('y')), label: text.textContent }
+    })
+    const figurePaper = {
+      viewBox: doc.documentElement.getAttribute('viewBox').split(' ').map(Number),
+      paper: [0, 0, paper.width, paper.height],
+      shift: doc.querySelector('#figure').getAttribute('transform').match(/[\d.]+/g).map(Number),
+      offset: [canvasRect.left - paper.left, canvasRect.top - paper.top],
+      svgCredit, liveCredit, mapHeight: canvasRect.height,
     }
     store.exportSettings.enabled = false
 
     return {
+      figurePaper,
       locCount: locDetails.length,
       locMarkerMetrics,
       locTextMetrics,
@@ -795,7 +808,11 @@ test('2. Exact pixel-alignment and IoU across shapes, 70/20/10 pie, halo, bearin
   expect(reportRest.wrapRightMetrics.maxErr).toBeLessThanOrEqual(0.5)
   expect(reportRest.chromeDiffs.legend).toBeLessThanOrEqual(0.5)
   expect(reportRest.chromeDiffs.scaleBar).toBeLessThanOrEqual(0.5)
-  expect(reportRest.chromeDiffs.attribution).toBeLessThanOrEqual(0.5)
+  const { viewBox, paper, shift, offset, svgCredit, liveCredit, mapHeight } = reportRest.figurePaper
+  viewBox.forEach((value, i) => expect(value).toBeCloseTo(paper[i], 0))
+  shift.forEach((value, i) => expect(value).toBeCloseTo(offset[i], 0))
+  expect(svgCredit).toEqual(liveCredit)
+  expect(svgCredit.y).toBeGreaterThan(mapHeight)
 
   // Print measured metrics cleanly for VERIFICATION.md capture
   console.log('HYBRID_SVG_METRICS=' + JSON.stringify({
@@ -1204,7 +1221,6 @@ test('5. 1-click UI buttons and strict R Export non-regression with SHA-256 chec
   await waitMapSettled(page, 250)
 
   await page.getByRole('button', { name: 'Figure Export' }).click()
-  await page.getByRole('button', { name: 'Download', exact: true }).click()
   await page.getByRole('button', { name: 'Hybrid SVG', exact: true }).click()
   const download = page.getByRole('button', { name: /Download Figure/ })
   const svgDownloadPromise = page.waitForEvent('download')
@@ -1219,7 +1235,6 @@ test('5. 1-click UI buttons and strict R Export non-regression with SHA-256 chec
   await page.getByRole('button', { name: 'Close figure export' }).click()
   await page.evaluate(() => { window.testApp.openExport() })
   await page.getByRole('button', { name: /Open Figure Export/ }).click()
-  await page.getByRole('button', { name: 'Download', exact: true }).click()
   await page.getByRole('button', { name: 'R ZIP', exact: true }).click()
   const rDownloadPromise = page.waitForEvent('download')
   await download.click()

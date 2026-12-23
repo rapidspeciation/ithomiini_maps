@@ -539,7 +539,7 @@ it('exports projected ticks, split scale, escaped badge, north and neatline as s
   const print = assertIllustratorSafe(buildHybridSvg({ width: 800, height: 600, printSize: { width: 180, height: 120 } }))
   expect(print.querySelector('svg').getAttribute('width')).toBe('180mm')
   expect(doc.querySelector('#graticule').textContent).toContain('80°W')
-  expect(doc.querySelector('#scale-bar').textContent).toBe('0500 km')
+  expect(doc.querySelector('#scale-bar').textContent).toBe('0250500 km')
   expect(doc.querySelector('#scale-bar rect:last-of-type').getAttribute('width')).toBe('64')
   expect(doc.querySelector('#panel-badge').textContent).toBe('<A')
   expect(doc.querySelector('#figure-title text').getAttribute('font-style')).toBe('italic')

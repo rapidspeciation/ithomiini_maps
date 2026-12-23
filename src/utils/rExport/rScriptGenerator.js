@@ -13,6 +13,7 @@ SETTINGS <- list(
   show_points = TRUE,
   show_ranges = TRUE,
   show_sdm = TRUE,
+  show_borders = TRUE,
   show_host_plants = TRUE,
   show_scale = TRUE,
   show_legend = TRUE,
@@ -76,11 +77,15 @@ ranges <- if (file.exists(input("range_polygons.geojson"))) read_json("range_pol
 host_plants <- if (file.exists(input("host_plants.geojson"))) read_json("host_plants.geojson") else NULL
 width_px <- view$canvas$width
 height_px <- view$canvas$height
+# A figure has paper around the map for its axes and credit; other exports are the map alone.
+paper <- view$paper
+page_width_px <- if (is.null(paper)) width_px else paper$paperWidth
+page_height_px <- if (is.null(paper)) height_px else paper$paperHeight
 if (!is.null(view$output)) {
-  SETTINGS$output_scale <- SETTINGS$output_scale * view$output$width / SETTINGS$dpi * 96 / width_px
+  SETTINGS$output_scale <- SETTINGS$output_scale * view$output$width / SETTINGS$dpi * 96 / page_width_px
 }
-width_in <- width_px / 96 * SETTINGS$output_scale
-height_in <- if (is.null(view$output)) height_px / 96 * SETTINGS$output_scale else width_in * view$output$height / view$output$width
+width_in <- page_width_px / 96 * SETTINGS$output_scale
+height_in <- if (is.null(view$output)) page_height_px / 96 * SETTINGS$output_scale else width_in * view$output$height / view$output$width
 if (width_in <= 0 || height_in <= 0) stop("Invalid canvas dimensions", call. = FALSE)
 if (view$pitch != 0) warning("Map pitch was captured in projected point positions; polygon edges between vertices are straight in the export.")
 
@@ -266,6 +271,17 @@ paint_sdm <- function() {
   }
 }
 
+paint_borders <- function() {
+  borders <- view$layers$borders
+  if (!SETTINGS$show_borders || is.null(borders)) return(invisible(NULL))
+  if (!is.null(view$layers$rasterComposite) && SETTINGS$background == "captured") return(invisible(NULL))
+  for (path in borders$paths) {
+    xy <- matrix(as.numeric(unlist(path)), ncol = 2, byrow = TRUE)
+    grid::grid.lines(x = grid::unit(xy[, 1], "native"), y = grid::unit(xy[, 2], "native"),
+      gp = grid::gpar(col = color(borders$color, borders$opacity), lwd = borders$width * SETTINGS$output_scale, linejoin = "round"))
+  }
+}
+
 # 4. BACKGROUND AND LEGEND ---------------------------------------------------
 paint_background <- function() {
   if (SETTINGS$background == "none") return(invisible(NULL))
@@ -426,8 +442,20 @@ paint_figure <- function() {
   }
   for (group in view$controls$figure) {
     if (group$id == "scale-bar" && !SETTINGS$show_scale) next
+    if (group$id == "attribution" && !SETTINGS$show_attribution) next
     for (mark in group$marks) {
       a <- mark$attrs
+      if (grepl("^url", a$fill)) {
+        # Suitability ramp: one row of cells, then the frame on top.
+        ramp <- Filter(function(g) paste0("url(#", g$id, ")") == a$fill, group$gradients)[[1]]
+        offset <- vapply(ramp$stops, function(s) as.numeric(s$offset), numeric(1))
+        rgb <- vapply(ramp$stops, function(s) grDevices::col2rgb(color(s$color))[, 1], numeric(3))
+        cells <- (seq_len(240) - 0.5) / 240
+        channel <- function(i) stats::approx(offset, rgb[i, ], cells, ties = "ordered")$y
+        grid::grid.raster(matrix(grDevices::rgb(channel(1), channel(2), channel(3), maxColorValue = 255), nrow = 1),
+          x = px(a$x + a$width / 2), y = px(a$y + a$height / 2), width = px(a$width), height = px(a$height), interpolate = FALSE)
+        a$fill <- "none"
+      }
       fill <- ink(a$fill, a[["fill-opacity"]])
       stroke <- ink(a$stroke, a[["stroke-opacity"]])
       weight <- a[["stroke-width"]]
@@ -452,19 +480,33 @@ paint_figure <- function() {
 
 paint_map <- function() {
   grid::grid.newpage()
-  grid::pushViewport(grid::viewport(xscale = c(0, width_px), yscale = c(height_px, 0),
+  grid::pushViewport(grid::viewport(xscale = c(0, page_width_px), yscale = c(page_height_px, 0),
     clip = "on", gp = grid::gpar(fontfamily = SETTINGS$font_family)))
+  if (!is.null(paper)) grid::grid.rect(gp = grid::gpar(fill = paper$color, col = NA))
+  map_viewport <- function(clip) {
+    left <- if (is.null(paper)) 0 else paper$left
+    top <- if (is.null(paper)) 0 else paper$top
+    grid::viewport(x = grid::unit(left + width_px / 2, "native"), y = grid::unit(top + height_px / 2, "native"),
+      # Shares of the page: on an axis that runs down, a "native" height is negative and flips the map.
+      width = grid::unit(width_px / page_width_px, "npc"), height = grid::unit(height_px / page_height_px, "npc"),
+      xscale = c(0, width_px), yscale = c(height_px, 0), clip = clip)
+  }
+  # Data stay inside the map frame; axes, title and credit may use the paper around it.
+  grid::pushViewport(map_viewport("on"))
   paint_background()
   paint_sdm()
+  paint_borders()
   paint_ranges()
   paint_points()
   paint_host_plants()
+  grid::popViewport()
+  grid::pushViewport(map_viewport("inherit"))
   paint_figure()
   paint_legend()
   paint_density_legend()
   paint_scale()
   paint_attribution()
-  grid::popViewport()
+  grid::popViewport(2)
 }
 
 # 5. OUTPUT ------------------------------------------------------------------

@@ -29,11 +29,12 @@ import { LEGEND_LAYOUT } from './legendLayout'
  */
 export function useLegendMeasurement({
   legendRef, contentRef, containerBounds,
-  previewSize = ref(null),
   previewScale,
   isAutoWidth, isAutoHeight, currentWidth, currentHeight,
   isResizing, resizeOverride, sortedAllItems, itemGroupMap, legendCounts,
-  legendStore, dataStore
+  legendStore, dataStore,
+  // Height the legend may use in an export figure (layout px), or null elsewhere.
+  figureHeight = () => null
 }) {
   // ── Text measurement ──────────────────────────────────────────────────
   let _measureSpan = null
@@ -120,6 +121,7 @@ export function useLegendMeasurement({
     (isExportMode.value ? Number(dataStore.exportSettings.uiScale) || 1 : 1))
 
   const maxLegendHeight = computed(() => {
+    if (figureHeight()) return figureHeight()
     if (isExportMode.value) {
       return Math.floor((containerBounds.value.height - 20) / renderScale.value)
     }
@@ -128,6 +130,7 @@ export function useLegendMeasurement({
   })
 
   const targetLegendHeight = computed(() => {
+    if (figureHeight()) return figureHeight()
     if (isExportMode.value) {
       return Math.floor(containerBounds.value.height * LEGEND_LAYOUT.EXPORT_TARGET_HEIGHT_RATIO / renderScale.value)
     }
@@ -138,7 +141,7 @@ export function useLegendMeasurement({
   // Generous over-estimate of how many items COULD fit. Actual count is
   // determined by post-render DOM measurement.
   const renderUpperBound = computed(() => {
-    const minItemHeight = LEGEND_LAYOUT.MIN_ITEM_HEIGHT_PX
+    const minItemHeight = figureHeight() ? LEGEND_LAYOUT.FIGURE_ITEM_HEIGHT_PX : LEGEND_LAYOUT.MIN_ITEM_HEIGHT_PX
     const gap = 2
     const titleHeight = 32
     const padding = 24
@@ -147,9 +150,7 @@ export function useLegendMeasurement({
     let availableHeight
     if (isResizing.value && resizeOverride.value) {
       availableHeight = resizeOverride.value.height
-    } else if (isExportMode.value && previewSize.value) {
-      availableHeight = previewSize.value.height
-    } else if (!isAutoHeight.value) {
+    } else if (!isAutoHeight.value && !figureHeight()) {
       availableHeight = currentHeight.value || targetLegendHeight.value
     } else {
       availableHeight = targetLegendHeight.value

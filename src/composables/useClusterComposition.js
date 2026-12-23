@@ -19,6 +19,9 @@ export function useClusterComposition(map) {
   let attached = false
   let disposed = false
   let inFlightRefresh = null
+  let inFlightStyle = null
+  // MapLibre never answers work sent to a style that was replaced, so nothing may wait for it.
+  const pendingRefresh = () => (inFlightStyle === map.value?.style ? inFlightRefresh : null)
 
   function removeImages(m, keep = new Set()) {
     for (const name of registeredImages) {
@@ -155,10 +158,11 @@ export function useClusterComposition(map) {
   }
 
   function refresh() {
-    const existing = inFlightRefresh
+    const existing = pendingRefresh()
     const task = runRefresh(existing)
     const tracked = existing ? Promise.allSettled([existing, task]).then(() => {}) : task
     inFlightRefresh = tracked
+    inFlightStyle = map.value?.style
     tracked.finally(() => {
       if (inFlightRefresh === tracked) inFlightRefresh = null
     })
@@ -166,7 +170,7 @@ export function useClusterComposition(map) {
   }
 
   async function whenReady() {
-    if (inFlightRefresh) await inFlightRefresh.catch(() => {})
+    await pendingRefresh()?.catch(() => {})
   }
 
   function attach() {

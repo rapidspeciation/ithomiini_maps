@@ -1,4 +1,6 @@
 import { imageExportDimensions } from './mapImageExport'
+import { figureColors, figureFrame, isFigure } from './figureChrome'
+import { collectCountryBoundaries } from './mapSvgExport'
 import { zipSync, strToU8 } from 'fflate'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
@@ -6,7 +8,6 @@ import { generateRScript } from './rExport/rScriptGenerator'
 import { generateReadme } from './rExport/htmlReadmeGenerators'
 import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, snapshotDensityLegend, snapshotLegend, snapshotControls } from './rExport/snapshot'
 import { resolveHexRamp } from './heatmap'
-import { MAP_STYLES } from './mapStyles'
 import { groupRecordsBySite, mergeSiteSummaries, summarizeSites } from './sites'
 import { getSingleSpeciesName } from './taxonRank'
 import { readClusterLeaves } from './clusterLeaves'
@@ -119,7 +120,7 @@ const interpolate = (zoom, stops) => {
 }
 
 function pointStyle(store, legendStore, zoom, mode) {
-  const style = store.mapStyle
+  const style = store.markerStyle
   if (mode === 'ranges') {
     const hex = store.rangeSettings.method === 'hexbin'
     return {
@@ -199,9 +200,10 @@ async function exportForRLocked(map) {
   const mode = store.visualizationMode
   const rangeMethod = store.rangeSettings.method
   const isHeatmapHex = mode === 'heatmap' && store.heatmapSettings?.style === 'hex'
-  const isDark = MAP_STYLES[store.basemap]?.theme === 'night' || store.basemap === 'satellite'
   const rasterVisualization = (mode === 'heatmap' && !isHeatmapHex) || mode === 'clusters'
   const container = map.getContainer()
+  // The basemap on screen, which Journal Light can change without touching the visitor's choice.
+  const isDark = container.classList.contains('print-dark')
   const canvas = map.getCanvas()
   const width = container.clientWidth
   const height = container.clientHeight
@@ -218,7 +220,7 @@ async function exportForRLocked(map) {
     filters: store.filters, colorBy: store.colorBy, activeColorMap: store.activeColorMap,
     mode: store.visualizationMode,
     heatmap: store.heatmapSettings,
-    range: store.rangeSettings, mapStyle: store.mapStyle,
+    range: store.rangeSettings, mapStyle: store.markerStyle,
     colored: [...store.coloredLabels], hidden: legendStore.hiddenItems,
     sizeByIndividuals: store.sizeByIndividuals,
     siteGridKm: store.siteGridKm,
@@ -241,12 +243,13 @@ async function exportForRLocked(map) {
     throw new Error('Editable R export of SDM rasters needs a flat map view. Reset map pitch to 0° and retry.')
   }
   const sdm = exportSdmLayers(map, overlays, project)
+  const borders = collectCountryBoundaries(map, container.clientWidth, container.clientHeight)
   const hasHostLayer = overlays.includes('host-plant-layer')
   const hostPlants = hasHostLayer ? exportHostPlants(hostPlantStore, project, zoom) : null
 
   // Always include a clean basemap. For active scientific raster overlays, also
   // include a composite frame, labelled as such in the manifest and README.
-  const basemap = await captureWithoutLayers(map, [...overlays, ...scientific])
+  const basemap = await captureWithoutLayers(map, [...overlays, ...scientific, 'country-boundaries-line'])
   const background = rasterVisualization
     ? await captureWithoutLayers(map, overlays.filter(id => id === 'host-plant-layer'))
     : basemap
@@ -331,12 +334,14 @@ async function exportForRLocked(map) {
     basemapStyle: map.getStyle().name || 'See source style in the web app',
     projection: 'MapLibre projected CSS pixel coordinates; geographic source data remain in data.geojson',
     canvas: { width, height, pixelRatio: canvas.width / width },
+    // Where the map sits on the figure's paper; the axes and credit are drawn in the margin.
+    paper: isFigure(store.exportSettings) ? { ...figureFrame(container, store.exportSettings), color: figureColors(isDark).paper } : null,
     bounds: { west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth() },
     center: { lng: center.lng, lat: center.lat },
     zoom,
     bearing: map.getBearing(),
     pitch: map.getPitch(),
-    controls: snapshotControls(container, map, store.exportSettings),
+    controls: snapshotControls(container, map, store.exportSettings, store.figureContext),
     output: store.exportSettings.enabled ? imageExportDimensions(store.exportSettings) : null,
     layers: {
       background: 'basemap.png',
@@ -344,6 +349,8 @@ async function exportForRLocked(map) {
       rasterOverlayIds: sdm.map(layer => layer.id),
       rasterVisualizationIds: rasterVisualization ? scientific : [],
       sdmRasters: sdm.map(({ id, filename, corners, geoCorners, opacity }) => ({ id, filename, corners, geoCorners, opacity })),
+      // Drawn after the SDM rasters, so borders stay on top of them as on the map.
+      borders,
       editableHostPlants: hostPlants?.features.length || 0,
       hostPlantStyle: hostPlants?.style || null,
       editablePoints: drawPoints ? features.length : 0,

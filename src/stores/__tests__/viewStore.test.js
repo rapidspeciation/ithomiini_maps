@@ -48,8 +48,12 @@ describe('useViewStore', () => {
       aspectRatio: 'two-column',
       customWidth: 1920,
       customHeight: 1080,
-      showCoordinates: false,
+      showCoordinates: true,
+      journalLight: true,
       showNeatline: true,
+      includeNorthArrow: false,
+      includeSuitability: true,
+      includeSiteLabels: false,
       includeLegend: true,
       includeScaleBar: true,
       includeAttribution: true,
@@ -57,6 +61,31 @@ describe('useViewStore', () => {
       format: 'png',
       dpi: 300,
     })
+  })
+
+  it('moves figure settings saved by the old layout to the journal defaults, once', () => {
+    localStorage.setItem('app-persist-enabled', 'true')
+    localStorage.setItem('app-export-settings', JSON.stringify({ aspectRatio: 'one-column', showNeatline: true, showCoordinates: false, includeNorthArrow: true, uiScale: 1.2 }))
+    expect(useViewStore().exportSettings).toMatchObject({ aspectRatio: 'one-column', showCoordinates: true, includeNorthArrow: false, journalLight: true, uiScale: 1.2 })
+    const saved = { ...useViewStore().exportSettings, showCoordinates: false }
+    localStorage.setItem('app-export-settings', JSON.stringify(saved))
+    setActivePinia(createPinia())
+    expect(useViewStore().exportSettings.showCoordinates).toBe(false)
+  })
+
+  it('draws figure markers in proportion to the paper, opaque over a prediction, and leaves the map style alone', () => {
+    const store = useViewStore()
+    const { pointSize, fillOpacity } = store.mapStyle
+    store.markerScale = 0.5
+    expect(store.markerStyle).toEqual(store.mapStyle)
+    store.exportSettings.enabled = true
+    expect(store.markerStyle).toMatchObject({ pointSize: pointSize / 2, fillOpacity })
+    const sdm = useSDMStore()
+    sdm.metadata = { n_species: 1, species: [{ species: 'Mechanitis polymnia' }] }
+    sdm.enabled = true
+    sdm.selectedSpecies = ['Mechanitis polymnia']
+    expect(store.markerStyle).toMatchObject({ fillOpacity: 1, borderOpacity: 1 })
+    expect(store.mapStyle).toMatchObject({ pointSize, fillOpacity })
   })
 
   it('defaults colorBy to species', () => {

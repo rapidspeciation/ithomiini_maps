@@ -14,6 +14,7 @@ import SidebarMapSettings from './SidebarMapSettings.vue'
 import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
 import { displayTribeLabel } from '../utils/constants'
+import { SUITABILITY_RAMPS, colorbarGradient } from '../utils/suitabilityRamp'
 import { statusFilters, statusFilterFor, selectedStatuses, replaceStatuses } from '../utils/statusFilters'
 import config from '../config'
 
@@ -32,6 +33,9 @@ const store = useDataStore()
 const persistenceStore = usePersistenceStore()
 const legendStore = useLegendStore()
 const sdmStore = useSDMStore()
+// Same colours as the raster on the current basemap, as in the exported figure.
+const suitabilityGradient = index => colorbarGradient(SUITABILITY_RAMPS[index],
+  { dark: sdmStore.darkBasemap, opacity: sdmStore.opacity })
 const hostPlantStore = useHostPlantStore()
 const expandedSdmResponsePlots = ref(new Set())
 const SDM_ALGORITHM_LABELS = {
@@ -1073,11 +1077,11 @@ hostPlantStore.loadMetadata().catch(() => {})
                     {{ sdmStore.getSDMInfo(sp).confidence }}
                   </span>
                 </div>
-                <div class="sdm-gradient-bar" :class="idx === 0 ? 'warm' : 'cool'"></div>
+                <div class="sdm-gradient-bar" :style="{ background: suitabilityGradient(idx) }"></div>
                 <div class="sdm-gradient-scale">
-                  <span>Low</span>
+                  <span>0</span>
                   <span>Habitat suitability</span>
-                  <span>High</span>
+                  <span>1</span>
                 </div>
                 <div v-if="sdmStore.getSDMInfo(sp)" class="sdm-model-info">
                   <div class="sdm-info-grid">

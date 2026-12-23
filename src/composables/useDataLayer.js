@@ -536,7 +536,7 @@ export function useDataLayer(map, options = {}) {
     const shouldCluster = store.visualizationMode === 'clusters'
     const settings = store.clusterSettings
     const clusterRadiusPixels = settings.radiusPixels
-    const style = store.mapStyle
+    const style = store.markerStyle
     const colorMap = store.activeColorMap
     const colorAttr = store.colorByAttribute
     const plan = store.colorPlan
@@ -1079,9 +1079,9 @@ export function useDataLayer(map, options = {}) {
         source: 'points-source',
         filter: unclustered,
         paint: {
-          'circle-radius': siteRadiusExpression(style, style.borderWidth / 2 + 0.75, sizeFactor),
+          'circle-radius': siteRadiusExpression(style, style.borderWidth / 2 + 0.75 * (style.markerScale ?? 1), sizeFactor),
           'circle-color': 'transparent',
-          'circle-stroke-width': 1.5,
+          'circle-stroke-width': 1.5 * (style.markerScale ?? 1),
           'circle-stroke-color': LIGHT_BASEMAP_HALO,
         },
       })

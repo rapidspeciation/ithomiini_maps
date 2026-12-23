@@ -22,8 +22,39 @@ function getBorderStyle(styleKey) {
   }
 }
 
-export function useCountryBoundaries(map, currentStyle) {
+/**
+ * Lines two countries share. A figure draws only these: the outer edge of the country polygons is a coarse
+ * coastline that would run beside the basemap's own.
+ */
+export function sharedBorders({ features }) {
+  const rings = features.flatMap(({ geometry }) =>
+    geometry?.type === 'Polygon' ? geometry.coordinates : geometry?.type === 'MultiPolygon' ? geometry.coordinates.flat() : [])
+  const segmentKey = (a, b) => [a, b].map(String).sort().join('|')
+  const uses = new Map()
+  for (const ring of rings) {
+    for (let i = 1; i < ring.length; i++) {
+      const key = segmentKey(ring[i - 1], ring[i])
+      uses.set(key, (uses.get(key) || 0) + 1)
+    }
+  }
+  const lines = []
+  for (const ring of rings) {
+    let line = null
+    for (let i = 1; i < ring.length; i++) {
+      const key = segmentKey(ring[i - 1], ring[i])
+      if (!(uses.get(key) > 1)) { line = null; continue }
+      uses.delete(key) // each shared segment is drawn once
+      if (line) line.push(ring[i])
+      else lines.push(line = [ring[i - 1], ring[i]])
+    }
+  }
+  return { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines } }] }
+}
+
+/** `figureWidth()`: line width in px for the export figure, or null while exploring. */
+export function useCountryBoundaries(map, currentStyle, { figureWidth = () => null } = {}) {
   const showBoundaries = ref(false)
+  let sharedData = null
   let boundariesData = null
   let updateRun = 0
 
@@ -60,12 +91,14 @@ export function useCountryBoundaries(map, currentStyle) {
     removeLayerAndSource(map.value, 'country-boundaries-line', 'country-boundaries')
 
     const borderStyle = getBorderStyle(currentStyle.value)
+    const width = figureWidth()
+    if (width) sharedData ??= sharedBorders(data)
     const beforeLayer = ['points-halo', 'points-layer'].find(id => map.value.getLayer(id))
 
     try {
       map.value.addSource('country-boundaries', {
         type: 'geojson',
-        data: data
+        data: width ? sharedData : data
       })
 
       map.value.addLayer({
@@ -81,13 +114,13 @@ export function useCountryBoundaries(map, currentStyle) {
         source: 'country-boundaries',
         paint: {
           'line-color': borderStyle.color,
-          'line-width': [
+          'line-width': width ?? [
             'interpolate', ['linear'], ['zoom'],
             2, 0.5 * borderStyle.widthMultiplier,
             6, 1 * borderStyle.widthMultiplier,
             10, 1.5 * borderStyle.widthMultiplier
           ],
-          'line-opacity': 0.5
+          'line-opacity': width ? 0.7 : 0.5
         }
       }, beforeLayer)
     } catch (err) {

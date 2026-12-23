@@ -7,7 +7,8 @@ import { useLegendStore } from '../stores/legend'
 import PointPopup from './PointPopup.vue'
 import PlantPopup from './PlantPopup.vue'
 import { Legend } from './Legend'
-import { figureChrome } from '../utils/figureChrome'
+import { CORNERS, figureChrome, figureColors, figureMargin, figureMetrics, frameInsets, groupBox, isFigure, journalSizes, measureInsetContent } from '../utils/figureChrome'
+import { anyOverlap, coversLess, legendColumn, legendCover } from '../utils/figurePlacement'
 import {
   MAP_STYLES,
   getStylesByTheme,
@@ -34,6 +35,7 @@ import { HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from 
 import { computeLogTicks } from '../utils/hexGrid'
 import SiteComparison from './SiteComparison.vue'
 import { useThemeStore } from '../stores/theme'
+import { useSDMStore } from '../stores/sdm'
 import ThemeMenu from './ThemeMenu.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
 import MapModeSwitch from './MapModeSwitch.vue'
@@ -57,6 +59,9 @@ function closeTools() {
 const legendStore = useLegendStore()
 const planning = usePlanningStore()
 const themeStore = useThemeStore()
+const sdmStore = useSDMStore()
+// The export preview (not the fixed ?export=1 picture).
+const figureMode = computed(() => isFigure(store.exportSettings))
 const emit = defineEmits(['map-ready', 'open-gallery', 'figure-warning'])
 const mapWrapper = ref(null) // Parent wrapper element
 const mapContainer = ref(null)
@@ -70,7 +75,8 @@ const isDarkBasemap = () => MAP_STYLES[currentStyle.value]?.theme === 'night' ||
 const localityLayer = useLocalityLayer(map, {
   isDarkBasemap,
   obstacles: () => (store.exportSettings.enabled ? exportOverlays() : []),
-  textScale: () => (store.exportSettings.enabled ? Math.min(12.5 / 12, ((mapContainer.value?.clientWidth || 800) / 620) * (12.5 / 12)) : 1),
+  textScale: () => (figureLayout.value ? figureLayout.value.text(7) / 12
+    : store.exportSettings.enabled ? Math.min(12.5 / 12, ((mapContainer.value?.clientWidth || 800) / 620) * (12.5 / 12)) : 1),
 })
 const clusterComposition = useClusterComposition(map)
 const sharedView = parseSharedMapView(new URLSearchParams(window.location.search).get('map_view'))
@@ -85,6 +91,7 @@ let ownFit = false
 const legendRef = ref(null)
 let legendChoice = null
 let siteRegistry = null
+const piesDrawn = ref(false)
 let layerUpdates = 0
 
 // Wrapper size (the available space) for accurate export preview calculations
@@ -283,6 +290,7 @@ const toggleDock = () => {
 
 const { addDataLayer, fitBoundsToData, hexMaxCount, clearClusterExtentCircle, recreateClusterExtentCircle, updateClusterExtentColors, setStyleChanging } = useDataLayer(map, { onShowPopup: handleShowPopup, isDarkBasemap, onDataChanged: (data, sites) => {
   siteRegistry = sites
+  piesDrawn.value = Boolean(sites?.list().some(site => site.segments?.length > 1))
   layerUpdates++
   localityLayer.invalidate(data, sites)
   clusterComposition.invalidate(data, sites)
@@ -302,8 +310,11 @@ const { currentStyle, switchStyle } = useStyleSwitcher(map, addDataLayer, {
   },
   onStyleIdle: () => updateSDMLayer()
 })
-const { showBoundaries, toggleBoundaries, addBoundariesLayer } = useCountryBoundaries(map, currentStyle)
-const { updateLayer: updateSDMLayer, invalidatePending: invalidatePendingSDM, cursorValue: sdmCursorValue, cursorPos: sdmCursorPos } = useSDMLayer(map)
+const { showBoundaries, toggleBoundaries, addBoundariesLayer } = useCountryBoundaries(map, currentStyle, {
+  figureWidth: () => (figureLayout.value ? 0.5 * figureLayout.value.pt : null),
+})
+watch(currentStyle, () => { sdmStore.darkBasemap = isDarkBasemap() }, { immediate: true, flush: 'sync' })
+const { updateLayer: updateSDMLayer, invalidatePending: invalidatePendingSDM, getSuitabilityAt, cursorValue: sdmCursorValue, cursorPos: sdmCursorPos } = useSDMLayer(map)
 const { updateLayer: updateHostPlantLayer } = useHostPlantLayer(map, { onShowPopup: handleShowPopup })
 const {
   isDrawing: isBboxDrawing,
@@ -401,26 +412,80 @@ watch(() => store.exportSettings.enabled && store.exportSettings.journalLight, l
 
 const marks = shallowRef([])
 let figureObserver
+let figureFrameId = null
+let scaleControl = null
+const DEFAULT_SCALE_WIDTH = 200
+
+/** MapLibre measures the scale bar; a figure asks for one in proportion to its map. */
+function setScaleWidth(maxWidth) {
+  if (!scaleControl || scaleControl.options.maxWidth === maxWidth) return
+  scaleControl.options.maxWidth = maxWidth
+  scaleControl.setUnit('metric')
+}
+
 function updateFigure() {
   if (!map.value || !store.exportSettings.enabled) return
-  marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap())
+  if (figureLayout.value) {
+    setScaleWidth(Math.round(figureLayout.value.mapWidth * 0.28))
+    // Not during a gesture: a wider margin would resize the map under the pointer.
+    if (!map.value.isMoving()) {
+      const content = measureInsetContent(map.value, store.exportSettings, figureLayout.value.width)
+      if (JSON.stringify(content) !== JSON.stringify(insetContent.value)) insetContent.value = content
+    }
+  }
+  marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap(), store.figureContext)
   updateWarning()
+}
+function scheduleFigure() {
+  figureFrameId ??= requestAnimationFrame(() => { figureFrameId = null; updateFigure() })
 }
 function updateWarning() {
   if (!map.value || !store.exportSettings.enabled) return
   const warnings = []
-  if (store.exportSettings.includeLegend && legendTruncated(mapContainer.value)) warnings.push('Legend truncated')
-  if (Math.abs(map.value.getPitch()) > 0.01) warnings.push('Reset tilt for SVG')
+  if (store.exportSettings.includeLegend && legendTruncated(mapContainer.value)) warnings.push('Legend is cut off: try Auto-place Legend, or a lower Text & legend size')
+  if (Math.abs(map.value.getPitch()) > 0.01) warnings.push('Reset the map tilt to export SVG')
   emit('figure-warning', warnings.join(' · '))
 }
-watch([() => store.exportSettings, currentStyle, () => store.visualizationMode, () => store.heatmapSettings], () => {
+watch([() => store.exportSettings, currentStyle, () => store.visualizationMode, () => store.heatmapSettings, () => store.figureContext], () => {
   figureObserver?.disconnect()
   if (!store.exportSettings.enabled) return
   if (showEnhancedPopup.value) closeEnhancedPopup()
   updateFigure()
-  figureObserver = new MutationObserver(updateWarning)
-  figureObserver.observe(mapContainer.value, { childList: true, subtree: true })
+  // The legend can move, resize or load rows on its own; what is placed around it follows.
+  figureObserver = new MutationObserver(records => {
+    if (records.some(record => !record.target.closest?.('.figure-overlay'))) scheduleFigure()
+  })
+  figureObserver.observe(mapContainer.value, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] })
 }, { deep: true, flush: 'post' })
+
+// Borders and site labels have their own switches in a figure; exploring gets its state back on close.
+let exploringBorders = false
+watch(figureMode, on => {
+  const settings = store.exportSettings
+  if (on) {
+    exploringBorders = showBoundaries.value
+    legendLayout.value = { scale: 1, columns: 1 }
+    settings.includeBorders = exploringBorders || sdmStore.activeSpecies.length > 0
+    settings.includeSiteLabels = !(settings.aspectRatio in journalSizes) && planning.localitySettings.enabled
+  } else {
+    setScaleWidth(DEFAULT_SCALE_WIDTH)
+    showBoundaries.value = exploringBorders
+    if (isMapReady()) addBoundariesLayer()
+  }
+  localityLayer.invalidate()
+  if (map.value) localityLayer.refresh()
+}, { flush: 'sync' })
+watch(() => sdmStore.activeSpecies.length > 0, active => { if (active && figureMode.value) store.exportSettings.includeBorders = true })
+watch(() => (figureMode.value ? [store.exportSettings.includeBorders, figureLayout.value.pt] : null), (now, before) => {
+  if (!now || (before && now.join() === before.join())) return
+  showBoundaries.value = now[0]
+  if (isMapReady()) addBoundariesLayer()
+})
+watch(() => [store.exportSettings.includeSiteLabels, store.exportSettings.uiScale, store.exportSettings.aspectRatio], () => {
+  if (!figureMode.value || !map.value) return
+  localityLayer.invalidate()
+  localityLayer.refresh()
+})
 
 
 // Whatever changed the mode (this button, the palette menu, Smart Search, the system), the basemap
@@ -448,37 +513,70 @@ watch(() => store.legendSettings.showLegend, (show) => {
   legendStore.showLegend = show
 }, { immediate: true })
 
-// Compute map container styles for export aspect ratio
-const mapContainerStyle = computed(() => {
-  if (!store.exportSettings.enabled) {
-    return {} // Full size when not in export mode
-  }
-  // ?export=1 always uses one frame, so text has one size in every picture.
-  if (store.exportMode) return { width: `${EXPORT_FRAME.width}px`, height: `${EXPORT_FRAME.height}px`, boxSizing: 'content-box' }
+const insetContent = ref({})
+// The legend layout auto-placement chose: full or smaller text, one or two columns.
+const legendLayout = ref({ scale: 1, columns: 1 })
+watch(legendLayout, ({ scale }) => { store.suitabilityScale = scale }, { immediate: true, flush: 'sync' })
 
+/** The paper that fits the free space at the output's proportions, and the map inside its margins. */
+const figureLayout = computed(() => {
+  if (!figureMode.value) return null
   let size
   try { size = imageExportDimensions(store.exportSettings) } catch { size = { width: 3, height: 2 } }
   const targetAspectRatio = size.width / size.height
   const wrapperWidth = Math.max(1, wrapperSize.value.width - (isPhoneLayout.value ? 16 : 40))
-  const wrapperHeight = Math.max(1, wrapperSize.value.height - (isPhoneLayout.value ? 84 : 40))
+  const wrapperHeight = Math.max(1, wrapperSize.value.height - (isPhoneLayout.value ? 16 : 40))
   const wrapperAspectRatio = wrapperWidth / wrapperHeight
 
-  // Calculate actual pixel dimensions that fit within wrapper while maintaining aspect ratio
-  let mapWidth, mapHeight
+  let paperWidth, paperHeight
   if (targetAspectRatio >= wrapperAspectRatio) {
     // Target is wider - constrain by width, calculate height
-    mapWidth = wrapperWidth
-    mapHeight = wrapperWidth / targetAspectRatio
+    paperWidth = wrapperWidth
+    paperHeight = wrapperWidth / targetAspectRatio
   } else {
     // Target is taller - constrain by height, calculate width
-    mapHeight = wrapperHeight
-    mapWidth = wrapperHeight * targetAspectRatio
+    paperHeight = wrapperHeight
+    paperWidth = wrapperHeight * targetAspectRatio
   }
 
+  const width = Math.round(paperWidth)
+  const height = Math.round(paperHeight)
+  const { left, right, top, bottom } = frameInsets(store.exportSettings, width, insetContent.value)
+  return { width, height, left, top, mapWidth: Math.max(1, width - left - right), mapHeight: Math.max(1, height - top - bottom),
+    ...figureMetrics(store.exportSettings, width) }
+})
+
+// Markers keep their share of the picture on any screen: a laptop preview, about 970 px wide, sets their size.
+watch(() => (figureLayout.value ? +(figureLayout.value.width / 970).toFixed(2) : 1), scale => { store.markerScale = scale }, { immediate: true })
+
+const figurePaperStyle = computed(() => (figureLayout.value ? {
+  width: `${figureLayout.value.width}px`, height: `${figureLayout.value.height}px`,
+  background: figureColors(isDarkBasemap()).paper,
+} : {}))
+
+const mapContainerStyle = computed(() => {
+  // ?export=1 always uses one frame, so text has one size in every picture.
+  if (store.exportMode) return { width: `${EXPORT_FRAME.width}px`, height: `${EXPORT_FRAME.height}px`, boxSizing: 'content-box' }
+  const layout = figureLayout.value
+  if (!layout) return {}
+  return { position: 'absolute', left: `${layout.left}px`, top: `${layout.top}px`,
+    width: `${layout.mapWidth}px`, height: `${layout.mapHeight}px`,
+    '--pt': `${layout.pt}px`, '--figure-text': `${layout.text(7)}px`,
+    '--scale-room': `${figureLegend.value.reserve ? figureLegend.value.reserve.height : 0}px` }
+})
+
+// Sizes the legend needs to match the rest of the figure: text at 7 pt, and room for the scale bar.
+const figureLegend = computed(() => {
+  const layout = figureLayout.value
+  if (!layout) return null
+  const bar = groupBox(marks.value, 'scale-bar')
   return {
-    width: Math.round(mapWidth) + 'px',
-    height: Math.round(mapHeight) + 'px',
-    marginTop: isPhoneLayout.value ? '68px' : 0
+    // Text never goes below 6 pt, also when auto-placement asks for less.
+    scale: Math.max(6 * layout.pt, layout.text(7) * legendLayout.value.scale) / 13,
+    columns: legendLayout.value.columns,
+    margin: figureMargin(layout.pt),
+    reserve: bar && { width: bar.width + 8 * layout.pt, height: bar.height + 3 * layout.pt },
+    pies: piesDrawn.value && store.visualizationMode === 'points',
   }
 })
 
@@ -522,6 +620,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   figureObserver?.disconnect()
+  if (figureFrameId !== null) cancelAnimationFrame(figureFrameId)
   clusterComposition.cleanup()
   localityLayer.cleanup()
   if (addDataLayerTimer) clearTimeout(addDataLayerTimer)
@@ -566,11 +665,13 @@ const initMap = () => {
   trackNorthUp(map.value, northUp)
   // MapLibre only resets pitch on compass clicks with visualizePitch enabled.
   map.value.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
-  map.value.addControl(new maplibregl.ScaleControl({ maxWidth: 200, unit: 'metric' }), 'bottom-right')
+  scaleControl = new maplibregl.ScaleControl({ maxWidth: DEFAULT_SCALE_WIDTH, unit: 'metric' })
+  map.value.addControl(scaleControl, 'bottom-right')
   map.value.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right')
   map.value.addControl(new maplibregl.FullscreenControl(), 'top-right')
 
   map.value.on('move', updateFigure)
+  map.value.on('moveend', updateFigure)
   map.value.on('resize', updateFigure)
   map.value.on('load', async () => {
     updateFigure()
@@ -890,6 +991,15 @@ async function waitUntil(condition, deadline, message) {
   }
 }
 
+/** A style switch halfway can leave MapLibre work unanswered; then report it instead of staying busy. */
+function within(deadline, task) {
+  let timer
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('The map is still loading. Try again in a moment.')), Math.max(1000, deadline - performance.now()))
+  })
+  return Promise.race([task(), timeout]).finally(() => clearTimeout(timer))
+}
+
 /** Site labels laid out for the current view and overlays: two clean passes after the map is idle. */
 async function settleLabels(deadline) {
   // MapLibre can throw from a symbol query while a source update is still being
@@ -955,6 +1065,121 @@ async function chooseLegendPlacement(deadline) {
     occluded_sites: best.score.sites, occluded_records: best.score.records }
 }
 
+// Tried in order until one shows every row and hides no site.
+const LEGEND_LAYOUTS = [{ scale: 1, columns: 1 }, { scale: 1, columns: 2 }, { scale: 0.8, columns: 1 }, { scale: 0.8, columns: 2 }]
+
+/** Boxes of the legend with the suitability scale, and of the other elements over the map. */
+function figureBoxes() {
+  const container = mapContainer.value
+  const origin = container.getBoundingClientRect()
+  const legend = store.exportSettings.includeLegend ? container.querySelector('.legend-container')?.getBoundingClientRect() : null
+  return {
+    legend: [
+      legend && { x: legend.left - origin.left, y: legend.top - origin.top, width: legend.width, height: legend.height },
+      groupBox(marks.value, 'suitability-scale'),
+    ].filter(Boolean),
+    reserved: ['scale-bar', 'north-arrow'].map(id => groupBox(marks.value, id)).filter(Boolean),
+  }
+}
+
+/** What the legend hides where it is now. */
+function figureCover(markers, suitability) {
+  const { legend, reserved } = figureBoxes()
+  const cut = (store.exportSettings.includeLegend && legendTruncated(mapContainer.value)) || anyOverlap([...legend, ...reserved])
+  return { cut: cut ? 1 : 0, ...legendCover(legend, { markers, reserved, suitability }) }
+}
+
+/**
+ * Figure legend: complete if it can be, in the corner that hides the fewest records, then sites, then
+ * predicted habitat, together with the suitability scale placed around it.
+ */
+async function placeFigureLegend() {
+  const settings = store.exportSettings
+  const { markers } = await collectExportState()
+  const place = async ({ corner, layout }) => {
+    legendLayout.value = layout
+    store.suitabilityCorner = corner
+    legendRef.value?.setExportCorner?.(corner)
+    await nextTick()
+    // The legend counts the rows that fit over two double frames.
+    await nextFrame()
+    await nextFrame()
+    updateFigure()
+  }
+  const suitability = (x, y) => {
+    const { lng, lat } = map.value.unproject([x, y])
+    return Math.max(0, ...(getSuitabilityAt(lng, lat) || []).map(item => item.value))
+  }
+  const start = legendRef.value?.exportPlacement?.().corner
+  let best = null
+  for (const layout of LEGEND_LAYOUTS) {
+    if (best && (!settings.includeLegend || !(best.cover.cut || best.cover.sites))) break
+    for (const corner of [start, ...CORNERS].filter((value, i, all) => CORNERS.includes(value) && all.indexOf(value) === i)) {
+      await place({ corner, layout })
+      const cover = figureCover(markers, suitability)
+      if (!best || coversLess(cover, best.cover)) best = { corner, layout, cover }
+    }
+  }
+  await place(best)
+  localityLayer.invalidate()
+  await localityLayer.refresh()
+  return { corner: best.corner, cut: best.cover.cut, occluded_sites: best.cover.sites, occluded_records: best.cover.records }
+}
+
+/**
+ * Frame the drawn records so that no marker, at its size for the new zoom, touches the map edge. The legend
+ * moves only if it hides something; if no corner is free, the records make room for it beside them.
+ */
+async function fitToRecords() {
+  const m = map.value
+  if (!m) return
+  const hidden = new Set(legendStore.hiddenItems || [])
+  const bounds = new maplibregl.LngLatBounds()
+  const located = (store.displayGeoJSON?.features || []).filter(({ geometry }) => geometry?.coordinates?.every(Number.isFinite))
+  const shown = located.filter(({ properties }) => !hidden.has(properties?.[store.colorByAttribute]))
+  // A figure of the prediction alone hides its records; they still set the region.
+  for (const { geometry } of shown.length ? shown : located) bounds.extend(geometry.coordinates)
+  if (bounds.isEmpty()) throw new Error('No records to fit. Change the filters first.')
+  const spare = 6 * (figureLayout.value?.pt ?? 1)
+  let camera = null
+  let zoom = m.getZoom()
+  let padding
+  let pad
+  const fit = sides => m.cameraForBounds(bounds, { padding: { ...padding, ...sides }, maxZoom: 10, bearing: m.getBearing() })
+  // Marker size depends on the zoom being computed; three rounds settle it.
+  for (let i = 0; i < 3; i++) {
+    const radius = store.visualizationMode === 'clusters' ? drawnMarkerRadius('cluster', { individuals: 1e6 })
+      : visibleSiteRadius({ pointSize: 10, borderWidth: 0, ...store.markerStyle }, zoom, MERGED_SIZE_CAP) + 1.5
+    pad = radius + spare
+    // The scale bar keeps the bottom strip.
+    padding = { top: pad, left: pad, right: pad, bottom: pad + (figureLegend.value?.reserve?.height || 0) }
+    camera = fit()
+    if (!camera) return
+    zoom = camera.zoom
+  }
+  m.jumpTo(camera)
+  await waitForVisualReady()
+  const { markers } = await collectExportState()
+  const cover = figureCover(markers)
+  if (!cover.cut && !cover.sites) return
+  const placed = await placeFigureLegend()
+  if ((!placed.cut && !placed.occluded_sites) || !store.exportSettings.includeLegend || m.getBearing()) return placed
+  const gaps = { left: m.project(bounds.getSouthWest()).x, right: mapContainer.value.clientWidth - m.project(bounds.getNorthEast()).x }
+  legendLayout.value = { scale: 0.8, columns: 1 }
+  await nextTick()
+  await nextFrame()
+  await nextFrame()
+  const width = Math.max(...figureBoxes().legend.map(box => box.width))
+  const beside = legendColumn(gaps, width + figureLegend.value.margin + pad, pad)
+  const aside = beside && fit(beside)
+  // Down to half the size; past that the corner that hides least is the better figure.
+  if (aside && aside.zoom >= zoom - 1) {
+    m.jumpTo(aside)
+    await waitForVisualReady()
+  }
+  return placeFigureLegend()
+}
+
 /**
  * Before a scripted export: style and data layer in place, linked bbox framed in
  * the current frame size, the map idle, the legend placed and site labels laid
@@ -979,7 +1204,8 @@ const OVERLAY_SELECTORS = [
   ['legend', '.legend-container'],
   ['legend', '.density-legend'],
   ['scale', '.maplibregl-ctrl-scale, #scale-bar'],
-  ['title', '#panel-badge, #figure-title, #north-arrow'],
+  ['title', '#north-arrow'],
+  ['legend', '#suitability-scale'],
   ['attribution', '.maplibregl-ctrl-attrib'],
 ]
 
@@ -1005,7 +1231,7 @@ function exportOverlays() {
 /** Outer radius (CSS px) of a drawn marker, as the data layer draws it, with its light halo or ring. */
 function drawnMarkerRadius(kind, { sizeFactor = 1, individuals = 1 } = {}) {
   const zoom = map.value.getZoom()
-  const style = { pointSize: 10, borderWidth: 0, ...store.mapStyle }
+  const style = { pointSize: 10, borderWidth: 0, ...store.markerStyle }
   if (kind === 'cluster') return clusterCircleRadius(individuals) + 4
   const factor = kind === 'merged'
     ? (store.sizeByIndividuals === false ? 1 : markerSizeFactor(individuals, MERGED_SIZE_CAP))
@@ -1109,19 +1335,24 @@ async function waitForVisualReady({ timeoutMs = 15000 } = {}) {
     deadline, 'The map layers did not finish loading for export.')
   await waitUntil(() => !map.value.isMoving(), deadline, 'The map did not stop moving for export.')
   await waitForMapIdle(map.value, Math.max(1000, deadline - performance.now()))
-  await clusterComposition.refresh()
-  await clusterComposition.whenReady()
-  await localityLayer.whenReady()
+  await within(deadline, async () => {
+    await clusterComposition.refresh()
+    await clusterComposition.whenReady()
+    await localityLayer.whenReady()
+  })
   await waitForMapIdle(map.value, Math.max(1000, deadline - performance.now()))
+  updateFigure()
   await nextFrame()
 }
 
 defineExpose({
   async autoPlaceLegend() {
     await waitForVisualReady()
+    if (figureMode.value) return placeFigureLegend()
     await chooseLegendPlacement(performance.now() + 15000)
     return legendChoice
   },
+  fitToRecords,
   prepareExport,
   collectExportState,
   exportStateVersion,
@@ -1133,17 +1364,22 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="mapWrapper" class="map-wrapper" :class="{ 'export-mode': store.exportSettings.enabled, 'panel-docked': !!activeDock, 'comparison-docked': activeDock === 'comparison', 'popup-open': showEnhancedPopup && !popupDocked }">
+  <div ref="mapWrapper" class="map-wrapper" :class="{ 'export-mode': store.exportSettings.enabled, 'figure-mode': figureMode, 'panel-docked': !!activeDock, 'comparison-docked': activeDock === 'comparison', 'popup-open': showEnhancedPopup && !popupDocked }">
+    <!-- The paper of an exported figure: the map plus the margin that holds its axes, title and credit. -->
+    <div class="figure-paper" :style="figurePaperStyle">
     <div
       ref="mapContainer"
       class="map"
-      :class="{ 'map-export-preview': store.exportSettings.enabled, 'north-up': northUp,
+      :class="{ 'figure-map': figureMode, 'map-export-preview': store.exportSettings.enabled, 'north-up': northUp,
         'print-dark': isDarkBasemap(), 'no-credits': !store.exportSettings.includeAttribution,
         'no-scale': !store.exportSettings.includeScaleBar }"
       :style="mapContainerStyle"
     >
       <svg v-if="store.exportSettings.enabled" class="figure-overlay" width="100%" height="100%" aria-hidden="true">
         <g v-for="group in marks" :id="group.id" :key="group.id">
+          <linearGradient v-for="gradient in group.gradients" :id="gradient.id" :key="gradient.id">
+            <stop v-for="(stop, i) in gradient.stops" :key="i" :offset="stop.offset" :stop-color="stop.color" />
+          </linearGradient>
           <component v-for="(mark, i) in group.marks" :key="i" :is="mark.tag" v-bind="mark.attrs">{{ mark.text }}</component>
         </g>
       </svg>
@@ -1167,7 +1403,9 @@ defineExpose({
         v-if="(store.exportSettings.includeLegend || !store.exportSettings.enabled) && store.visualizationMode !== 'heatmap'"
         ref="legendRef"
         :container-ref="mapContainer"
+        :figure="figureLegend"
       />
+    </div>
     </div>
 
     <SiteComparison

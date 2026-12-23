@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { figureChrome, fitScaleBar } from '../figureChrome'
+import { figureChrome, figureMetrics, fitScaleBar, frameInsets, placeColorbar } from '../figureChrome'
 
-function makeMockMap({ width = 374, height = 249, scaleWidth = 190, scaleLabel = '1000 km', creditHeight = 14, densityHeight = 0, bounds = [-85, -20, -45, 10] } = {}) {
+function makeMockMap({ width = 374, height = 249, scaleWidth = 190, scaleLabel = '1000 km', creditHeight = 14, bounds = [-85, -20, -45, 10], paper = null, credit = '' } = {}) {
   const [west, south, east, north] = bounds
   const container = {
     clientWidth: width,
@@ -11,13 +11,14 @@ function makeMockMap({ width = 374, height = 249, scaleWidth = 190, scaleLabel =
         return { style: { width: `${scaleWidth}px` }, textContent: scaleLabel }
       }
       if (selector === '.maplibregl-ctrl-attrib') {
-        return creditHeight ? { offsetHeight: creditHeight } : null
-      }
-      if (selector === '.density-legend') {
-        return densityHeight ? { offsetHeight: densityHeight } : null
+        return creditHeight ? { offsetHeight: creditHeight, textContent: credit } : null
       }
       return null
     },
+    offsetLeft: paper?.left ?? 0,
+    offsetTop: paper?.top ?? 0,
+    closest: () => (paper ? { clientWidth: paper.width, clientHeight: paper.height } : null),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width, height }),
   }
   return {
     getContainer: () => container,
@@ -73,102 +74,116 @@ describe('figureChrome cross-slice & mobile geometry', () => {
     expect(barRect.width).toBeLessThanOrEqual(374 * 0.36 + 1)
     expect(barRect.x).toBeGreaterThan(0)
     expect(barRect.x + barRect.width).toBeLessThan(374)
-    expect(scaleGroup.marks[4].text).toBe('1000 km')
+    expect(scaleGroup.marks.at(-1).text).toBe('1000 km')
   })
 
-  it('keeps right-edge graticule labels clear of the density colorbar in Heatmap/Hex export mode', () => {
-    const map = makeMockMap({ width: 640, height: 426, scaleWidth: 140, scaleLabel: '500 km', creditHeight: 16, densityHeight: 62 })
-    const groups = figureChrome(map, {
-      enabled: true,
-      showNeatline: true,
-      showCoordinates: true,
-      includeLegend: true,
-      includeScaleBar: true,
-      includeAttribution: true,
-      includeNorthArrow: true,
-      uiScale: 1,
-    }, false)
+})
 
-    const grat = groups.find(g => g.id === 'graticule')
-    expect(grat).toBeTruthy()
-    const rightLabels = grat.marks.filter(m => m.tag === 'text' && m.attrs['text-anchor'] === 'end')
-    const densityTopY = 426 - (76 + 62 + 10)
-    for (const label of rightLabels) {
-      expect(label.attrs.y).toBeLessThan(densityTopY + 4)
+/** A figure on its paper, with the insets the preview would use. */
+function figure(settings, paperWidth, context, dark = false) {
+  const all = { enabled: true, aspectRatio: 'two-column', uiScale: 1, showCoordinates: true, showNeatline: true,
+    includeScaleBar: true, includeAttribution: true, ...settings }
+  const paperHeight = Math.round(paperWidth * (all.aspectRatio === 'one-column' ? 75 / 85 : 120 / 180))
+  const { left, right, top, bottom } = frameInsets(all, paperWidth)
+  const size = { width: paperWidth - left - right, height: paperHeight - top - bottom }
+  const map = makeMockMap({ ...size, scaleWidth: size.width * 0.27, scaleLabel: '1000\u00a0km',
+    credit: '\u00a9 OpenStreetMap contributors \u00a9 CARTO', paper: { left, top, width: paperWidth, height: paperHeight } })
+  const groups = figureChrome(map, all, dark, context)
+  const group = id => groups.find(item => item.id === id)
+  return { ...size, left, right, top, bottom, groups, group,
+    texts: id => group(id).marks.filter(mark => mark.tag === 'text') }
+}
+const sdm = { suitability: { species: ['Mechanitis polymnia'], opacity: 0.6, showNames: false } }
+
+describe('figure paper', () => {
+  it('writes coordinates only below and left of the map, inside the paper', () => {
+    const { width, height, left, bottom, texts, group } = figure({}, 970)
+    const labels = texts('graticule')
+    const longitudes = labels.filter(({ text }) => /[WE]$/.test(text))
+    const latitudes = labels.filter(({ text }) => /[NS]$|^0\u00b0$/.test(text))
+    expect(longitudes.length).toBeGreaterThan(2)
+    expect(latitudes.length).toBeGreaterThan(1)
+    expect(longitudes.length + latitudes.length).toBe(labels.length)
+    for (const { attrs } of longitudes) {
+      expect(attrs.y - attrs['font-size']).toBeGreaterThan(height)
+      expect(attrs.y).toBeLessThan(height + bottom)
+    }
+    for (const { attrs, text } of latitudes) {
+      expect(attrs.x).toBeLessThan(0)
+      expect(attrs['text-anchor']).toBe('end')
+      expect(attrs.x - text.length * 0.6 * attrs['font-size']).toBeGreaterThan(-left)
+    }
+    // Labels have no boxes; ticks point outwards.
+    expect(group('graticule').marks.some(({ tag }) => tag === 'rect')).toBe(false)
+    expect(group('neatline').marks[0].attrs.width).toBeLessThanOrEqual(width)
+  })
+
+  it('keeps the credit, title and panel letter off the map, with a top margin only when used', () => {
+    const plain = figure({}, 970)
+    const titled = figure({ title: 'Mechanitis polymnia', panelBadge: 'A' }, 970)
+    expect(titled.top).toBeGreaterThan(plain.top)
+    for (const id of ['figure-title', 'panel-badge']) expect(titled.texts(id)[0].attrs.y).toBeLessThan(0)
+    expect(titled.texts('figure-title')[0].attrs['font-style']).toBe('italic')
+    const credit = plain.texts('attribution')[0].attrs
+    expect(credit.y - credit['font-size']).toBeGreaterThan(plain.height)
+    expect(credit.y).toBeLessThan(plain.height + plain.bottom)
+    expect(credit['text-anchor']).toBe('end')
+    expect(frameInsets({ enabled: true, aspectRatio: 'two-column' }, 970)).toEqual({ top: 0, right: 0, bottom: 0, left: 0 })
+  })
+
+  it('leaves scripted ?export=1 pictures without margins', () => {
+    expect(frameInsets({ enabled: true, scripted: true, showCoordinates: true, includeAttribution: true }, 760))
+      .toEqual({ top: 0, right: 0, bottom: 0, left: 0 })
+  })
+
+  it('prints the same point sizes at 85 and 180 mm, on a laptop and on a phone', () => {
+    const printed = (aspectRatio, mm, paperWidth, uiScale = 1) => {
+      const { texts } = figure({ aspectRatio, uiScale }, paperWidth, sdm)
+      const points = id => Number(texts(id)[0].attrs['font-size']) / paperWidth * mm / 25.4 * 72
+      return ['graticule', 'attribution', 'scale-bar', 'suitability-scale'].map(points)
+    }
+    for (const sizes of [printed('two-column', 180, 970), printed('two-column', 180, 374), printed('one-column', 85, 825), printed('one-column', 85, 374)]) {
+      [7, 6, 7, 7].forEach((pt, i) => expect(sizes[i]).toBeCloseTo(pt, 5))
+    }
+    // The slider multiplies, but nothing goes below 6 pt.
+    expect(printed('one-column', 85, 825, 2)[0]).toBeCloseTo(14, 5)
+    for (const size of printed('one-column', 85, 825, 0.5)) expect(size).toBeCloseTo(6, 5)
+    expect(figureMetrics({ aspectRatio: 'one-column', uiScale: 0.5 }, 825).text(7) * 85 / 825 / 25.4 * 72).toBeCloseTo(6, 5)
+  })
+
+  it('draws a dark-mode scale bar in light ink with an outline and a midpoint', () => {
+    for (const dark of [false, true]) {
+      const { texts, group } = figure({}, 970, undefined, dark)
+      const [, outline, half] = group('scale-bar').marks.map(({ attrs }) => attrs)
+      const ink = dark ? '#f8fafc' : '#1e293b'
+      expect([outline.stroke, half.fill, texts('scale-bar')[0].attrs.fill]).toEqual([ink, ink, ink])
+      expect(outline.fill).not.toBe(ink)
+      expect(half.width).toBeCloseTo(outline.width / 2)
+      expect(texts('scale-bar').map(({ text }) => text)).toEqual(['0', '500', '1000\u00a0km'])
     }
   })
 
-  it('uses opposite-edge fallback or skips graticule labels colliding with rendered map data while preserving ticks and print-legible typography', () => {
-    const map = makeMockMap({ width: 640, height: 426, scaleWidth: 140, scaleLabel: '500 km', creditHeight: 16, bounds: [-85, -20, -45, 10] })
-    // Mock rendered data features colliding at both top and bottom near 70°W (x = 240)
-    map.getLayer = (id) => (id === 'heatmap-hex-fill' ? { id } : null)
-    map.queryRenderedFeatures = (bbox) => {
-      const [[x0, y0], [x1, y1]] = bbox
-      if (x0 <= 255 && x1 >= 225 && (y0 <= 40 || y1 >= 386)) {
-        return [{ layer: { id: 'heatmap-hex-fill' } }]
-      }
-      return []
-    }
-    const groups = figureChrome(map, {
-      enabled: true,
-      showNeatline: true,
-      showCoordinates: true,
-      includeScaleBar: true,
-      includeAttribution: true,
-      includeNorthArrow: true,
-      title: 'Ithomiini density',
-      uiScale: 1,
-    }, false)
-
-    const grat = groups.find(g => g.id === 'graticule')
-    const texts = grat.marks.filter(m => m.tag === 'text')
-    // 70°W collides on both top and bottom -> label skipped, tick retained
-    expect(texts.some(t => t.text === '70°W')).toBe(false)
-    expect(grat.marks.filter(m => m.tag === 'polyline').length).toBeGreaterThanOrEqual(4)
-    // Print-legible font sizes (>= 12.5 units in desktop preview -> >= 6.09 pt at 180 mm @ 300 DPI)
-    for (const t of texts) {
-      expect(Number(t.attrs['font-size'])).toBeGreaterThanOrEqual(12.5)
-    }
-    const scale = groups.find(g => g.id === 'scale-bar')
-    const scaleTexts = scale.marks.filter(m => m.tag === 'text')
-    expect(Number(scaleTexts[0].attrs['font-size'])).toBeGreaterThanOrEqual(12.5)
-    const north = groups.find(g => g.id === 'north-arrow')
-    const northText = north.marks.find(m => m.tag === 'text')
-    expect(Number(northText.attrs['font-size'])).toBeGreaterThanOrEqual(12.5)
+  it('draws the suitability scale without a legend, and names species the legend does not', () => {
+    const { texts, group, width, height } = figure({ includeLegend: false }, 970, { suitability: { ...sdm.suitability, showNames: true } })
+    expect(texts('suitability-scale').map(({ text }) => text))
+      .toEqual(['Habitat suitability', 'Mechanitis polymnia', '0', '0.5', '1', '<0.05 not shown'])
+    expect(group('suitability-scale').gradients).toHaveLength(1)
+    const box = group('suitability-scale').marks[0].attrs
+    expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height).toBe(true)
+    expect(figure({ includeSuitability: false }, 970, sdm).group('suitability-scale')).toBeUndefined()
+    expect(figure({}, 970).group('suitability-scale')).toBeUndefined()
   })
 
-  it('shifts publication title horizontally clear of top-center pie/data markers without overlapping badge or north arrow', () => {
-    const map = makeMockMap({ width: 1048, height: 699, scaleWidth: 160, scaleLabel: '500 km', creditHeight: 16, bounds: [-85, -10, -60, 6] })
-    // Simulate a top-center pie marker at (497, 15), r=12 (like export_publication_pies)
-    const pie = { x: 497, y: 15, r: 12 }
-    map.getLayer = (id) => (id === 'points-layer' ? { id } : null)
-    map.queryRenderedFeatures = (bbox) => {
-      const [[x0, y0], [x1, y1]] = bbox
-      if (pie.x + pie.r >= x0 && pie.x - pie.r <= x1 && pie.y + pie.r >= y0 && pie.y - pie.r <= y1) {
-        return [{ layer: { id: 'points-layer' } }]
-      }
-      return []
-    }
-    const groups = figureChrome(map, {
-      enabled: true,
-      showNeatline: true,
-      showCoordinates: true,
-      includeScaleBar: true,
-      includeAttribution: true,
-      includeNorthArrow: true,
-      panelBadge: 'A',
-      title: 'Mechanitis polymnia',
-      uiScale: 1,
-    }, false)
-
-    const titleGroup = groups.find(g => g.id === 'figure-title')
-    expect(titleGroup).toBeTruthy()
-    const bg = titleGroup.marks.find(m => m.tag === 'rect').attrs
-    // Title box must NOT overlap the top-center pie marker
-    const overlapsPie = pie.x + pie.r >= bg.x && pie.x - pie.r <= bg.x + bg.width && pie.y + pie.r >= bg.y && pie.y - pie.r <= bg.y + bg.height
-    expect(overlapsPie).toBe(false)
-    // Title stays safely inside the corridor between panel badge (right <= 42) and north arrow (left >= 996)
-    expect(bg.x).toBeGreaterThanOrEqual(44)
-    expect(bg.x + bg.width).toBeLessThanOrEqual(994)
+  it('places the suitability scale on the legend, else in a corner clear of other elements', () => {
+    const size = { width: 100, height: 60 }
+    const frame = { width: 600, height: 400, margin: 10, gap: 5 }
+    const dock = { x: 10, y: 190, width: 140, height: 200 }
+    expect(placeColorbar(size, { ...frame, dock })).toEqual({ x: 10, y: 125, width: 140, height: 60 })
+    expect(placeColorbar(size, { ...frame, dock: { ...dock, y: 10 } }).y).toBe(215)
+    const scaleBar = { x: 440, y: 360, width: 150, height: 30 }
+    expect(placeColorbar(size, { ...frame, blocked: [scaleBar], corner: 'bottom-right' })).toMatchObject({ x: 490, y: 295 })
+    // A legend as high as the map leaves no room above or below it.
+    const beside = placeColorbar(size, { ...frame, dock: { ...dock, y: 10, height: 380 } })
+    expect(beside.x).toBeGreaterThan(dock.x + dock.width)
   })
 })

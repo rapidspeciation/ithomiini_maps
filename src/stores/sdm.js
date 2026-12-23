@@ -17,6 +17,8 @@ export const useSDMStore = defineStore('sdm', () => {
   // buffered hull) so geographic extrapolation beyond training conditions is
   // hidden until the user opts in via "Show full Neotropics".
   const showFullExtent = ref(false)
+  // Set by the map: the raster, the sidebar key and the figure colorbar use the ramp for its land colour.
+  const darkBasemap = ref(false)
 
   // Computed
   const speciesLookup = computed(() => {
@@ -38,6 +40,10 @@ export const useSDMStore = defineStore('sdm', () => {
       .map(s => s.species)
       .sort()
   })
+
+  // Species drawn on the map now, in ramp order.
+  const activeSpecies = computed(() => (enabled.value && hasData.value
+    ? selectedSpecies.value.filter(hasSDMForSpecies).slice(0, 2) : []))
 
   // Actions
   // The map and sidebar can mount in the same tick. Share the pending read.
@@ -77,7 +83,7 @@ export const useSDMStore = defineStore('sdm', () => {
   function setShowFullExtent(val) { showFullExtent.value = !!val }
 
   return {
-    metadata, loading, enabled, opacity, selectedSpecies, showFullExtent,
+    metadata, loading, enabled, opacity, selectedSpecies, showFullExtent, darkBasemap, activeSpecies,
     speciesLookup, hasData, nSpecies, availableSpecies,
     loadMetadata, hasSDMForSpecies, getSDMInfo, setOpacity, toggle,
     setShowFullExtent,

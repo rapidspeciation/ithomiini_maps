@@ -57,12 +57,6 @@
   left: auto;
 }
 
-.legend-container.toolbar-inside :deep(.legend-toolbar) {
-  top: 4px;
-  bottom: auto;
-  z-index: 10;
-}
-
 .legend-container.is-dragging {
   cursor: grabbing;
   opacity: 0.9;
@@ -136,6 +130,26 @@
 .legend-container.is-export .legend-content {
   padding: 10px 14px;
 }
+
+/* Export figure: one text size (7 pt in print, see MapEngine), rows as tight as a printed key, full names. */
+.legend-container.is-figure { min-width: 0; max-width: none; cursor: grab; }
+.legend-container.is-figure .legend-content { padding: 7px 9px; line-height: 1.15; overflow: hidden; }
+.legend-container.is-figure .legend-title { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--print-ink); padding-bottom: 4px; margin-bottom: 4px; }
+.legend-container.is-figure .legend-items,
+.legend-container.is-figure .legend-items.grouped { gap: 0; }
+.is-figure .legend-group-items { gap: 0; margin-left: 0; padding-left: 4px; }
+/* Short frames (one-column figures): auto-placement may fold the rows into two columns. */
+.is-figure.two-columns .legend-group-items,
+.is-figure.two-columns .legend-items:not(.grouped) { display: grid; grid-template-columns: auto auto; column-gap: 14px; }
+.is-figure :deep(.legend-item) { padding: 0.5px 0; gap: 6px; }
+.is-figure :deep(.legend-item .legend-label) { overflow: visible; text-overflow: clip; }
+.is-figure :deep(.legend-group-header) { padding: 1px 0; font-size: 13px; }
+.is-figure :deep(.legend-group-header .species-name) { overflow: visible; padding: 0; }
+.legend-container.is-figure .more-count,
+.is-figure :deep(.legend-item .legend-count) { font-size: 13px !important; padding-left: 10px; }
+.legend-container.is-figure .legend-more { padding-top: 4px; margin-top: 4px; }
+.legend-container.is-figure .legend-more + .legend-more { border-top: 0; padding-top: 0; margin-top: 1px; }
+.legend-container.is-figure .legend-note { color: var(--print-muted); }
 
 .legend-title {
   display: flex;

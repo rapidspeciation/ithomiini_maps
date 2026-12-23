@@ -9,6 +9,9 @@ import { watch, computed, ref } from 'vue'
 import { useSDMStore } from '../stores/sdm'
 import { removeLayerAndSource } from '../utils/mapHelpers'
 import { log } from '../utils/logger'
+import { SUITABILITY_MIN, SUITABILITY_RAMPS, suitabilityColor } from '../utils/suitabilityRamp'
+
+export * from '../utils/suitabilityRamp'
 
 const SDM_LAYER_PREFIX = 'sdm-layer'
 const SDM_SOURCE_PREFIX = 'sdm-source'
@@ -18,19 +21,19 @@ const SCIENTIFIC_LAYERS = new Set([
   'cluster-points-layer', 'clusters', 'cluster-count',
   'points-halo', 'points-layer', 'points-hover', 'points-highlight',
 ])
+// Borders and site labels are read over the raster, so it goes below them too.
+const OVERLAY_PREFIXES = ['host-plant-layer', 'country-boundaries-', 'collection-locality-']
 
 function firstScientificLayer(map) {
   return map.getStyle()?.layers?.find(layer =>
-    SCIENTIFIC_LAYERS.has(layer.id) || layer.id.startsWith('host-plant-layer')
+    SCIENTIFIC_LAYERS.has(layer.id) || OVERLAY_PREFIXES.some(prefix => layer.id.startsWith(prefix))
   )?.id
 }
 
 // Nodata in normalized buffers is -9999 (float32 GeoTIFFs use -9999; uint8
 // GeoTIFFs store 0..254 -> suitability 0..1 with 255 / GDAL_NODATA as nodata).
-// Minimum visible threshold: values below this are transparent.
 const NODATA_SENTINEL = -9999
 const UINT8_SCALE_MAX = 254.0
-const SUITABILITY_MIN = 0.05
 
 export function detectUint8Raster(values, sampleFormat, bitsPerSample) {
   if (values instanceof Uint8Array) return true
@@ -116,63 +119,6 @@ function hasCompatibleGrid(coreData, extData) {
   )
 }
 
-// Colourblind-safe sequential ramps. Each ramp is single-hue and increases
-// monotonically in darkness/saturation, so the low and high ends stay clearly
-// distinguishable under all common colour-vision deficiencies (the previous
-// yellow→red / cyan→purple ramps were hard to read at the extremes). For the
-// two-species overlay we pair orange (species 1) with blue (species 2): the
-// canonical colourblind-safe contrast pair (Wong 2011, Nature Methods).
-const RAMP_STOPS = {
-  warm: [ // orange
-    [0.0, [255, 245, 224]],
-    [0.3, [253, 192, 134]],
-    [0.6, [230, 140, 0]],
-    [1.0, [140, 60, 0]],
-  ],
-  cool: [ // blue
-    [0.0, [222, 235, 247]],
-    [0.3, [140, 190, 224]],
-    [0.6, [0, 114, 178]],
-    [1.0, [8, 48, 107]],
-  ],
-}
-
-// Linear interpolation across the ramp stops for a normalised value v ∈ [0,1].
-function interpolateRamp(stops, v) {
-  for (let i = 1; i < stops.length; i++) {
-    if (v <= stops[i][0]) {
-      const [t0, c0] = stops[i - 1]
-      const [t1, c1] = stops[i]
-      const t = t1 === t0 ? 0 : (v - t0) / (t1 - t0)
-      return [
-        Math.round(c0[0] + (c1[0] - c0[0]) * t),
-        Math.round(c0[1] + (c1[1] - c0[1]) * t),
-        Math.round(c0[2] + (c1[2] - c0[2]) * t),
-      ]
-    }
-  }
-  return stops[stops.length - 1][1].slice()
-}
-
-function makeRamp(stops) {
-  return (value, alpha) => {
-    if (value < SUITABILITY_MIN || value <= -9990 || isNaN(value)) return [0, 0, 0, 0]
-    const v = Math.min(1, Math.max(0, value))
-    const [r, g, b] = interpolateRamp(stops, v)
-    // Fade alpha in near the low-suitability threshold so faint predictions
-    // don't form a hard edge against the basemap.
-    const fade = v < 0.3
-      ? 0.35 + 0.65 * (v - SUITABILITY_MIN) / (0.3 - SUITABILITY_MIN)
-      : 1
-    return [r, g, b, Math.round(alpha * 255 * fade)]
-  }
-}
-
-const COLOR_RAMPS = {
-  warm: makeRamp(RAMP_STOPS.warm),
-  cool: makeRamp(RAMP_STOPS.cool),
-}
-
 export function useSDMLayer(map) {
   const sdmStore = useSDMStore()
   const cursorValue = ref(null)
@@ -185,10 +131,7 @@ export function useSDMLayer(map) {
   const MAX_CACHED_TIFFS = 8
   let renderGeneration = 0
 
-  const activeSpecies = computed(() => {
-    if (!sdmStore.enabled || !sdmStore.hasData) return []
-    return sdmStore.selectedSpecies.filter(sp => sdmStore.hasSDMForSpecies(sp)).slice(0, 2)
-  })
+  const activeSpecies = computed(() => sdmStore.activeSpecies)
 
   function hasMapStyle(targetMap) {
     try { return !targetMap.getStyle || !!targetMap.getStyle() }
@@ -246,7 +189,7 @@ export function useSDMLayer(map) {
     }
   }
 
-  async function prepareGeoTIFF(speciesName, colorRamp, showFullExtent) {
+  async function prepareGeoTIFF(speciesName, ramp, showFullExtent, dark) {
     try {
       const basePath = import.meta.env.BASE_URL || '/'
       const safeName = speciesName.replace(/ /g, '_').toLowerCase()
@@ -306,12 +249,12 @@ export function useSDMLayer(map) {
         for (let x = 0; x < width; x++) {
           const val = values[srcRowOffset + x]
           if (val < SUITABILITY_MIN || val <= -9990 || Number.isNaN(val)) continue
-          const [r, g, b, a] = colorRamp(val, 1)
+          const [r, g, b, a] = suitabilityColor(ramp, val, dark)
           const dstIdx = (dstRowOffset + x) * 4
           dst[dstIdx] = r
           dst[dstIdx + 1] = g
           dst[dstIdx + 2] = b
-          dst[dstIdx + 3] = a
+          dst[dstIdx + 3] = Math.round(a * 255)
         }
       }
 
@@ -331,7 +274,7 @@ export function useSDMLayer(map) {
     const species = [...activeSpecies.value]
     if (!targetMap || !hasMapStyle(targetMap)) return
 
-    const showFullExtent = sdmStore.showFullExtent
+    const { showFullExtent, darkBasemap: dark } = sdmStore
     const pending = []
     for (let index = 0; index < 2; index++) {
       const layerId = `${SDM_LAYER_PREFIX}-${index}`
@@ -339,7 +282,7 @@ export function useSDMLayer(map) {
       const current = displayedSlots[index]
       try {
         if (species[index] && current?.speciesName === species[index] &&
-            current.showFullExtent === showFullExtent &&
+            current.showFullExtent === showFullExtent && current.dark === dark &&
             targetMap.getLayer(layerId) && targetMap.getSource(sourceId)) continue
       } catch { return } // A style swap can briefly remove MapLibre's style object.
 
@@ -349,7 +292,7 @@ export function useSDMLayer(map) {
       if (species[index]) {
         pending.push({
           index,
-          raster: prepareGeoTIFF(species[index], index === 0 ? COLOR_RAMPS.warm : COLOR_RAMPS.cool, showFullExtent)
+          raster: prepareGeoTIFF(species[index], SUITABILITY_RAMPS[index], showFullExtent, dark)
         })
       }
     }
@@ -374,7 +317,7 @@ export function useSDMLayer(map) {
           paint: { 'raster-opacity': sdmStore.opacity, 'raster-fade-duration': 300 }
         }, beforeLayer)
         loadedRasters.set(speciesName, { values, width, height, bbox })
-        displayedSlots[index] = { speciesName, showFullExtent }
+        displayedSlots[index] = { speciesName, showFullExtent, dark }
         log.map.info(`SDM: Loaded ${speciesName} (${width}x${height})`)
       } catch (error) {
         log.map.error('SDM: Error adding raster layer:', error)

@@ -305,6 +305,8 @@ onMounted(async () => {
       :warning="figureWarning"
       :download="downloadFigure"
       :place-legend="() => mapEngineRef.autoPlaceLegend()"
+      :fit-records="() => mapEngineRef.fitToRecords()"
+      :suitability="Boolean(store.figureContext.suitability)"
       @close="store.exportSettings.enabled = false"
     />
     <Sidebar

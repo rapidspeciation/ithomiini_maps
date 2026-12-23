@@ -191,6 +191,8 @@ describe('useSDMLayer', () => {
     ['heatmap-layer', 'heatmap-layer'],
     ['clusters', 'clusters'],
     ['host-plant-layer', 'host-plant-layer'],
+    ['country-boundaries-fill', 'country-boundaries-fill'],
+    ['collection-locality-labels', 'collection-locality-labels'],
   ])('places SDM below %s when points-layer is absent', async (overlay, before) => {
     const { map, layer } = setup()
     map.layers.set(overlay, { id: overlay })
@@ -205,6 +207,22 @@ describe('useSDMLayer', () => {
     map.layers.set('points-layer', { id: 'points-layer' })
     await layer.updateLayer()
     expect(map.addLayer).toHaveBeenCalledWith(expect.objectContaining({ id: 'sdm-layer-0' }), 'host-plant-layer')
+  })
+
+  it('goes back below borders and labels when the basemap tone or the species changes', async () => {
+    const { store, map, layer } = setup(['Ithomia agnosia', 'Aeria elara'])
+    store.selectedSpecies = ['Ithomia agnosia']
+    for (const id of ['base', 'country-boundaries-line', 'collection-locality-labels', 'points-layer']) map.layers.set(id, { id })
+    await layer.updateLayer()
+    const light = renderedImages.at(-1).data
+    store.darkBasemap = true
+    await layer.updateLayer()
+    expect(renderedImages.at(-1).data).not.toEqual(light)
+    store.selectedSpecies = ['Aeria elara']
+    await layer.updateLayer()
+    const sdmCalls = map.addLayer.mock.calls.filter(([added]) => added.id.startsWith('sdm-layer'))
+    expect(sdmCalls.length).toBeGreaterThanOrEqual(3)
+    for (const [, before] of sdmCalls) expect(before).toBe('country-boundaries-line')
   })
 
   it('ignores an obsolete request after selecting another species', async () => {

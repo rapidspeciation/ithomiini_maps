@@ -22,7 +22,10 @@ const props = defineProps({
   containerRef: {
     type: Object,
     default: null
-  }
+  },
+  // Export figure (MapEngine): { scale, columns, margin, reserve: { width, height } | null, pies }. The legend is then
+  // sized by its content and by print points, whatever its size and scale on the live map.
+  figure: { type: Object, default: null }
 })
 
 const legendStore = useLegendStore()
@@ -46,7 +49,6 @@ const isAutoWidth = computed(() => legendStore.size.width === 'auto')
 const isAutoHeight = computed(() => legendStore.size.height === 'auto')
 const currentWidth = ref(isAutoWidth.value ? null : legendStore.size.width)
 const currentHeight = ref(isAutoHeight.value ? null : legendStore.size.height)
-const previewSize = ref(null)
 const scaleLayoutSize = ref(null)
 let preserveCountAfterScale = false
 
@@ -66,13 +68,11 @@ const COLOR_LEVELS = [
 ]
 const showLevelSwitch = computed(() => !isExportMode.value && COLOR_LEVELS.some(level => level.value === dataStore.colorBy))
 
-const bottomAttributionMargin = computed(() => bottomControlsHeight.value)
-const uiScale = computed(() => dataStore.exportSettings.uiScale)
-const exportChromeScale = computed(() => (Number(uiScale.value) || 1) * Math.min(1, containerBounds.value.width / 620))
-const topBadgeReserve = computed(() => (isExportMode.value && dataStore.exportSettings.panelBadge ? Math.ceil(42 * exportChromeScale.value) : 0))
-const renderScale = computed(() => (isExportMode.value ? Number(uiScale.value) || 1 : 1) *
-  (scaleOverride.value?.scale ?? legendStore.scale) *
-  (isExportMode.value ? Math.min(1, containerBounds.value.width / 620) : 1))
+// What sits at the bottom right: the drawn scale bar in a figure, the ruler and credits elsewhere.
+const cornerHeight = computed(() => (props.figure ? props.figure.reserve?.height || 0 : bottomControlsHeight.value))
+const cornerWidth = computed(() => (props.figure ? props.figure.reserve?.width || 0 : bottomControlsWidth.value))
+const margin = computed(() => props.figure?.margin ?? 10)
+const renderScale = computed(() => props.figure?.scale ?? scaleOverride.value?.scale ?? legendStore.scale)
 
 // Container dimensions
 const containerBounds = computed(() => {
@@ -93,7 +93,7 @@ const containerBounds = computed(() => {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const {
-  STICKY_MARGIN, posX, posY, corner, isDragging, stickyEdge,
+  posX, posY, corner, isDragging, stickyEdge,
   startDrag, endDrag, detectStickyEdges,
   applyPositionForBounds, repositionAfterSizeChange,
   setCorner, setFreePosition, enterExportPreview, leaveExportPreview, setupLegendResizeObserver,
@@ -103,9 +103,9 @@ const {
   getEffectiveWidth: () => effectiveWidth.value,
   containerBounds,
   prevContainerBounds,
-  bottomAttributionMargin,
-  bottomControlWidth: bottomControlsWidth,
-  topReserve: topBadgeReserve,
+  bottomAttributionMargin: cornerHeight,
+  bottomControlWidth: cornerWidth,
+  margin,
   legendStore,
   props,
   isExportMode,
@@ -129,14 +129,13 @@ const {
     const width = scaleLayoutSize.value?.width || legendRef.value?.offsetWidth || 200
     const height = scaleLayoutSize.value?.height || legendRef.value?.offsetHeight || 120
     const frame = containerBounds.value
-    const exportScale = isExportMode.value ? Number(uiScale.value) || 1 : 1
     let max = Math.min(2,
-      (frame.width - 2 * STICKY_MARGIN) / width / exportScale,
-      (frame.height - 2 * STICKY_MARGIN) / height / exportScale)
+      (frame.width - 2 * margin.value) / width,
+      (frame.height - 2 * margin.value) / height)
     const overlapsControls = bottomControlsWidth.value > 0 &&
-      (stickyEdge.value.right || posX.value + width * max * exportScale > frame.width - bottomControlsWidth.value)
+      (stickyEdge.value.right || posX.value + width * max > frame.width - bottomControlsWidth.value)
     if (overlapsControls) {
-      max = Math.min(max, (frame.height - 2 * STICKY_MARGIN - bottomControlsHeight.value) / height / exportScale)
+      max = Math.min(max, (frame.height - 2 * margin.value - bottomControlsHeight.value) / height)
     }
     return { min: 0.5, max: Math.max(0.5, max) }
   },
@@ -162,7 +161,6 @@ const {
     log.legend.debug(`[Legend] resize end: ${width}x${height} at (${x},${y})`)
     currentWidth.value = width
     currentHeight.value = height
-    previewSize.value = null
     legendStore.updateSize(width, height)
     nextTick(() => {
       if (corner.value === 'free') setFreePosition(x, y)
@@ -190,7 +188,8 @@ const {
   resetToAutoSize, cleanup: cleanupMeasurement
 } = useLegendMeasurement({
   legendRef, contentRef, containerBounds,
-  previewSize, previewScale: renderScale,
+  previewScale: renderScale,
+  figureHeight: () => (props.figure ? boundedMaxHeight.value : null),
   isAutoWidth, isAutoHeight, currentWidth, currentHeight,
   isResizing, resizeOverride,
   sortedAllItems,
@@ -298,7 +297,7 @@ watch(scaleOverride, () => {
 })
 
 watch(
-  [effectiveHeight, bottomAttributionMargin, bottomControlsWidth, topBadgeReserve, renderScale],
+  [effectiveHeight, cornerHeight, cornerWidth, renderScale, margin],
   () => {
     nextTick(() => repositionAfterSizeChange())
   }
@@ -350,15 +349,8 @@ watch(() => legendStore.size, (newSize, oldSize) => {
 
 // Export mode → capture sticky state before container resizes
 watch(isExportMode, (enabled, wasEnabled) => {
-  if (enabled) {
-    previewSize.value = {
-      width: legendRef.value?.offsetWidth || effectiveWidth.value,
-      height: legendRef.value?.offsetHeight || effectiveHeight.value || 120
-    }
-    enterExportPreview()
-  }
+  if (enabled) enterExportPreview()
   else if (wasEnabled) {
-    previewSize.value = null
     nextTick(() => { previewRestoreFrame = requestAnimationFrame(() => {
       if (!props.containerRef) return
       leaveExportPreview({ width: props.containerRef.clientWidth, height: props.containerRef.clientHeight })
@@ -366,33 +358,31 @@ watch(isExportMode, (enabled, wasEnabled) => {
   }
 }, { flush: 'sync' })
 
+// The figure lays the rows out afresh, at the size its frame allows.
+watch(() => props.figure && [props.figure.scale, props.figure.columns, containerBounds.value.height].join(), () => {
+  scheduleMeasurement(true, 'figure', true)
+})
+
 // ═══════════════════════════════════════════════════════════════════════════
 // VISUAL STATE
 // ═══════════════════════════════════════════════════════════════════════════
 
-const dotSize = computed(() => Math.max(10, Math.min(20, dataStore.mapStyle.pointSize * 1.4)))
-const fontSize = computed(() => Math.round((isExportMode.value ? 13 : 14) * legendStore.textScale))
+const dotSize = computed(() => props.figure ? 12 : Math.max(10, Math.min(20, dataStore.mapStyle.pointSize * 1.4)))
+const fontSize = computed(() => props.figure ? 13 : Math.round((isExportMode.value ? 13 : 14) * legendStore.textScale))
 const toolbarBelow = computed(() => corner.value.startsWith('top') || (posY.value ?? 100) < 60)
 const toolbarRight = computed(() => stickyEdge.value.right || posX.value > containerBounds.value.width / 2)
-const toolbarInside = computed(() => {
-  if (!isExportMode.value || !previewSize.value) return false
-  const height = Math.min(previewSize.value.height, boundedMaxHeight.value) * renderScale.value
-  return (posY.value ?? 0) < 70 && containerBounds.value.height - (posY.value ?? 0) - height < 70
-})
 const boundedMaxHeight = computed(() => {
   const scale = renderScale.value
-  const layoutWidth = scaleLayoutSize.value?.width ??
-    (isExportMode.value && previewSize.value ? previewSize.value.width : effectiveWidth.value)
+  if (props.figure) {
+    const reserve = stickyEdge.value.right ? cornerHeight.value : 0
+    return Math.max(40, Math.floor((containerBounds.value.height - 2 * margin.value - reserve) / scale))
+  }
+  const layoutWidth = scaleLayoutSize.value?.width ?? effectiveWidth.value
   const overlapsControls = bottomControlsWidth.value > 0 &&
     posX.value + layoutWidth * scale > containerBounds.value.width - bottomControlsWidth.value
   const reserve = overlapsControls ? bottomControlsHeight.value : 0
-  const topSpace = Math.max(STICKY_MARGIN, topBadgeReserve.value)
-  const availH = containerBounds.value.height - topSpace - STICKY_MARGIN - reserve
-  // Keep narrow mobile export previews compact so the legend does not dominate the frame.
-  const compactCap = isExportMode.value && containerBounds.value.width <= 500
-    ? Math.floor((containerBounds.value.height * 0.56) / scale)
-    : maxLegendHeight.value
-  return Math.min(maxLegendHeight.value, compactCap,
+  const availH = containerBounds.value.height - 2 * margin.value - reserve
+  return Math.min(maxLegendHeight.value,
     Math.max(120, Math.floor(availH / scale)))
 })
 
@@ -411,8 +401,7 @@ const positionStyle = computed(() => {
   }
 
   const style = {
-    width: (scaleLayoutSize.value?.width ??
-      (isExportMode.value && previewSize.value ? previewSize.value.width : effectiveWidth.value)) + 'px',
+    width: props.figure ? 'max-content' : (scaleLayoutSize.value?.width ?? effectiveWidth.value) + 'px',
     maxHeight: boundedMaxHeight.value + 'px',
     transformOrigin: 'top left',
     transform
@@ -426,10 +415,14 @@ const positionStyle = computed(() => {
   }
 
   style.left = (scaleOverride.value && corner.value === 'free' ? scaleOverride.value.x : posX.value) + 'px'
+  if (props.figure && posY.value !== null) {
+    // Whole pixels, where the browser paints the box anyway, so the colorbar lines up with it.
+    style.left = Math.round(posX.value) + 'px'
+    style.top = Math.round(posY.value) + 'px'
+  }
 
-  const h = scaleLayoutSize.value?.height ??
-    (isExportMode.value && previewSize.value ? previewSize.value.height : effectiveHeight.value)
-  if (h && h !== 'auto' && !isFolded.value && !(isExportMode.value && isAutoHeight.value)) {
+  const h = scaleLayoutSize.value?.height ?? effectiveHeight.value
+  if (h && !props.figure && h !== 'auto' && !isFolded.value && !(isExportMode.value && isAutoHeight.value)) {
     style.height = h + 'px'
   }
 
@@ -690,7 +683,8 @@ defineExpose({
       'phone-expanded': phoneLayout && !isFolded && !isExportMode && isAutoWidth,
       'toolbar-below': toolbarBelow,
       'toolbar-right': toolbarRight,
-      'toolbar-inside': toolbarInside,
+      'is-figure': Boolean(figure),
+      'two-columns': figure?.columns === 2,
     }"
     :style="positionStyle"
     @mouseenter="handleMouseEnter"
@@ -935,6 +929,8 @@ defineExpose({
       >
         Show less
       </button>
+
+      <div v-if="figure?.pies" class="legend-more legend-other legend-note" :style="{ fontSize: fontSize + 'px' }">Pies group nearby sites</div>
     </div>
 
     <!-- Multi-directional resize zones (shown on hover) -->

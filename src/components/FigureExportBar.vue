@@ -9,17 +9,22 @@ const props = defineProps({
   warning: String,
   download: Function,
   placeLegend: Function,
+  fitRecords: Function,
+  // An SDM is on the map, so the figure can show its colour scale.
+  suitability: Boolean,
 })
 const emit = defineEmits(['close'])
-const groups = ['Frame & Preset', 'Elements', 'Download']
+const groups = ['Frame & Preset', 'Elements']
 const presets = {
   'one-column': '1-Col 85 mm', 'two-column': '2-Col 180 mm',
   '16:9': 'Slide 16:9', '1:1': 'Square 1:1', custom: 'Custom',
 }
-const options = {
-  includeLegend: 'Legend', includeScaleBar: 'Scale Bar', includeNorthArrow: 'North Arrow',
-  showNeatline: 'Neatline Frame', showCoordinates: 'Coord Grid', includeAttribution: 'Attribution',
-}
+const elements = computed(() => [
+  ['Map', { includeLegend: 'Legend', ...(props.suitability && { includeSuitability: 'Suitability scale' }),
+    includeBorders: 'Borders', includeSiteLabels: 'Site labels' }],
+  ['Frame', { showCoordinates: 'Coordinates', includeScaleBar: 'Scale bar', includeNorthArrow: 'North arrow',
+    includeAttribution: 'Attribution' }],
+])
 const formats = { png: 'PNG', svg: 'Hybrid SVG', r: 'R ZIP' }
 const panel = ref(null)
 let trigger
@@ -28,11 +33,13 @@ onMounted(() => {
   panel.value.querySelector('button')?.focus({ preventScroll: true })
 })
 onUnmounted(() => trigger?.focus?.({ preventScroll: true }))
-const active = ref(0)
+const active = ref(props.suitability ? 1 : 0)
 const open = ref(true)
 const busy = ref(false)
 const error = ref('')
 const s = computed(() => props.settings)
+const canPlace = computed(() => s.value.includeLegend || (props.suitability && s.value.includeSuitability))
+const notice = computed(() => error.value || props.warning)
 const dimensions = computed(() => {
   try { return imageExportDimensions(s.value) } catch { return null }
 })
@@ -53,7 +60,7 @@ async function run(action) {
   error.value = ''
   try {
     const result = await action()
-    if (result?.occluded_sites) error.value = 'Some sites are still covered. Pan the map or reduce the scale.'
+    if (result?.occluded_sites) error.value = 'The legend still covers some sites. Pan the map or lower Text & legend size.'
   } catch (e) { error.value = e.message }
   finally { busy.value = false }
 }
@@ -80,7 +87,8 @@ async function run(action) {
       <div class="scroll">
         <template v-for="(name, i) in groups" :key="name">
           <button v-if="!mobile" class="heading" :aria-expanded="active === i" @click="active = active === i ? -1 : i">
-            <component :is="[Frame, Layers, Download][i]" :size="16" />{{ name }}
+            <component :is="[Frame, Layers][i]" :size="16" />{{ name }}
+            <small v-if="i === 0">{{ presets[s.aspectRatio] || s.aspectRatio }}</small>
             <ChevronDown :size="16" />
           </button>
           <section v-if="active === i" :aria-label="name">
@@ -96,43 +104,50 @@ async function run(action) {
                 <button :aria-pressed="!s.journalLight" @click="s.journalLight = false">Match Map</button>
                 <button :aria-pressed="s.journalLight" @click="s.journalLight = true">Journal Light</button>
               </div>
+              <button class="toggle" :aria-pressed="Boolean(s.showNeatline || s.showCoordinates)" :disabled="s.showCoordinates"
+                :title="s.showCoordinates ? 'Always drawn with coordinates' : undefined" @click="s.showNeatline = !s.showNeatline">
+                <span><Check v-if="s.showNeatline || s.showCoordinates" :size="13" /></span>Neatline
+              </button>
               <div class="row">
                 <button v-for="dpi in [150, 300]" :key="dpi" :aria-pressed="s.dpi === dpi" @click="s.dpi = dpi">{{ dpi }} DPI</button>
               </div>
               <output>{{ readout }}</output>
             </template>
             <template v-else-if="i === 1">
-              <div class="grid toggles">
-                <button v-for="(label, key) in options" :key="key" :aria-pressed="s[key]" @click="s[key] = !s[key]">
-                  <span><Check v-if="s[key]" :size="13" /></span>{{ label }}
-                </button>
+              <div v-for="[title, options] in elements" :key="title" role="group" :aria-label="title">
+                <h3>{{ title }}</h3>
+                <div class="grid">
+                  <button v-for="(label, key) in options" :key="key" class="toggle" :aria-pressed="Boolean(s[key])" @click="s[key] = !s[key]">
+                    <span><Check v-if="s[key]" :size="13" /></span>{{ label }}
+                  </button>
+                </div>
+                <div v-if="title === 'Map'" class="row actions">
+                  <button :disabled="busy || !canPlace" @click="run(placeLegend)">Auto-place Legend</button>
+                  <button :disabled="busy" @click="run(fitRecords)">Fit to records</button>
+                </div>
               </div>
               <div class="row">
                 <label>Panel Badge<input v-model.trim="s.panelBadge" maxlength="2" placeholder="A" /></label>
                 <label>Title<input v-model="s.title" maxlength="64" placeholder="Optional" /></label>
               </div>
-              <label>Text &amp; Chrome Scale · {{ Math.round(s.uiScale * 100) }}%
+              <label>Text &amp; legend size · {{ Math.round(s.uiScale * 100) }}%
                 <input v-model.number="s.uiScale" type="range" min="0.7" max="1.6" step="0.05" />
               </label>
-              <button :disabled="busy || !s.includeLegend" @click="run(placeLegend)">Auto-place Legend</button>
-            </template>
-            <template v-else>
-              <div class="row">
-                <button v-for="(label, key) in formats" :key="key" :aria-pressed="s.format === key" @click="s.format = key">{{ label }}</button>
-              </div>
-              <output>{{ readout }} · {{ s.dpi }} DPI</output>
-              <small v-if="s.format === 'svg'">Editable layers for Illustrator or Inkscape</small>
             </template>
           </section>
         </template>
       </div>
-      <footer v-if="!mobile || active === 2 || warning || error">
-        <span v-if="error || warning" class="notice" role="status"><AlertTriangle :size="14" aria-hidden="true" />{{ error || warning }}</span>
-        <button v-if="!mobile || active === 2" class="primary" :disabled="busy || !dimensions" @click="run(download)">
+      <footer v-if="!mobile">
+        <div class="row" role="group" aria-label="Figure format">
+          <button v-for="(label, key) in formats" :key="key" :aria-pressed="s.format === key" @click="s.format = key">{{ label }}</button>
+        </div>
+        <small v-if="s.format === 'svg'">Editable layers for Illustrator or Inkscape</small>
+        <button class="primary" :disabled="busy || !dimensions" @click="run(download)">
           <Download :size="16" />{{ busy ? 'Preparing…' : 'Download Figure' }} · {{ formats[s.format] }}
         </button>
       </footer>
     </div>
+    <p v-if="notice" class="notice" :class="{ error }" role="status"><AlertTriangle :size="14" aria-hidden="true" />{{ notice }}</p>
   </aside>
 </template>
 
@@ -144,11 +159,18 @@ async function run(action) {
 header, button, .row, .quick { display: flex; align-items: center; gap: 6px; }
 header { font-size: 16px; font-weight: 700; padding-bottom: 10px; }
 header button, .heading svg:last-child { margin-left: auto; }
+.heading small { margin-left: auto; font-weight: 500; }
+.heading small + svg:last-child { margin-left: 0; }
 button, input, select { min-height: 34px; padding: 5px 8px; border: 1px solid var(--color-border-control); border-radius: 7px; background: var(--color-bg-primary); color: inherit; font: inherit; }
 button, select { justify-content: center; font-size: 12px; font-weight: 600; cursor: pointer; }
 button:disabled { opacity: .6; cursor: wait; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: -3px; }
-button:enabled:hover, button[aria-pressed=true] { color: var(--color-accent-text); border-color: var(--color-accent); background: rgb(var(--color-accent-rgb) / .1); }
+button[aria-pressed=true] { color: var(--color-accent-text); border-color: var(--color-accent); background: rgb(var(--color-accent-rgb) / .1); }
+@media (hover: hover) {
+  button:enabled:hover { border-color: var(--color-text-muted); }
+  button:enabled:not([aria-pressed=true]):hover { background: var(--color-bg-tertiary); }
+  .primary:enabled:not([aria-pressed=true]):hover { background: var(--color-accent-hover); }
+}
 button:active { transform: translateY(1px); }
 .heading { width: 100%; justify-content: start; background: transparent; border: 0; border-top: 1px solid var(--color-border); border-radius: 0; min-height: 44px; font-size: 13px; }
 .heading[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
@@ -158,16 +180,19 @@ section { padding: 2px 0 14px; }
 .grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .row > *, select { flex: 1 1 auto; min-width: 0; }
 .row label:first-child { flex-basis: 42%; }
-.toggles button { justify-content: start; }
-.toggles span { width: 15px; height: 15px; border: 1px solid currentColor; border-radius: 4px; }
+.actions { margin-top: 6px; }
+h3 { margin: 0 0 6px; color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
+.toggle { justify-content: start; }
+.toggle[disabled] { cursor: not-allowed; opacity: .9; }
+.toggle span { width: 15px; height: 15px; border: 1px solid currentColor; border-radius: 4px; }
 label, output, small { color: var(--color-text-secondary); font-size: 12px; }
 input { display: block; width: 100%; margin-top: 4px; color: var(--color-text-primary); accent-color: var(--color-accent); }
 output, small { text-align: center; font-variant-numeric: tabular-nums; }
 footer { border-top: 1px solid var(--color-border); padding-top: 12px; }
-[role=status] { display: flex; align-items: center; gap: 7px; border: 1px solid var(--color-accent); background: rgb(var(--color-accent-rgb) / .08); color: var(--color-text-primary); font-size: 12px; font-weight: 500; padding: 7px 10px; border-radius: 8px; }
-[role=status] svg { flex: none; color: var(--color-accent-text); }
-.primary, .primary:enabled:hover { background: var(--color-accent); color: var(--color-on-accent); border: none; min-height: 44px; font-size: 13px; }
-.primary:enabled:hover { background: var(--color-accent-hover); }
+.notice { display: flex; align-items: center; gap: 7px; margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--color-warning); border-radius: 8px; background: var(--color-bg-secondary); color: var(--color-warning-text); font-size: 12px; font-weight: 500; }
+.notice.error { border-color: var(--color-danger); color: var(--color-danger-text); }
+.notice svg { flex: none; }
+.primary { background: var(--color-accent); color: var(--color-on-accent); border: none; min-height: 44px; font-size: 13px; }
 @media (max-width: 768px) {
   .figure { order: 2; flex: none; width: 100%; margin: 0; }
   .quick { position: absolute; top: var(--phone-top); left: var(--phone-left); right: var(--phone-right); z-index: 100; padding: 4px; gap: 3px; }
@@ -176,6 +201,10 @@ footer { border-top: 1px solid var(--color-border); padding-top: 12px; }
   section { gap: 8px; padding-bottom: 2px; }
   button, input, select { min-width: 44px; min-height: 44px; }
   input { font-size: 16px; }
+  input[type=range] { min-height: 44px; }
   .row > button { padding: 4px; }
+  /* The fade says the sheet scrolls; the padding keeps the last control clear of it. */
+  .scroll { padding-bottom: 18px; mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }
+  .notice { margin: 0; border-width: 1px 0 0; border-radius: 0; }
 }
 </style>

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest'
 import { ref, shallowRef } from 'vue'
-import { useCountryBoundaries } from '../useCountryBoundaries'
+import { sharedBorders, useCountryBoundaries } from '../useCountryBoundaries'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -40,4 +40,22 @@ it('waits for the replacement style if the previous fetch finishes mid-switch', 
   expect(map.addSource).not.toHaveBeenCalled()
   await addBoundariesLayer()
   expect(map.addSource).toHaveBeenCalledTimes(1)
+})
+
+it('draws only borders two countries share in a figure, at the printed width', async () => {
+  const square = x => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[x, 0], [x + 1, 0], [x + 1, 1], [x, 1], [x, 0]]] } })
+  const data = { type: 'FeatureCollection', features: [square(0), square(1)] }
+  expect(sharedBorders(data).features[0].geometry.coordinates).toEqual([[[1, 0], [1, 1]]])
+
+  const { map } = setup()
+  vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => data })))
+  let width = 0.95
+  const { showBoundaries, addBoundariesLayer } = useCountryBoundaries(shallowRef(map), ref('light'), { figureWidth: () => width })
+  showBoundaries.value = true
+  await addBoundariesLayer()
+  expect(map.addLayer.mock.lastCall[0].paint['line-width']).toBe(0.95)
+  expect(map.addSource.mock.lastCall[1].data.features[0].geometry.type).toBe('MultiLineString')
+  width = null
+  await addBoundariesLayer()
+  expect(map.addSource.mock.lastCall[1].data).toEqual(data)
 })

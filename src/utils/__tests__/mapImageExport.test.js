@@ -86,8 +86,29 @@ describe('image export composition', () => {
   })
 })
 
+it('captures a figure as its whole paper, so nothing outside it reaches the picture', async () => {
+  const wrapper = document.createElement('div') // holds the top bar clearance on a phone
+  wrapper.innerHTML = '<div class="figure-paper"><div class="map print-dark"></div></div>'
+  const paper = wrapper.firstChild
+  const container = paper.firstChild
+  Object.defineProperties(paper, { clientWidth: { value: 374 }, clientHeight: { value: 249 } })
+  Object.defineProperties(container, { clientWidth: { value: 353 }, clientHeight: { value: 228 } })
+  const map = { loaded: () => true, getContainer: () => container, getPixelRatio: () => 2,
+    setPixelRatio: vi.fn(), triggerRepaint: vi.fn(), on: vi.fn(), off: vi.fn() }
+  const capture = vi.fn(async () => { throw new Error('stop here') })
+  const settings = { enabled: true, aspectRatio: 'two-column', dpi: 300 }
+  await expect(captureMapImage(map, settings, { capture, settle: async () => {} })).rejects.toThrow('stop here')
+  const [node, options] = capture.mock.calls[0]
+  expect(node).toBe(paper)
+  expect(options.pixelRatio).toBeCloseTo(2126 / 374, 1)
+  expect(options.backgroundColor).toBe('#12161f')
+  // ?export=1 keeps capturing the map alone.
+  await expect(captureMapImage(map, { ...settings, scripted: true }, { capture, settle: async () => {} })).rejects.toThrow('stop here')
+  expect(capture.mock.calls[1][0]).toBe(container)
+})
+
 it('rounds each journal dimension only once at the requested print density', () => {
-  expect(imageExportDimensions({ aspectRatio: 'one-column', dpi: 300 })).toEqual({ width: 1004, height: 709 })
+  expect(imageExportDimensions({ aspectRatio: 'one-column', dpi: 300 })).toEqual({ width: 1004, height: 886 })
   expect(imageExportDimensions({ aspectRatio: 'two-column', dpi: 300 })).toEqual({ width: 2126, height: 1417 })
   expect(imageExportDimensions({ aspectRatio: 'two-column', dpi: 150 })).toEqual({ width: 1063, height: 709 })
 })

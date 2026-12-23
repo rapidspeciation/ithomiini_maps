@@ -48,10 +48,16 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 async function geometry(page) {
   return page.evaluate(() => {
-    const map = document.querySelector('.map').getBoundingClientRect()
+    const frame = document.querySelector('.map')
+    const map = frame.getBoundingClientRect()
     const legend = document.querySelector('.legend-container').getBoundingClientRect()
-    const controls = document.querySelector('.maplibregl-ctrl-bottom-right')?.getBoundingClientRect()
+    // In a figure the margin is 5 pt of the printed size and the scale bar is what holds the corner.
+    const figure = frame.classList.contains('figure-map')
+    const pt = figure ? parseFloat(frame.style.getPropertyValue('--pt')) : 0
+    const box = document.querySelector(figure ? '#scale-bar rect' : '.maplibregl-ctrl-bottom-right')?.getBoundingClientRect()
+    const controls = box && (figure ? { width: box.width + 8 * pt, height: box.height + 3 * pt } : box)
     return {
+      margin: figure ? Math.round(5 * pt) : 10,
       x: legend.left - map.left, y: legend.top - map.top,
       right: map.right - legend.right, bottom: map.bottom - legend.bottom,
       width: legend.width, height: legend.height,
@@ -70,8 +76,8 @@ async function expectCorner(page, corner) {
     const horizontal = corner.endsWith('left') ? rect.x : rect.right
     const overlapsControls = rect.x + rect.width > rect.mapWidth - rect.controlsWidth
     const vertical = corner.startsWith('top') ? rect.y : rect.bottom - (overlapsControls ? rect.controlsHeight : 0)
-    if (Math.min(rect.x, rect.y, rect.right, rect.bottom) < 8) return 100
-    return Math.max(Math.abs(horizontal - 10), Math.abs(vertical - 10))
+    if (Math.min(rect.x, rect.y, rect.right, rect.bottom) < rect.margin - 2) return 100
+    return Math.max(Math.abs(horizontal - rect.margin), Math.abs(vertical - rect.margin))
   }).toBeLessThan(3)
 }
 
@@ -160,13 +166,12 @@ test('preview retains legend height and permits border resize', async ({ page })
   await showFullLegend(page)
   await expect.poll(async () => (await legend.boundingBox()).height)
     .toBeGreaterThan(page.viewportSize().width < 600 ? 200 : 350)
-  const normal = await legend.boundingBox()
+  const rows = await legend.locator('.legend-item').count()
   await page.evaluate(() => { window.legendTestStores.data.exportSettings.enabled = true })
   await expect(legend).toHaveClass(/is-export/)
-  const frame = await geometry(page)
-  const reserve = normal.width > frame.mapWidth - frame.controlsWidth ? frame.controlsHeight : 0
-  await expect.poll(async () => (await legend.boundingBox()).height)
-    .toBeGreaterThan(Math.min(normal.height, frame.mapHeight - 20 - reserve) * 0.85)
+  // A figure sizes the legend by its printed text, not by the exploring box, and keeps every row.
+  await expect.poll(() => legend.locator('.legend-item').count()).toBeGreaterThanOrEqual(rows)
+  await expect(legend.locator('.legend-more--button')).toHaveCount(0)
   await legend.hover()
   await expect(page.getByTitle('Sticky edges ON (click to disable)')).toBeInViewport()
   const south = page.locator('.resize-s')
@@ -247,9 +252,10 @@ test('sticky drag snaps before release, detaches, and can be disabled', { tag: '
   await page.evaluate(() => { window.legendTestStores.data.exportSettings.enabled = true })
   await legend.dispatchEvent('mousedown', { clientX: (await legend.boundingBox()).x + inset, clientY: (await legend.boundingBox()).y + inset, button: 0 })
   const previewMap = await page.locator('.map').boundingBox()
-  await page.mouse.move(previewMap.x + 18 + inset, previewMap.y + 18 + inset)
-  await expect.poll(async () => Math.abs((await geometry(page)).x - 10)).toBeLessThan(3)
-  await expect.poll(async () => Math.abs((await geometry(page)).y - 10)).toBeLessThan(3)
+  const near = (await geometry(page)).margin + 8 + inset
+  await page.mouse.move(previewMap.x + near, previewMap.y + near)
+  await expect.poll(async () => { const { x, margin } = await geometry(page); return Math.abs(x - margin) }).toBeLessThan(3)
+  await expect.poll(async () => { const { y, margin } = await geometry(page); return Math.abs(y - margin) }).toBeLessThan(3)
   await page.mouse.up()
   await page.evaluate(() => { window.legendTestStores.data.exportSettings.enabled = false })
   await expectCorner(page, 'bottom-right')

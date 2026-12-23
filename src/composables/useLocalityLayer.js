@@ -6,6 +6,7 @@ import { clusterCircleRadius } from '../utils/clusterComposition'
 import { visibleSiteRadius } from './useDataLayer'
 import { MERGED_SIZE_CAP, markerSizeFactor, siteKeyFor } from '../utils/sites'
 import { drawLocalityLeader, groupLocalityAnchors, leaderImageSpec, LOCALITY_PALETTES } from '../utils/localityArrows'
+import { isFigure } from '../utils/figureChrome'
 import { labelBudget, layoutLocalityLabels } from '../utils/localityLayout'
 
 const SOURCE = 'collection-localities'
@@ -27,6 +28,10 @@ const interpolateRadius = (stops, zoom) => {
   }
   return stops[stops.length - 1][1]
 }
+
+/** Figures have their own switch, so an export never changes the labels used while exploring. */
+export const siteLabelsShown = (exportSettings, localitySettings) =>
+  (isFigure(exportSettings) ? Boolean(exportSettings.includeSiteLabels) : localitySettings?.enabled !== false)
 
 /** Native text and leaders share a screen-space placement, then render in MapLibre. */
 // `obstacles()`: boxes { x, y, width, height } (CSS px of the canvas) labels must stay clear of.
@@ -54,6 +59,9 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   let scheduled = false
   let frameId
   let inFlightRefresh = null
+  let inFlightStyle = null
+  // MapLibre never answers work sent to a style that was replaced, so nothing may wait for it.
+  const pendingRefresh = () => (inFlightStyle === map.value?.style ? inFlightRefresh : null)
   let lastHighlightKey = null
   let lastLabelFontPx = null
   let lastLabelIconScale = null
@@ -152,7 +160,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     if (!m.getSource(HIGHLIGHT_SOURCE)) lastHighlightKey = null
     ensureSource(HIGHLIGHT_SOURCE, [], false)
     const before = markerBeforeId()
-    const scale = Math.max(0.55, Math.min(1.5, Number(textScale()) || 1))
+    const scale = Math.max(0.55, Math.min(2.5, Number(textScale()) || 1))
     const fontPx = Math.max(7.5, Math.round(12 * scale * 10) / 10)
     const iconScale = Math.max(0.65, scale)
     const textLayout = {
@@ -214,7 +222,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   }
 
   function currentFontPx() {
-    const scale = Math.max(0.55, Math.min(1.5, Number(textScale()) || 1))
+    const scale = Math.max(0.55, Math.min(2.5, Number(textScale()) || 1))
     return Math.max(7.5, Math.round(12 * scale * 10) / 10)
   }
 
@@ -340,7 +348,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         : [[3, 1.5], [6, 2.5], [10, 4], [14, 6]]
       return interpolateRadius(stops, zoom) + (hex ? 0 : 0.25) + 5
     }
-    return visibleSiteRadius({ pointSize: 10, borderWidth: 0, ...store.mapStyle }, zoom,
+    return visibleSiteRadius({ pointSize: 10, borderWidth: 0, ...store.markerStyle }, zoom,
       Number(sizeFactor) || 1) + 5
   }
 
@@ -401,7 +409,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
     if (m.isMoving?.()) return
     const bounds = m.getBounds?.()
     if (bounds) planning.setViewBounds([bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()])
-    const settings = planning.localitySettings
+    const settings = { ...planning.localitySettings, enabled: siteLabelsShown(store.exportSettings, planning.localitySettings) }
     const byRecords = settings.mode === 'records'
     const minimum = byRecords ? Math.max(1, Number(settings.minRecords) || 1) : 1
     const hidden = planning.hiddenLabelSet
@@ -506,10 +514,11 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   }
 
   function refresh() {
-    const existing = inFlightRefresh
+    const existing = pendingRefresh()
     const task = runRefresh()
     const tracked = existing ? Promise.allSettled([existing, task]).then(() => {}) : task
     inFlightRefresh = tracked
+    inFlightStyle = map.value?.style
     tracked.finally(() => {
       if (inFlightRefresh === tracked) inFlightRefresh = null
     })
@@ -521,7 +530,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
       await new Promise(resolve => (typeof requestAnimationFrame === 'function'
         ? requestAnimationFrame(() => resolve()) : setTimeout(resolve, 0)))
     }
-    if (inFlightRefresh) await inFlightRefresh.catch(() => {})
+    await pendingRefresh()?.catch(() => {})
   }
 
   function labelClick(event) {
@@ -544,7 +553,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
   }
 
   function hover(event) {
-    if (!planning.localitySettings.enabled) return
+    if (!siteLabelsShown(store.exportSettings, planning.localitySettings)) return
     const m = map.value
     const layers = [CALLOUTS, LABELS].filter(id => m.getLayer(id))
     const feature = layers.length ? m.queryRenderedFeatures(event.point, { layers })[0] : null

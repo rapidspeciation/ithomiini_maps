@@ -1,4 +1,4 @@
-import { figureChrome } from '../figureChrome'
+import { figureChrome, isFigure } from '../figureChrome'
 import { isSpeciesLevelRecord } from '../taxonRank'
 import { DYNAMIC_COLORS } from '../constants'
 import { generateHexBins, generateRangePolygons } from '../rangePolygons'
@@ -313,7 +313,7 @@ export function snapshotDensityLegend(container, {
   }
 }
 
-export function snapshotControls(container, liveMap, settings) {
+export function snapshotControls(container, liveMap, settings, context) {
   const map = container.getBoundingClientRect()
   const snapshot = selector => {
     const el = container.querySelector(selector)
@@ -331,7 +331,7 @@ export function snapshotControls(container, liveMap, settings) {
   }
   return {
     scale: settings?.enabled ? null : snapshot('.maplibregl-ctrl-scale'),
-    attribution: settings?.includeAttribution === false ? null : snapshot('.maplibregl-ctrl-attrib'),
-    figure: settings?.enabled ? figureChrome(liveMap, settings, container.classList.contains('print-dark')) : [],
+    attribution: settings?.includeAttribution === false || isFigure(settings) ? null : snapshot('.maplibregl-ctrl-attrib'),
+    figure: settings?.enabled ? figureChrome(liveMap, settings, container.classList.contains('print-dark'), context) : [],
   }
 }

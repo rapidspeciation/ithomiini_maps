@@ -59,6 +59,23 @@ beforeEach(() => {
   state.planning.sites = []
 })
 describe('native locality labels', () => {
+  it('does not wait for label work sent to a style that was replaced', async () => {
+    const { layer, layers, map, sources } = fixture()
+    layers['points-layer'] = {}
+    map.value.style = 'old'
+    await layer.refresh()
+    // MapLibre never answers this update: its style is gone before it finishes.
+    sources['collection-localities'].setData = () => new Promise(() => {})
+    layer.invalidate()
+    layer.refresh()
+    map.value.style = 'new'
+    await layer.whenReady()
+    sources['collection-localities'].setData = vi.fn(async () => {})
+    layer.invalidate()
+    await layer.refresh()
+    await layer.whenReady()
+  })
+
   it('places ordinary labels with MapLibre candidate anchors at genuine recorded coordinates', async () => {
     const { layer, sources, layers, images, map } = fixture()
     layers['points-layer'] = {}

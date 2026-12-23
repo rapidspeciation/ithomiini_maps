@@ -1,17 +1,17 @@
 import { ref } from 'vue'
 import { LEGEND_LAYOUT } from './legendLayout'
 
-const MARGIN = 10
+const DEFAULT_MARGIN = 10
 const CORNERS = new Set(['top-left', 'top-right', 'bottom-left', 'bottom-right'])
 
 // Coordinates describe the rendered top-left corner. The legend uses
 // transform-origin: top left, so CSS scaling cannot move that corner.
 export function useLegendPosition({
   legendRef, getEffectiveWidth, containerBounds, prevContainerBounds,
-  bottomAttributionMargin, bottomControlWidth = ref(0), topReserve = ref(0), legendStore, props,
-  isExportMode = ref(false), renderScale = ref(1)
+  bottomAttributionMargin, bottomControlWidth = ref(0), legendStore, props,
+  isExportMode = ref(false), renderScale = ref(1), margin = ref(DEFAULT_MARGIN)
 }) {
-  const posX = ref(legendStore.position.x ?? MARGIN)
+  const posX = ref(legendStore.position.x ?? margin.value)
   const posY = ref(legendStore.position.y)
   const corner = ref(legendStore.corner || (posY.value === null ? 'bottom-left' : 'free'))
   const stickyEdge = ref(edgesFor(corner.value))
@@ -42,21 +42,21 @@ export function useLegendPosition({
 
   function clamp(x, y, frame = bounds()) {
     const size = renderedSize()
-    const maxX = Math.max(MARGIN, frame.width - size.width - MARGIN)
-    const clampedX = Math.max(MARGIN, Math.min(maxX, x))
+    const maxX = Math.max(margin.value, frame.width - size.width - margin.value)
+    const clampedX = Math.max(margin.value, Math.min(maxX, x))
     const overlapsControls = bottomControlWidth.value > 0 &&
       clampedX + size.width > frame.width - bottomControlWidth.value
     const bottomReserve = overlapsControls ? bottomAttributionMargin.value : 0
-    const minY = Math.max(MARGIN, Number(topReserve.value) || 0)
-    const maxY = Math.max(minY, frame.height - size.height - MARGIN - bottomReserve)
+    const minY = margin.value
+    const maxY = Math.max(minY, frame.height - size.height - margin.value - bottomReserve)
     return { x: clampedX, y: Math.max(minY, Math.min(maxY, y)) }
   }
 
   function anchoredPosition(frame = bounds()) {
     const size = renderedSize()
     return clamp(
-      stickyEdge.value.right ? frame.width - size.width - MARGIN : MARGIN,
-      stickyEdge.value.bottom ? frame.height - size.height - MARGIN - (stickyEdge.value.right ? bottomAttributionMargin.value : 0) : MARGIN,
+      stickyEdge.value.right ? frame.width - size.width - margin.value : margin.value,
+      stickyEdge.value.bottom ? frame.height - size.height - margin.value - (stickyEdge.value.right ? bottomAttributionMargin.value : 0) : margin.value,
       frame
     )
   }
@@ -131,12 +131,12 @@ export function useLegendPosition({
     if (!frame.width || !frame.height) return
     const size = renderedSize()
     const x = posX.value
-    const y = posY.value ?? frame.height - size.height - MARGIN
+    const y = posY.value ?? frame.height - size.height - margin.value
     const horizontal = x <= 40 ? 'left' : x >= frame.width - size.width - 40 ? 'right' : null
     const overlapsControls = bottomControlWidth.value > 0 &&
       x + size.width > frame.width - bottomControlWidth.value
     const reserve = overlapsControls ? bottomAttributionMargin.value : 0
-    const vertical = y <= 40 ? 'top' : y >= frame.height - size.height - MARGIN - reserve - 40 ? 'bottom' : null
+    const vertical = y <= 40 ? 'top' : y >= frame.height - size.height - margin.value - reserve - 40 ? 'bottom' : null
     if (horizontal && vertical) setCorner(`${vertical}-${horizontal}`)
     else legendStore.setCorner('free')
   }
@@ -172,21 +172,21 @@ export function useLegendPosition({
     }
     const size = renderedSize()
     const threshold = legendStore.snapThreshold
-    const rightX = Math.max(MARGIN, frame.width - size.width - MARGIN)
-    const nearLeft = clamped.x <= MARGIN + threshold
+    const rightX = Math.max(margin.value, frame.width - size.width - margin.value)
+    const nearLeft = clamped.x <= margin.value + threshold
     const nearRight = clamped.x >= rightX - threshold
     const horizontal = nearLeft && nearRight
-      ? (Math.abs(clamped.x - MARGIN) <= Math.abs(clamped.x - rightX) ? 'left' : 'right')
+      ? (Math.abs(clamped.x - margin.value) <= Math.abs(clamped.x - rightX) ? 'left' : 'right')
       : nearLeft ? 'left' : nearRight ? 'right' : null
-    const x = horizontal === 'left' ? MARGIN : horizontal === 'right' ? rightX : clamped.x
+    const x = horizontal === 'left' ? margin.value : horizontal === 'right' ? rightX : clamped.x
     const bottomY = clamp(x, Infinity, frame).y
     const yWithinFrame = Math.min(clamped.y, bottomY)
-    const nearTop = yWithinFrame <= MARGIN + threshold
+    const nearTop = yWithinFrame <= margin.value + threshold
     const nearBottom = yWithinFrame >= bottomY - threshold
     const vertical = nearTop && nearBottom
-      ? (Math.abs(yWithinFrame - MARGIN) <= Math.abs(yWithinFrame - bottomY) ? 'top' : 'bottom')
+      ? (Math.abs(yWithinFrame - margin.value) <= Math.abs(yWithinFrame - bottomY) ? 'top' : 'bottom')
       : nearTop ? 'top' : nearBottom ? 'bottom' : null
-    const y = vertical === 'top' ? MARGIN : vertical === 'bottom' ? bottomY : yWithinFrame
+    const y = vertical === 'top' ? margin.value : vertical === 'bottom' ? bottomY : yWithinFrame
     return {
       x, y,
       corner: horizontal && vertical ? `${vertical}-${horizontal}` : null,
@@ -262,7 +262,7 @@ export function useLegendPosition({
   }
 
   return {
-    STICKY_MARGIN: MARGIN, posX, posY, corner, isDragging, stickyEdge,
+    posX, posY, corner, isDragging, stickyEdge,
     startDrag, endDrag, detectStickyEdges, applyPositionForBounds,
     repositionAfterSizeChange, setCorner, setFreePosition,
     enterExportPreview, leaveExportPreview, setupLegendResizeObserver, cleanup

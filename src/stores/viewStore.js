@@ -7,6 +7,7 @@ import { useLegendStore } from './legend'
 import { useFilterStore } from './filterStore'
 import { usePlanningStore } from './planning'
 import { useHostPlantStore } from './hostPlants'
+import { useSDMStore } from './sdm'
 import { MAP_STYLES } from '../utils/mapStyles'
 import { isMapMode } from '../utils/mapModes'
 import { parseColorByParam, parseStyleParam } from '../utils/exportMetadata'
@@ -17,6 +18,7 @@ import {
   HEATMAP_STYLES,
   normalizeHeatmapSettings,
 } from '../utils/heatmap'
+import { isFigure, journalSizes } from '../utils/figureChrome'
 import { DEFAULT_SITE_GRID_KM, normalizeSiteGridKm, parseSiteGridParam, siteGridParamFor } from '../utils/sites'
 
 export const useViewStore = defineStore('view', () => {
@@ -128,32 +130,73 @@ export const useViewStore = defineStore('view', () => {
     aspectRatio: 'two-column',
     customWidth: 1920,
     customHeight: 1080,
-    showCoordinates: false,
+    showCoordinates: true,
     showNeatline: true,
     includeNorthArrow: false,
     panelBadge: '',
     title: '',
-    journalLight: false,
+    journalLight: true,
     includeLegend: true,
+    includeSuitability: true,
+    includeBorders: false,
+    includeSiteLabels: false,
     includeScaleBar: true,
     includeAttribution: true,
     uiScale: 1.0,
     format: 'png',
     dpi: 300,
   }
+  const FIGURE_LAYOUT = 2
   const saved = getStorage('app-export-settings', {}) || {}
-  const storedExportSettings = { ...defaultExportSettings, ...saved, enabled: false }
-  // Older versions stored an unused, always-on coordinates flag and scale multipliers.
+  const storedExportSettings = { ...defaultExportSettings, ...saved, enabled: false, layout: FIGURE_LAYOUT }
+  // Older versions stored an unused format and resolution next to their scale multipliers.
   if (saved.showNeatline === undefined) {
-    storedExportSettings.showCoordinates = false
     storedExportSettings.format = 'png'
     storedExportSettings.dpi = 300
   }
+  // Settings from before the axes moved outside the map start from the journal defaults.
+  if (saved.layout !== FIGURE_LAYOUT) {
+    storedExportSettings.showCoordinates = true
+    storedExportSettings.includeNorthArrow = false
+    storedExportSettings.journalLight = storedExportSettings.aspectRatio in journalSizes
+  }
   // Export mode: 4:3 at 1600 x 1200, legend, scale bar and credits, no size knobs.
   const exportSettings = ref(exportMode ? {
-    ...defaultExportSettings, enabled: true, aspectRatio: '4:3', dpi: 100, format: 'png', uiScale: 1,
+    ...defaultExportSettings, enabled: true, scripted: true, showCoordinates: false, journalLight: false, aspectRatio: '4:3', dpi: 100, format: 'png', uiScale: 1,
     includeLegend: true, includeScaleBar: true, includeAttribution: true,
   } : storedExportSettings)
+
+  // Journal presets start on the light basemap without exploration labels; each stays a toggle.
+  watch(() => exportSettings.value.aspectRatio, ratio => {
+    const journal = ratio in journalSizes
+    exportSettings.value.journalLight = journal
+    if (journal) exportSettings.value.includeSiteLabels = false
+  }, { flush: 'sync' })
+
+  // Markers as drawn: sized for the paper, and opaque in a figure over the suitability raster, so category colours match the legend.
+  const markerScale = ref(1)
+  const markerStyle = computed(() => {
+    const style = mapStyle.value
+    if (!isFigure(exportSettings.value)) return style
+    return { ...style, markerScale: markerScale.value, pointSize: style.pointSize * markerScale.value,
+      borderWidth: style.borderWidth * markerScale.value,
+      ...(useSDMStore().activeSpecies.length ? { fillOpacity: 1, borderOpacity: 1 } : {}) }
+  })
+
+  // Corner of the suitability scale when no legend holds it; chosen by auto-placement, never stored.
+  const suitabilityCorner = ref(null)
+  const suitabilityScale = ref(1)
+  // What the figure draws besides its settings: the same input for the preview, SVG and R.
+  const figureContext = computed(() => {
+    const sdm = useSDMStore()
+    const species = sdm.activeSpecies
+    if (!species.length) return { suitability: null }
+    const { includeLegend } = exportSettings.value
+    const recorded = new Set((displayGeoJSON.value?.features || []).map(f => f.properties?.scientific_name))
+    const namedByLegend = includeLegend && visualizationMode.value !== 'heatmap' &&
+      species.length === 1 && recorded.size === 1 && recorded.has(species[0])
+    return { suitability: { species: [...species], opacity: sdm.opacity, showNames: !namedByLegend, corner: suitabilityCorner.value, scale: suitabilityScale.value } }
+  })
 
   const mapView = ref(getStorage('map-view', {
     center: [-60, -5],
@@ -380,7 +423,7 @@ export const useViewStore = defineStore('view', () => {
   watch(rangeSettings, value => { if (!exportMode && !restoringFromURL) setStorage('app-range-settings', value) }, { deep: true, flush: 'sync' })
   watch(colorBy, value => { if (colorByChosen.value && !colorByFromLink && !exportMode) setStorage('map-color-by', value) })
   watch(mapStyle, value => setStorage('map-style', value), { deep: true })
-  watch([colorBy, mapStyle, sizeByIndividuals, siteGridKm], () => { styleVersion.value++ }, { deep: true })
+  watch([colorBy, markerStyle, sizeByIndividuals, siteGridKm], () => { styleVersion.value++ }, { deep: true })
   watch(mapView, value => setStorage('map-view', value), { deep: true })
   watch(exportSettings, value => {
     if (exportMode) return
@@ -404,6 +447,11 @@ export const useViewStore = defineStore('view', () => {
     colorByChosen,
     setColorBy,
     mapStyle,
+    markerScale,
+    markerStyle,
+    figureContext,
+    suitabilityCorner,
+    suitabilityScale,
     styleVersion,
     legendSettings,
     exportSettings,

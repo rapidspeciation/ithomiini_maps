@@ -2,11 +2,9 @@ import { withMapExport } from './mapExportQueue'
 import { toPng } from 'html-to-image'
 import { ASPECT_RATIOS } from './constants'
 import { loadImage } from './canvasHelpers'
+import { figureColors, isFigure, journalSizes } from './figureChrome'
 
-export const journalSizes = {
-  'one-column': { width: 85, height: 60 },
-  'two-column': { width: 180, height: 120 },
-}
+export { journalSizes }
 
 export function imageExportDimensions(settings) {
   const mm = journalSizes[settings.aspectRatio]
@@ -71,39 +69,42 @@ export function captureMapImage(map, settings, options) {
 async function captureImage(map, settings, { capture = toPng, settle = settleLayout, onSettled, onCaptured } = {}) {
   const { width, height } = imageExportDimensions(settings)
   const container = map.getContainer()
+  // A figure is the whole paper: the map plus the margin with its axes, credit and title.
+  const picture = (isFigure(settings) && container.closest?.('.figure-paper')) || container
   if (!container.clientWidth || !container.clientHeight) throw new Error('Open the map view before exporting an image.')
   await waitForMapIdle(map)
   const originalPixelRatio = map.getPixelRatio()
   const attribution = container.querySelector('.maplibregl-ctrl-attrib')
   const attributionWasOpen = attribution?.hasAttribute('open')
-  const backgroundColor = getComputedStyle(container).getPropertyValue('--color-bg-primary').trim() || '#1a1a2e'
+  const backgroundColor = picture !== container ? figureColors(container.classList.contains('print-dark')).paper
+    : getComputedStyle(container).getPropertyValue('--color-bg-primary').trim() || '#1a1a2e'
   // The preview shadow and any outside border must not reach the
   // picture. html-to-image copies computed styles, so a clone-only style does
   // not remove it; change the live element (border width stays, so the map
   // keeps its size) and restore it below.
-  const liveBorderColor = container.style.borderColor
-  const liveBoxShadow = container.style.boxShadow
+  const liveBorderColor = picture.style.borderColor
+  const liveBoxShadow = picture.style.boxShadow
   let dataUrl
   try {
-    container.style.borderColor = 'transparent'
-    container.style.boxShadow = 'none'
+    picture.style.borderColor = 'transparent'
+    picture.style.boxShadow = 'none'
     // The Include Attribution option means readable credits in the figure,
     // including when the user keeps the interactive control collapsed.
     if (settings.includeAttribution) attribution?.setAttribute('open', '')
     await settle()
-    const pixelRatio = Math.min(8, Math.max(width / container.clientWidth, height / container.clientHeight))
+    const pixelRatio = Math.min(8, Math.max(width / picture.clientWidth, height / picture.clientHeight))
     map.setPixelRatio(pixelRatio)
     map.triggerRepaint()
     await waitForMapIdle(map)
     if (onSettled) await onSettled(map)
-    dataUrl = await capture(container, {
+    dataUrl = await capture(picture, {
       pixelRatio, backgroundColor,
       filter: node => includeExportNode(node, settings),
     })
     if (onCaptured) await onCaptured(map)
   } finally {
-    container.style.borderColor = liveBorderColor
-    container.style.boxShadow = liveBoxShadow
+    picture.style.borderColor = liveBorderColor
+    picture.style.boxShadow = liveBoxShadow
     if (attribution && !attributionWasOpen) attribution.removeAttribute('open')
     map.setPixelRatio(originalPixelRatio)
     map.triggerRepaint()

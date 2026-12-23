@@ -1,4 +1,4 @@
-import { figureChrome } from './figureChrome'
+import { figureChrome, figureColors, figureFrame, isFigure } from './figureChrome'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { useHostPlantStore } from '../stores/hostPlants'
@@ -35,6 +35,7 @@ import {
   POINT_CIRCLE_SCALE_STOPS,
   resolveSiteMarkerStyle,
 } from '../composables/useDataLayer'
+import { siteLabelsShown } from '../composables/useLocalityLayer'
 
 const MAX_CANVAS_DIM = 4096
 const MAX_RASTER_PIXELS = 16_777_216
@@ -42,7 +43,6 @@ const TILE_EXTENT = 8192
 const SITE_ICON_RADIUS = 16
 const HOST_PLANT_COLORS = ['#16a34a', '#f59e0b', '#06b6d4', '#ef4444', '#8b5cf6']
 const HEX_STOPS = [0, 0.2, 0.4, 0.6, 0.8, 1]
-const DARK_BORDER_STYLES = new Set(['stadia-toner'])
 
 // Non-basemap layers hidden via 0-opacity during basemap capture.
 // Transient interactive layers (`points-hover`, `points-highlight`, `points-glow`,
@@ -274,7 +274,7 @@ function computeSiteIconSize(style, zoom, sizeFactor) {
 
 function computePointsHaloRadius(style, zoom, sizeFactor) {
   const base = (style.pointSize || 10) * 0.9
-  const extra = (style.borderWidth || 0) / 2 + 0.75
+  const extra = (style.borderWidth || 0) / 2 + 0.75 * (style.markerScale ?? 1)
   const stops = POINT_CIRCLE_SCALE_STOPS.map(([zStop, scale]) => [zStop, base * scale * sizeFactor + extra])
   return interpolateZoom(stops, zoom)
 }
@@ -483,8 +483,8 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
         fontWeight: textStyle.fontWeight,
         fontStyle: textStyle.fontStyle,
         fontFamily: textStyle.fontFamily,
-        dividerColor: type === 'title' ? rowStyle.borderBottomColor : null,
-        dividerWidth: type === 'title' ? (parseFloat(rowStyle.borderBottomWidth) || 0) * renderedScale : 0,
+        dividerColor: type === 'title' ? rowStyle.borderBottomColor : type === 'more' ? rowStyle.borderTopColor : null,
+        dividerWidth: (type === 'title' ? parseFloat(rowStyle.borderBottomWidth) || 0 : type === 'more' ? parseFloat(rowStyle.borderTopWidth) || 0 : 0) * renderedScale,
         count: countVisible ? countEl.textContent.trim() : null,
         countBox: countVisible ? relativeRect(countEl.getBoundingClientRect(), canvasRect) : null,
         countColor: countStyle?.color || null,
@@ -583,7 +583,7 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
   }
 
   // Attribution
-  const showAttribution = settings?.includeAttribution !== false
+  const showAttribution = settings?.includeAttribution !== false && !isFigure(settings)
   const attribEl = showAttribution ? container.querySelector('.maplibregl-ctrl-attrib') : null
   if (attribEl && isElementVisible(attribEl)) {
     const inner = attribEl.querySelector('.maplibregl-ctrl-attrib-inner') || attribEl
@@ -650,6 +650,34 @@ function projectRingWithOffset(map, ring, offsetDeg) {
     const pt = map.project([coord[0] + offsetDeg, coord[1]])
     return [pt.x, pt.y]
   })
+}
+
+/** The country borders as drawn: projected lines with the layer's own colour, opacity and width; null when off. */
+export function collectCountryBoundaries(map, width, height) {
+  const geo = map.getLayer('country-boundaries-line') ? collectGeojsonSourceData(map, 'country-boundaries') : null
+  if (!geo?.features?.length) return null
+  const paint = name => map.getPaintProperty('country-boundaries-line', name)
+  // A number, or ['interpolate', ['linear'], ['zoom'], z1, w1, ...].
+  const rawWidth = paint('line-width')
+  const lineWidth = Array.isArray(rawWidth)
+    ? interpolateZoom(Array.from({ length: (rawWidth.length - 3) / 2 }, (_, i) => rawWidth.slice(3 + 2 * i, 5 + 2 * i)), map.getZoom())
+    : rawWidth
+  const viewLngRange = getViewportLngRange(map, width, height)
+  const worldCopies = map.getRenderWorldCopies?.() ?? true
+  const paths = []
+  for (const { geometry } of geo.features) {
+    const lines = { Polygon: g => g.coordinates, MultiPolygon: g => g.coordinates.flat(),
+      LineString: g => [g.coordinates], MultiLineString: g => g.coordinates }[geometry?.type]?.(geometry) || []
+    for (const line of lines) {
+      if (!Array.isArray(line) || line.length < 2) continue
+      const { minLng, maxLng } = ringLngRange([line])
+      for (const k of worldOffsetsForLngSpan(minLng, maxLng, viewLngRange, worldCopies)) {
+        const projected = projectRingWithOffset(map, line, 360 * k)
+        if (bboxIntersectsViewport(projected, width, height, 8)) paths.push(projected)
+      }
+    }
+  }
+  return paths.length ? { color: paint('line-color'), opacity: paint('line-opacity'), width: lineWidth, paths } : null
 }
 
 function ringLngRange(rings) {
@@ -770,7 +798,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     const layerById = new Map(liveStyle.layers.map(layer => [layer.id, layer]))
     const displayedGeo = store.displayGeoJSON
     const filteredGeo = store.filteredGeoJSON
-    const style = store.mapStyle
+    const style = store.markerStyle
     const colorMap = store.activeColorMap
     const colorAttr = store.colorByAttribute
     const plan = store.colorPlan
@@ -797,7 +825,8 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
         heatmapSettings: store.heatmapSettings,
         colorBy: store.colorBy,
         basemap: store.basemap,
-        mapStyle: store.mapStyle,
+        mapStyle: store.markerStyle,
+        figure: store.figureContext,
         siteGridKm: store.siteGridKm,
         hidden: legendStore.hiddenItems,
         legendScale: legendStore.scale,
@@ -895,7 +924,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
                 x: pt.x,
                 y: pt.y,
                 radius: haloRadius,
-                strokeWidth: 1.5,
+                strokeWidth: 1.5 * (style.markerScale ?? 1),
                 strokeColor: 'rgba(17, 24, 39, 0.8)',
               })
             }
@@ -944,7 +973,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
                 x: pt.x,
                 y: pt.y,
                 radius: haloRadius,
-                strokeWidth: 1.5,
+                strokeWidth: 1.5 * (style.markerScale ?? 1),
                 strokeColor: 'rgba(17, 24, 39, 0.8)',
               })
             }
@@ -1200,43 +1229,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     }
 
     // 5. Collect Country Boundaries
-    let countryBoundaries = null
-    if (map.getLayer('country-boundaries-line')) {
-      const boundaryGeo = collectGeojsonSourceData(map, 'country-boundaries')
-      if (boundaryGeo?.features?.length) {
-        const needsDark = DARK_BORDER_STYLES.has(activeStyleKey) || MAP_STYLES[activeStyleKey]?.theme === 'day'
-        const widthMultiplier = activeStyleKey === 'stadia-toner' ? 2 : 1
-        const lineWidth = interpolateZoom([[2, 0.5], [6, 1], [10, 1.5]], zoom) * widthMultiplier
-        const paths = []
-        for (const feature of boundaryGeo.features) {
-          const geom = feature.geometry
-          if (!geom) continue
-          let lineStrings = []
-          if (geom.type === 'Polygon') lineStrings = geom.coordinates
-          else if (geom.type === 'MultiPolygon') lineStrings = geom.coordinates.flat()
-          else if (geom.type === 'LineString') lineStrings = [geom.coordinates]
-          else if (geom.type === 'MultiLineString') lineStrings = geom.coordinates
-          for (const ring of lineStrings) {
-            if (!Array.isArray(ring) || ring.length < 2) continue
-            const { minLng, maxLng } = ringLngRange([ring])
-            const offsets = worldOffsetsForLngSpan(minLng, maxLng, viewLngRange, renderWorldCopies)
-            for (const k of offsets) {
-              const projected = projectRingWithOffset(map, ring, 360 * k)
-              if (!bboxIntersectsViewport(projected, widthCss, heightCss, 8)) continue
-              paths.push(projected)
-            }
-          }
-        }
-        if (paths.length) {
-          countryBoundaries = {
-            color: needsDark ? '#000000' : '#ffffff',
-            opacity: 0.5,
-            width: lineWidth,
-            paths,
-          }
-        }
-      }
-    }
+    const countryBoundaries = collectCountryBoundaries(map, widthCss, heightCss)
 
     // 6. Collect Host Plants
     const hostPlants = []
@@ -1274,7 +1267,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     // 7. Collect Placed Locality Labels & Leader Arrows
     const localityLabels = []
     if ((map.getLayer('collection-locality-labels') || map.getLayer('collection-locality-callouts')) &&
-        planning.localitySettings?.enabled !== false &&
+        siteLabelsShown(settings, planning.localitySettings) &&
         typeof getLocalityLabels === 'function') {
       const placed = getLocalityLabels() || []
       for (const item of placed) {
@@ -1358,7 +1351,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     })
 
     if (settings.enabled) {
-      chrome.figure = figureChrome(map, settings, isDark)
+      chrome.figure = figureChrome(map, settings, isDark, store.figureContext)
     }
 
     // 10. Pause derived-overlay refreshes & hide all non-basemap overlays via 0-opacity (0 ms transition)
@@ -1381,7 +1374,8 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       }
     }
 
-    const { pixelRatio, clampedByCanvasCap } = computePixelRatio(map, settings, widthCss, heightCss)
+    const frame = figureFrame(container, settings)
+    const { pixelRatio, clampedByCanvasCap } = computePixelRatio(map, settings, frame.paperWidth, frame.paperHeight)
     map.setPixelRatio(pixelRatio)
     await waitForRenderedFrame(map)
 
@@ -1454,6 +1448,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     const scene = {
       width: widthCss,
       height: heightCss,
+      paper: isFigure(settings) ? { ...frame, color: figureColors(isDark).paper } : null,
       output: settings.enabled ? imageExportDimensions(settings) : null,
       printSize: settings.enabled ? journalSizes[settings.aspectRatio] : null,
       bearing,

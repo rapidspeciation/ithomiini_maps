@@ -14,6 +14,10 @@
   background: var(--color-bg-primary);
 }
 
+.figure-paper { position: relative; width: 100%; height: 100%; }
+.map-wrapper.export-mode .figure-paper { flex: none; width: auto; height: auto; }
+.map-wrapper.figure-mode .figure-paper { box-shadow: 0 0 30px var(--color-shadow-color); }
+
 .map {
   position: relative;
   width: 100%;
@@ -42,6 +46,11 @@
   border: 0;
   box-shadow: 0 0 30px var(--color-shadow-color);
 }
+
+/* A figure's axes, title and credit are drawn past the map's edge, on the paper. */
+.map.figure-map { overflow: visible; box-shadow: none; }
+.figure-map .figure-overlay { overflow: visible; }
+.figure-map :deep(.maplibregl-ctrl-attrib) { display: none !important; }
 
 /* ?export=1 title (taxon · sex · country), drawn in the picture; sized to stay
    readable when the 1600 px picture is shown 390 px wide on a phone. */
@@ -140,6 +149,25 @@
   }
   .map-export-preview.no-scale.no-credits .density-legend {
     bottom: 8px;
+  }
+}
+.map.figure-map .density-legend {
+  right: calc(5 * var(--pt));
+  bottom: calc(5 * var(--pt) + var(--scale-room));
+  width: calc(110 * var(--pt));
+  padding: calc(4 * var(--pt));
+  font-size: var(--figure-text);
+}
+.map.figure-map .density-legend strong { margin-bottom: calc(3 * var(--pt)); }
+.map.figure-map .density-legend .density-ramp { height: calc(5 * var(--pt)); }
+.map.figure-map .density-legend .density-scale { font-size: calc(6 * var(--pt)); margin-top: calc(2 * var(--pt)); }
+
+@media (max-width: 768px) {
+  /* The bar over the preview takes its height here, once, so the captured paper has no blank strip. */
+  .map-wrapper.figure-mode {
+    box-sizing: border-box;
+    padding-top: var(--phone-content-top);
+    align-items: flex-start;
   }
 }
 
