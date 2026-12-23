@@ -886,7 +886,6 @@ VALID_DORE_CURATION_STATUSES = {
     "higher_rank_only",
     "not_curated",
     "not_found",
-    "api_error",
 }
 
 
@@ -944,7 +943,11 @@ def load_dore_curation_decisions(decisions_path=None):
                 f"Invalid Doré curation decision for {orig_sci!r}: unrecognized curation_status={status!r}"
             )
 
-        subspecies = entry.get("subspecies")
+        if "subspecies" not in entry:
+            raise ValueError(
+                f"Invalid Doré curation decision for {orig_sci!r}: missing required 'subspecies' key"
+            )
+        subspecies = entry["subspecies"]
         if subspecies is not None:
             _require_nonempty_str(subspecies, "subspecies", orig_sci)
 
@@ -958,12 +961,12 @@ def load_dore_curation_decisions(decisions_path=None):
 
         if status != "not_curated":
             curated_name = entry.get("curated_name")
-            if status in {"higher_rank_only", "not_found", "api_error"}:
+            if status in {"higher_rank_only", "not_found"}:
                 if curated_name is not None:
                     _require_nonempty_str(curated_name, "curated_name", orig_sci)
             else:
                 _require_nonempty_str(curated_name, "curated_name", orig_sci)
-            if status not in {"not_found", "api_error"}:
+            if status != "not_found":
                 _require_nonempty_str(entry.get("curation_basis"), "curation_basis", orig_sci)
 
     return decisions
@@ -1490,6 +1493,7 @@ def finalize_merged_dataframe(df_merged, standardize_country_fn=None):
     nullable_text_cols = [
         'subspecies', 'subspecies_source', 'image_url', 'collection_location',
         'observation_date', 'observation_url', 'sex', 'institution_code',
+        'sequencing_tolid', 'sequencing_url',
         'mimicry_source_taxon', 'mimicry_ring_male', 'mimicry_ring_female',
     ]
     for col in nullable_text_cols:

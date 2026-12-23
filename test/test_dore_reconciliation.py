@@ -277,12 +277,15 @@ def test_dore_decisions_schema_validation_fails_closed(tmp_path):
         "curation_basis": "GBIF",
         "literature_action": None,
     }
+    no_ssp_entry = {k: v for k, v in valid_entry.items() if k != "subspecies"}
     bad_payloads = [
         ({**base_meta, "source_doi": "wrong"}, "unexpected source_doi"),
         ({**base_meta, "spatial_check": "OK"}, "unexpected spatial_check"),
         ({**base_meta, "decisions": {"Aeria elara": valid_entry}, "species_count": 99}, "species_count"),
         ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "curation_status": None}}}, "unrecognized curation_status"),
         ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "curation_status": "bogus"}}}, "unrecognized curation_status"),
+        ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "curation_status": "api_error"}}}, "unrecognized curation_status"),
+        ({**base_meta, "decisions": {"Aeria elara": no_ssp_entry}}, "missing required 'subspecies' key"),
         ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "curation_basis": None}}}, "curation_basis"),
         ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "genus": ""}}}, "genus"),
         ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "subspecies": ""}}}, "subspecies"),
@@ -301,10 +304,10 @@ def test_dore_decisions_schema_validation_fails_closed(tmp_path):
 
 
 def test_real_curation_apply_to_deploy_parity_with_synonym_to_subspecies(tmp_path, monkeypatch):
+    import copy
     import json
     from scripts.curation import apply as cur_apply
     from scripts.curation import output as cur_out
-    from scripts.country_utils import standardize_country
 
     raw_df = pd.DataFrame([
         {
@@ -368,24 +371,21 @@ def test_real_curation_apply_to_deploy_parity_with_synonym_to_subspecies(tmp_pat
         "spelling": {}, "overrides": {}, "subspecies_remap": {},
         "valid_not_in_gbif": set(), "ssp_typos": {},
     }
-    captured = {}
 
-    def fake_write_app(curated_records, *args, **kwargs):
-        for r in curated_records:
-            r["spatial_check"] = pipeline.DORE_SPATIAL_CHECK
-            if "country" in r:
-                r["country"] = standardize_country(r["country"])
-        cur_out.sanitize_for_json(curated_records)
-        captured["curated"] = curated_records
-
-    monkeypatch.setattr(cur_apply, "write_app_outputs", fake_write_app)
-    cur_apply.apply_corrections(raw_records, results, empty_tables, sanger_species={"aeria elara"})
-    curated = captured["curated"]
-
+    # Run the REAL write_app_outputs() writer in an isolated temporary output tree
+    out_dir = tmp_path / "public_data"
+    out_dir.mkdir()
     decisions_file = tmp_path / "dore_curation_decisions.json"
-    cur_out._write_dore_curation_decisions(curated, decisions_file, pipeline.DORE_SPATIAL_CHECK)
-
+    monkeypatch.setattr(cur_out, "OUTPUT_DIR", out_dir)
+    monkeypatch.setattr(cur_out, "IMAGE_SUPPLEMENT_FILE", out_dir / "map_points_images.json")
+    monkeypatch.setattr(cur_out, "CORRECTIONS_LOG_FILE", out_dir / "taxonomic_corrections_applied.json")
+    monkeypatch.setattr(cur_out, "MANIFEST_FILE", out_dir / "data_manifest.json")
+    monkeypatch.setattr(pipeline, "DORE_CURATION_DECISIONS_PATH", decisions_file)
     monkeypatch.setattr(pipeline, "EXPECTED_DORE_RECORDS", len(raw_df))
+
+    cur_apply.apply_corrections(raw_records, results, empty_tables, sanger_species={"aeria elara"})
+    curated = json.loads((out_dir / "map_points_dore.json").read_text(encoding="utf-8"))
+
     monkeypatch.setattr(pipeline, "load_local_data", lambda cache_dir=None, expected_rows=None: raw_df.copy())
     built_path = pipeline.build_dore_public_layer(
         output_path=tmp_path / "rebuilt_dore.json",
@@ -393,18 +393,23 @@ def test_real_curation_apply_to_deploy_parity_with_synonym_to_subspecies(tmp_pat
     )
     rebuilt = json.loads(built_path.read_text(encoding="utf-8"))
 
+    assert len(rebuilt) == len(curated) == len(raw_df)
     assert rebuilt[0]["scientific_name"] == "Mechanitis lysimnia"
     assert rebuilt[0]["subspecies"] == "macrinus"
     assert rebuilt[0]["scientific_name_original"] == "Mechanitis macrinus"
     assert rebuilt[0]["curated_name"] == "Mechanitis lysimnia macrinus"
-    fields = (
-        "id", "scientific_name", "genus", "species", "subspecies",
-        "scientific_name_original", "curation_status", "curation_basis",
-        "curated_name", "literature_action", "country", "mimicry_ring",
-        "mimicry_ring_male", "mimicry_ring_female", "spatial_check",
-    )
+    # Full-record equality: every key, key presence, and value must match
+    assert rebuilt == curated
     for c_row, r_row in zip(curated, rebuilt):
-        assert {k: c_row.get(k) for k in fields} == {k: r_row.get(k) for k in fields}
+        assert set(r_row.keys()) == set(c_row.keys())
+
+    # Negative check: mutating a previously omitted field (outside the 15-field subset) breaks full parity
+    mutated = copy.deepcopy(rebuilt)
+    mutated[0]["mimicry_source_taxon"] = "tampered_taxon"
+    assert mutated != curated
+    mutated_missing_key = copy.deepcopy(rebuilt)
+    mutated_missing_key[0].pop("sequencing_tolid")
+    assert mutated_missing_key != curated
 
 
 def test_taxonomy_sheet_and_app_output_fail_closed_when_empty(monkeypatch):
