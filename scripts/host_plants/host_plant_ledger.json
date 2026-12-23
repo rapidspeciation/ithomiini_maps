@@ -19572,7 +19572,7 @@
    "page_or_table": null,
    "verbatim_quote": null,
    "source_file_sha256": null,
-   "exclusion_reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "exclusion_reason": "Refuted. Giraldo & Uribe (2010b, p. 165) checked the work behind this record (Castellar & Figueroa 1969) and found that the immature stages described belong to a Heliconiinae butterfly, possibly Eueides isabella. The Beccaloni et al. (2008) catalogue also marks it as an erroneous host record.",
    "merged_into": null
   },
   {
@@ -20500,11 +20500,17 @@
    "source_refs": "Brazil: [SP, Drummond & Brown, 1987 (ssp. casabranca)]",
    "beccaloni_marker": "●",
    "claim_check": "full_text",
-   "page_or_table": "Abstract and Results",
-   "verbatim_quote": "Thirteen caterpillars found damaging a tree of S. granuloso-leprosum at the campus of UFV were collected […] until adult emergence […] Mechanitis polymnia casabranca and Ithomia lichyi lichyi",
-   "source_file_sha256": "17cbd54c19aec4708bd38cfd4431b137a9258d8d4b5f382a8feb08500ac96378",
+   "page_or_table": "pp. 165-167 (Abstract, Material and Methods & Results)",
+   "verbatim_quote": "Thirteen caterpillars found damaging a tree of S. granuloso-leprosum at the campus of UFV were collected and maintained in the Laboratório de Controle Biológico de Insetos (LCBI) from UFV until adult emergence. These caterpillars were of two species, being ten of the first and three of the second species. Adult specimens of the latter species were identified as Ithomia lichyi lichyi D’Almeida, 1939 (Lepidoptera: Nymphalidae) in the Departamento de Zoologia of Universidade Federal do Paraná (UFPR) in Curitiba, Paraná State, Brazil and of the group of ten caterpillars as Mechanitis polymnia casabranca Haensch, 1905 (Lepidoptera: Nymphalidae) in the Museu de Zoologia of Universidade de São Paulo (USP) in São Paulo State, Brazil.",
+   "source_file_sha256": "e9f0ca83e0f6050a1ba2d9d820f4a4f872fe435d1964e7d24384291455f79f60",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_123",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0590",
@@ -28484,17 +28490,23 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Dircenna dero celtina (Burmeister) Solanum scuticum (r)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_077",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0820",
    "source_id": "costa_1999",
    "original_source_id": [
-    "costa_1999"
+    "costa_1991"
    ],
    "also_reported_by": [],
    "butterfly_taxon": "Hypothyris ninonia",
@@ -28511,18 +28523,24 @@
    "life_stage": "larva",
    "interaction_type": "larval_host",
    "record_setting": "wild",
-   "evidence_level": "direct",
-   "confidence": "high",
-   "evidence_detail": "Caterpillars found on this plant in the field and reared on it.",
+   "evidence_level": "literature",
+   "confidence": "medium",
+   "evidence_detail": "Repeated from an earlier record by the same author (Costa 1991): caterpillars found on this plant in the field and reared on it.",
    "notes_for_web_app": "Juiz de Fora, Minas Gerais, Brazil.",
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Hypothyris ninonia daeta (Boisduval) Solanum cernuum (fr)3 S. cinnamomeum (fp) S. decorum (f) S. leucodendron (fp) S. piluliferum (r)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_078",
+    "decision": "downgrade_to_literature",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0821",
@@ -28552,11 +28570,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Hypothyris ninonia daeta (Boisduval) Solanum cernuum (fr)3 S. cinnamomeum (fp) S. decorum (f) S. leucodendron (fp) S. piluliferum (r)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_079",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0822",
@@ -28586,11 +28610,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Hypothyris ninonia daeta (Boisduval) Solanum cernuum (fr)3 S. cinnamomeum (fp) S. decorum (f) S. leucodendron (fp) S. piluliferum (r)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_080",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0823",
@@ -28620,11 +28650,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Hypothyris ninonia daeta (Boisduval) Solanum cernuum (fr)3 S. cinnamomeum (fp) S. decorum (f) S. leucodendron (fp) S. piluliferum (r)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_081",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0824",
@@ -28654,11 +28690,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Hypothyris ninonia daeta (Boisduval) Solanum cernuum (fr)3 S. cinnamomeum (fp) S. decorum (f) S. leucodendron (fp) S. piluliferum (r)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_082",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0825",
@@ -28688,11 +28730,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
-   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr)",
+   "page_or_table": "p. 456 (Table 1)",
+   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr) S. schlechtendalianum",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_083",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0826",
@@ -28722,11 +28770,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
-   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr)",
+   "page_or_table": "p. 456 (Table 1)",
+   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr) S. schlechtendalianum",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_084",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0827",
@@ -28756,11 +28810,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
-   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr)",
+   "page_or_table": "p. 456 (Table 1)",
+   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr) S. schlechtendalianum",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_085",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0828",
@@ -28790,11 +28850,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
-   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr)",
+   "page_or_table": "p. 456 (Table 1)",
+   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr) S. schlechtendalianum",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_086",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0829",
@@ -28824,11 +28890,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Mechanitis polymnia casabranca Haensch Solanum hexandrum (f) S. lycocarpum (f) S. palinacanthum (fr)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_088",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0830",
@@ -28858,11 +28930,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Mechanitis polymnia casabranca Haensch Solanum hexandrum (f) S. lycocarpum (f) S. palinacanthum (fr)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_089",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0831",
@@ -28892,17 +28970,23 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Mechanitis polymnia casabranca Haensch Solanum hexandrum (f) S. lycocarpum (f) S. palinacanthum (fr)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_090",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0832",
    "source_id": "costa_1999",
    "original_source_id": [
-    "costa_1999"
+    "costa_1991"
    ],
    "also_reported_by": [],
    "butterfly_taxon": "Oleria aquata",
@@ -28919,24 +29003,30 @@
    "life_stage": "larva",
    "interaction_type": "larval_host",
    "record_setting": "wild",
-   "evidence_level": "direct",
-   "confidence": "high",
-   "evidence_detail": "Caterpillars found on this plant in the field and reared on it.",
+   "evidence_level": "literature",
+   "confidence": "medium",
+   "evidence_detail": "Repeated from an earlier record by the same author (Costa 1991): caterpillars found on this plant in the field and reared on it.",
    "notes_for_web_app": "Juiz de Fora, Minas Gerais, Brazil.",
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Oleria aquata (Weymer) Solanum cernuum (fr)3 S. swartzianum (r)4",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_091",
+    "decision": "downgrade_to_literature",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0833",
    "source_id": "costa_1999",
    "original_source_id": [
-    "costa_1999"
+    "costa_1991"
    ],
    "also_reported_by": [],
    "butterfly_taxon": "Oleria aquata",
@@ -28953,18 +29043,24 @@
    "life_stage": "larva",
    "interaction_type": "larval_host",
    "record_setting": "wild",
-   "evidence_level": "direct",
-   "confidence": "high",
-   "evidence_detail": "Caterpillars reared on this plant.",
+   "evidence_level": "literature",
+   "confidence": "medium",
+   "evidence_detail": "Repeated from an earlier record by the same author (Costa 1991): caterpillars reared on this plant.",
    "notes_for_web_app": "Juiz de Fora, Minas Gerais, Brazil.",
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Oleria aquata (Weymer) Solanum cernuum (fr)3 S. swartzianum (r)4",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_092",
+    "decision": "downgrade_to_literature",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0834",
@@ -28994,11 +29090,17 @@
    "source_refs": "Costa 1999 Table 1; record flags: f=first record, r=reared, p=feeding marks presumed as defined by author",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 456, Table 1",
+   "page_or_table": "p. 456 (Table 1)",
    "verbatim_quote": "Pteronymia carlia (Schaus) Solanum mauritianum (r)",
    "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_093",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0835",
@@ -29029,10 +29131,16 @@
    "beccaloni_marker": null,
    "claim_check": "full_text",
    "page_or_table": "p. 104",
-   "verbatim_quote": "IMMATURE STAGES OF SAIS ROSALIA […] larvae were collected on a solanaceous vine, probably of the genus Lycianthes",
+   "verbatim_quote": "Sais rosalia (near subspecies rosalinde Weymer, ries of short yellow tubercles (tubercles on AI, A2, A7 and A8 more 1890 =paraensis Haensch, 1905, see Lamas 1994) was developed); legs and prolegs dark. Head blaek or rarely brown; aver- studied on banks and islands of the Teles Pires River, age width 1.74 mm (SD = 0.04, n = 10). Maximum length 25 mm. Duration 5-6 days. The pre-pupa loses the contrasting color-pattern north of Alta Floresta, state of Mato Grosso, Brazil, in and becomes reddish, adopting an arched configuration (Fig. Id). February and June 2000. On the latter visit, many eggs Pupa (Fig. Ie-g). Elongated, slightly arched ventrally (about and larvae were collected on a solanaceous vine, prob- 60°) between the second and third abdominal segments, beige with ably of the genus Lycianthes",
    "source_file_sha256": "0f679e33aebf4695ff62b59976dff83218eebaaa37904863407fdeba04fc7e91",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_094",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0836",
@@ -29198,11 +29306,17 @@
    "source_refs": "Eggs and larvae collected on Solanum hirtum in Colombia; new host record.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 169",
-   "verbatim_quote": "Eggs and larvae found on the host plant were collected and studied under laboratory conditions. The plant on which the immatures were found was identified as Solanum hirtum, which represents a new host plant record for Mechanitis menapis in Colombia",
+   "page_or_table": "pp. 169-170 (Abstract, Materials and Methods & Results)",
+   "verbatim_quote": "Abstract: Specimens of Mechanitis menapis menapis (Lepidoptera: Nymphalidae: Ithomiinae) were collected from three localities in the Colombian Andes. Eggs and larvae found on the host plant were collected and studied under laboratory conditions. The plant on which the immatures were found was identified as Solanum hirtum, which rep- resents a new host plant record for Mechanitis menapis in Colombia.",
    "source_file_sha256": "deaec5fc17f98721954d1acf01037d08d79d8f97bc6ed22c4b42226030968aff",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_095",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0841",
@@ -29232,11 +29346,17 @@
    "source_refs": "Identified larval host plants included Solanum acerifolium, S. myriacanthum and S. quitoense; most immatures found on S. acerifolium.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "Results, Historia natural",
-   "verbatim_quote": "Se identificaron tres especies de plantas nutricias para las orugas de M. menapis mantineus en la zona de estudio: Solanum acerifolium Dunal., S. myriacanthum Dunal. y S. quitoense Lam.",
-   "source_file_sha256": "d27d08fb80c4b8270ab3910c83e5efb87cdd9ed6dfc839da4c416729840ae9f3",
+   "page_or_table": "p. 1492 (Resultados: Historia natural)",
+   "verbatim_quote": "Historia natural: Se identificaron tres donde se encontraban, ambas especies de plan- especies de plantas nutricias para las orugas de tas y cada especie por separado, para un total de M. menapis mantineus en la zona de estudio: 30 réplicas por experimento. Solanum acerifolium Dunal., S. myriacanthum A cada una de las avispas se les ofreció Dunal. y S. quitoense Lam. Sin embargo, nin- simultáneamente un cuadrado de la hoja, con guno de los individuos criados en condiciones cada ensayo respectivo. El total del tiempo uti- de laboratorio sobre esta última planta, alcanzó lizado por la avispa, dentro de la caja Petri fue el estado adulto. Por otra parte, bajo con- de 10 minutos. Cuando la avispa se acercaba a diciones controladas, se observaron también uno de los cuadrados era registrado como una oviposiciones en S. betaceum, planta cultivada respuesta positiva al estímulo. Cada avispa fue no encontrada en forma silvestre en la región, usada una sola vez y luego descartada. Para analizar los datos se usó el Test de por lo cual se usó en los experimentos de agen- probabilidad exacta de Fisher, usando como tes de mortalidad en campo. La mayor parte categoría excluyente si la avispa mostraba de los estados inmaduros se recolectaron en una respuesta positiva o negativa al estímu- plantas de S. acerifolium (60 %) (Fig. 2), y en lo y como grupos las diferentes especies de menor proporción en S. myriacanthum (39 %) planta hospedera. y S. quitoense (1 %).",
+   "source_file_sha256": "2e76550aa9495c023d330f83b911e1440faff9a8b3d8b9edd087754469fb7a1a",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_119",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0842",
@@ -29266,11 +29386,17 @@
    "source_refs": "Identified larval host plants included Solanum acerifolium, S. myriacanthum and S. quitoense.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "Results, Historia natural",
-   "verbatim_quote": "Se identificaron tres especies de plantas nutricias para las orugas de M. menapis mantineus en la zona de estudio: Solanum acerifolium Dunal., S. myriacanthum Dunal. y S. quitoense Lam.",
-   "source_file_sha256": "d27d08fb80c4b8270ab3910c83e5efb87cdd9ed6dfc839da4c416729840ae9f3",
+   "page_or_table": "p. 1492 (Resultados: Historia natural)",
+   "verbatim_quote": "Historia natural: Se identificaron tres donde se encontraban, ambas especies de plan- especies de plantas nutricias para las orugas de tas y cada especie por separado, para un total de M. menapis mantineus en la zona de estudio: 30 réplicas por experimento. Solanum acerifolium Dunal., S. myriacanthum A cada una de las avispas se les ofreció Dunal. y S. quitoense Lam. Sin embargo, nin- simultáneamente un cuadrado de la hoja, con guno de los individuos criados en condiciones cada ensayo respectivo. El total del tiempo uti- de laboratorio sobre esta última planta, alcanzó lizado por la avispa, dentro de la caja Petri fue el estado adulto. Por otra parte, bajo con- de 10 minutos. Cuando la avispa se acercaba a diciones controladas, se observaron también uno de los cuadrados era registrado como una oviposiciones en S. betaceum, planta cultivada respuesta positiva al estímulo. Cada avispa fue no encontrada en forma silvestre en la región, usada una sola vez y luego descartada. Para analizar los datos se usó el Test de por lo cual se usó en los experimentos de agen- probabilidad exacta de Fisher, usando como tes de mortalidad en campo. La mayor parte categoría excluyente si la avispa mostraba de los estados inmaduros se recolectaron en una respuesta positiva o negativa al estímu- plantas de S. acerifolium (60 %) (Fig. 2), y en lo y como grupos las diferentes especies de menor proporción en S. myriacanthum (39 %) planta hospedera. y S. quitoense (1 %).",
+   "source_file_sha256": "2e76550aa9495c023d330f83b911e1440faff9a8b3d8b9edd087754469fb7a1a",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_120",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0843",
@@ -29293,18 +29419,24 @@
    "life_stage": "egg and larva",
    "interaction_type": "larval_host",
    "record_setting": "wild",
-   "evidence_level": "direct",
-   "confidence": "high",
-   "evidence_detail": "1% of the immature stages in the study area were found on this plant, but none reared on it reached the adult stage.",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "evidence_detail": "Only 1% of the immature stages in the study area were found on this plant, and none reared on it reached the adult stage.",
    "notes_for_web_app": "Mindo, Pichincha, Ecuador. A poor host at this site.",
    "source_refs": "Identified larval host plants included S. quitoense, but none of the laboratory-reared larvae on it reached adult stage.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "Results, Historia natural",
-   "verbatim_quote": "Se identificaron tres especies de plantas nutricias para las orugas de M. menapis mantineus en la zona de estudio: Solanum acerifolium Dunal., S. myriacanthum Dunal. y S. quitoense Lam.",
-   "source_file_sha256": "d27d08fb80c4b8270ab3910c83e5efb87cdd9ed6dfc839da4c416729840ae9f3",
+   "page_or_table": "pp. 1492, 1495, 1499 (Resultados: Historia natural & Discusión)",
+   "verbatim_quote": "Historia natural: Se identificaron tres donde se encontraban, ambas especies de plan- especies de plantas nutricias para las orugas de tas y cada especie por separado, para un total de M. menapis mantineus en la zona de estudio: 30 réplicas por experimento. Solanum acerifolium Dunal., S. myriacanthum A cada una de las avispas se les ofreció Dunal. y S. quitoense Lam. Sin embargo, nin- simultáneamente un cuadrado de la hoja, con guno de los individuos criados en condiciones cada ensayo respectivo. El total del tiempo uti- de laboratorio sobre esta última planta, alcanzó lizado por la avispa, dentro de la caja Petri fue el estado adulto.",
+   "source_file_sha256": "2e76550aa9495c023d330f83b911e1440faff9a8b3d8b9edd087754469fb7a1a",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_121",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0844",
@@ -29334,11 +29466,17 @@
    "source_refs": "Immature stages collected on Solanum jamaicense in six Colombian localities; field oviposition observations; lab life cycle.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 165",
-   "verbatim_quote": "(Lepidoptera: Ithomiinae) were collected on Solanum jamaicense in six localities of the western and central ranges of the Colombian Andes […] Mechanitis polymnia",
+   "page_or_table": "pp. 165-167 (Abstract & Resultados y Discusión)",
+   "verbatim_quote": "Abstract: Immature stages of the butterfly Mechanitis polymnia (Lepidoptera: Ithomiinae) were collected on Solanum jamaicense in six localities of the western and central ranges of the Colombian Andes, from the departments of Antio- quia and Caldas. Observations on the oviposition habits of the females were made in the field. Notes were made on the morphology, development and behavior of the immatures stages, and the life cycle under laboratory conditions is described.",
    "source_file_sha256": "e8a40ec1339304bf7868adc8c21d85c34944bc1c896fd101fbc93f87feaf3482",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_096",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0845",
@@ -29368,11 +29506,17 @@
    "source_refs": "Host vouchers deposited; host determined as Solanum monarchostemon; F. olivencia found using S. monarchostemon at Garza Cocha; eggs and larvae described.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 204",
-   "verbatim_quote": "Forbestra olivencia juntana were only found using S. monarchostemon at Garza Cocha",
+   "page_or_table": "pp. 203-204 (Results: Host plant)",
+   "verbatim_quote": "Forbestra olivencia times to the host leaf surface. Host assessment took juntana were only found using S. monarchostemon at nearly 10 minutes for one female, and females take one Garza Cocha.",
    "source_file_sha256": "8e6f2eda13c15c8360e00965253bbd19f3e079a157b47ac48147b4234a3101de",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_074",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0846",
@@ -29402,11 +29546,17 @@
    "source_refs": "Elias and Willmott observed F. olivencia using Solanum thelopodium, in addition to S. monarchostemon, south of the Rio Napo near Añangu.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 204",
-   "verbatim_quote": "Elias and Willmott (pers. comm.) observed F. olivencia using Solanum thelopodim",
+   "page_or_table": "p. 204 (Results: Host plant)",
+   "verbatim_quote": "However, Elias and Willmott (pers. to several minutes between laying each egg. Both comm.) observed F. olivencia using Solanum thelopodim females first laid a pair of eggs close together, then a Sendtn., in addition to S. monarchostemon, south of the single egg on a different leaf. Rio Napo near Añangu.",
    "source_file_sha256": "8e6f2eda13c15c8360e00965253bbd19f3e079a157b47ac48147b4234a3101de",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_076",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0847",
@@ -29438,11 +29588,17 @@
    "source_refs": "Hill 2006: six M. messenoides eggs found on Solanum monarchostemon and reared to adults. Hill et al. 2012 Table 3 also reports 2/50 M. messenoides host records on S. monarchostemon.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 552, Table 3",
-   "verbatim_quote": "Immatures of both M. messenoides haplogroup A and M. messenoides haplogroup F were found on Solanum leucopogon, Solanum monarchostemon, Solanum morellifolium and Solanum cf. sessiliflorum",
+   "page_or_table": "pp. 550, 553 (Host plant use & Table 3)",
+   "verbatim_quote": "Immatures of both M. mes- senoides haplogroup A and M. messenoides haplo- group F were found on Solanum leucopogon, Solanum monarchostemon, Solanum morellifolium and Solanum cf. sessiliflorum.",
    "source_file_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_070",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0848",
@@ -29506,11 +29662,17 @@
    "source_refs": "Fredonia, Antioquia, Colombia: Finca Santa Isabel, 1830 m; marked XX = new host-plant record for the Lepidoptera species in Colombia.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum acerifolium Mechanitis menapis Finca Santa Isabel",
+   "page_or_table": "p. 280 (Tabla 3) & p. 282 (Tabla 5)",
+   "verbatim_quote": "Solanum acerifolium Mechanitis menapis Finca Santa Isabel (1.830) XX",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_109",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0850",
@@ -29540,11 +29702,17 @@
    "source_refs": "Fredonia, Antioquia, Colombia: Finca La Sierra, 1450 m; marked X = new host-plant record for the Lepidoptera species.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum atropurpureum Mechanitis menapis Finca la Sierra",
+   "page_or_table": "p. 280 (Tabla 3) & p. 282 (Tabla 5)",
+   "verbatim_quote": "Solanum atropurpureum Mechanitis menapis Finca la Sierra (1.450) X",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_110",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0851",
@@ -29574,11 +29742,17 @@
    "source_refs": "Recorded as Pteronymia picta dispar; Fredonia, Antioquia, Colombia: Finca Santa Isabel, 1830 m; marked X = new host-plant record for the Lepidoptera species.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum deflexiflorum Pteronymia picta dispar Finca Santa Isabel",
+   "page_or_table": "p. 280 (Tabla 3) & p. 282 (Tabla 5)",
+   "verbatim_quote": "Solanum deflexiflorum Pteronymia picta dispar Finca Santa Isabel (1.830) X",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_111",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0852",
@@ -29608,11 +29782,17 @@
    "source_refs": "Fredonia, Antioquia, Colombia: Finca Santa Isabel, 1830 m; marked X = new host-plant record for the Lepidoptera species.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum deflexiflorum Pteronymia latilla Finca Santa Isabel",
+   "page_or_table": "p. 280 (Tabla 3) & p. 282 (Tabla 5)",
+   "verbatim_quote": "Solanum deflexiflorum Pteronymia latilla Finca Santa Isabel (1.830) X",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_112",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0853",
@@ -29642,11 +29822,17 @@
    "source_refs": "Fredonia, Antioquia, Colombia: Finca Mango Chiquito, 1350 m; marked XX = new host-plant record for the Lepidoptera species in Colombia.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum aphyodendron (= S. nudum) Ceratinia tutia Finca Mango Chiquito",
+   "page_or_table": "p. 280 (Tabla 3) & p. 282 (Tabla 5)",
+   "verbatim_quote": "Solanum aphyodendron (= S. nudum) Ceratinia tutia Finca Mango Chiquito (1.350) XX",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_113",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0854",
@@ -29676,11 +29862,17 @@
    "source_refs": "Recorded as Episcada salvinia apia; Fredonia, Antioquia, Colombia: Finca La Sierra, 1450 m; marked XX = new host-plant record for the Lepidoptera species in Colombia.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum aphyodendron (= S. nudum) Episcada salvinia apia Finca La Sierra",
+   "page_or_table": "p. 280 (Tabla 3)",
+   "verbatim_quote": "Solanum aphyodendron (= S. nudum) Episcada salvinia apia Finca La Sierra (1.450) XX",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_114",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0855",
@@ -29710,11 +29902,17 @@
    "source_refs": "Fredonia, Antioquia, Colombia: Finca Mango Chiquito, 1350 m; marked XX = new host-plant record for the Lepidoptera species in Colombia.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum rudepannum (= S. torvum) Dircena dero Finca Mango Chiquito",
+   "page_or_table": "p. 280 (Tabla 3) & p. 282 (Tabla 5)",
+   "verbatim_quote": "Solanum rudepannum (= S. torvum) Dircena dero Finca Mango Chiquito (1.350) XX",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_115",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0856",
@@ -29744,11 +29942,17 @@
    "source_refs": "Fredonia, Antioquia, Colombia: Finca Mango Chiquito, 1350 m; marked XXX = previously reported by Constantino-Chuaire (1996) for Colombia.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum rudepannum (= S. torvum) Mechanitis menapis Finca Mango Chiquito",
+   "page_or_table": "p. 280 (Tabla 3)",
+   "verbatim_quote": "Solanum rudepannum (= S. torvum) Mechanitis menapis Finca Mango Chiquito (1.350) XXX",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_116",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0857",
@@ -29778,11 +29982,17 @@
    "source_refs": "Recorded as Mechanitis polymnia caucaensis; Fredonia, Antioquia, Colombia: Finca Santa Isabel, 1830 m.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Solanum sp. (S. hayesii c.f.) Mechanitis polymnia caucaensis Finca Santa Isabel",
+   "page_or_table": "p. 280 (Tabla 3)",
+   "verbatim_quote": "Solanum sp. (S. hayesii c.f.) Mechanitis polymnia caucaensis Finca Santa Isabel (1.830) —",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_117",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0858",
@@ -29812,17 +30022,23 @@
    "source_refs": "Recorded as Hypoleria ocalea ocalea; Fredonia, Antioquia, Colombia: Finca Mango Chiquito, 1350 m; marked XX = new host-plant record for the Lepidoptera species in Colombia.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 280, Table 3",
-   "verbatim_quote": "Cestrum sp. Hypoleria ocalea ocalea Finca Mango Chiquito",
+   "page_or_table": "p. 280 (Tabla 3)",
+   "verbatim_quote": "Cestrum sp. Hypoleria ocalea ocalea Finca Mango Chiquito (1.350) XX",
    "source_file_sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_118",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0859",
    "source_id": "mcclure_elias_2016",
    "original_source_id": [
-    "mcclure_elias_2016"
+    "mcclure_elias_2017_zjls"
    ],
    "also_reported_by": [],
    "butterfly_taxon": "Melinaea menophilus",
@@ -29846,17 +30062,23 @@
    "source_refs": "The paper reports previous surveys in northeastern Peru found all study Melinaea species use Juanulloa parasitica except M. mothone.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "Methods",
-   "verbatim_quote": "all the different Melinaea species in this study utilize Juanulloa parasitica (Solanaceae) as a host plant, except for M. mothone […] This paper focuses on four Melinaea species, which are oligophagous on the family Solanaceae: M. menophilus , M. satevis , M. marsaeus , and finally, M. mothone",
-   "source_file_sha256": "ab2f12ef2ab1605e3e76155e85d3b424822b2fd9e2e2b16260c188e754173645",
+   "page_or_table": "p. 2 (Methods)",
+   "verbatim_quote": "This paper focuses on four Melinaea species: M. meno- markers, show little genetic differentiation among taxa, philus (which consists of the two subspecies M. meno- which suggests recent speciation with incomplete lineage philus ssp. n 1 and M. m. hicetas, found in transitional sorting, possibly combined with recent gene flow [8–11]. forest and lowland forest respectively), M. mothone, One possible explanation for this rapid diversification is which is found in high altitudinal habitats, M. marsaeus radiation across different host plants. Records of host (consisting of the two subspecies M. marsaeus phasiana plant usage suggest that Melinaea are oligophagous on and M. m. rileyi, found in transitional forest and lowland the family Solanaceae, specifically the widespread tribe forest respectively), and M. satevis cydon, a lowland spe- Juanulloeae, which might be the reason for their large cies. In a previous study [11], we extensively surveyed geographic distribution [12]. However, different popula- host plant use in different habitats and found that all the tions of different species are likely to encounter only a different Melinaea species in this study utilize Juanulloa subset of potential hosts, as no single host plant overlaps parasitica (Solanaceae) as a host plant, except for M. the entire geographic range. For example, in Ecuador, M. mothone, which uses the novel host plant Trianaea spe- menophilus has been shown to use both Juanulloa ciosa (Solanaceae). Indeed, because J. parasitica did not ochracea (K. Willmott, pers. com.) and Juanulloa mexi- co-occur with M. mothone, this butterfly species was cana [13] in the lowlands, but Markea sp. [14] in the never collected on this host plant. Similarly, because T. montane. Because many environmental variables are speciosa is only present at higher altitudes, it is present correlated with elevation, adaptation and divergent se- throughout M. mothone’s distribution, but only co- lection have been shown to occur along altitudinal occurs with M. menophilus ssp. n 1 at the very edge of ranges (e.g., [15]). its distribution, and does not co-occur with any of the Studying host plant choice in the genus Melinaea may other Melinaea species in this study. Furthermore, the provide insights into how adaptation can influence the only species ever collected from T. speciosa is M. diversification of mimetic butterflies. For example, de- mothone, even when M. menophilus was present",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_098",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0860",
    "source_id": "mcclure_elias_2016",
    "original_source_id": [
-    "mcclure_elias_2016"
+    "mcclure_elias_2017_zjls"
    ],
    "also_reported_by": [],
    "butterfly_taxon": "Melinaea marsaeus",
@@ -29880,17 +30102,23 @@
    "source_refs": "The paper reports previous surveys in northeastern Peru found all study Melinaea species use Juanulloa parasitica except M. mothone.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "Methods",
-   "verbatim_quote": "all the different Melinaea species in this study utilize Juanulloa parasitica (Solanaceae) as a host plant, except for M. mothone […] This paper focuses on four Melinaea species, which are oligophagous on the family Solanaceae: M. menophilus , M. satevis , M. marsaeus , and finally, M. mothone",
-   "source_file_sha256": "ab2f12ef2ab1605e3e76155e85d3b424822b2fd9e2e2b16260c188e754173645",
+   "page_or_table": "p. 2 (Methods)",
+   "verbatim_quote": "This paper focuses on four Melinaea species: M. meno- markers, show little genetic differentiation among taxa, philus (which consists of the two subspecies M. meno- which suggests recent speciation with incomplete lineage philus ssp. n 1 and M. m. hicetas, found in transitional sorting, possibly combined with recent gene flow [8–11]. forest and lowland forest respectively), M. mothone, One possible explanation for this rapid diversification is which is found in high altitudinal habitats, M. marsaeus radiation across different host plants. Records of host (consisting of the two subspecies M. marsaeus phasiana plant usage suggest that Melinaea are oligophagous on and M. m. rileyi, found in transitional forest and lowland the family Solanaceae, specifically the widespread tribe forest respectively), and M. satevis cydon, a lowland spe- Juanulloeae, which might be the reason for their large cies. In a previous study [11], we extensively surveyed geographic distribution [12]. However, different popula- host plant use in different habitats and found that all the tions of different species are likely to encounter only a different Melinaea species in this study utilize Juanulloa subset of potential hosts, as no single host plant overlaps parasitica (Solanaceae) as a host plant, except for M. the entire geographic range. For example, in Ecuador, M. mothone, which uses the novel host plant Trianaea spe- menophilus has been shown to use both Juanulloa ciosa (Solanaceae). Indeed, because J. parasitica did not ochracea (K. Willmott, pers. com.) and Juanulloa mexi- co-occur with M. mothone, this butterfly species was cana [13] in the lowlands, but Markea sp. [14] in the never collected on this host plant. Similarly, because T. montane. Because many environmental variables are speciosa is only present at higher altitudes, it is present correlated with elevation, adaptation and divergent se- throughout M. mothone’s distribution, but only co- lection have been shown to occur along altitudinal occurs with M. menophilus ssp. n 1 at the very edge of ranges (e.g., [15]). its distribution, and does not co-occur with any of the Studying host plant choice in the genus Melinaea may other Melinaea species in this study. Furthermore, the provide insights into how adaptation can influence the only species ever collected from T. speciosa is M. diversification of mimetic butterflies. For example, de- mothone, even when M. menophilus was present",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_099",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0861",
    "source_id": "mcclure_elias_2016",
    "original_source_id": [
-    "mcclure_elias_2016"
+    "mcclure_elias_2017_zjls"
    ],
    "also_reported_by": [],
    "butterfly_taxon": "Melinaea satevis",
@@ -29914,17 +30142,23 @@
    "source_refs": "The paper reports previous surveys in northeastern Peru found all study Melinaea species use Juanulloa parasitica except M. mothone; experimental species was M. satevis cydon.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "Methods",
-   "verbatim_quote": "all the different Melinaea species in this study utilize Juanulloa parasitica (Solanaceae) as a host plant, except for M. mothone […] This paper focuses on four Melinaea species, which are oligophagous on the family Solanaceae: M. menophilus , M. satevis , M. marsaeus , and finally, M. mothone",
-   "source_file_sha256": "ab2f12ef2ab1605e3e76155e85d3b424822b2fd9e2e2b16260c188e754173645",
+   "page_or_table": "p. 2 (Methods)",
+   "verbatim_quote": "This paper focuses on four Melinaea species: M. meno- markers, show little genetic differentiation among taxa, philus (which consists of the two subspecies M. meno- which suggests recent speciation with incomplete lineage philus ssp. n 1 and M. m. hicetas, found in transitional sorting, possibly combined with recent gene flow [8–11]. forest and lowland forest respectively), M. mothone, One possible explanation for this rapid diversification is which is found in high altitudinal habitats, M. marsaeus radiation across different host plants. Records of host (consisting of the two subspecies M. marsaeus phasiana plant usage suggest that Melinaea are oligophagous on and M. m. rileyi, found in transitional forest and lowland the family Solanaceae, specifically the widespread tribe forest respectively), and M. satevis cydon, a lowland spe- Juanulloeae, which might be the reason for their large cies. In a previous study [11], we extensively surveyed geographic distribution [12]. However, different popula- host plant use in different habitats and found that all the tions of different species are likely to encounter only a different Melinaea species in this study utilize Juanulloa subset of potential hosts, as no single host plant overlaps parasitica (Solanaceae) as a host plant, except for M. the entire geographic range. For example, in Ecuador, M. mothone, which uses the novel host plant Trianaea spe- menophilus has been shown to use both Juanulloa ciosa (Solanaceae). Indeed, because J. parasitica did not ochracea (K. Willmott, pers. com.) and Juanulloa mexi- co-occur with M. mothone, this butterfly species was cana [13] in the lowlands, but Markea sp. [14] in the never collected on this host plant. Similarly, because T. montane. Because many environmental variables are speciosa is only present at higher altitudes, it is present correlated with elevation, adaptation and divergent se- throughout M. mothone’s distribution, but only co- lection have been shown to occur along altitudinal occurs with M. menophilus ssp. n 1 at the very edge of ranges (e.g., [15]). its distribution, and does not co-occur with any of the Studying host plant choice in the genus Melinaea may other Melinaea species in this study. Furthermore, the provide insights into how adaptation can influence the only species ever collected from T. speciosa is M. diversification of mimetic butterflies. For example, de- mothone, even when M. menophilus was present",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_100",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0862",
    "source_id": "mcclure_elias_2016",
    "original_source_id": [
-    "mcclure_elias_2016"
+    "mcclure_elias_2017_zjls"
    ],
    "also_reported_by": [],
    "butterfly_taxon": "Melinaea mothone",
@@ -29948,11 +30182,17 @@
    "source_refs": "The paper reports M. mothone uses the novel host plant Trianaea speciosa in northeastern Peru and was the only study species collected from this host.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "Methods",
-   "verbatim_quote": "M. mothone , which uses the novel host plant Trianaea speciosa (Solanaceae)",
-   "source_file_sha256": "ab2f12ef2ab1605e3e76155e85d3b424822b2fd9e2e2b16260c188e754173645",
+   "page_or_table": "p. 2 (Methods)",
+   "verbatim_quote": "mothone, which uses the novel host plant Trianaea spe- menophilus has been shown to use both Juanulloa ciosa (Solanaceae). Indeed, because J. parasitica did not ochracea (K. Willmott, pers. com.) and Juanulloa mexi- co-occur with M. mothone, this butterfly species was cana [13] in the lowlands, but Markea sp. [14] in the never collected on this host plant. Similarly, because T. montane. Because many environmental variables are speciosa is only present at higher altitudes, it is present correlated with elevation, adaptation and divergent se- throughout M. mothone’s distribution, but only co- lection have been shown to occur along altitudinal occurs with M. menophilus ssp. n 1 at the very edge of ranges (e.g., [15]). its distribution, and does not co-occur with any of the Studying host plant choice in the genus Melinaea may other Melinaea species in this study. Furthermore, the provide insights into how adaptation can influence the only species ever collected from T. speciosa is M.",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_101",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0863",
@@ -29982,11 +30222,17 @@
    "source_refs": "Hill et al. 2012 Table 3 reports 17/50 Mechanitis messenoides host records on Solanum leucopogon.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 552, Table 3",
-   "verbatim_quote": "Immatures of both M. messenoides haplogroup A and M. messenoides haplogroup F were found on Solanum leucopogon, Solanum monarchostemon, Solanum morellifolium and Solanum cf. sessiliflorum",
+   "page_or_table": "pp. 550, 553 (Host plant use & Table 3)",
+   "verbatim_quote": "Immatures of both M. mes- senoides haplogroup A and M. messenoides haplo- group F were found on Solanum leucopogon, Solanum monarchostemon, Solanum morellifolium and Solanum cf. sessiliflorum.",
    "source_file_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_069",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0864",
@@ -30016,11 +30262,17 @@
    "source_refs": "Hill et al. 2012 Table 3 reports 3/50 Mechanitis messenoides host records on Solanum morellifolium.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 552, Table 3",
-   "verbatim_quote": "Immatures of both M. messenoides haplogroup A and M. messenoides haplogroup F were found on Solanum leucopogon, Solanum monarchostemon, Solanum morellifolium and Solanum cf. sessiliflorum",
+   "page_or_table": "pp. 550, 553 (Host plant use & Table 3)",
+   "verbatim_quote": "Immatures of both M. mes- senoides haplogroup A and M. messenoides haplo- group F were found on Solanum leucopogon, Solanum monarchostemon, Solanum morellifolium and Solanum cf. sessiliflorum.",
    "source_file_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_071",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0865",
@@ -30050,11 +30302,17 @@
    "source_refs": "Hill et al. 2012 Table 3 reports 5/50 Mechanitis messenoides host records as Solanum cf. sessiliflorum.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 552, Table 3",
-   "verbatim_quote": "Immatures of both M. messenoides haplogroup A and M. messenoides haplogroup F were found on Solanum leucopogon, Solanum monarchostemon, Solanum morellifolium and Solanum cf. sessiliflorum",
+   "page_or_table": "pp. 550, 553 (Host plant use & Table 3)",
+   "verbatim_quote": "Table 3. Solanum host use for Mechanitis mazaeus and Mechanitis messenoides in eastern Ecuador (Prov. Orellana and Sucumbíos) Records by mtDNA haplogroup Records by species mazaeus (H) messenoides (A) messenoides (F) mazaeus messenoides S. pedemontanum 15 (58%) 20 (59%) S. leucopogon 5 (19%) 8 (30%) 1 (12.5%) 6 (18%) 17 (34%) S. monarchostemon 1 (4%) 1 (12.5%) 2 (4%) S. morellifolium 2 (7%) 1 (12.5%) 3 (6%) S. ‘tree naranjilla’ 6 (23%) 1 (4%) 2 (25%) 8 (23%) 4 (8%) S. cf. sessiliflorum 1 (4%) 1 (12.5%) 5 (10%) S. ‘seedling naranjilla’ 12 (44%) 2 (25%) 17 (34%) S. cf. cacosmum 2 (7%) 2 (4%)",
    "source_file_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_072",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0866",
@@ -30322,11 +30580,17 @@
    "source_refs": "Hill et al. 2012 reports Solanum pedemontanum as the common M. mazaeus host in eastern Ecuador and notes it was not used by M. messenoides in their wild records.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 552, Table 3",
-   "verbatim_quote": "the most common host of M. mazaeus, S. pedemontanum",
+   "page_or_table": "pp. 550, 553 (Host plant use & Table 3)",
+   "verbatim_quote": "Briefly, the most common host of M. mazaeus, S. pedemontanum, was never used by M. messenoides (Fig. 4A; Table 3), although the most common host of M. messenoides, S. leucopogon, was used by M. mazaeus.",
    "source_file_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_066",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0874",
@@ -30356,11 +30620,17 @@
    "source_refs": "Melo & Freitas 2023: eggs and larvae of M. lysimnia nesaea on Solanum stramoniifolium, Recife, Pernambuco, Brazil.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "p. 80",
-   "verbatim_quote": "Based on field observations, the main host plant of M. lysimnia nesaea is Solanum stramoniifolium",
+   "page_or_table": "p. 80 (Material and Methods & Results)",
+   "verbatim_quote": "Based on field observations, the main host plant of M. pair of short dorsolateral protuberances; lateral abdominal projections longer lysimnia nesaea is Solanum stramoniifolium",
    "source_file_sha256": "8c8776c1a72d267651a591c45711853374151d4c513523d8fefe136b5ce7c050",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_065",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "assoc_0875",
@@ -30526,11 +30796,17 @@
    "source_refs": "Caterpillars reared to adult emergence on Solanum granuloso-leprosum.",
    "beccaloni_marker": null,
    "claim_check": "full_text",
-   "page_or_table": "Abstract and Results",
-   "verbatim_quote": "Thirteen caterpillars found damaging a tree of S. granuloso-leprosum at the campus of UFV were collected […] until adult emergence […] Mechanitis polymnia casabranca and Ithomia lichyi lichyi",
-   "source_file_sha256": "17cbd54c19aec4708bd38cfd4431b137a9258d8d4b5f382a8feb08500ac96378",
+   "page_or_table": "pp. 165-167 (Abstract, Material and Methods & Results)",
+   "verbatim_quote": "Thirteen caterpillars found damaging a tree of S. granuloso-leprosum at the campus of UFV were collected and maintained in the Laboratório de Controle Biológico de Insetos (LCBI) from UFV until adult emergence. These caterpillars were of two species, being ten of the first and three of the second species. Adult specimens of the latter species were identified as Ithomia lichyi lichyi D’Almeida, 1939 (Lepidoptera: Nymphalidae) in the Departamento de Zoologia of Universidade Federal do Paraná (UFPR) in Curitiba, Paraná State, Brazil and of the group of ten caterpillars as Mechanitis polymnia casabranca Haensch, 1905 (Lepidoptera: Nymphalidae) in the Museu de Zoologia of Universidade de São Paulo (USP) in São Paulo State, Brazil.",
+   "source_file_sha256": "e9f0ca83e0f6050a1ba2d9d820f4a4f872fe435d1964e7d24384291455f79f60",
    "exclusion_reason": null,
-   "merged_into": null
+   "merged_into": null,
+   "second_reader": {
+    "candidate_id": "w2_124",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   }
   },
   {
    "record_id": "acg_0001",
@@ -102335,6 +102611,730 @@
     "date": "2026-12-23"
    },
    "exclusion_reason": "All host records cited come from the United States, outside the region covered.",
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_061",
+   "source_id": "greeney_2009",
+   "original_source_id": [
+    "greeney_2009"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Veladyris pardalis",
+   "butterfly_name_verbatim": "Veladyris pardalis",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum",
+   "host_plant_name_verbatim": "Solanum",
+   "host_taxon_rank": "genus",
+   "host_id_level": "genus",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": null,
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "direct",
+   "confidence": "high",
+   "evidence_detail": "Caterpillars collected on this plant in the field and reared to adults. Egg laying was also seen.",
+   "notes_for_web_app": "Yanayacu Biological Station, Napo, Ecuador. The plant was identified only to genus.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "Abstract, Materials and Methods & Discussion (PMC3011897)",
+   "verbatim_quote": "We describe the immature stages and oviposition behavior of Veladyris pardalis (Salvin, 1869) from northeastern Ecuador. An unidentified species of Solanum (Solanaceae) is the larval food plant.",
+   "source_file_sha256": "007172a824a99c7febfd770ba381eaa86ffb053e3e8a0fc067fb4ea81e1b232f",
+   "second_reader": {
+    "candidate_id": "w2_061",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_062",
+   "source_id": "bolanos_martinez_2011",
+   "original_source_id": [
+    "bolanos_martinez_2011"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Pteronymia zerlina",
+   "butterfly_name_verbatim": "Pteronymia zerlina",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum aphyodendron",
+   "host_plant_name_verbatim": "Solanum aphyodendron",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": "Solanum aphyodendron",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Colombia",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "direct",
+   "confidence": "high",
+   "evidence_detail": "Ten egg clutches found on this plant in the field. Some reached adulthood there and others in the laboratory.",
+   "notes_for_web_app": "Finca Bellavista, Cajibío, Cauca, Colombia.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 118 (Resultados y Discusión)",
+   "verbatim_quote": "Se encontraron 200 posturas individuales de P. medellina y media anual de 18,5ºC y precipitación media anual de 2260 diez posturas gregarias de P. zerlina en el envés de las ho- msnm. Es clasificada como zona de vida de Bosque húmedo jas de Solanum aphyodendron (Knapp, 1985) (Solanaceae).",
+   "source_file_sha256": "f761e86353611745785bf7ad9585fd1d1404c570e0c1dfd1bd6461acf633500b",
+   "second_reader": {
+    "candidate_id": "w2_062",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_063",
+   "source_id": "bolanos_martinez_2011",
+   "original_source_id": [
+    "bolanos_martinez_2011"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Pteronymia medellina",
+   "butterfly_name_verbatim": "Pteronymia medellina",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum aphyodendron",
+   "host_plant_name_verbatim": "Solanum aphyodendron",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": "Solanum aphyodendron",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Colombia",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "direct",
+   "confidence": "high",
+   "evidence_detail": "Two hundred eggs found on this plant in the field. Some reached adulthood there and others in the laboratory.",
+   "notes_for_web_app": "Finca Bellavista, Cajibío, Cauca, Colombia.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 118 (Resultados y Discusión)",
+   "verbatim_quote": "Se encontraron 200 posturas individuales de P. medellina y media anual de 18,5ºC y precipitación media anual de 2260 diez posturas gregarias de P. zerlina en el envés de las ho- msnm. Es clasificada como zona de vida de Bosque húmedo jas de Solanum aphyodendron (Knapp, 1985) (Solanaceae).",
+   "source_file_sha256": "f761e86353611745785bf7ad9585fd1d1404c570e0c1dfd1bd6461acf633500b",
+   "second_reader": {
+    "candidate_id": "w2_063",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_064",
+   "source_id": "freitas_2026_sylphis",
+   "original_source_id": [
+    "drummond_brown_1987",
+    "brown_freitas_1994",
+    "freitas_brown_2005",
+    "beccaloni_2008"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Napeogenes sylphis",
+   "butterfly_name_verbatim": "Napeogenes sylphis",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Lycianthes",
+   "host_plant_name_verbatim": "Lycianthes",
+   "host_taxon_rank": "genus",
+   "host_id_level": "genus",
+   "host_plant_genus": "Lycianthes",
+   "host_plant_species": null,
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "South America",
+   "life_stage": "egg or larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "evidence_detail": "The paper says the host plant is unknown and infers this genus from related butterflies.",
+   "notes_for_web_app": null,
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 10 (Natural history)",
+   "verbatim_quote": "Host plants and early stages are unknown, but based on characteristics of the holotype make it improbable that this the known natural history of other Napeogenes, including N. specimen falls within the range of variation of any other sylphis acreana and N. sylphis corena, its host plant is almost Ithomiini species present in the Atlantic Forest (see Jörger & certainly a Solanaceae in the genus Lycianthes (Dunal) Hassl. Schrödl, 2013). Additionally, this decision was strengthened by (Solanaceae: Capsiceae) (Brown & Freitas, 1994; Drummond",
+   "source_file_sha256": "7decfb56c62d92098b4038ea94c153f873445f3575c3bf2b470b87d688df0c37",
+   "second_reader": {
+    "candidate_id": "w2_064",
+    "decision": "downgrade_to_needs_check",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_067",
+   "source_id": "hill_2012",
+   "original_source_id": [
+    "hill_2012"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Mechanitis mazaeus",
+   "butterfly_name_verbatim": "Mechanitis mazaeus",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum leucopogon",
+   "host_plant_name_verbatim": "Solanum leucopogon",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": "Solanum leucopogon",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "direct",
+   "confidence": "high",
+   "evidence_detail": "Six egg clutches found on this plant in the field; caterpillars were reared to adults.",
+   "notes_for_web_app": "Eastern Ecuador.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "pp. 550, 553 (Host plant use, Novel host performance & Table 3)",
+   "verbatim_quote": "Briefly, the most common host of M. mazaeus, S. pedemontanum, was never used by M. messenoides (Fig. 4A; Table 3), although the most common host of M. messenoides, S. leucopogon, was used by M. mazaeus.",
+   "source_file_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
+   "second_reader": {
+    "candidate_id": "w2_067",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_068",
+   "source_id": "hill_2012",
+   "original_source_id": [
+    "hill_2012"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Mechanitis mazaeus",
+   "butterfly_name_verbatim": "Mechanitis mazaeus",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum",
+   "host_plant_name_verbatim": "Solanum",
+   "host_taxon_rank": "genus",
+   "host_id_level": "genus",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": null,
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "direct",
+   "confidence": "high",
+   "evidence_detail": "Eight egg clutches found in the field on an unidentified Solanum.",
+   "notes_for_web_app": "Eastern Ecuador. The plant was identified only to genus.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 553 (Table 3)",
+   "verbatim_quote": "Table 3. Solanum host use for Mechanitis mazaeus and Mechanitis messenoides in eastern Ecuador (Prov. Orellana and Sucumbíos) Records by mtDNA haplogroup Records by species mazaeus (H) messenoides (A) messenoides (F) mazaeus messenoides S. pedemontanum 15 (58%) 20 (59%) S. leucopogon 5 (19%) 8 (30%) 1 (12.5%) 6 (18%) 17 (34%) S. monarchostemon 1 (4%) 1 (12.5%) 2 (4%) S. morellifolium 2 (7%) 1 (12.5%) 3 (6%) S. ‘tree naranjilla’ 6 (23%) 1 (4%) 2 (25%) 8 (23%) 4 (8%)",
+   "source_file_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
+   "second_reader": {
+    "candidate_id": "w2_068",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_073",
+   "source_id": "hill_2012",
+   "original_source_id": [
+    "hill_2012"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Mechanitis messenoides",
+   "butterfly_name_verbatim": "Mechanitis messenoides",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum pedemontanum",
+   "host_plant_name_verbatim": "Solanum pedemontanum",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": "Solanum pedemontanum",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "larva",
+   "interaction_type": "larval_host",
+   "record_setting": "captive",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "evidence_detail": "Captive only: caterpillars were reared on this plant in an experiment. It was never used in the field.",
+   "notes_for_web_app": "Eastern Ecuador.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "pp. 550, 553 (Novel host performance)",
+   "verbatim_quote": "average percentage mortality for M. messenoides clutches was higher on its novel host S. pedemon- tanum.",
+   "source_file_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
+   "second_reader": {
+    "candidate_id": "w2_073",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_075",
+   "source_id": "hill_2006",
+   "original_source_id": [
+    "hill_2006"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Mechanitis messenoides",
+   "butterfly_name_verbatim": "Mechanitis messenoides",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum monarchostemon",
+   "host_plant_name_verbatim": "Solanum monarchostemon",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": "Solanum monarchostemon",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "direct",
+   "confidence": "high",
+   "evidence_detail": "Six eggs found on this plant in the field and reared to adults.",
+   "notes_for_web_app": "Garza Cocha, Sucumbíos, Ecuador.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 204 (Results: Host plant)",
+   "verbatim_quote": "A group of six Mechanitis messenoides eggs was found Thoracic legs are dark. Prolegs pale with dark patch at base and A10 proleg base darker than others. Newly hatched larvae eat one to three on S. monarchostemon and reared to be normal sized quarters of eggshell (n = 4) or whole eggshell (n = 3). Rest with body adults.",
+   "source_file_sha256": "8e6f2eda13c15c8360e00965253bbd19f3e079a157b47ac48147b4234a3101de",
+   "second_reader": {
+    "candidate_id": "w2_075",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_087",
+   "source_id": "costa_1999",
+   "original_source_id": [
+    "costa_1999"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Mechanitis lysimnia",
+   "butterfly_name_verbatim": "Mechanitis lysimnia",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum schlechtendalianum",
+   "host_plant_name_verbatim": "Solanum schlechtendalianum",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": "Solanum schlechtendalianum",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Brazil",
+   "life_stage": "larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "direct",
+   "confidence": "high",
+   "evidence_detail": "Listed as a caterpillar host in the author's field records, without saying whether caterpillars were found or reared.",
+   "notes_for_web_app": "Brasília, Distrito Federal, Brazil.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 456 (Table 1)",
+   "verbatim_quote": "Mechanitis lysimnia lysimnia (Fabricius) Solanum hexandrum (f) S. lycocarpum (fr) S. palinacanthum (fr) S. piluliferum (fr) S. schlechtendalianum",
+   "source_file_sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
+   "second_reader": {
+    "candidate_id": "w2_087",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_097",
+   "source_id": "giraldo_uribe_2010_jamaicense",
+   "original_source_id": [
+    "constantino_1997",
+    "giraldo_uribe_2010_jamaicense"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Mechanitis polymnia",
+   "butterfly_name_verbatim": "Mechanitis polymnia",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum torvum",
+   "host_plant_name_verbatim": "Solanum torvum",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": "Solanum torvum",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Colombia",
+   "life_stage": "egg",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "literature",
+   "confidence": "medium",
+   "evidence_detail": "Three egg clutches found on this plant in the field. Caterpillar feeding was not checked; the paper also cites an earlier host record.",
+   "notes_for_web_app": "Antioquia, Colombia.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 166 (Resultados y Discusión: Planta hospedante & Hábitos de postura)",
+   "verbatim_quote": "Otras hospedantes de esta es- Universidad Nacional de Colombia sede Medellín y material pecie, como S. torvum, previamente registrada como planta vegetativo para la reproducción y obtención de alimento. La hospedante de M. polymnia (Constantino 1997), fue también cría de las larvas se realizó en el insectario de la Universi- encontrada con posturas en tres localidades (Sopetrán, Ama- dad Nacional de Colombia sede Medellín, bajo las siguientes gá y Valparaíso) pero en menor frecuencia.",
+   "source_file_sha256": "e8a40ec1339304bf7868adc8c21d85c34944bc1c896fd101fbc93f87feaf3482",
+   "second_reader": {
+    "candidate_id": "w2_097",
+    "decision": "downgrade_to_literature",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_102",
+   "source_id": "mcclure_elias_2016",
+   "original_source_id": [
+    "willmott_pers_comm"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Melinaea menophilus",
+   "butterfly_name_verbatim": "Melinaea menophilus",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Juanulloa ochracea",
+   "host_plant_name_verbatim": "Juanulloa ochracea",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Juanulloa",
+   "host_plant_species": "Juanulloa ochracea",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "egg or larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "literature",
+   "confidence": "medium",
+   "evidence_detail": "Reported from Ecuador by K. Willmott (personal communication) and cited here.",
+   "notes_for_web_app": null,
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 2 (Background)",
+   "verbatim_quote": "For example, in Ecuador, M. mothone, which uses the novel host plant Trianaea spe- menophilus has been shown to use both Juanulloa ciosa (Solanaceae). Indeed, because J. parasitica did not ochracea (K. Willmott, pers. com.) and Juanulloa mexi- co-occur with M. mothone, this butterfly species was cana [13] in the lowlands, but Markea sp. [14] in the",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
+   "second_reader": {
+    "candidate_id": "w2_102",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_103",
+   "source_id": "mcclure_elias_2016",
+   "original_source_id": [
+    "drummond_brown_1987"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Melinaea menophilus",
+   "butterfly_name_verbatim": "Melinaea menophilus",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Juanulloa mexicana",
+   "host_plant_name_verbatim": "Juanulloa mexicana",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Juanulloa",
+   "host_plant_species": "Juanulloa mexicana",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "egg or larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "literature",
+   "confidence": "medium",
+   "evidence_detail": "Reported from Ecuador by Drummond & Brown (1987) and cited here.",
+   "notes_for_web_app": null,
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 2 (Background)",
+   "verbatim_quote": "For example, in Ecuador, M. mothone, which uses the novel host plant Trianaea spe- menophilus has been shown to use both Juanulloa ciosa (Solanaceae). Indeed, because J. parasitica did not ochracea (K. Willmott, pers. com.) and Juanulloa mexi- co-occur with M. mothone, this butterfly species was cana [13] in the lowlands, but Markea sp. [14] in the",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
+   "second_reader": {
+    "candidate_id": "w2_103",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_104",
+   "source_id": "mcclure_elias_2016",
+   "original_source_id": [
+    "willmott_mallet_2004"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Melinaea menophilus",
+   "butterfly_name_verbatim": "Melinaea menophilus",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Markea",
+   "host_plant_name_verbatim": "Markea",
+   "host_taxon_rank": "genus",
+   "host_id_level": "genus",
+   "host_plant_genus": "Markea",
+   "host_plant_species": null,
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "egg or larva",
+   "interaction_type": "larval_host",
+   "record_setting": "wild",
+   "evidence_level": "literature",
+   "confidence": "medium",
+   "evidence_detail": "Reported from Ecuador by Willmott & Mallet (2004) and cited here.",
+   "notes_for_web_app": "The plant was identified only to genus.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 2 (Background)",
+   "verbatim_quote": "For example, in Ecuador, M. mothone, which uses the novel host plant Trianaea spe- menophilus has been shown to use both Juanulloa ciosa (Solanaceae). Indeed, because J. parasitica did not ochracea (K. Willmott, pers. com.) and Juanulloa mexi- co-occur with M. mothone, this butterfly species was cana [13] in the lowlands, but Markea sp. [14] in the",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
+   "second_reader": {
+    "candidate_id": "w2_104",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_105",
+   "source_id": "mcclure_elias_2016",
+   "original_source_id": [
+    "mcclure_elias_2016"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Melinaea menophilus",
+   "butterfly_name_verbatim": "Melinaea menophilus",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Trianaea speciosa",
+   "host_plant_name_verbatim": "Trianaea speciosa",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Trianaea",
+   "host_plant_species": "Trianaea speciosa",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Peru",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "captive",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "evidence_detail": "Captive only: caterpillars were reared on this plant in an experiment. This butterfly has not been found on it in the field.",
+   "notes_for_web_app": "North-eastern Peru.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 4 (Table 1 & Results)",
+   "verbatim_quote": "Table 1 Results of a multivariate Cox proportional hazards 17.7 % on T. speciosa. The other species showed models for larval mortality of four Melinaea species (M. virtually identical patterns of oviposition behaviour, menophilus, M. mothone, M. marsaeus, and M. satevis) reared on laying almost all of their eggs on J. parasitica (Fig. 1). either Juanulloa parasitica or Trianaea speciosa",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
+   "second_reader": {
+    "candidate_id": "w2_105",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_106",
+   "source_id": "mcclure_elias_2016",
+   "original_source_id": [
+    "mcclure_elias_2016"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Melinaea marsaeus",
+   "butterfly_name_verbatim": "Melinaea marsaeus",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Trianaea speciosa",
+   "host_plant_name_verbatim": "Trianaea speciosa",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Trianaea",
+   "host_plant_species": "Trianaea speciosa",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Peru",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "captive",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "evidence_detail": "Captive only: caterpillars were reared on this plant in an experiment. This butterfly has not been found on it in the field.",
+   "notes_for_web_app": "North-eastern Peru.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 4 (Table 1 & Results)",
+   "verbatim_quote": "Table 1 Results of a multivariate Cox proportional hazards 17.7 % on T. speciosa. The other species showed models for larval mortality of four Melinaea species (M. virtually identical patterns of oviposition behaviour, menophilus, M. mothone, M. marsaeus, and M. satevis) reared on laying almost all of their eggs on J. parasitica (Fig. 1). either Juanulloa parasitica or Trianaea speciosa",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
+   "second_reader": {
+    "candidate_id": "w2_106",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_107",
+   "source_id": "mcclure_elias_2016",
+   "original_source_id": [
+    "mcclure_elias_2016"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Melinaea satevis",
+   "butterfly_name_verbatim": "Melinaea satevis",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Trianaea speciosa",
+   "host_plant_name_verbatim": "Trianaea speciosa",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Trianaea",
+   "host_plant_species": "Trianaea speciosa",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Peru",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "captive",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "evidence_detail": "Captive only: caterpillars were reared on this plant in an experiment. This butterfly has not been found on it in the field.",
+   "notes_for_web_app": "North-eastern Peru.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 4 (Table 1 & Results)",
+   "verbatim_quote": "Table 1 Results of a multivariate Cox proportional hazards 17.7 % on T. speciosa. The other species showed models for larval mortality of four Melinaea species (M. virtually identical patterns of oviposition behaviour, menophilus, M. mothone, M. marsaeus, and M. satevis) reared on laying almost all of their eggs on J. parasitica (Fig. 1). either Juanulloa parasitica or Trianaea speciosa",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
+   "second_reader": {
+    "candidate_id": "w2_107",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_108",
+   "source_id": "mcclure_elias_2016",
+   "original_source_id": [
+    "mcclure_elias_2016"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Melinaea mothone",
+   "butterfly_name_verbatim": "Melinaea mothone",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Juanulloa parasitica",
+   "host_plant_name_verbatim": "Juanulloa parasitica",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Juanulloa",
+   "host_plant_species": "Juanulloa parasitica",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Peru",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "captive",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "evidence_detail": "Captive only: caterpillars were reared on this plant in an experiment. This butterfly has not been found on it in the field.",
+   "notes_for_web_app": "North-eastern Peru.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "p. 4 (Table 1 & Results)",
+   "verbatim_quote": "Table 1 Results of a multivariate Cox proportional hazards 17.7 % on T. speciosa. The other species showed models for larval mortality of four Melinaea species (M. virtually identical patterns of oviposition behaviour, menophilus, M. mothone, M. marsaeus, and M. satevis) reared on laying almost all of their eggs on J. parasitica (Fig. 1). either Juanulloa parasitica or Trianaea speciosa",
+   "source_file_sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
+   "second_reader": {
+    "candidate_id": "w2_108",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
+   "merged_into": null
+  },
+  {
+   "record_id": "primary_122",
+   "source_id": "santacruz_2019",
+   "original_source_id": [
+    "santacruz_2019"
+   ],
+   "also_reported_by": [],
+   "butterfly_taxon": "Mechanitis menapis",
+   "butterfly_name_verbatim": "Mechanitis menapis",
+   "butterfly_tribe": "Ithomiini",
+   "host_taxon_name": "Solanum betaceum",
+   "host_plant_name_verbatim": "Solanum betaceum",
+   "host_taxon_rank": "species",
+   "host_id_level": "species",
+   "host_plant_genus": "Solanum",
+   "host_plant_species": "Solanum betaceum",
+   "host_plant_family": "Solanaceae",
+   "country_or_region": "Ecuador",
+   "life_stage": "egg and larva",
+   "interaction_type": "larval_host",
+   "record_setting": "captive",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "evidence_detail": "Captive only: eggs were laid on this cultivated plant under controlled conditions. It does not grow wild in the study area.",
+   "notes_for_web_app": "Mindo, Pichincha, Ecuador.",
+   "source_refs": null,
+   "beccaloni_marker": null,
+   "claim_check": "full_text",
+   "page_or_table": "pp. 1492, 1495 (Resultados: Historia natural & Tasas de desarrollo)",
+   "verbatim_quote": "Historia natural: Se identificaron tres donde se encontraban, ambas especies de plan- especies de plantas nutricias para las orugas de tas y cada especie por separado, para un total de M. menapis mantineus en la zona de estudio: 30 réplicas por experimento. Solanum acerifolium Dunal., S. myriacanthum A cada una de las avispas se les ofreció Dunal. y S. quitoense Lam. Sin embargo, nin- simultáneamente un cuadrado de la hoja, con guno de los individuos criados en condiciones cada ensayo respectivo. El total del tiempo uti- de laboratorio sobre esta última planta, alcanzó lizado por la avispa, dentro de la caja Petri fue el estado adulto. Por otra parte, bajo con- de 10 minutos. Cuando la avispa se acercaba a diciones controladas, se observaron también uno de los cuadrados era registrado como una oviposiciones en S. betaceum, planta cultivada respuesta positiva al estímulo. Cada avispa fue no encontrada en forma silvestre en la región,",
+   "source_file_sha256": "2e76550aa9495c023d330f83b911e1440faff9a8b3d8b9edd087754469fb7a1a",
+   "second_reader": {
+    "candidate_id": "w2_122",
+    "decision": "approve",
+    "reader": "Claude Opus 5.6",
+    "date": "2026-12-23"
+   },
+   "exclusion_reason": null,
    "merged_into": null
   }
  ]

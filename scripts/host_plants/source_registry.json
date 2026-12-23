@@ -36,8 +36,8 @@
    "archive": {
     "file": "costa_1999.pdf",
     "sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
-    "text_file": "costa_1999.txt",
-    "text_sha256": "a1440f98d6790f1c120ef7935cc57c53c5ddd9d5ad8154585ee99e68675c8234",
+    "text_file": "costa_1999.layout.txt",
+    "text_sha256": "44a8777a727dcd7b792d1b8c35382f9d9c907bbb775a53a41f01b3c24f44abd4",
     "retrieved_from": "https://doi.org/10.1590/S0034-71081999000300010",
     "retrieved_on": "2026-12-23"
    },
@@ -51,11 +51,11 @@
    "doi": "10.15517/rbt.v67i6.33654",
    "url": "https://doi.org/10.15517/rbt.v67i6.33654",
    "archive": {
-    "file": "santacruz_2019.html",
-    "sha256": "d27d08fb80c4b8270ab3910c83e5efb87cdd9ed6dfc839da4c416729840ae9f3",
-    "text_file": "santacruz_2019.txt",
-    "text_sha256": "caf8b4933a55257fcf270f551370c8754ae4d3eade01a00e3d12d70705eaab43",
-    "retrieved_from": "https://www.scielo.sa.cr/scielo.php?pid=S0034-77442019000601488&script=sci_arttext",
+    "file": "santacruz_2019.pdf",
+    "sha256": "2e76550aa9495c023d330f83b911e1440faff9a8b3d8b9edd087754469fb7a1a",
+    "text_file": "santacruz_2019.layout.txt",
+    "text_sha256": "46562ded53fb461739f7e2b49edeeb61761763dd0f8511ea7cda754d70cc4a7e",
+    "retrieved_from": "https://doi.org/10.15517/rbt.v67i6.33654",
     "retrieved_on": "2026-12-23"
    },
    "link_status": "opens",
@@ -88,8 +88,8 @@
    "archive": {
     "file": "freitas_brown_2002.pdf",
     "sha256": "0f679e33aebf4695ff62b59976dff83218eebaaa37904863407fdeba04fc7e91",
-    "text_file": "freitas_brown_2002.txt",
-    "text_sha256": "527fa3e8c8f6881c0185516a7e812852864c2aeba9fa79637c00eead180a193e",
+    "text_file": "freitas_brown_2002.layout.txt",
+    "text_sha256": "0a76282139c957a453c06133288b895e7ef8ba8bead2f91108d6136468a8ad1a",
     "retrieved_from": "https://images.peabody.yale.edu/lepsoc/jls/2000s/2002/2002-56(2)104-Freitas.pdf",
     "retrieved_on": "2026-12-23"
    },
@@ -103,11 +103,11 @@
    "doi": "10.1186/s12862-016-0701-5",
    "url": "https://doi.org/10.1186/s12862-016-0701-5",
    "archive": {
-    "file": "mcclure_elias_2016.xml",
-    "sha256": "ab2f12ef2ab1605e3e76155e85d3b424822b2fd9e2e2b16260c188e754173645",
-    "text_file": "mcclure_elias_2016.txt",
-    "text_sha256": "7bec26139072326e9f74d676794d1ca560828ea1fd6e8cb95565367f7f093316",
-    "retrieved_from": "Europe PMC PMC4910189",
+    "file": "mcclure_elias_2016.pdf",
+    "sha256": "2115eedb20643805a826bd12a0f3ac137bc57758adde806b824d98d6c52f8ae4",
+    "text_file": "mcclure_elias_2016.layout.txt",
+    "text_sha256": "3c6debf2941f56583b55e4c4625bd202502e44850f3fdef9734e14559a39dcbf",
+    "retrieved_from": "https://doi.org/10.1186/s12862-016-0701-5",
     "retrieved_on": "2026-12-23"
    },
    "link_status": "opens",
@@ -140,8 +140,8 @@
    "archive": {
     "file": "giraldo_uribe_2010_hirtum.pdf",
     "sha256": "deaec5fc17f98721954d1acf01037d08d79d8f97bc6ed22c4b42226030968aff",
-    "text_file": "giraldo_uribe_2010_hirtum.txt",
-    "text_sha256": "e76afc8d8321f8c5247004ebfe9ff77c1fdac6f307c68dab0c137ca9f36d07c5",
+    "text_file": "giraldo_uribe_2010_hirtum.layout.txt",
+    "text_sha256": "a0b0dee1de8052dc83392118ca3df84caede9cf05f93a912e98261ef79e33bf7",
     "retrieved_from": "https://doi.org/10.25100/socolen.v36i1.9137",
     "retrieved_on": "2026-12-23"
    },
@@ -157,8 +157,8 @@
    "archive": {
     "file": "giraldo_uribe_2010_jamaicense.pdf",
     "sha256": "e8a40ec1339304bf7868adc8c21d85c34944bc1c896fd101fbc93f87feaf3482",
-    "text_file": "giraldo_uribe_2010_jamaicense.txt",
-    "text_sha256": "6a13920fa2afe4b03781d7bcd01e8f605b5d1e2a610f3a05310af9a4faa15e33",
+    "text_file": "giraldo_uribe_2010_jamaicense.layout.txt",
+    "text_sha256": "ee76bc6e463a7fb671f37983046a18fbe11aba3b7c793e48bbf82bf304d023fc",
     "retrieved_from": "https://doi.org/10.25100/socolen.v36i1.9136",
     "retrieved_on": "2026-12-23"
    },
@@ -201,8 +201,8 @@
    "archive": {
     "file": "hill_2006.pdf",
     "sha256": "8e6f2eda13c15c8360e00965253bbd19f3e079a157b47ac48147b4234a3101de",
-    "text_file": "hill_2006.txt",
-    "text_sha256": "fd7f5132e57772f26b93f864783a4bac1f80c569b175ef50f9d024c1b0e3d8c3",
+    "text_file": "hill_2006.layout.txt",
+    "text_sha256": "e98d8be39c938dc6867df7fed8e5967c0055e7fc762473e34f6eb820df549e46",
     "retrieved_from": "https://images.peabody.yale.edu/lepsoc/jls/2000s/2006/2006(4)203-Hill.pdf",
     "retrieved_on": "2026-12-23"
    },
@@ -298,14 +298,14 @@
    "short_citation": "Melo & Freitas 2023",
    "full_citation": "Melo, D. H. A. & Freitas, A. V. L. (2023). Immature stages of Mechanitis lysimnia nesaea (Nymphalidae: Danainae: Ithomiini). Tropical Lepidoptera Research 33(2): 79-85.",
    "type": "article",
-   "doi": "10.5281/zenodo.7790104",
-   "url": "https://doi.org/10.5281/zenodo.7790104",
+   "doi": "10.5281/zenodo.7790105",
+   "url": "https://doi.org/10.5281/zenodo.7790105",
    "archive": {
     "file": "melo_freitas_2023.pdf",
     "sha256": "8c8776c1a72d267651a591c45711853374151d4c513523d8fefe136b5ce7c050",
-    "text_file": "melo_freitas_2023.txt",
-    "text_sha256": "8280db3b781dbd04467a87cbfa7ebdee9c5416e09c99e402d47139c7a7dfc266",
-    "retrieved_from": "https://doi.org/10.5281/zenodo.7790104",
+    "text_file": "melo_freitas_2023.layout.txt",
+    "text_sha256": "587e63ea7100dc101cd3f76aa1f52e38da31b9b5f124c83e7c98ad37c641222c",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.7790105",
     "retrieved_on": "2026-12-23"
    },
    "link_status": "blocks automated checks (403); identifier registered",
@@ -318,11 +318,11 @@
    "doi": "10.1590/s0104-77602014000100020",
    "url": "https://doi.org/10.1590/S0104-77602014000100020",
    "archive": {
-    "file": "tavares_2014.html",
-    "sha256": "17cbd54c19aec4708bd38cfd4431b137a9258d8d4b5f382a8feb08500ac96378",
-    "text_file": "tavares_2014.txt",
-    "text_sha256": "8e2ece72c0220193767c42c03b9148a936fcf1d35a6484066f2cea6adacd9c3e",
-    "retrieved_from": "https://www.scielo.br/j/cerne/a/gGHSPj5c58sVGLn4hGxDR7s/?lang=en",
+    "file": "tavares_2014.pdf",
+    "sha256": "e9f0ca83e0f6050a1ba2d9d820f4a4f872fe435d1964e7d24384291455f79f60",
+    "text_file": "tavares_2014.layout.txt",
+    "text_sha256": "0e876d28f4cca2f1b4b039769e797d3068819ba660123d6313b55d2294640575",
+    "retrieved_from": "https://doi.org/10.1590/S0104-77602014000100020",
     "retrieved_on": "2026-12-23"
    },
    "link_status": "opens",
@@ -577,6 +577,57 @@
     "retrieved_on": "2026-12-23"
    }
   },
+  "greeney_2009": {
+   "short_citation": "Greeney et al. 2009",
+   "full_citation": "Greeney, H. F., Hill, R. I., Simbaña, W. R. & Gentry, G. (2009). The immature stages and natural history of Veladyris pardalis (Salvin, 1869) in eastern Ecuador (Lepidoptera: Nymphalidae: Ithomiinae). Journal of Insect Science 9: 35.",
+   "type": "article",
+   "doi": "10.1673/031.009.3501",
+   "url": "https://doi.org/10.1673/031.009.3501",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "greeney_2009.html",
+    "sha256": "007172a824a99c7febfd770ba381eaa86ffb053e3e8a0fc067fb4ea81e1b232f",
+    "text_file": "greeney_2009.txt",
+    "text_sha256": "8e95ecead8237422debfe9be4b8ee1d9c1a20d99d2301c4b29cf68f3a7e7208d",
+    "retrieved_from": "https://doi.org/10.1673/031.009.3501",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "bolanos_martinez_2011": {
+   "short_citation": "Bolaños-Martínez & Zambrano-González 2011",
+   "full_citation": "Bolaños-Martínez, I. A. & Zambrano-González, G. (2011). Factibilidad de cría de Pteronymia zerlina y P. medellina (Lepidoptera: Danainae: Ithomiini). Revista Colombiana de Entomología 37(1): 117-120.",
+   "type": "article",
+   "doi": "10.25100/socolen.v37i1.9054",
+   "url": "https://doi.org/10.25100/socolen.v37i1.9054",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "bolanos_martinez_2011.pdf",
+    "sha256": "f761e86353611745785bf7ad9585fd1d1404c570e0c1dfd1bd6461acf633500b",
+    "text_file": "bolanos_martinez_2011.txt",
+    "text_sha256": "f955959575b87b26edd76d8ab529c39129394f6ef77eb95c8e3cf868174c6b2b",
+    "retrieved_from": "https://doi.org/10.25100/socolen.v37i1.9054",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "freitas_2026_sylphis": {
+   "short_citation": "Freitas et al. 2026",
+   "full_citation": "Freitas, A. V. L., Barbosa, E. P. & Dolibaina, D. R. (2026). A new subspecies of Napeogenes sylphis (Guérin-Méneville, [1844]) (Nymphalidae: Danainae: Ithomiini) from the Brazilian Atlantic Forest. Tropical Lepidoptera Research 36(1): 7-13.",
+   "type": "article",
+   "doi": "10.5281/zenodo.20610572",
+   "url": "https://doi.org/10.5281/zenodo.20610572",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "freitas_2026_sylphis.pdf",
+    "sha256": "7decfb56c62d92098b4038ea94c153f873445f3575c3bf2b470b87d688df0c37",
+    "text_file": "freitas_2026_sylphis.txt",
+    "text_sha256": "40f3c0cbcee9412b352700ce26f16b9a57a0e206fd25f58fdc8c89aabe568bf2",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.20610572",
+    "retrieved_on": "2026-12-23"
+   }
+  },
   "borealis_acg_2025": {
    "short_citation": "Quicke et al. 2025",
    "full_citation": "Quicke, D. L. et al. (2025). Replication data for: Caterpillar diet breadth in Area de Conservación Guanacaste (ACG), a large and diverse Neotropical wildland in northwestern Costa Rica: toxins, silica, aluminium and sclerophylly. Version 1.0. Borealis. https://doi.org/10.5683/SP3/NX043G",
@@ -813,6 +864,11 @@
    "type": "cited work",
    "cited_in": "escalante_arteaga_2026"
   },
+  "constantino_1997": {
+   "short_citation": "Constantino 1997",
+   "type": "cited work",
+   "cited_in": "giraldo_uribe_2010_jamaicense"
+  },
   "constantino_1998": {
    "short_citation": "Constantino 1998",
    "type": "cited work",
@@ -822,6 +878,11 @@
    "short_citation": "Corrales 1996",
    "type": "cited work",
    "cited_in": "beccaloni_2008"
+  },
+  "costa_1991": {
+   "short_citation": "Costa 1991",
+   "type": "cited work",
+   "cited_in": "costa_1999"
   },
   "d_almeida_1922": {
    "short_citation": "d'Almeida 1922",
@@ -917,6 +978,11 @@
    "short_citation": "Freitas 1996",
    "type": "cited work",
    "cited_in": "beccaloni_2008"
+  },
+  "freitas_brown_2005": {
+   "short_citation": "Freitas & Brown 2005",
+   "type": "cited work",
+   "cited_in": "freitas_2026_sylphis"
   },
   "freitas_chaves_patto_pc_1998": {
    "short_citation": "Freitas, Chaves & Patto pers. comm. 1998",
@@ -1218,6 +1284,11 @@
    "type": "cited work",
    "cited_in": "beccaloni_2008"
   },
+  "mcclure_elias_2017_zjls": {
+   "short_citation": "McClure & Elias 2017",
+   "type": "cited work",
+   "cited_in": "mcclure_elias_2016"
+  },
   "medal_et_al_1996": {
    "short_citation": "Medal et al. 1996",
    "type": "cited work",
@@ -1447,6 +1518,16 @@
    "short_citation": "Vélez & Salazar 1991",
    "type": "cited work",
    "cited_in": "beccaloni_2008"
+  },
+  "willmott_mallet_2004": {
+   "short_citation": "Willmott & Mallet 2004",
+   "type": "cited work",
+   "cited_in": "mcclure_elias_2016"
+  },
+  "willmott_pers_comm": {
+   "short_citation": "Willmott pers. comm.",
+   "type": "personal communication",
+   "cited_in": "mcclure_elias_2016"
   },
   "young_1973b": {
    "short_citation": "Young 1973b",

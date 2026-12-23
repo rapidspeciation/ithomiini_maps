@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts" / "host_plants"
 ARCHIVE = v.default_archive()
 needs_archive = pytest.mark.skipif(ARCHIVE is None, reason="the source papers are not on this machine")
-GROUPS = ["haeterini", "heliconiini"]
+GROUPS = ["haeterini", "heliconiini", "ithomiini"]
 
 
 def load(name):
@@ -187,3 +187,42 @@ def test_the_united_states_record_is_kept_but_never_published():
     [record] = [record for record in LEDGER.values() if record["source_id"] == "dunford_2009"]
     assert record["butterfly_taxon"] == "Speyeria nokomis"
     assert record["evidence_level"] == "exclude" and record["exclusion_reason"]
+
+
+@pytest.mark.parametrize("record_id, pair, level, original", [
+    ("assoc_0820", ("Hypothyris ninonia", "Solanum cernuum"), "literature", ["costa_1991"]),
+    ("assoc_0832", ("Oleria aquata", "Solanum cernuum"), "literature", ["costa_1991"]),
+    ("assoc_0833", ("Oleria aquata", "Solanum swartzianum"), "literature", ["costa_1991"]),
+    ("assoc_0843", ("Mechanitis menapis", "Solanum quitoense"), "needs_check", ["santacruz_2019"]),
+])
+def test_the_four_records_the_second_reader_lowered_keep_their_ids(record_id, pair, level, original):
+    record = LEDGER[record_id]
+    assert (record["butterfly_taxon"], record["host_taxon_name"]) == pair
+    assert (record["evidence_level"], record["original_source_id"]) == (level, original)
+
+
+def test_the_original_ledger_keeps_all_its_ids():
+    assert [name for name in LEDGER if name.startswith("assoc_")] == [f"assoc_{number:04d}" for number in range(1, 880)]
+
+
+def test_mechanitis_on_passion_flower_stays_refuted():
+    [stone] = [stone for stone in load("tombstones.json")["tombstones"]
+               if (stone["butterfly_taxon"], stone["host_taxon_name"]) == ingest.REFUTED]
+    assert stone["blocks_pair"] and stone["evidence_source_id"] == "giraldo_uribe_2010_jamaicense"
+    assert "Castellar & Figueroa 1969" in stone["reason"]
+    held = [r for r in LEDGER.values() if (r["butterfly_taxon"], r["host_taxon_name"]) == ingest.REFUTED]
+    assert [(r["record_id"], r["evidence_level"]) for r in held] == [("assoc_0562", "exclude")]
+
+
+def test_a_refuted_pair_that_is_still_published_stops_the_run():
+    record = {**copy.deepcopy(LEDGER["assoc_0562"]), "evidence_level": "literature"}
+    with pytest.raises(ValueError, match="still publish"):
+        ingest.refute([record], load("tombstones.json")["tombstones"])
+
+
+def test_a_refused_record_is_not_brought_back_by_a_signed_row():
+    record = copy.deepcopy(LEDGER["assoc_0562"])
+    row = {"candidate_id": "w2_999", "source_id": record["source_id"], "butterfly_taxon": record["butterfly_taxon"],
+           "host_taxon_name": record["host_taxon_name"], "host_taxon_rank": record["host_taxon_rank"]}
+    with pytest.raises(ValueError, match="bring back"):
+        ingest.merge([record], [row], {})

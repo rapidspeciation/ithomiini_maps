@@ -80,8 +80,8 @@
    "host_taxon_rank": "species",
    "host_plant_name_verbatim": "Passiflora edulis",
    "blocks_pair": true,
-   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
-   "evidence_source_id": "beccaloni_2008"
+   "reason": "Refuted. Giraldo & Uribe (2010b, p. 165) checked the work behind this record (Castellar & Figueroa 1969) and found that the immature stages described belong to a Heliconiinae butterfly, possibly Eueides isabella. The Beccaloni et al. (2008) catalogue also marks it as an erroneous host record.",
+   "evidence_source_id": "giraldo_uribe_2010_jamaicense"
   },
   {
    "record_id": "assoc_0576",
