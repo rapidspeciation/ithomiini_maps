@@ -66,6 +66,11 @@ public/data/sanger_taxonomy.csv
 public/data/map_points.json
 public/data/host_plants/host_plant_occurrences.json
 
+# Public Doré et al. Zenodo archives and derived layer (fetched/built on demand, never committed)
+Dore_Ithomiini_records.xlsx
+public/data/map_points_dore.json
+.cache/
+
 # Agent artifacts
 .work/
 .worktrees/

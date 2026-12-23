@@ -117,7 +117,7 @@ export const useFilterStore = defineStore('filters', () => {
       else if (cfg.by_tribe) {
         counts[source] = Object.entries(cfg.by_tribe)
           .filter(([tribe]) => tribes.includes(tribe) ||
-            (tribes.includes('Other Sanger taxa') && !manifest.tribes.includes(tribe)))
+            (tribes.includes('Other Meier Group taxa') && !manifest.tribes.includes(tribe)))
           .reduce((sum, [, count]) => sum + count, 0)
       } else {
         counts[source] = (manifest?.chunks || [])
@@ -185,7 +185,10 @@ export const useFilterStore = defineStore('filters', () => {
         tribe = Array.isArray(labels) && labels.every(t => typeof t === 'string') ? labels : null
       } catch { tribe = null }
     }
-    if (tribe) { filters.value.tribe = tribe; showAdvancedFilters.value = true }
+    if (tribe) {
+      filters.value.tribe = tribe.map(t => t === 'Other Sanger taxa' ? 'Other Meier Group taxa' : t)
+      showAdvancedFilters.value = true
+    }
     const genus = parseListParam(params.get('genus'))
     if (genus) { filters.value.genus = genus; showAdvancedFilters.value = true }
     const species = params.get('sp') || params.get('species')
@@ -229,11 +232,11 @@ export const useFilterStore = defineStore('filters', () => {
     boundingBox.value = null
   }
 
-  // Other Sanger taxa includes specimens without a resolved tribe. Keep
+  // Other Meier Group taxa includes specimens without a resolved tribe. Keep
   // original labels intact for the detailed taxonomy filter and exports.
   const selectedTribes = computed(() => {
     const selected = new Set(filters.value.tribe)
-    if (selected.has('Other Sanger taxa')) {
+    if (selected.has('Other Meier Group taxa') || selected.has('Other Sanger taxa')) {
       const atlas = new Set(datasetStore.manifest?.tribes)
       for (const row of datasetStore.allFeatures) {
         if (row.source === 'Sanger Institute' && !atlas.has(row.tribe)) selected.add(row.tribe)
@@ -275,7 +278,7 @@ export const useFilterStore = defineStore('filters', () => {
     if (!filters.value.source.length && datasetStore.manifest?.version === 2) return []
     const options = uniqueValuesOf(getFilteredSubset(1), 'tribe')
     const atlas = datasetStore.manifest?.tribes
-    return atlas ? [...new Set([...atlas, 'Other Sanger taxa', ...options])] : options
+    return atlas ? [...new Set([...atlas, 'Other Meier Group taxa', ...options])] : options
   })
   // Search includes recorded names (including Doré lineages) regardless of counting rank.
   const uniqueGenera = computed(() =>

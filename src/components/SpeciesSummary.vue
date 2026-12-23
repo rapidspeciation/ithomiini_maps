@@ -55,7 +55,7 @@ function toggleModel() {
     <div>
       <strong><i>{{ name }}</i></strong>
       <p>{{ stats.tribe || 'Unassigned' }} · {{ stats.records.toLocaleString() }} records</p>
-      <p v-if="stats.sanger">{{ stats.sanger }} Sanger · {{ stats.sequenced }} sequenced</p>
+      <p v-if="stats.sanger">{{ stats.sanger }} Meier Group · {{ stats.sequenced }} sequenced</p>
       <p v-if="goat?.chromosome_number?.source === 'direct'">
         GoaT · {{ goat.chromosome_number.value }} chromosomes
       </p>

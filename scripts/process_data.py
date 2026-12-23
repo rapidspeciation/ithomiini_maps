@@ -4,8 +4,11 @@ Ithomiini Maps - Data Processing Pipeline
 Merges data from multiple sources into a unified JSON format.
 
 Sources:
-  1. Local Excel (Dore et al.) - Published occurrence data (source of mimicry ring data)
-  2. Google Sheets (Sanger) - Live collection/sequencing data
+  1. Public Zenodo CC-BY-4.0 Doré et al. archives (fetched on demand via
+     scripts/fetch_dore_public_zenodo.py, never committed to git):
+       - Grid-cell occurrences (10.5281/zenodo.5777452, 19,271 species-level rows)
+       - Subspecies mimicry classification (10.5281/zenodo.5777463, 1,511 rows)
+  2. Google Sheets (Meier Group / Sanger collection) - Live collection/sequencing data
   3. GBIF API - External occurrence enrichment
 
 Key Feature:
@@ -16,6 +19,7 @@ Output:
   - public/data/map_points.json (for map rendering)
 """
 
+import argparse
 import hashlib
 import pandas as pd
 import requests
@@ -25,14 +29,16 @@ import json
 import sys
 from pathlib import Path
 from scripts.curation.config import DORE_GENUS2_SUBSPECIES
+from scripts.fetch_dore_public_zenodo import ensure_dore_public_data
 from scripts.sheet_config import GOOGLE_SHEET_ID, SHEET_GIDS, get_google_export_url
-from scripts.spatial_qc import GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
+from scripts.spatial_qc import DORE_SOURCE, GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
 
 # ══════════════════════════════════════════════════════════════════════════════
 # CONFIGURATION
 # ══════════════════════════════════════════════════════════════════════════════
 
-LOCAL_EXCEL_PATH = "Dore_Ithomiini_records.xlsx"
+DORE_GRID_SHEET = "Ithomiini records"
+DORE_MIMICRY_SHEET = "Ithomiini Subspecies Taxonomy"
 OUTPUT_DIR = "public/data"
 
 # GBIF Configuration
@@ -50,26 +56,46 @@ MIMICRY_PROVENANCE = {}
 
 def build_mimicry_lookup(dore_df):
     """
-    Build a lookup table from Dore database for mimicry rings.
+    Build a lookup table from Doré's mimicry classification for mimicry rings.
+    Supports both public Zenodo 5777463 columns (Subspecies, M_mimicry, F_mimicry)
+    and legacy/test workbook columns (Sub.species, M.mimicry, F.mimicry).
+
     Creates mappings at two levels of specificity:
     1. Full match: (scientific_name, subspecies) -> mimicry
-    2. Species-only fallback only when all known subspecies share a ring
+    2. Species-only match (monotypic species or unanimous across all subspecies rows)
     """
     global MIMICRY_LOOKUP, MIMICRY_PROVENANCE
-    
+
     print(">> Building Mimicry Ring Lookup Table...")
 
     MIMICRY_LOOKUP = {}
     MIMICRY_PROVENANCE = {}
     species_subspecies_rings = {}
     species_display_names = {}
-    
+
     n_rows = len(dore_df)
     genera = dore_df['Genus'].tolist()
     species_col = dore_df['Species'].tolist()
-    subspecies_col = dore_df['Sub.species'].tolist() if 'Sub.species' in dore_df.columns else [None] * n_rows
-    male_col = dore_df['M.mimicry'].tolist() if 'M.mimicry' in dore_df.columns else [None] * n_rows
-    female_col = dore_df['F.mimicry'].tolist() if 'F.mimicry' in dore_df.columns else [None] * n_rows
+    if 'Subspecies' in dore_df.columns:
+        subspecies_col = dore_df['Subspecies'].tolist()
+    elif 'Sub.species' in dore_df.columns:
+        subspecies_col = dore_df['Sub.species'].tolist()
+    else:
+        subspecies_col = [None] * n_rows
+
+    if 'M_mimicry' in dore_df.columns:
+        male_col = dore_df['M_mimicry'].tolist()
+    elif 'M.mimicry' in dore_df.columns:
+        male_col = dore_df['M.mimicry'].tolist()
+    else:
+        male_col = [None] * n_rows
+
+    if 'F_mimicry' in dore_df.columns:
+        female_col = dore_df['F_mimicry'].tolist()
+    elif 'F.mimicry' in dore_df.columns:
+        female_col = dore_df['F.mimicry'].tolist()
+    else:
+        female_col = [None] * n_rows
 
     for genus, species, subspecies, male_mim, female_mim in zip(
         genera, species_col, subspecies_col, male_col, female_col
@@ -77,17 +103,17 @@ def build_mimicry_lookup(dore_df):
         sci_name = f"{genus} {species}".strip()
         sci_name_lower = sci_name.lower()
         species_display_names.setdefault(sci_name_lower, sci_name)
-        
+
         # Clean subspecies
         if pd.isna(subspecies) or str(subspecies).strip() in ['nan', '', 'None']:
             subspecies = None
         else:
             subspecies = str(subspecies).strip()
-        
-        # Normalize mimicry values
+
+        # Normalize mimicry values (includes C5: TICIDAM -> Ticida-M)
         male_mim = normalize_mimicry(male_mim)
         female_mim = normalize_mimicry(female_mim)
-        
+
         # Store with full key (species + subspecies)
         if subspecies:
             key = (sci_name_lower, subspecies.lower())
@@ -106,29 +132,40 @@ def build_mimicry_lookup(dore_df):
                     old if old == new else 'Unknown'
                     for old, new in zip(previous, (male_mim, female_mim))
                 )
-            species_subspecies_rings.setdefault(sci_name_lower, []).append(
-                (subspecies, male_mim, female_mim)
-            )
+
+        # Always include in species-level unanimity set (covers monotypic species
+        # with Subspecies=None while preventing false assignment on polymorphic
+        # species such as Mechanitis menapis or Ithomia cleora females).
+        species_subspecies_rings.setdefault(sci_name_lower, []).append(
+            (subspecies, male_mim, female_mim)
+        )
 
     for sci_name_lower, entries in species_subspecies_rings.items():
         male_mim = get_unanimous_subspecies_ring(entries, ring_index=1)
         female_mim = get_unanimous_subspecies_ring(entries, ring_index=2)
         if male_mim != 'Unknown' or female_mim != 'Unknown':
             key = (sci_name_lower, None)
+            all_monotypic = all(entry[0] is None for entry in entries)
             MIMICRY_LOOKUP[key] = (male_mim, female_mim)
             MIMICRY_PROVENANCE[key] = {
-                'assignment_level': 'species_unambiguous_subspecies',
-                'confidence': 'propagated_unambiguous',
+                'assignment_level': 'species_direct' if all_monotypic else 'species_unambiguous_subspecies',
+                'confidence': 'exact' if all_monotypic else 'propagated_unambiguous',
                 'source_taxon': species_display_names.get(sci_name_lower, sci_name_lower),
             }
-    
+
     add_dore_aliases()
     print(f"   Built lookup with {len(MIMICRY_LOOKUP)} unique entries")
-    
+
     # Statistics
     unique_species = len(set(k[0] for k in MIMICRY_LOOKUP.keys()))
     unique_mimicry = len({ring for pair in MIMICRY_LOOKUP.values() for ring in pair if ring != 'Unknown'})
     print(f"   Covers {unique_species} species, {unique_mimicry} mimicry rings")
+
+
+def load_mimicry_classification_df(cache_dir=None):
+    """Load Doré et al. (2021) subspecies mimicry table from verified Zenodo 5777463."""
+    paths = ensure_dore_public_data(cache_dir=cache_dir)
+    return pd.read_excel(paths["mimicry_xlsx"], sheet_name=DORE_MIMICRY_SHEET)
 
 
 def add_dore_aliases():
@@ -296,11 +333,17 @@ SANGER_ROW_KEY_COLUMNS = [
 ]
 
 
+MIMICRY_CANONICAL_NAMES = {
+    'Ticidam': 'Ticida-M',
+}
+
+
 def normalize_mimicry(value):
-    """Convert mimicry ring to Title Case for consistency."""
+    """Convert mimicry ring to Title Case and normalize canonical spellings (C5: TICIDAM -> Ticida-M)."""
     if pd.isna(value) or value in ['', 'nan', 'NAN', 'Unknown', 'UNKNOWN']:
         return 'Unknown'
-    return str(value).strip().title()
+    normalized = str(value).strip().title()
+    return MIMICRY_CANONICAL_NAMES.get(normalized, normalized)
 
 
 def normalize_sex(value):
@@ -591,58 +634,122 @@ def reconcile_map_record(row):
     return True
 
 
+def load_display_name_rules(name_corr_path=None):
+    """Load the 143 display-name rules (old_name -> current_name) from taxonomy_name_corrections.json."""
+    path = Path(name_corr_path) if name_corr_path else (Path(__file__).resolve().parents[1] / OUTPUT_DIR / "taxonomy_name_corrections.json")
+    display_rules = {}
+    if path.exists():
+        for entry in json.loads(path.read_text(encoding="utf-8")).get("corrections", []):
+            old_n = " ".join(str(entry.get("old_name") or "").split())
+            cur_n = " ".join(str(entry.get("current_name") or "").split())
+            if old_n and cur_n and old_n != cur_n:
+                display_rules[old_n] = cur_n
+    return display_rules
+
+
+def apply_display_rule_mimicry(rec, display_rules):
+    """
+    C1 pipeline-order fix: evaluate mimicry lookup against the post-display-rule
+    taxon for non-Doré Ithomiini species-level records without mutating stored
+    source names.
+    """
+    if not display_rules:
+        return False
+    if rec.get("tribe") != "Ithomiini" or rec.get("source") == DORE_SOURCE or not is_species_level_row(rec):
+        return False
+    sci = " ".join(str(rec.get("scientific_name") or "").split())
+    ssp = " ".join(str(rec.get("subspecies") or "").split())
+    if ssp in ("", "Unknown", "NA", "nan", "None", sci):
+        ssp = ""
+    key = f"{sci} {ssp}" if ssp else sci
+    target = display_rules.get(key)
+    if not target:
+        return False
+    parts = target.split()
+    if len(parts) < 2:
+        return False
+    assign = lookup_mimicry_assignment(
+        f"{parts[0]} {parts[1]}",
+        parts[2] if len(parts) >= 3 else None,
+        rec.get("sex"),
+    )
+    if assign["mimicry_ring"] == "Unknown":
+        return False
+    rec.update(
+        mimicry_ring=assign["mimicry_ring"],
+        mimicry_assignment_level=assign["assignment_level"],
+        mimicry_assignment_confidence=assign["confidence"],
+        mimicry_source_taxon=assign["source_taxon"],
+    )
+    if "mimicry_ring_male" in assign:
+        rec["mimicry_ring_male"] = assign["mimicry_ring_male"]
+        rec["mimicry_ring_female"] = assign["mimicry_ring_female"]
+    else:
+        rec.pop("mimicry_ring_male", None)
+        rec.pop("mimicry_ring_female", None)
+    return True
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # DATA LOADERS
 # ══════════════════════════════════════════════════════════════════════════════
 
-def load_local_data():
-    """Load and process the Dore et al. Excel dataset."""
-    print(">> Loading Local Excel Data (Dore et al.)...")
-    
+def load_local_data(cache_dir=None):
+    """
+    Load and process public CC-BY-4.0 Doré et al. Zenodo datasets:
+      - Grid-cell occurrences (10.5281/zenodo.5777452, 19,271 species-level rows)
+      - Subspecies mimicry classification (10.5281/zenodo.5777463, 1,511 rows)
+    """
+    print(">> Loading Public Zenodo Doré et al. Data (5777452 + 5777463)...")
+
     try:
-        df = pd.read_excel(LOCAL_EXCEL_PATH)
-        print(f"   Loaded {len(df)} records from Excel")
-        
+        paths = ensure_dore_public_data(cache_dir=cache_dir)
+        df = pd.read_excel(paths["grid_xlsx"], sheet_name=DORE_GRID_SHEET)
+        print(f"   Loaded {len(df):,} grid-cell records from Zenodo 5777452")
+
         # Build scientific name from Genus + Species
-        df['scientific_name'] = df['Genus'].astype(str) + ' ' + df['Species'].astype(str)
-        
-        # Extract taxonomy components
         df['genus'] = df['Genus'].astype(str).str.strip()
         df['species'] = df['Species'].astype(str).str.strip()  # Just the epithet
-        df['subspecies'] = df['Sub.species'].apply(clean_str)
-        
+        df['scientific_name'] = df['genus'] + ' ' + df['species']
+
+        # Public Zenodo 5777452 is species-level (no Sub.species column); preserve if present in synthetic tests
+        if 'Sub.species' in df.columns:
+            df['subspecies'] = df['Sub.species'].apply(clean_str)
+        elif 'Subspecies' in df.columns:
+            df['subspecies'] = df['Subspecies'].apply(clean_str)
+        else:
+            df['subspecies'] = None
+
         # All Ithomiini are in Nymphalidae family
         df['family'] = 'Nymphalidae'
         df['tribe'] = 'Ithomiini'
-        
+
         # Coordinates
         df['lat'] = pd.to_numeric(df['Latitude'], errors='coerce')
         df['lng'] = pd.to_numeric(df['Longitude'], errors='coerce')
-        
+
         df['mimicry_assignment_level'] = 'dore_record'
         df['mimicry_assignment_confidence'] = 'source'
         df['mimicry_source_taxon'] = (
             df['scientific_name']
             + df['subspecies'].apply(lambda ssp: f" {ssp}" if ssp else "")
         )
-        
+
         # Metadata
-        df['source'] = "Dore et al. (2022)"
+        df['source'] = DORE_SOURCE
         df['sequencing_status'] = "Published"
         df['image_url'] = None
         df['country'] = df['Country']
-        
+
         # Generate ID
         df['id'] = 'DORE_' + df['ID_obs'].astype(str)
 
         # Collection location and observation date
-        # Dore database may have location and date columns
         if 'Locality' in df.columns:
             df['collection_location'] = df['Locality'].apply(clean_str)
         else:
             df['collection_location'] = None
 
-        # Try various date column names
         date_col = None
         for col_name in ['Date', 'Collection_date', 'Year', 'Event_date']:
             if col_name in df.columns:
@@ -658,10 +765,9 @@ def load_local_data():
         if 'Sex' in df.columns:
             df['sex'] = df['Sex'].apply(normalize_sex)
         else:
-            # Dore database has M.mimicry/F.mimicry (species-level), not individual sex
             df['sex'] = None
 
-        # The two workbook columns describe patterns, not the sex of a record.
+        # The two columns describe patterns, not the sex of a record.
         rings = pd.DataFrame([
             ring_fields(normalize_mimicry(m), normalize_mimicry(f), sex)
             for m, f, sex in zip(df['M.mimicry'], df['F.mimicry'], df['sex'])
@@ -684,24 +790,115 @@ def load_local_data():
             'collection_location', 'observation_date', 'sex',
             'coordinate_uncertainty'
         ]].copy()
-        
+
         # Drop rows without coordinates
         result = result.dropna(subset=['lat', 'lng'])
-        print(f"   Output: {len(result)} records with coordinates")
-        
-        # Build mimicry lookup from this data BEFORE returning
-        build_mimicry_lookup(df)
-        
+        print(f"   Output: {len(result):,} records with coordinates")
+
+        # Build subspecies mimicry lookup from public Zenodo 5777463 BEFORE returning
+        mimicry_df = pd.read_excel(paths["mimicry_xlsx"], sheet_name=DORE_MIMICRY_SHEET)
+        build_mimicry_lookup(mimicry_df)
+
         return result
-        
-    except FileNotFoundError:
-        print(f"   WARNING: File not found: {LOCAL_EXCEL_PATH}")
+
+    except FileNotFoundError as e:
+        print(f"   WARNING: Public Zenodo Doré file not found: {e}")
         return pd.DataFrame()
     except Exception as e:
-        print(f"   ERROR loading local excel: {e}")
+        print(f"   ERROR loading public Zenodo Doré data: {e}")
         import traceback
         traceback.print_exc()
         return pd.DataFrame()
+
+
+# Deterministic offline curation metadata for the 19,271 species-level Zenodo 5777452 rows
+# so CI build steps (`--build-dore-layer`) produce the exact same layer schema as full curation.
+DORE_OFFLINE_SYNONYMS = {
+    "Mechanitis macrinus": ("Mechanitis lysimnia", "Mechanitis", "lysimnia", "synonym_resolved", "GBIF Synonym"),
+}
+DORE_PROVISIONAL_SPECIES = {
+    "Brevioleria nsp1", "Episcada nsp", "Episcada nsp1",
+    "Hypomenitis nsp", "Hypomenitis nspC", "Hypomenitis nspD", "Hypomenitis nspE",
+    "Hyposcada nsp", "Hypothyris nsp", "Ithomia terraEAST",
+    "Napeogenes nsp1", "Napeogenes nsp2", "Oleria nsp", "Oleria nsp1", "Ollantaya nsp",
+    "Pseudoscada timnaCOSTARICA", "Pseudoscada timnaEASTERN", "Pseudoscada timnaWESTERN",
+    "Pteronymia nsp", "Pteronymia nsp1", "Pteronymia veiaEAST",
+    "Veladyris nsp", "Velamysta nsp",
+}
+
+
+def build_dore_public_layer(output_path=None, cache_dir=None):
+    """
+    Build the gitignored public/data/map_points_dore.json layer directly from
+    verified public CC-BY-4.0 Zenodo 5777452 without requiring GBIF API access.
+    Used by CI deploy/validate workflows and local builds.
+    """
+    df = load_local_data(cache_dir=cache_dir)
+    if df.empty:
+        raise RuntimeError("Failed to load public Zenodo 5777452 grid-cell records")
+
+    df = finalize_merged_dataframe(df)
+    env_root = Path(__file__).parent.parent / 'sdm' / 'data' / 'env_variables'
+    spatial = compute_spatial_qc(df, env_root=env_root)
+    df['spatial_check'] = spatial['spatial_check']
+
+    records = serialize_records_for_json(df)
+
+    # Reuse tracked curation report statuses when available so offline builds match full curation
+    report_path = Path(__file__).resolve().parents[1] / OUTPUT_DIR / "taxonomic_curation_report.json"
+    report_by_sci = {}
+    if report_path.exists():
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            for item in report.get("results", []):
+                inp = item.get("input") or {}
+                if not inp.get("subspecies"):
+                    orig = item.get("original_scientific_name") or inp.get("scientific_name")
+                    if orig and orig not in report_by_sci:
+                        report_by_sci[orig] = item
+        except Exception:
+            report_by_sci = {}
+
+    for rec in records:
+        sci = rec["scientific_name"]
+        if rec.get("genus") in PLACEHOLDER_GENERA:
+            rec["curation_status"] = "not_curated"
+            continue
+        if sci in DORE_OFFLINE_SYNONYMS:
+            new_sci, new_g, new_s, status, basis = DORE_OFFLINE_SYNONYMS[sci]
+            rec["scientific_name_original"] = sci
+            rec["scientific_name"] = new_sci
+            rec["genus"] = new_g
+            rec["species"] = new_s
+            rec["curation_status"] = status
+            rec["curated_name"] = new_sci
+            rec["curation_basis"] = basis
+            rec["literature_action"] = None
+            continue
+        if sci in DORE_PROVISIONAL_SPECIES:
+            rec["curation_status"] = "higher_rank_only"
+            rec["curated_name"] = sci
+            rec["curation_basis"] = "GBIF API"
+            rec["literature_action"] = None
+            continue
+        meta = report_by_sci.get(sci)
+        if meta:
+            rec["curation_status"] = meta.get("status", "verified")
+            rec["curated_name"] = sci
+            rec["curation_basis"] = meta.get("curation_basis")
+            rec["literature_action"] = meta.get("literature_action")
+        else:
+            rec["curation_status"] = "verified"
+            rec["curated_name"] = sci
+            rec["curation_basis"] = "GBIF"
+            rec["literature_action"] = None
+
+    dest = Path(output_path) if output_path else (Path(__file__).resolve().parents[1] / OUTPUT_DIR / "map_points_dore.json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(records, separators=(",", ":"), ensure_ascii=False, allow_nan=False, default=str)
+    dest.write_text(payload, encoding="utf-8")
+    print(f">> Built public Zenodo Doré layer: {len(records):,} rows -> {dest} ({dest.stat().st_size / 1024 / 1024:.2f} MB)")
+    return dest
 
 
 # Exact accepted Catalogue of Life matches for missing collection labels.
@@ -1215,7 +1412,25 @@ def validate_required_sources(df_sanger, df_gbif, require_nonempty=None):
         )
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Ithomiini Maps data processing pipeline")
+    parser.add_argument(
+        "--build-dore-layer",
+        action="store_true",
+        help="Build only gitignored public/data/map_points_dore.json from verified Zenodo 5777452",
+    )
+    parser.add_argument(
+        "--dore-cache-dir",
+        type=Path,
+        default=None,
+        help="Override local Doré Zenodo cache directory (default: .cache/dore_public)",
+    )
+    args = parser.parse_args(argv)
+
+    if args.build_dore_layer:
+        build_dore_public_layer(cache_dir=args.dore_cache_dir)
+        return
+
     print("=" * 70)
     print("ITHOMIINI MAPS - DATA PROCESSING PIPELINE")
     print("=" * 70)
@@ -1226,7 +1441,7 @@ def main():
     # ═══════════════════════════════════════════════════════════════════════
     # STEP 1: Load Dore data FIRST (builds mimicry lookup table)
     # ═══════════════════════════════════════════════════════════════════════
-    df_local = load_local_data()
+    df_local = load_local_data(cache_dir=args.dore_cache_dir)
     
     if df_local.empty:
         print("\nWARNING: Dore data not loaded - mimicry lookup will be empty!")

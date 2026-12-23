@@ -24,7 +24,7 @@ def build(*rows):
 
 
 def test_workbook_crosswalk_is_exact_and_preserves_source():
-    pipeline.build_mimicry_lookup(pd.read_excel(ROOT / pipeline.LOCAL_EXCEL_PATH))
+    pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
     for species, epithets in {
         "annette": ["annette", "championi", "moschion"],
         "andromica": ["andromica", "andania", "lyra", "dromica"],
@@ -36,6 +36,16 @@ def test_workbook_crosswalk_is_exact_and_preserves_source():
             assert result["source_taxon"] == f"Genus2 {species} {ssp}"
     for ssp in [None, "dania", "n. ssp. [1]", "trifenestra", "championi"]:
         assert pipeline.lookup_mimicry("Greta andromica", ssp) == ("Unknown", "Unknown")
+    # C5: TICIDAM normalized to Ticida-M across Zenodo 5777463 lookup
+    assert pipeline.lookup_mimicry_assignment("Episcada ticidella", "ticidella")["mimicry_ring"] == "Ticida-M"
+    # Monotypic species resolve directly while polymorphic species with a NaN subspecies row stay Unknown
+    assert pipeline.lookup_mimicry_assignment("Epityches eupompe", None)["mimicry_ring"] == "Eurimedia"
+    assert pipeline.lookup_mimicry_assignment("Epityches eupompe", None)["assignment_level"] == "species_direct"
+    assert pipeline.lookup_mimicry("Mechanitis menapis", None) == ("Unknown", "Unknown")
+    # Ithomia cleora has unanimous male Mantineus and polymorphic female (Hermias/Mantineus -> Unknown)
+    assert pipeline.lookup_mimicry("Ithomia cleora", None) == ("Mantineus", "Unknown")
+    assert pipeline.lookup_mimicry_assignment("Ithomia cleora", None, "male")["mimicry_ring"] == "Mantineus"
+    assert pipeline.lookup_mimicry_assignment("Ithomia cleora", None, None)["mimicry_ring"] == "Sex-dependent"
 
 
 def test_conflicting_aliases_are_skipped_and_direct_matches_win():
@@ -103,3 +113,39 @@ def test_legacy_genus_author_is_not_an_epithet():
     assert row["taxon_rank"] == "GENUS"
     assert not pipeline.is_species_level_row(row)
     assert not pipeline.reconcile_map_record(row)
+
+
+def test_c1_display_rule_mimicry_recovers_unknown_and_fixes_pre_rename_fallback():
+    pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
+    rules = pipeline.load_display_name_rules(ROOT / "public" / "data" / "taxonomy_name_corrections.json")
+
+    rec_fix = {
+        "tribe": "Ithomiini", "source": "GBIF (Other Institutions)",
+        "scientific_name": "Ithomia lagusa", "genus": "Ithomia", "species": "lagusa",
+        "subspecies": "hymettia", "taxon_rank": "SUBSPECIES", "sex": None,
+        "mimicry_ring": "Dilucida", "mimicry_assignment_level": "species_unambiguous_subspecies",
+    }
+    assert pipeline.apply_display_rule_mimicry(rec_fix, rules) is True
+    assert rec_fix["mimicry_ring"] == "Banjana-M"
+    assert rec_fix["mimicry_assignment_level"] == "exact_subspecies"
+    # Stored source name stays untouched
+    assert rec_fix["scientific_name"] == "Ithomia lagusa"
+
+    rec_fix2 = {
+        "tribe": "Ithomiini", "source": "iNaturalist",
+        "scientific_name": "Napeogenes stella", "genus": "Napeogenes", "species": "stella",
+        "subspecies": "duessa", "taxon_rank": "SUBSPECIES", "sex": None,
+        "mimicry_ring": "Hermias", "mimicry_assignment_level": "species_unambiguous_subspecies",
+    }
+    assert pipeline.apply_display_rule_mimicry(rec_fix2, rules) is True
+    assert rec_fix2["mimicry_ring"] == "Duessa"
+    assert rec_fix2["mimicry_assignment_level"] == "exact_subspecies"
+
+
+def test_zenodo_fetcher_fails_closed_on_tampered_archive(tmp_path):
+    from scripts import fetch_dore_public_zenodo as fetcher
+
+    bad_zip = tmp_path / "Ithomiini_grid_cell_records.zip"
+    bad_zip.write_bytes(b"corrupted")
+    with pytest.raises(ValueError, match="size mismatch"):
+        fetcher.verify_zip(bad_zip, fetcher.ZENODO_SOURCES["grid_cell_records"])

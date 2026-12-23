@@ -17,6 +17,24 @@ jobs:
         with:
           node-version: '20'
           cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            scripts/requirements.txt
+            pyproject.toml
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements.txt && pip install --no-deps -e .
+      - name: Restore public Doré Zenodo cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/dore_public
+          key: dore-public-zenodo-v1-${{ hashFiles('scripts/fetch_dore_public_zenodo.py') }}
+      - name: Fetch verified public Doré Zenodo data and build map layer
+        run: |
+          python scripts/fetch_dore_public_zenodo.py --out-dir .cache/dore_public
+          python scripts/process_data.py --build-dore-layer
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm typecheck

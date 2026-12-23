@@ -74,13 +74,13 @@ it('ignores a stale response after deselection', async () => {
   expect(filters.uniqueSpecies).toEqual([names.Heliconiini])
 })
 
-it('includes unassigned collection records in Other Sanger taxa without relabelling them', () => {
+it('includes unassigned collection records in Other Meier Group taxa without relabelling them', () => {
   dataset.allFeatures = [
     { source: 'Sanger Institute', scientific_name: 'Unknown species', tribe: null },
     { source: 'Sanger Institute', scientific_name: 'Pieris brassicae', tribe: 'Pierini' },
     { source: 'Sanger Institute', scientific_name: 'Cithaerias aurora', tribe: 'Haeterini' },
   ]
-  filters.filters.tribe = ['Other Sanger taxa']
+  filters.filters.tribe = ['Other Meier Group taxa']
   expect(filters.filteredGeoJSON.features.map(row => row.properties.tribe)).toEqual([null, 'Pierini'])
   expect(filters.uniqueSpecies).toContain('Pieris brassicae')
   expect(filters.uniqueSpecies).not.toContain('Cithaerias aurora')

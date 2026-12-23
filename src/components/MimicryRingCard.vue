@@ -72,7 +72,7 @@ const cropImgStyle = computed(() => {
   }
 })
 
-const photoLabels = { living: 'Living', museum: 'Museum', sanger: 'Sanger' }
+const photoLabels = { living: 'Living', museum: 'Museum', sanger: 'Meier Group' }
 const photoType = computed(() => {
   const rep = props.currentRep
   if (rep?.photo_type) return rep.photo_type

@@ -66,7 +66,8 @@ describe('Mimicry ring catalog', () => {
       const ring = card.querySelector('.ring-name').textContent
       const cover = catalog.rings[ring][0]
       expect(card.querySelector('.species-name')?.textContent).toBe(cover?.scientific_name)
-      expect(card.querySelector('.source-badge')?.textContent.toLowerCase()).toBe(cover?.photo_type)
+      const expectedBadge = cover?.photo_type === 'sanger' ? 'meier group' : cover?.photo_type
+      expect(card.querySelector('.source-badge')?.textContent.toLowerCase()).toBe(expectedBadge)
     }
     const agnosia = [...host.querySelectorAll('.ring-card')].find(card =>
       card.querySelector('.ring-name').textContent === 'Agnosia')
@@ -137,7 +138,7 @@ describe('Ring card photography', () => {
       'https://drive.google.com/thumbnail?id=example&sz=w1200', original]) {
       expect(image().src).toContain(url)
       expect(image().style.position).toBe('absolute')
-      expect(host.querySelector('.source-badge').textContent).toBe('Sanger')
+      expect(host.querySelector('.source-badge').textContent).toBe('Meier Group')
       image().dispatchEvent(new Event('error'))
       await nextTick()
     }

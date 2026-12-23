@@ -42,14 +42,29 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
     """Write split-by-source outputs for the app's lazy-loading pipeline."""
     sanitize_for_json(curated_records)
 
-    # The first lookup ran before spelling and synonym corrections. Recheck
-    # audited transitions against the original workbook, never a curated alias.
-    import pandas as pd
-    from scripts.process_data import LOCAL_EXCEL_PATH, build_mimicry_lookup, reconcile_map_record
+    # The first lookup ran before spelling, synonym, and display-name rules.
+    # Recheck audited transitions against Doré's public Zenodo 5777463
+    # subspecies classification, then run C1 display-rule lookup so non-Doré
+    # Ithomiini records renamed on display resolve against their post-rename
+    # taxon without mutating stored source names.
+    from scripts.process_data import (
+        apply_display_rule_mimicry,
+        build_mimicry_lookup,
+        load_display_name_rules,
+        load_mimicry_classification_df,
+        normalize_mimicry,
+        reconcile_map_record,
+    )
 
-    build_mimicry_lookup(pd.read_excel(PROJECT_ROOT / LOCAL_EXCEL_PATH))
+    build_mimicry_lookup(load_mimicry_classification_df())
+    display_rules = load_display_name_rules(OUTPUT_DIR / "taxonomy_name_corrections.json")
     for rec in curated_records:
         reconcile_map_record(rec)
+        apply_display_rule_mimicry(rec, display_rules)
+        for ring_field in ("mimicry_ring", "mimicry_ring_male", "mimicry_ring_female"):
+            val = rec.get(ring_field)
+            if val and val not in ("Unknown", "Sex-dependent"):
+                rec[ring_field] = normalize_mimicry(val)
         if 'country' in rec:
             rec['country'] = standardize_country(rec['country'])
 

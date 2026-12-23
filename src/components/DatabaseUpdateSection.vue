@@ -79,7 +79,7 @@ const triggerDatabaseUpdate = async () => {
         <div class="update-sources">
           <label class="update-checkbox">
             <input type="checkbox" v-model="updateSanger" />
-            <span>Sanger Institute</span>
+            <span>Meier Group collection</span>
           </label>
           <label class="update-checkbox">
             <input type="checkbox" v-model="updateGbif" />

@@ -104,7 +104,7 @@ RESCUE_RULES: dict[str, list[dict[str, Any]]] = {
             "rule": "country_exclusive_ssp",
         },
     ],
-    "Ticidam": [
+    "Ticida-M": [
         {
             "sp": "Episcada ticidella",
             "country_in": {"Ecuador"},

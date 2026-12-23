@@ -79,11 +79,11 @@
       ]
     },
     "Dore et al. (2022)": {
-      "records": 28927,
+      "records": 19271,
       "default": false,
       "file": "map_points_dore.json",
       "by_tribe": {
-        "Ithomiini": 28927
+        "Ithomiini": 19271
       }
     },
     "iNaturalist": {
@@ -108,20 +108,20 @@
       "tribe": "Ithomiini",
       "source": "GBIF (UNAM)",
       "path": "occurrences/ithomiini_gbif_unam_001.json",
-      "count": 21210,
-      "bytes": 19999116,
+      "count": 21176,
+      "bytes": 19999233,
       "species_count": 36,
-      "gzip_bytes": 1265896
+      "gzip_bytes": 1272800
     },
     {
       "id": "ithomiini_gbif_unam_002",
       "tribe": "Ithomiini",
       "source": "GBIF (UNAM)",
       "path": "occurrences/ithomiini_gbif_unam_002.json",
-      "count": 499,
-      "bytes": 467898,
+      "count": 533,
+      "bytes": 500237,
       "species_count": 31,
-      "gzip_bytes": 30016
+      "gzip_bytes": 32540
     },
     {
       "id": "heliconiini_gbif_unam_001",
@@ -158,20 +158,20 @@
       "tribe": "Ithomiini",
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/ithomiini_gbif_other_001.json",
-      "count": 21506,
-      "bytes": 19999454,
+      "count": 21462,
+      "bytes": 19999218,
       "species_count": 397,
-      "gzip_bytes": 1066584
+      "gzip_bytes": 1076280
     },
     {
       "id": "ithomiini_gbif_other_002",
       "tribe": "Ithomiini",
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/ithomiini_gbif_other_002.json",
-      "count": 10567,
-      "bytes": 9863048,
+      "count": 10611,
+      "bytes": 9924331,
       "species_count": 371,
-      "gzip_bytes": 649459
+      "gzip_bytes": 660582
     },
     {
       "id": "heliconiini_gbif_other_001",
@@ -208,20 +208,20 @@
       "tribe": "Ithomiini",
       "source": "iNaturalist",
       "path": "occurrences/ithomiini_inaturalist_001.json",
-      "count": 20148,
-      "bytes": 19999528,
+      "count": 20109,
+      "bytes": 19999169,
       "species_count": 276,
-      "gzip_bytes": 1998727
+      "gzip_bytes": 2012392
     },
     {
       "id": "ithomiini_inaturalist_002",
       "tribe": "Ithomiini",
       "source": "iNaturalist",
       "path": "occurrences/ithomiini_inaturalist_002.json",
-      "count": 5623,
-      "bytes": 5587017,
+      "count": 5662,
+      "bytes": 5636944,
       "species_count": 226,
-      "gzip_bytes": 558524
+      "gzip_bytes": 567382
     },
     {
       "id": "heliconiini_inaturalist_001",
@@ -1165,5 +1165,5 @@
     }
   },
   "image_supplement": "map_points_images.json",
-  "generated_at": "2026-12-19T04:20:37Z"
+  "generated_at": "2026-12-23T14:30:20Z"
 }

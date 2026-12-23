@@ -13,11 +13,10 @@ export const useSDMStore = defineStore('sdm', () => {
   const enabled = ref(false)
   const opacity = ref(0.6)
   const selectedSpecies = ref([])  // Up to 2 species for dual overlay
-  // When true (default), render the full-Neotropics prediction by loading
-  // both the accessible-area "core" raster and the extrapolation
-  // "extension" raster. When false, load only the core raster (matches
-  // the legacy accessible-area-only view).
-  const showFullExtent = ref(true)
+  // When false (default), render only the accessible-area "core" raster (3-deg
+  // buffered hull) so geographic extrapolation beyond training conditions is
+  // hidden until the user opts in via "Show full Neotropics".
+  const showFullExtent = ref(false)
 
   // Computed
   const speciesLookup = computed(() => {

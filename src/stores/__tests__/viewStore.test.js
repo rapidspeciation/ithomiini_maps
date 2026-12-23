@@ -278,10 +278,10 @@ describe('useViewStore', () => {
       { id: 'CAM002', source: 'Sanger Institute', scientific_name: 'Mechanitis polymnia', subspecies: 'polymnia', country: 'Ecuador', lat: -1.001123, lng: -77.606123 },
     ]
     dataset.allFeatures = rawRows
+    expect(sdm.showFullExtent).toBe(false)
     sdm.enabled = true
     sdm.selectedSpecies = ['Mechanitis polymnia']
     sdm.opacity = 0.7
-    sdm.showFullExtent = true
     await nextTick()
 
     const snapshotCsv = () => {
@@ -307,7 +307,7 @@ describe('useViewStore', () => {
       expect(sdm.enabled).toBe(true)
       expect(sdm.selectedSpecies).toEqual(['Mechanitis polymnia'])
       expect(sdm.opacity).toBe(0.7)
-      expect(sdm.showFullExtent).toBe(true)
+      expect(sdm.showFullExtent).toBe(false)
     }
     window.history.replaceState({}, '', '/')
   })

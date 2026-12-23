@@ -161,7 +161,7 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
             <span>{{ format(total) }} {{ total === 1 ? 'specimen' : 'specimens' }} in total</span>
           </template>
           <template v-else>
-            <strong>{{ format(total) }} Sanger {{ total === 1 ? 'specimen' : 'specimens' }}</strong>
+            <strong>{{ format(total) }} Meier Group {{ total === 1 ? 'specimen' : 'specimens' }}</strong>
             <span>{{ taxonCount }}</span>
           </template>
           <button v-if="reports && (referenceInfo.conflicts || stage === 'Conflicts')" class="conflicts"
@@ -222,8 +222,8 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
         <template v-if="hasFilters">No rows match these filters.</template>
         <template v-else-if="reports">No reports match this map selection. Try widening your map filters.</template>
         <template v-else>
-          <strong>No Sanger specimens match these filters.</strong>
-          <p>Include Sanger Institute in Sources or check the selected filters. You can also compare the selected taxa with the public reports.</p>
+          <strong>No Meier Group specimens match these filters.</strong>
+          <p>Include Meier Group in Sources or check the selected filters. You can also compare the selected taxa with the public reports.</p>
           <button @click="emit('set-view','reports')">Compare ToLQC &amp; manifest</button>
         </template>
       </div>

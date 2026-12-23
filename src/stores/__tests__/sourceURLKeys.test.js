@@ -76,7 +76,7 @@ describe('source URL parameter', () => {
 describe('shared atlas scope', () => {
   beforeEach(() => setActivePinia(createPinia()))
   const detailed = 'Satyrini, Subtribe Euptychiina'
-  it.each([[[]], [[detailed]], [['Haeterini', 'Heliconiini']], [['Other Sanger taxa']], [[detailed, 'Ithomiini']]])(
+  it.each([[[]], [[detailed]], [['Haeterini', 'Heliconiini']], [['Other Meier Group taxa']], [[detailed, 'Ithomiini']]])(
     'round trips an empty source selection and tribe list %j', tribe => {
       const store = useFilterStore()
       store.filters.source = []
@@ -92,4 +92,12 @@ describe('shared atlas scope', () => {
       expect(restored.filters.source).toEqual([])
       expect(restored.filters.tribe).toEqual(tribe)
     })
+
+  it('normalizes legacy Other Sanger taxa URLs to Other Meier Group taxa', () => {
+    window.history.replaceState({}, '', '/?tribe=Other+Sanger+taxa')
+    const store = useFilterStore()
+    store.restoreFiltersFromURL()
+    window.history.replaceState({}, '', '/')
+    expect(store.filters.tribe).toEqual(['Other Meier Group taxa'])
+  })
 })

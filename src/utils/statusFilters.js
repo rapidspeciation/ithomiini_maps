@@ -5,14 +5,14 @@ export const evidenceTypes = ['Sequenced', 'Manifest only', 'Tissue only', 'Unve
 export const statusFilters = [
   {
     key: 'sequencing', label: 'Sequencing', options: evidenceTypes,
-    placeholder: 'All Sanger stages',
-    hint: 'Filter Sanger specimens by sequencing evidence. Choose a record type to include other sources too.',
+    placeholder: 'All Meier Group stages',
+    hint: 'Filter Meier Group specimens by sequencing evidence. Choose a record type to include other sources too.',
   },
   {
     key: 'recordType', label: 'Record type',
     options: ['Published', 'Museum Specimen', 'Observation', 'GBIF Record'],
     placeholder: 'All record types',
-    hint: 'Filter records from sources other than Sanger by record type. Choose a sequencing stage to include Sanger specimens too.',
+    hint: 'Filter records from sources other than Meier Group by record type. Choose a sequencing stage to include Meier Group specimens too.',
   },
 ]
 

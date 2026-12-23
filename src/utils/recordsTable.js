@@ -40,7 +40,7 @@ export const RECORD_COLUMNS = [
   { key: 'goat_genome', label: 'GoaT', width: '100px', title: 'Species genome (GoaT) — species-level genomic data, not this individual' },
   { key: 'sex', label: 'Sex', width: '70px' },
   { key: 'mimicry_ring', label: 'Mimicry Ring', width: '120px' },
-  { key: 'sequencing_status', label: 'Sequencing / Record type', width: '170px', title: 'Sanger sequencing stage or non-Sanger record type' },
+  { key: 'sequencing_status', label: 'Sequencing / Record type', width: '170px', title: 'Meier Group sequencing stage or other record type' },
   { key: 'source', label: 'Source', width: '130px' },
   { key: 'spatial_check', label: 'Coordinate check', width: '150px', title: 'Automated check flagging coordinates outside the Neotropical study area or over ocean (>5 km from land)' },
   { key: 'curated', label: 'Name updated', width: '135px', title: 'Automated taxonomic name harmonization (synonym, spelling fix, or rename) — does not imply specialist specimen re-identification' },

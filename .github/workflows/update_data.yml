@@ -63,11 +63,22 @@ jobs:
           pip install -r scripts/requirements.txt pytest
           pip install --no-deps -e .
 
+      - name: Restore public Doré Zenodo cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/dore_public
+          key: dore-public-zenodo-v1-${{ hashFiles('scripts/fetch_dore_public_zenodo.py') }}
+
+      - name: Fetch and verify public Doré CC-BY-4.0 Zenodo archives
+        run: python scripts/fetch_dore_public_zenodo.py --out-dir .cache/dore_public
+
       # The data pipeline's tests (about 1 s, with test/conftest.py's no-AI guard) plus direct CLI smoke checks
       # with PYTHONPATH unset so a missing editable install fails immediately before any data is modified.
       - name: Run Python tests and CLI smoke checks
         run: |
+          python scripts/process_data.py --build-dore-layer
           python -m pytest -q test/
+          env -u PYTHONPATH python scripts/fetch_dore_public_zenodo.py --help >/dev/null
           env -u PYTHONPATH python scripts/refresh_sequencing_evidence.py --help >/dev/null
           env -u PYTHONPATH python scripts/taxonomic_curation.py --help >/dev/null
           env -u PYTHONPATH python sdm/04_run_sdm_tuned.py --help >/dev/null
@@ -187,7 +198,8 @@ jobs:
         run: |
           git add -A -f public/data/occurrences
           git add -f \
-            public/data/map_points_*.json \
+            public/data/map_points_sanger.json \
+            public/data/map_points_images.json \
             public/data/data_manifest.json \
             public/data/gbif_taxon_key_validation.json \
             public/data/gbif_citation.json \

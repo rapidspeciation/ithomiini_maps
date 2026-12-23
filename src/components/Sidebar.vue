@@ -135,8 +135,8 @@ const GBIF_CHILDREN = ['iNaturalist', 'GBIF (UNAM)', 'GBIF (Other Institutions)'
 // Compact tile labels + concise hover descriptions
 const SOURCE_META = {
   'Sanger Institute': {
-    label: 'Sanger',
-    tooltip: 'Sanger Institute — sequencing project specimens with live photos',
+    label: 'Meier Group',
+    tooltip: 'Meier Group collection — sequencing project specimens with live photos',
   },
   'Dore et al. (2022)': {
     label: 'Doré 2022',
@@ -631,7 +631,7 @@ hostPlantStore.loadMetadata().catch(() => {})
           <button type="button" class="filter-tile" :aria-pressed="!store.filters.tribe.length"
             :class="{ active: !store.filters.tribe.length }"
             @click="store.filters.tribe = []">All</button>
-          <button v-for="tribe in [...(store.manifest?.tribes || []), 'Other Sanger taxa']" :key="tribe" type="button"
+          <button v-for="tribe in [...(store.manifest?.tribes || []), 'Other Meier Group taxa']" :key="tribe" type="button"
             class="filter-tile" :aria-pressed="store.filters.tribe.includes(tribe)"
             :class="{ active: store.filters.tribe.includes(tribe) }"
             @click="toggleTribe(tribe)">{{ tribe }}</button>

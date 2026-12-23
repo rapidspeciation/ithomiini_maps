@@ -57,6 +57,17 @@ jobs:
       - name: Install Python test dependencies
         run: pip install -r scripts/requirements.txt pytest && pip install --no-deps -e .
 
+      - name: Restore public Doré Zenodo cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/dore_public
+          key: dore-public-zenodo-v1-${{ hashFiles('scripts/fetch_dore_public_zenodo.py') }}
+
+      - name: Fetch verified public Doré Zenodo data and build map layer
+        run: |
+          python scripts/fetch_dore_public_zenodo.py --out-dir .cache/dore_public
+          python scripts/process_data.py --build-dore-layer
+
       # Unified gate: Python tests (with no-AI guard), Vitest, tsc typecheck, and Vite build.
       - name: Run unified checks
         run: pnpm check
