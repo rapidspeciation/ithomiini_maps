@@ -1,10 +1,13 @@
 """The records added from data files, checked again from the files themselves and not through the ingestion code."""
 
 import csv
+import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -17,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts" / "host_plants"
 ARCHIVE = v.default_archive()
 needs_archive = pytest.mark.skipif(ARCHIVE is None, reason="the source files are not on this machine")
-INGESTS = {"borealis_acg_2025": "ingest_acg.py", "nhm_hosts": "ingest_nhm_hosts.py"}
+INGESTS = {"borealis_acg_2025": "ingest_acg.py", "nhm_hosts": "ingest_nhm_hosts.py",
+           "mclellan_montgomery_2024": "ingest_mclellan_2024.py"}
 
 
 def load(name):
@@ -129,3 +133,61 @@ def test_museum_database_does_not_overrule_doubts_of_the_catalogue():
         levels = catalogue.get((record["butterfly_taxon"], record["host_taxon_name"]))
         if levels and not levels & {"direct", "literature"}:
             assert record["evidence_level"] == "needs_check"
+
+
+def sheet_rows(path):
+    """Cells of a one-sheet workbook as {row number: [cell, ...]}, read with plain pattern matching."""
+    with zipfile.ZipFile(path) as book:
+        strings = [re.sub(r"<[^>]+>", "", item).replace("&amp;", "&").replace("\xa0", " ") for item in
+                   re.findall(r"<si>(.*?)</si>", book.read("xl/sharedStrings.xml").decode("utf-8"), re.S)]
+        sheet = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
+    rows = {}
+    for number, body in re.findall(r'<row r="(\d+)"[^>]*>(.*?)</row>', sheet, re.S):
+        cells = re.findall(r'<c r="[A-Z]+\d+"([^>/]*)>.*?<v>(.*?)</v>', body, re.S)
+        rows[int(number)] = [strings[int(value)] if 't="s"' in kind else value for kind, value in cells]
+    return rows
+
+
+@needs_archive
+def test_heliconiini_tables_are_copied_row_by_row_and_never_observed():
+    source = load("source_registry.json")["sources"]["mclellan_montgomery_2024"]
+    files = {"Host_plants.xlsx": source["archive"], "Panama_data.xlsx": source["more_files"][0]}
+    tables = {}
+    for name, entry in files.items():
+        assert hashlib.sha256((ARCHIVE / entry["file"]).read_bytes()).hexdigest() == entry["sha256"]
+        tables[name] = sheet_rows(ARCHIVE / entry["file"])
+    cited = {"kozak_2016": "Kozak, K. M. (2016)", "benson_1975": "Benson", "ulmer_macdougal_2004": "Ulmer"}
+    records = records_of("mclellan_montgomery_2024")
+    used = Counter(number for record in records for number in record["source_record_ids"])
+    assert set(used.values()) == {1}
+    for record in records:
+        assert record["evidence_level"] in {"literature", "needs_check"}
+        assert "mclellan_montgomery_2024" not in record["original_source_id"]
+        references = set()
+        for locator in record["source_record_ids"]:
+            name, number = locator.split(" row ")
+            row = tables[name][int(number)]
+            if name == "Panama_data.xlsx":
+                assert record["butterfly_name_verbatim"].split()[1] == row[0]
+                assert record["egg_or_larva_count"] == int(row[4])
+                assert record["original_source_id"] == ["merrill_2013"]
+                plant = row[5]
+            else:
+                genus, epithet = record["butterfly_name_verbatim"].split()
+                assert row[0] == genus and re.split("[ _]", row[1])[0] == epithet
+                references |= {source_id for source_id, start in cited.items() if row[3].startswith(start)}
+                plant = row[2]
+            assert plant != "NA"
+            assert record["host_plant_name_verbatim"] == (plant if plant in {"Dilkea", "Croton"} else f"Passiflora {plant}")
+        assert not references or references == set(record["original_source_id"])
+
+
+def test_doubtful_heliconiini_rows_do_not_count():
+    levels = {}
+    for record in records_of("mclellan_montgomery_2024"):
+        if record["original_source_id"] == ["benson_1975"]:
+            levels.setdefault(record["butterfly_taxon"], set()).add(record["evidence_level"])
+        if record["host_taxon_name"] == "Croton":
+            assert record["evidence_level"] == "needs_check"
+    for name in ("Podotricha telesiphe", "Eueides lampeto", "Eueides lineata", "Eueides procula"):
+        assert levels[name] == {"needs_check"}

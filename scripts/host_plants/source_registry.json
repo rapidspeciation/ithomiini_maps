@@ -379,6 +379,33 @@
    },
    "link_status": "blocks automated checks (403); identifier registered",
    "link_checked_on": "2026-12-23"
+  },
+  "mclellan_montgomery_2024": {
+   "short_citation": "McLellan & Montgomery 2024",
+   "full_citation": "McLellan, C. F. & Montgomery, S. H. (2024). Evolution of larval gregariousness is associated with host plant specialisation, but not host morphology, in Heliconiini butterflies. Ecology and Evolution. Data files: Zenodo, https://doi.org/10.5281/zenodo.10264176",
+   "type": "dataset",
+   "doi": "10.5281/zenodo.10264176",
+   "url": "https://doi.org/10.5281/zenodo.10264176",
+   "paper_doi": "10.1002/ece3.11002",
+   "license": "CC BY 4.0",
+   "attribution": "McLellan & Montgomery (2024), Zenodo, CC BY 4.0. Changes: names corrected and matched to the ones this app displays, and rows grouped by butterfly and plant.",
+   "note": "A compilation. Its rows cite Kozak (2016), Benson et al. (1975), Ulmer & MacDougal (2004) and Merrill et al. (2013), and Kozak (2016) itself compiles Benson et al. (1975) and Beccaloni et al. (2008).",
+   "archive": {
+    "file": "mclellan_2024_zenodo_Host_plants.xlsx",
+    "sha256": "cd556301ebcfba43ad208fc17bd008d21130e81c9cdc3415f64277db23adc83f",
+    "text_file": "mclellan_2024_zenodo_Host_plants.xlsx",
+    "text_sha256": "cd556301ebcfba43ad208fc17bd008d21130e81c9cdc3415f64277db23adc83f",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.10264176",
+    "retrieved_on": "2026-12-23"
+   },
+   "more_files": [
+    {
+     "file": "mclellan_2024_zenodo_Panama_data.xlsx",
+     "sha256": "7497981dd2a695511932af55bf07445bb8b3ed5ea48b03a31e727c87308b1701"
+    }
+   ],
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
   }
  },
  "trail_sources": {
@@ -436,6 +463,11 @@
    "short_citation": "Beebe et al. 1960",
    "type": "cited work",
    "cited_in": "beccaloni_2008"
+  },
+  "benson_1975": {
+   "short_citation": "Benson et al. 1975",
+   "type": "cited work",
+   "cited_in": "mclellan_montgomery_2024"
   },
   "benson_et_al_1976": {
    "short_citation": "Benson et al. 1976",
@@ -867,6 +899,11 @@
    "type": "cited work",
    "cited_in": "beccaloni_2008"
   },
+  "kozak_2016": {
+   "short_citation": "Kozak 2016",
+   "type": "cited work",
+   "cited_in": "mclellan_montgomery_2024"
+  },
   "lamas_1976": {
    "short_citation": "Lamas 1976",
    "type": "cited work",
@@ -941,6 +978,11 @@
    "short_citation": "Menna-Barreto & Araújo 1985",
    "type": "cited work",
    "cited_in": "beccaloni_2008"
+  },
+  "merrill_2013": {
+   "short_citation": "Merrill et al. 2013",
+   "type": "cited work",
+   "cited_in": "mclellan_montgomery_2024"
   },
   "muller_1878": {
    "short_citation": "Müller 1878",
@@ -1106,6 +1148,11 @@
    "short_citation": "Turner 1974",
    "type": "cited work",
    "cited_in": "beccaloni_2008"
+  },
+  "ulmer_macdougal_2004": {
+   "short_citation": "Ulmer & MacDougal 2004",
+   "type": "cited work",
+   "cited_in": "mclellan_montgomery_2024"
   },
   "urich_pc_1988": {
    "short_citation": "Urich pers. comm. 1988",
