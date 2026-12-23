@@ -1,0 +1,177 @@
+{
+ "metadata": {
+  "description": "Older or variant butterfly names and the name the app displays. A record filed under \"name\" is stored under \"display_name\", with the original kept in butterfly_name_verbatim.",
+  "double_count_rule": "Where both names are in the frozen inventory, the pair counts as one covered species.",
+  "reference_note": "confirmed_in_app_corrections is true when public/data/taxonomy_name_corrections.json already carries the change; the other references come from the campaign plan and should be checked before a record relies on them."
+ },
+ "aliases": [
+  {
+   "name": "Placidina euryanassa",
+   "display_name": "Pagyris euryanassa",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America 2024",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Greta nero",
+   "display_name": "Godyris nero",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America 2024; Doré et al. 2022",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Mechanitis isthmia",
+   "display_name": "Mechanitis polymnia",
+   "kind": "now a subspecies (M. polymnia isthmia)",
+   "reference": "van der Heijden et al. 2025; Butterflies of America 2024",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Agraulis vanillae",
+   "display_name": "Dione vanillae",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America 2024; Zhang et al. 2019",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Pierella incanescens",
+   "display_name": "Pierella helvina",
+   "kind": "now a subspecies (P. helvina incanescens)",
+   "reference": "Butterflies of America 2024; Lamas 2004",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Pierella rhea",
+   "display_name": "Pierella lamia",
+   "kind": "synonym",
+   "reference": "Butterflies of America 2024; Lamas 2004",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Pierella helvetia",
+   "display_name": "Pierella helvina",
+   "kind": "older name used in DeVries 1987",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Euptoieta meridiana",
+   "display_name": "Euptoieta hegesia",
+   "kind": "now a subspecies (E. hegesia meridiana)",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Heliconius charitonius",
+   "display_name": "Heliconius charithonia",
+   "kind": "spelling variant",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Issoria cytheris",
+   "display_name": "Yramea cytheris",
+   "kind": "genus transfer",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Pteronymia obscurata",
+   "display_name": "Pteronymia obsurata",
+   "kind": "correct spelling; the map data display the misspelling \"obsurata\"",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Pierella hyalina",
+   "display_name": "Pierella hyalinus",
+   "kind": "spelling variant; the map data display \"hyalinus\"",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false
+  },
+  {
+   "name": "Aeria eurimedea",
+   "display_name": "Aeria eurimedia",
+   "kind": "spelling variant",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  },
+  {
+   "name": "Elzunia humboldtii",
+   "display_name": "Elzunia humboldt",
+   "kind": "spelling variant",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  },
+  {
+   "name": "Patricia olygyrtis",
+   "display_name": "Patricia oligyrtis",
+   "kind": "spelling variant",
+   "reference": "Lamas 2004",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  },
+  {
+   "name": "Heteroscada reckia",
+   "display_name": "Scada reckia",
+   "kind": "genus transfer",
+   "reference": "van der Heijden et al. 2025",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  },
+  {
+   "name": "Rhodussa cantobrica",
+   "display_name": "Hypothyris cantobrica",
+   "kind": "genus transfer",
+   "reference": "van der Heijden et al. 2025",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  },
+  {
+   "name": "Dygoris dircenna",
+   "display_name": "Godyris dircenna",
+   "kind": "genus transfer",
+   "reference": "van der Heijden et al. 2025",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  },
+  {
+   "name": "Aremfoxia ferra",
+   "display_name": "Epityches ferra",
+   "kind": "genus transfer",
+   "reference": "van der Heijden et al. 2025",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  },
+  {
+   "name": "Roswellia acrisione",
+   "display_name": "Athesis acrisione",
+   "kind": "genus transfer",
+   "reference": "van der Heijden et al. 2025",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  },
+  {
+   "name": "Mechanitis doryssus",
+   "display_name": "Mechanitis menapis",
+   "kind": "now a subspecies (M. menapis doryssus)",
+   "reference": "van der Heijden et al. 2025",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true
+  }
+ ]
+}

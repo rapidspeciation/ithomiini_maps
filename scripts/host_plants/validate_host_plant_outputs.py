@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -16,7 +17,12 @@ def load_json(path: Path):
         return json.load(handle)
 
 
-def validate(output_dir: Path = HOST_PLANT_DIR) -> list[str]:
+def validate(output_dir: Path = HOST_PLANT_DIR, asset_dir: Path | None = None) -> list[str]:
+    """Check the metadata files in output_dir against the map and photo files in asset_dir.
+
+    asset_dir defaults to output_dir. A staging folder holds metadata only, so point it at the live folder.
+    """
+    asset_dir = asset_dir or output_dir
     errors: list[str] = []
     manifest_path = output_dir / "host_plant_layers_manifest.json"
     taxa_path = output_dir / "host_plant_taxa.json"
@@ -44,7 +50,7 @@ def validate(output_dir: Path = HOST_PLANT_DIR) -> list[str]:
             errors.append(f"Association references unknown host taxon slug: {slug}")
 
     if metadata.get("occurrence_store_version") == 2:
-        validate_v2(output_dir, metadata, taxa, slugs, errors)
+        validate_v2(asset_dir, metadata, taxa, slugs, errors)
     else:
         validate_legacy(output_dir, metadata, taxa, slugs, errors)
 
@@ -60,6 +66,15 @@ def validate_v2(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[s
     if not chunks:
         errors.append("Manifest v2 lacks occurrence_chunks.")
 
+    # Many plants share a chunk, so read each chunk once and keep only its record count.
+    chunk_sizes: dict[str, int | None] = {}
+
+    def chunk_size(name: str) -> int | None:
+        if name not in chunk_sizes:
+            path = output_dir / name
+            chunk_sizes[name] = len(load_json(path).get("records", [])) if path.exists() else None
+        return chunk_sizes[name]
+
     occurrence_counts: dict[str, int] = {}
     for slug, rel_path in refs_by_taxon.items():
         if slug not in slugs:
@@ -72,14 +87,12 @@ def validate_v2(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[s
         total = 0
         for chunk_name, indexes in (ref.get("chunks") or {}).items():
             total += len(indexes)
-            chunk_path = output_dir / chunk_name
             if chunk_name not in chunks:
                 errors.append(f"{path} references unknown occurrence chunk: {chunk_name}")
-            if not chunk_path.exists():
-                errors.append(f"Missing occurrence chunk: {chunk_path}")
+            record_count = chunk_size(chunk_name)
+            if record_count is None:
+                errors.append(f"Missing occurrence chunk: {output_dir / chunk_name}")
                 continue
-            chunk_doc = load_json(chunk_path)
-            record_count = len(chunk_doc.get("records", []))
             bad_indexes = [index for index in indexes if not isinstance(index, int) or index < 0 or index >= record_count]
             if bad_indexes:
                 errors.append(f"{path} has invalid indexes for {chunk_name}: {bad_indexes[:5]}")
@@ -170,7 +183,11 @@ def validate_legacy(output_dir: Path, metadata: dict, taxa: list[dict], slugs: s
 
 
 def main() -> int:
-    errors = validate()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=HOST_PLANT_DIR)
+    parser.add_argument("--asset-dir", type=Path, default=None, help="Folder with the map and photo files, if separate.")
+    args = parser.parse_args()
+    errors = validate(args.output_dir, args.asset_dir)
     if errors:
         for error in errors:
             print(f"ERROR: {error}")

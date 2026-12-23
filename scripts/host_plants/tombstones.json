@@ -1,0 +1,177 @@
+{
+ "metadata": {
+  "description": "Records that must never return to the public data. A species-level pair is blocked from any source unless a new record cites evidence that answers the reason given."
+ },
+ "tombstones": [
+  {
+   "record_id": "assoc_0171",
+   "butterfly_taxon": "Epityches eupompe",
+   "host_taxon_name": "\"nachtschatten\"",
+   "host_taxon_rank": "genus",
+   "host_plant_name_verbatim": "“nachtschatten”",
+   "blocks_pair": false,
+   "reason": "The host is only the German common name 'nachtschatten' (nightshade), which does not identify a plant.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0190",
+   "butterfly_taxon": "Forbestra olivencia",
+   "host_taxon_name": "Solanum anceps",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Solanum anceps",
+   "blocks_pair": true,
+   "reason": "Refuted. Hill (2006, p. 204) reports that the Limoncocha host specimen (Drummond 7315), published as Solanum anceps, was re-identified by S. Knapp as Solanum monarchostemon.",
+   "evidence_source_id": "hill_2006"
+  },
+  {
+   "record_id": "assoc_0201",
+   "butterfly_taxon": "Greta andromica",
+   "host_taxon_name": "Nicotiana tabacum",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Nicotiana tabacum",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0385",
+   "butterfly_taxon": "Hypothyris euclea",
+   "host_taxon_name": "Nicotiana tabacum",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Nicotiana tabacum",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0456",
+   "butterfly_taxon": "Ithomia iphianassa",
+   "host_taxon_name": "Passiflora deficiens",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Passiflora deficiens",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0480",
+   "butterfly_taxon": "Mcclungia cymo",
+   "host_taxon_name": "Passifloraceae",
+   "host_taxon_rank": "family",
+   "host_plant_name_verbatim": "Unidentified species",
+   "blocks_pair": false,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0488",
+   "butterfly_taxon": "Mechanitis lysimnia",
+   "host_taxon_name": "Annonaceae",
+   "host_taxon_rank": "family",
+   "host_plant_name_verbatim": "Unidentified species",
+   "blocks_pair": false,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0562",
+   "butterfly_taxon": "Mechanitis polymnia",
+   "host_taxon_name": "Passiflora edulis",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Passiflora edulis",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0576",
+   "butterfly_taxon": "Mechanitis polymnia",
+   "host_taxon_name": "Nicotiana tabacum",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Nicotiana tabacum",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0649",
+   "butterfly_taxon": "Methona themisto",
+   "host_taxon_name": "Solanum",
+   "host_taxon_rank": "genus",
+   "host_plant_name_verbatim": "Solanum sp.",
+   "blocks_pair": false,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0650",
+   "butterfly_taxon": "Methona themisto",
+   "host_taxon_name": "Acacia",
+   "host_taxon_rank": "genus",
+   "host_plant_name_verbatim": "Acacia sp.",
+   "blocks_pair": false,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0651",
+   "butterfly_taxon": "Methona themisto",
+   "host_taxon_name": "Jasminum angustifolium",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Jasminum angustifolium",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0652",
+   "butterfly_taxon": "Methona themisto",
+   "host_taxon_name": "Primula officinalis",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Primula officinalis",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0661",
+   "butterfly_taxon": "Methona themisto",
+   "host_taxon_name": "Solanum mauritianum",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Solanum mauritianum",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0702",
+   "butterfly_taxon": "Pagyris cymothoe",
+   "host_taxon_name": "Ipomoea indica",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Ipomoea indica",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0777",
+   "butterfly_taxon": "Pteronymia veia",
+   "host_taxon_name": "Chromolaena odorata",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Chromolaena odorata",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  },
+  {
+   "record_id": "assoc_0790",
+   "butterfly_taxon": "Thyridia psidii",
+   "host_taxon_name": "Brunfelsia uniflora",
+   "host_taxon_rank": "species",
+   "host_plant_name_verbatim": "Brunfelsia uniflora",
+   "blocks_pair": true,
+   "reason": "Marked as an erroneous host record in the Beccaloni et al. (2008) catalogue.",
+   "evidence_source_id": "beccaloni_2008"
+  }
+ ]
+}

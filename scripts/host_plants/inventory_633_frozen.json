@@ -1,0 +1,5729 @@
+{
+ "metadata": {
+  "description": "Frozen list of the 633 butterfly species the app displays under a plain binomial name.",
+  "frozen_on": "2026-12-23",
+  "method": "App renaming rules replayed over 19 occurrence chunks plus the Sanger and Dore map files; undescribed 'nsp' names, 'sp.' placeholders and geographic splits removed.",
+  "counts_by_clade": {
+   "Ithomiini": 503,
+   "Heliconiini_ss": 79,
+   "Argynnini": 18,
+   "Haeterini": 33
+  },
+  "eligible_by_clade": {
+   "Ithomiini": 503,
+   "Haeterini": 33,
+   "Heliconiini_ss": 79,
+   "Argynnini": 14
+  },
+  "sdm_by_clade": {
+   "Ithomiini": 237,
+   "Heliconiini_ss": 64,
+   "Argynnini": 7,
+   "Haeterini": 24
+  },
+  "species_sha256": "183f71448e48a29a1ed88bf29bf7c2bc861d9554878c4c162eb97b47ec41847b"
+ },
+ "species": [
+  {
+   "name": "Aeria elara",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Aeria",
+   "map_records": 135,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Aeria elarina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Aeria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Aeria eurimedea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Aeria",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Aeria eurimedia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Aeria",
+   "map_records": 1250,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Aeria olena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Aeria",
+   "map_records": 853,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Aremfoxia ferra",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Aremfoxia",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Argynnis paphia",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Argynnis",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": false,
+   "ineligible_reason": "Palearctic species; one misplaced map record."
+  },
+  {
+   "name": "Athesis acrisione",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Athesis",
+   "map_records": 37,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Athesis clearista",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Athesis",
+   "map_records": 162,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Athesis vitrala",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Athesis",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Athyrtis mechanitis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Athyrtis",
+   "map_records": 70,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Brevioleria aelia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Brevioleria",
+   "map_records": 68,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Brevioleria arzalia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Brevioleria",
+   "map_records": 114,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Brevioleria coenina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Brevioleria",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Brevioleria plisthenes",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Brevioleria",
+   "map_records": 40,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Brevioleria seba",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Brevioleria",
+   "map_records": 82,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Callithomia alexirrhoe",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Callithomia",
+   "map_records": 87,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Callithomia callipero",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Callithomia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Callithomia hezia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Callithomia",
+   "map_records": 360,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Callithomia hydra",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Callithomia",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Callithomia lenea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Callithomia",
+   "map_records": 464,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia cayana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 23,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia chanchamaya",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia iolaia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 46,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia neso",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 272,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia poecila",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 178,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia porrecta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia radiosa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia selenides",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratinia tutia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratinia",
+   "map_records": 807,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratiscada canaria",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratiscada",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ceratiscada hymen",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ceratiscada",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias andromeda",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 82,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias aurora",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 54,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias aurorina",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 65,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias cliftoni",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 82,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias esmeralda",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias pellucida",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias phantoma",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias philis",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias pireta",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 1460,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias pyritosa",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 42,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Cithaerias pyropina",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Cithaerias",
+   "map_records": 30,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dione dodona",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Dione",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dione glycera",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Dione",
+   "map_records": 1570,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dione juno",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Dione",
+   "map_records": 12247,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dione moneta",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Dione",
+   "map_records": 9544,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dione vanillae",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Dione",
+   "map_records": 29123,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna adina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 261,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna chiriquensis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna dero",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 2059,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna euchytma",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna jemina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 411,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna klugii",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 2932,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna loreta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 157,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna lorica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 17,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna marica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 37,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna olyras",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 205,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna relata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 43,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dircenna xanthophane",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dircenna",
+   "map_records": 17,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dryadula phaetusa",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Dryadula",
+   "map_records": 3681,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dryas iulia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Dryas",
+   "map_records": 21149,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dulcedo polita",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Dulcedo",
+   "map_records": 289,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Dygoris dircenna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Dygoris",
+   "map_records": 20,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Elzunia bomplandii",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Elzunia",
+   "map_records": 50,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Elzunia humboldt",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Elzunia",
+   "map_records": 32,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Elzunia humboldtii",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Elzunia",
+   "map_records": 162,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Elzunia pavonii",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Elzunia",
+   "map_records": 189,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Elzunia regalis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Elzunia",
+   "map_records": 19,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada apuleia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 53,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada cabensis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada canilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada carcinia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 96,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada clausina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 81,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada doto",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 20,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada helena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada hemixanthe",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 39,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada hymen",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 32,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada hymenaea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 869,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada mira",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 37,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada philoclea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 139,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada pichita",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 26,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada polita",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 117,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada salvinia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 1402,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada sexpunctata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada striposis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 148,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada sulphurea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 49,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada sylpha",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 61,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada sylvo",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 97,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada ticidella",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 21,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada trapezula",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada vitrea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Episcada zajciwi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 46,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Epityches eupompe",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Epityches",
+   "map_records": 913,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Epityches ferra",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Epityches",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides aliphera",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 1870,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides emsleyi",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides heliconioides",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 61,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides isabella",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 2103,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides lampeto",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 18,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides libitina",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides lineata",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 427,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides lybia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 318,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides olympia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 72,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides pavana",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 106,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides procula",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 477,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides tales",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 122,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eueides vibilia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Eueides",
+   "map_records": 389,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Euptoieta bogotana",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Euptoieta",
+   "map_records": 24,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Euptoieta claudia",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Euptoieta",
+   "map_records": 1996,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Euptoieta hegesia",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Euptoieta",
+   "map_records": 13875,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Euptoieta hortensia",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Euptoieta",
+   "map_records": 1677,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Euptoieta perdistincta",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Euptoieta",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Euptoieta poasina",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Euptoieta",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Euptoieta sunides",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Euptoieta",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Euptoieta thekla",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Euptoieta",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eutresis dilucida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Eutresis",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Eutresis hypereia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Eutresis",
+   "map_records": 101,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Forbestra equicola",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Forbestra",
+   "map_records": 86,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Forbestra huallaga",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Forbestra",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Forbestra olivencia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Forbestra",
+   "map_records": 256,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Forbestra proceris",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Forbestra",
+   "map_records": 68,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Garsauritis xanthostola",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Garsauritis",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris crinippa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 14,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris dircenna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 89,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris duillia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 167,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris hewitsoni",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 21,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris kedema",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 62,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris lauta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris matronalis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris nepos",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 18,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris nero",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 688,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris panthyale",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 70,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris sappho",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris zavaleta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 1217,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Godyris zygia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Godyris",
+   "map_records": 19,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta alphesiboea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta andromica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 832,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta annette",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 1097,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta clavijoi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta cubana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 31,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta diaphanus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 86,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta enigma",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta esula",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta gardneri",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 12,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta lydia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta morgane",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 6996,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta ortygia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 14,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta oto",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 151,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta theudelinda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Greta umbrana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Greta",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Haenschia derama",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Haenschia",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Haenschia sidonia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Haenschia",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Haetera macleannania",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Haetera",
+   "map_records": 95,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Haetera piera",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Haetera",
+   "map_records": 858,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius antiochus",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 330,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius aoede",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 167,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius astraea",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius atthis",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 209,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius besckei",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 372,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius burneyi",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 232,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius charithonia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 20421,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius clysonymus",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 2296,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius congener",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 79,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius cydno",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 2530,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius demeter",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 120,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius diotrephes",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius doris",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 2626,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius egeria",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 33,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius eleuchia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 546,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius elevatus",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 115,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius erato",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 20082,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius eratosignis",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 50,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius ethilla",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 1983,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius fulgius",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius godmani",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius hecale",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 2752,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius hecalesia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 492,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius hecuba",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 82,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius hermathena",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 25,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius heurippa",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 43,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius hewitsoni",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 252,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius hierax",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 63,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius himera",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 94,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius hippola",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius hortense",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 1597,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius ismenius",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 2965,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius lalitae",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius leucadia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 66,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius luciana",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius melpomene",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 2797,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius metharme",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius metis",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius nattereri",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius numata",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 1345,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius pachinus",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 324,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius pardalinus",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 64,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius ricini",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 147,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius sapho",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 1065,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius sara",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 4380,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius telesiphe",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 633,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius timareta",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 120,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius wallacei",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 623,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heliconius xanthocles",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Heliconius",
+   "map_records": 159,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heterosais edessa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Heterosais",
+   "map_records": 187,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heterosais giulia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Heterosais",
+   "map_records": 147,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heterosais nephele",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Heterosais",
+   "map_records": 111,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heteroscada perpuncta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Heteroscada",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Heteroscada reckia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Heteroscada",
+   "map_records": 180,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalenna alidella",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalenna",
+   "map_records": 45,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalenna buckleyi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalenna",
+   "map_records": 13,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalenna minna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalenna",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalenna paradoxa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalenna",
+   "map_records": 52,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalenna pascua",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalenna",
+   "map_records": 42,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalenna perasippa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalenna",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalenna perasippe",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalenna",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalenna sulmona",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalenna",
+   "map_records": 29,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris adelinda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris antea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 133,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris coeno",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 201,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris excelsa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 86,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris fiammetta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris frater",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris juninensis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris lactea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 21,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris latilimbata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 25,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris leptalina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 17,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris mestra",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 47,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris ocna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 45,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris oulita",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 131,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris praxilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 22,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris schlingeri",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyalyris yasunina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyalyris",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria adasa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 91,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria alema",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 226,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria arzalia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria asellia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria aureliana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 36,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria cassotis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria chrysodonia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria cidonia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 12,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria consimilis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria goiana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria lavinia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 602,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria mirza",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria mulviana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria ocalea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 306,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria oriana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria orolina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria plisthenes",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 13,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria proxima",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria rhene",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria sarepta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 184,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria vanilia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 15,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria virginia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypoleria xenophis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypoleria",
+   "map_records": 24,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis alphesiboea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 38,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis candida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 15,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis depauperata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 28,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis dercetis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 59,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis enigma",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 25,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis esula",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis gabiglooris",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis gardneri",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis hermana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 22,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis jamesiana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis libethris",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 130,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis lojana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis lydia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 37,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis ochretis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 50,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis oneidodes",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis ortygia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 39,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis polissena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 100,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypomenitis theudelinda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypomenitis",
+   "map_records": 56,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada abida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada anchiala",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 360,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada attilodes",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada cynthia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada dujardini",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 24,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada egra",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada gallardi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada illinissa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 566,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada kena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 104,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada schausi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 29,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada taliata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 20,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada virginiana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 675,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hyposcada zarepha",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hyposcada",
+   "map_records": 24,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris anastasia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 204,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris cantobrica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 94,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris daphnis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 28,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris euclea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 1829,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris fluonia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 230,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris gemella",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris leprieuri",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 25,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris leprieurii",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 42,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris lycaste",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 830,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris maenas",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris mamercus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 92,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris mansuetus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 93,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris meterus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris moebiusi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 46,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris ninonia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 1086,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris semifulva",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 216,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris thea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 14,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris vallonia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 36,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Hypothyris xanthostola",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Hypothyris",
+   "map_records": 23,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Issoria hanningtoni",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Issoria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": false,
+   "ineligible_reason": "Afrotropical species; one misplaced map record."
+  },
+  {
+   "name": "Ithomia adelinda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 41,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia aelia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia agnosia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 1038,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia amarilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 73,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia ardea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia arduinna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 63,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia avella",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 94,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia bolivari",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia celemia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 70,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia cleora",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 173,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia derasa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia diasia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 653,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia drymo",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 310,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia eleonora",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 28,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia ellara",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 26,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia epona",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia galata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 44,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia heraldica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 695,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia hippocrenis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 14,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia hyala",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 115,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia hymettia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 46,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia iphianassa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 604,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia jucunda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 65,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia lagusa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 35,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia leila",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 12,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia leilae",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 333,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia lichyi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 138,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia ossuna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia patilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 2397,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia pellucida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 25,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia peruana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia phanessa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia praeithomia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 19,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia pseudoagalla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 70,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia salapia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 773,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia terra",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 274,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ithomia xenos",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ithomia",
+   "map_records": 195,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Mcclungia cymo",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Mcclungia",
+   "map_records": 385,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Mcclungia salonina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Mcclungia",
+   "map_records": 22,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Mechanitis doryssus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Mechanitis",
+   "map_records": 44,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Mechanitis lysimnia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Mechanitis",
+   "map_records": 3840,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Mechanitis mazaeus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Mechanitis",
+   "map_records": 809,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Mechanitis menapis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Mechanitis",
+   "map_records": 1754,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Mechanitis messenoides",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Mechanitis",
+   "map_records": 1312,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Mechanitis polymnia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Mechanitis",
+   "map_records": 8358,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Megoleria orestilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Megoleria",
+   "map_records": 45,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Megoleria susiana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Megoleria",
+   "map_records": 23,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea ethra",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 154,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea idae",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 130,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea isocomma",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 66,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea lilis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 2472,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea ludovica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 596,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea maenius",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 13,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea marsaeus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 275,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea menophilus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 527,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea mnasias",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 58,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea mneme",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 246,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea mnemopsis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 14,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea mothone",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 182,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea satevis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 198,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Melinaea scylax",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Melinaea",
+   "map_records": 60,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Methona confusa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Methona",
+   "map_records": 1673,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Methona curvifascia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Methona",
+   "map_records": 91,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Methona grandior",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Methona",
+   "map_records": 110,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Methona maxima",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Methona",
+   "map_records": 22,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Methona megisto",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Methona",
+   "map_records": 39,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Methona singularis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Methona",
+   "map_records": 103,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Methona themisto",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Methona",
+   "map_records": 2550,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes achaea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes aethra",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 61,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes apulia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 52,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes benigna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes cranto",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 48,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes cyrianassa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes duessa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 98,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes flossina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 35,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes garwoodae",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes glycera",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 42,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes gracilis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes harbona",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 57,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes inachia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 401,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes larilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 66,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes larina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes lycora",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 22,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes peridia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 61,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes pharo",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 98,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes pheranthes",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 18,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes rhezia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 133,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes sodalis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 20,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes stella",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 119,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes sulphureophila",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes sylphis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 221,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes tolosa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 723,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes verticilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 20,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Napeogenes zurippa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Napeogenes",
+   "map_records": 49,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria aegle",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 72,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria agarista",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 51,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria alexina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 28,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria amalda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 371,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria amaldina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 15,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria antaxis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 40,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria aquata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 211,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria assimilis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 85,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria astrea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 156,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria athalina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 201,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria attalia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 68,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria baizana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 221,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria bifurcata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria bioculata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 17,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria borilis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria boyeri",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria caucana",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria clio",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 14,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria cuneata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria cyrene",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 119,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria deronda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 38,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria derondina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 22,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria didymaea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 129,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria enania",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 14,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria estella",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 67,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria fasciata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 35,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria faunula",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria flora",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 59,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria fumata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 138,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria gunilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 313,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria ilerda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 18,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria ilerdina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 138,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria ilerdinoides",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria lerda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria lerdina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria lota",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria lubilerda",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria makrena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 437,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria manora",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria modesta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria olerioides",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria onega",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 723,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria padilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 195,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria paula",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 2272,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria phemonoe",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 15,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria phenomoe",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 17,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria placidina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria quadrata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 40,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria quintina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 37,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria radina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 39,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria ramona",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria rubescens",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 201,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria santineza",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 75,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria sarilis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria sexmaculata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 34,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria similigena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 18,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria synnova",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria thiemei",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria tigilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 141,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria tremona",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 188,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria valida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria vicina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 349,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria victorine",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 206,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria virina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria zarepha",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria zea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 294,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Oleria zelica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Oleria",
+   "map_records": 154,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ollantaya aegineta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ollantaya",
+   "map_records": 16,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ollantaya canilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ollantaya",
+   "map_records": 25,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Ollantaya olerioides",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Ollantaya",
+   "map_records": 17,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Olyras crathis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Olyras",
+   "map_records": 101,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Olyras insignis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Olyras",
+   "map_records": 75,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Olyras theon",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Olyras",
+   "map_records": 140,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pachacutia baroni",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pachacutia",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pachacutia cleomella",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pachacutia",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pachacutia germaini",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pachacutia",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pachacutia mantura",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pachacutia",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pagyris cymothoe",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pagyris",
+   "map_records": 323,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pagyris euryanassa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pagyris",
+   "map_records": 1165,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pagyris priscilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pagyris",
+   "map_records": 13,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pagyris ulla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pagyris",
+   "map_records": 104,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Paititia neglecta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Paititia",
+   "map_records": 30,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Patricia demylus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Patricia",
+   "map_records": 23,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Patricia dercyllidas",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Patricia",
+   "map_records": 195,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Patricia hewitsonii",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Patricia",
+   "map_records": 5,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Patricia oligyrtis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Patricia",
+   "map_records": 12,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Patricia olygyrtis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Patricia",
+   "map_records": 12,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Philaethria andrei",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Philaethria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Philaethria diatonica",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Philaethria",
+   "map_records": 286,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Philaethria dido",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Philaethria",
+   "map_records": 505,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Philaethria neildi",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Philaethria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Philaethria ostara",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Philaethria",
+   "map_records": 12,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Philaethria pygmalion",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Philaethria",
+   "map_records": 23,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Philaethria wernickei",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Philaethria",
+   "map_records": 469,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella amalia",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 17,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella astyoche",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 237,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella brasiliensis",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella dracontis",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella helvina",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 1319,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella hortona",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 240,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella hyalinus",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 455,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella hyceta",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 141,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella keithbrowni",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 57,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella kesselringi",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 59,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella lamia",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 658,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella lena",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 712,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella lucia",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 224,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella luna",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 1563,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella nereis",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 363,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella nice",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pierella stollei",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pierella",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Podotricha euchroia",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Podotricha",
+   "map_records": 19,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Podotricha judith",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Podotricha",
+   "map_records": 271,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Podotricha telesiphe",
+   "tribe": "Heliconiini",
+   "clade": "Heliconiini_ss",
+   "genus": "Podotricha",
+   "map_records": 213,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudohaetera hypaesia",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pseudohaetera",
+   "map_records": 645,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudohaetera mimica",
+   "tribe": "Haeterini",
+   "clade": "Haeterini",
+   "genus": "Pseudohaetera",
+   "map_records": 147,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada acilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 114,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada aureola",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada erruca",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 435,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada florula",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 248,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada lavinia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 27,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada pusio",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 44,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada quadrifasciata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 14,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada timna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 237,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada troetschi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 90,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pseudoscada utilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pseudoscada",
+   "map_records": 18,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia agalla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia alcmena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 22,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia aletta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 272,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia alicia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia alida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 55,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia alina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 95,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia alissa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 105,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia andreas",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 69,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia antisao",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia apia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia artena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 484,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia aselliata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia asopo",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia browni",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia bueya",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia calgiria",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 14,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia carlia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 294,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia cleobulina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia cotytto",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 1880,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia cuneata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia dispaena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 19,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia dispar",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 17,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia donata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia donella",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 39,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia dorothyae",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia euritea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 160,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia forsteri",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 57,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia fulvescens",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 51,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia fulvimargo",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 38,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia fumida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 11,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia gertschi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 13,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia glauca",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 16,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia granica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 13,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia hara",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 56,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia hemixanthe",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia inania",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 23,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia latilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 273,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia laura",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 26,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia linzera",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 8,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia lonera",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia luisa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia mariannae",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 38,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia medellina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia modellina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 28,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia nepiscada",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia notilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 165,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia obscuratus",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 10,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia obsurata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 12,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia olimba",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia olyrilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia oneida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 134,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia ozia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 243,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia parva",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 65,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia peteri",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia picta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 161,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia primula",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 108,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia pronuba",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia rufocincta",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 708,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia sao",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 155,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia serrata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 24,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia sexpunctata",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 12,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia simplex",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 316,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia splendida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia sylvo",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 52,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia tamina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 40,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia teresita",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 20,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia thabena",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 67,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia ticida",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 82,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia tucuna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 52,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia veia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 156,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia vestilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 141,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia zabina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Pteronymia zerlina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Pteronymia",
+   "map_records": 63,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Rhodussa cantobrica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Rhodussa",
+   "map_records": 22,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Roswellia acrisione",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Roswellia",
+   "map_records": 4,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Sais browni",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Sais",
+   "map_records": 2,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Sais rosalia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Sais",
+   "map_records": 326,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Scada karschina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Scada",
+   "map_records": 117,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Scada kusa",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Scada",
+   "map_records": 34,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Scada reckia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Scada",
+   "map_records": 137,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Scada xanthina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Scada",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Scada zemira",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Scada",
+   "map_records": 144,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Scada zibia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Scada",
+   "map_records": 433,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Speyeria aphrodite",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Speyeria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": false,
+   "ineligible_reason": "Nearctic species; one 1950s museum record."
+  },
+  {
+   "name": "Speyeria egleis",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Speyeria",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": false,
+   "ineligible_reason": "Nearctic species; one 1950s museum record."
+  },
+  {
+   "name": "Speyeria nokomis",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Speyeria",
+   "map_records": 189,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Thyridia psidii",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Thyridia",
+   "map_records": 655,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Tithorea harmonia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Tithorea",
+   "map_records": 2802,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Tithorea helicaon",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Tithorea",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Tithorea pacifica",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Tithorea",
+   "map_records": 6,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Tithorea pinthias",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Tithorea",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Tithorea tarricina",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Tithorea",
+   "map_records": 1453,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Veladyris cytharista",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Veladyris",
+   "map_records": 15,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Veladyris electrea",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Veladyris",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Veladyris pardalis",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Veladyris",
+   "map_records": 98,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Velamysta cruxifera",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Velamysta",
+   "map_records": 1,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Velamysta desmondi",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Velamysta",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Velamysta peninna",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Velamysta",
+   "map_records": 32,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Velamysta phengites",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Velamysta",
+   "map_records": 22,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Velamysta pupilla",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Velamysta",
+   "map_records": 33,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Yramea cytheris",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Yramea",
+   "map_records": 226,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Yramea inca",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Yramea",
+   "map_records": 7,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Yramea lathonioides",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Yramea",
+   "map_records": 140,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Yramea modesta",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Yramea",
+   "map_records": 15,
+   "has_sdm": true,
+   "eligible_neotropical": true
+  },
+  {
+   "name": "Yramea sobrina",
+   "tribe": "Heliconiini",
+   "clade": "Argynnini",
+   "genus": "Yramea",
+   "map_records": 3,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  }
+ ]
+}

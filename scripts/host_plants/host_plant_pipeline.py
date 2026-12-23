@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Build conservative host-plant association and occurrence overlay data."""
+"""Build the app's host-plant files from the canonical ledger.
+
+Inputs: host_plant_ledger.json (records), source_registry.json (citations and links) and tombstones.json
+(records that must stay out). Metadata only, without touching the live files or the network:
+
+    python3 scripts/host_plants/host_plant_pipeline.py --staging-dir <new folder> \\
+        --preserve-manifest-from public/data/host_plants/host_plant_layers_manifest.json
+"""
 
 from __future__ import annotations
 
@@ -9,7 +16,6 @@ import json
 import re
 import sys
 import time
-from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -20,46 +26,21 @@ import requests
 csv.field_size_limit(sys.maxsize)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SEED_PATH = PROJECT_ROOT / "scripts" / "host_plants" / "ithomiini_hostplant_evidence_seed.json"
+HOST_PLANT_SCRIPTS = PROJECT_ROOT / "scripts" / "host_plants"
+DEFAULT_LEDGER_PATH = HOST_PLANT_SCRIPTS / "host_plant_ledger.json"
+DEFAULT_REGISTRY_PATH = HOST_PLANT_SCRIPTS / "source_registry.json"
+DEFAULT_TOMBSTONES_PATH = HOST_PLANT_SCRIPTS / "tombstones.json"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "public" / "data" / "host_plants"
 DEFAULT_CACHE_PATH = PROJECT_ROOT / "scripts" / "host_plants" / "gbif_host_plant_taxa_cache.json"
-DEFAULT_SUPPLEMENT_PATH = PROJECT_ROOT / "scripts" / "host_plants" / "host_plant_literature_supplement.json"
 OCCURRENCE_DATASET_NAME = "host_plant_occurrences.json"
 OCCURRENCE_CORE_DATASET_NAME = "host_plant_occurrence_core.json"
 GALLERY_DATASET_NAME = "host_plant_gallery.json"
-DEFAULT_CONFIDENCE_AUDIT_PATH = (
-    PROJECT_ROOT
-    / "scripts"
-    / "host_plants"
-    / "host_plant_confidence_reaudit_codex_20260521_taxon_level.csv"
-)
-DEFAULT_SOURCE_LEVEL_AUDIT_PATH = (
-    PROJECT_ROOT / "scripts" / "host_plants" / "hostplant_source_level_audit_20260615.csv"
-)
-DEFAULT_RECORDS_TO_CHANGE_PATH = (
-    PROJECT_ROOT / "scripts" / "host_plants" / "hostplant_records_to_change_20260523.csv"
-)
-
 GBIF_SPECIES_URL = "https://api.gbif.org/v1/species"
 GBIF_SPECIES_MATCH_URL = f"{GBIF_SPECIES_URL}/match"
 GBIF_OCCURRENCE_SEARCH_URL = "https://api.gbif.org/v1/occurrence/search"
 GBIF_PLANT_KINGDOM_KEY = 6
 REQUEST_DELAY_SECONDS = 0.2
 MAX_COORDINATE_UNCERTAINTY_METERS = 100_000
-BECCALONI_2008_URL = (
-    "https://www.researchgate.net/profile/George-Beccaloni-2/publication/"
-    "262099000_Catalogue_of_the_Hostplants_of_the_Neotropical_Butterflies_"
-    "Catalogo_de_las_Plantas_Huesped_de_las_Mariposas_Neotropicales/links/"
-    "5cc0d98a92851c8d2202f3f1/Catalogue-of-the-Hostplants-of-the-Neotropical-"
-    "Butterflies-Catalogo-de-las-Plantas-Huesped-de-las-Mariposas-Neotropicales.pdf"
-)
-BROWN_FREITAS_1994_URL = "https://journals.flvc.org/troplep/article/download/89949/86313"
-
-SOURCE_URL_BY_CITATION = {
-    "beccaloni et al. 2008": BECCALONI_2008_URL,
-    "brown & freitas 1994": BROWN_FREITAS_1994_URL,
-}
-
 STUDY_EXTENT = {
     "min_lon": -120,
     "max_lon": -30,
@@ -67,16 +48,23 @@ STUDY_EXTENT = {
     "max_lat": 35,
 }
 
-RANK_ALIASES = {
-    "species": "species",
-    "near_species": "species",
-    "genus": "genus",
-    "genus_sp": "genus",
-    "genus_spp": "genus",
-    "probable_genus": "genus",
-    "unidentified_species": "family",
-    "unknown": "family",
+CONFIDENCE_BY_EVIDENCE = {"direct": "high", "literature": "medium", "needs_check": "low"}
+EVIDENCE_TYPE_TEXT = {
+    "direct": "Eggs or caterpillars observed on the plant",
+    "literature": "Reported by a catalogue or paper",
+    "needs_check": "Needs checking",
 }
+# Manifest entries that describe the plant occurrence maps and photos, not the host records.
+MAP_METADATA_KEYS = (
+    "gbif_download_doi", "gbif_download_doi_note", "occurrence_limit_per_taxon", "gbif_method", "occurrence_dataset",
+    "occurrence_core_dataset", "gallery_dataset", "occurrence_store_version", "occurrence_chunk_size",
+    "occurrence_chunks", "unique_occurrence_count", "gallery_page_size", "gallery_initial_limit",
+    "occurrence_core_shards_by_taxon", "occurrence_core_shard_strategy", "gallery_shards_by_taxon",
+    "gallery_shard_strategy", "gallery_preview_dataset", "gallery_preview_per_category",
+    "gallery_photo_context_order", "gallery_photo_contexts",
+)
+MAP_TAXON_KEYS = ("gbif_resolution", "gbif_taxon_key", "gbif_status", "occurrence_count", "occurrence_mode",
+                  "occurrence_cap", "download_request", "occurrence_file")
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
@@ -113,316 +101,200 @@ def lower_name(value: Any) -> str | None:
     return text.lower() if text else None
 
 
-def normalize_confidence(value: Any) -> str:
-    text = (clean_text(value) or "unknown").lower()
-    if text in {"high", "medium", "low", "needs_check", "exclude"}:
-        return text
-    return "unknown"
-
-
-def confidence_is_excluded(value: Any) -> bool:
-    return normalize_confidence(value) == "exclude"
-
-
 def confidence_allows_default_download(value: Any) -> bool:
-    return normalize_confidence(value) in {"high", "medium"}
+    return (clean_text(value) or "").lower() in {"high", "medium"}
 
 
-def confidence_bucket(value: Any) -> str:
-    confidence = normalize_confidence(value)
-    if confidence in {"high", "medium"}:
-        return confidence
-    if confidence in {"low", "needs_check"}:
-        return "low"
-    return "unknown"
+def host_taxon_slug(record: dict[str, Any]) -> str:
+    return slugify(f"{record['host_taxon_rank']}-{record['host_taxon_name']}")
 
 
-def normalize_host_id_level(value: Any) -> str:
-    text = (clean_text(value) or "unknown").lower()
-    return RANK_ALIASES.get(text, text) if RANK_ALIASES.get(text, text) in {"species", "genus", "family"} else "family"
+def tombstone_index(tombstones: list[dict[str, Any]]) -> tuple[set[str], set[tuple[str, str]]]:
+    """Blocked record IDs, and butterfly + plant pairs blocked whatever the source."""
+    pairs = {
+        (stone["butterfly_taxon"], stone["host_taxon_name"])
+        for stone in tombstones
+        if stone.get("blocks_pair")
+    }
+    return {stone["record_id"] for stone in tombstones}, pairs
 
 
-def normalize_evidence_level(*values: Any) -> str:
-    explicit = (clean_text(values[0]) if values else None)
-    if explicit:
-        explicit_normalized = explicit.lower().replace("-", "_").replace(" ", "_")
-        if explicit_normalized in {"direct", "literature", "needs_check"}:
-            return explicit_normalized
-    haystack = " ".join(str(value or "") for value in values).lower()
-    if any(term in haystack for term in ("exclude", "erroneous", "unresolved", "needs check", "needs_check", "dubious", "audit")):
-        return "needs_check"
-    if any(term in haystack for term in ("egg", "larva", "larvae", "feeding", "oviposition", "rearing", "observed", "field observation", "direct")):
-        return "direct"
-    if any(term in haystack for term in ("literature", "catalogue", "catalog", "citation", "cited", "paper", "beccaloni", "brown", "expert", "captive", "lab")):
-        return "literature"
-    confidence = normalize_confidence(values[0] if values else None)
-    if confidence == "high":
-        return "direct"
-    if confidence == "medium":
-        return "literature"
-    if confidence in {"low", "needs_check"}:
-        return "needs_check"
-    return "literature"
+def join_distinct(values: list[str | None], separator: str) -> str | None:
+    return separator.join(dict.fromkeys(value for value in values if value)) or None
 
 
-def evidence_detail_for_record(record: dict[str, Any]) -> str | None:
-    return (
-        clean_text(record.get("evidence_detail"))
-        or clean_text(record.get("evidence_basis"))
-        or clean_text(record.get("source_checked"))
-        or clean_text(record.get("notes_for_web_app"))
-        or clean_text(record.get("evidence_type"))
-        or clean_text(record.get("source_refs"))
-    )
+def public_records(
+    records: list[dict[str, Any]],
+    tombstones: list[dict[str, Any]],
+) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]:
+    """Each record to publish, with the repeats filed under it. Order in the ledger never matters."""
+    blocked_ids, blocked_pairs = tombstone_index(tombstones)
+    by_id = {record["record_id"]: record for record in records}
+    if len(by_id) != len(records):
+        raise ValueError("The ledger repeats a record_id.")
+    repeats: dict[str, list[dict[str, Any]]] = {}
+    published = []
+    for record_id in sorted(by_id):
+        record = by_id[record_id]
+        if record["evidence_level"] == "exclude":
+            continue
+        if record_id in blocked_ids or (record["butterfly_taxon"], record["host_taxon_name"]) in blocked_pairs:
+            raise ValueError(f"{record_id} repeats a tombstoned host record: "
+                             f"{record['butterfly_taxon']} on {record['host_taxon_name']}.")
+        if record["evidence_level"] not in CONFIDENCE_BY_EVIDENCE:
+            raise ValueError(f"{record_id} has an unknown evidence level: {record['evidence_level']}")
+        target = record.get("merged_into")
+        if target:
+            if target not in by_id or by_id[target].get("merged_into") or by_id[target]["evidence_level"] == "exclude":
+                raise ValueError(f"{record_id} is merged into {target}, which is not published.")
+            repeats.setdefault(target, []).append(record)
+        else:
+            published.append(record)
+    return [(record, repeats.get(record["record_id"], [])) for record in published]
 
 
-def source_url_for_record(record: dict[str, Any]) -> str | None:
-    """Prefer a URL that matches the source label shown in the app."""
-    override = clean_text(record.get("source_url_override"))
-    if override:
-        return override
-    display_source = (
-        clean_text(record.get("citation_for_ui"))
-        or clean_text(record.get("source_checked"))
-        or clean_text(record.get("source_citation"))
-        or clean_text(record.get("source_refs"))
-    )
-    source_key = display_source.lower() if display_source else ""
-    for citation, url in SOURCE_URL_BY_CITATION.items():
-        if citation in source_key:
-            return url
-    return clean_text(record.get("doi_or_url"))
-
-
-def record_marked_erroneous(record: dict[str, Any]) -> bool:
-    haystack = " ".join(
-        str(record.get(field, ""))
-        for field in ("confidence", "evidence_type", "caveats", "host_plant_name_verbatim")
-    ).lower()
-    return "erroneous" in haystack or "misidentification" in haystack
-
-
-def canonical_host_taxon(record: dict[str, Any]) -> dict[str, Any]:
-    raw_rank = clean_text(record.get("host_taxon_rank")) or "unknown"
-    rank = RANK_ALIASES.get(raw_rank.lower(), raw_rank.lower())
-    family = clean_text(record.get("host_plant_family"))
-    genus = clean_text(record.get("host_plant_genus"))
-    species = clean_text(record.get("host_plant_species"))
-
-    if rank == "species" and species:
-        canonical_name = species
-    elif rank == "genus" and genus:
-        canonical_name = genus
-    elif family:
-        canonical_name = family
-        rank = "family"
-    elif genus:
-        canonical_name = genus
-        rank = "genus"
-    else:
-        canonical_name = clean_text(record.get("host_plant_name_verbatim")) or "Unknown host plant"
-        rank = "unknown"
-
+def association_from_record(
+    record: dict[str, Any],
+    repeats: list[dict[str, Any]],
+    sources: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """One app row. Citation text and link come only from the record's own source in the registry."""
+    source = sources[record["source_id"]]
+    level = record["evidence_level"]
+    confidence = CONFIDENCE_BY_EVIDENCE[level]
+    # Weaker repeats must not lend their countries or references to a stronger record.
+    same_level = [record, *(repeat for repeat in repeats if repeat["evidence_level"] == level)]
+    regions = [region for item in same_level for region in (item["country_or_region"] or "").split("; ")]
+    detail = record["evidence_detail"]
+    if repeats:
+        count = len(repeats)
+        detail += f" The same source has {count} further entr{'y' if count == 1 else 'ies'} for this plant."
     return {
-        "canonical_name": canonical_name,
-        "rank": rank,
-        "family": family,
-        "genus": genus,
-        "species": species,
-        "slug": slugify(f"{rank}-{canonical_name}"),
-        "resolvable_to_gbif": rank in {"species", "genus"},
+        "id": record["record_id"],
+        "source_id": record["source_id"],
+        "original_source_id": list(dict.fromkeys(
+            original for item in same_level for original in item["original_source_id"])),
+        "also_reported_by": record.get("also_reported_by") or [],
+        "merged_record_ids": [repeat["record_id"] for repeat in repeats],
+        "butterfly_taxon": record["butterfly_taxon"],
+        "butterfly_name_verbatim": record["butterfly_name_verbatim"],
+        "butterfly_tribe": record["butterfly_tribe"],
+        "butterfly_rank_used": "species",
+        "host_taxon_name": record["host_taxon_name"],
+        "host_taxon_rank": record["host_taxon_rank"],
+        "host_taxon_slug": host_taxon_slug(record),
+        "host_plant_family": record["host_plant_family"],
+        "host_plant_genus": record["host_plant_genus"],
+        "host_plant_species": record["host_plant_species"],
+        "host_plant_name_verbatim": join_distinct([item["host_plant_name_verbatim"] for item in same_level], "; "),
+        "country_or_region": join_distinct(regions, "; "),
+        "life_stage": record["life_stage"],
+        "interaction_type": record["interaction_type"],
+        "record_setting": record["record_setting"],
+        "evidence_type": EVIDENCE_TYPE_TEXT[level],
+        "beccaloni_marker": record["beccaloni_marker"],
+        "source_citation": source["full_citation"],
+        "source_refs": join_distinct([item["source_refs"] for item in same_level], " | "),
+        "doi_or_url": source["url"],
+        "confidence": confidence,
+        "confidence_bucket": confidence,
+        "host_id_level": record["host_id_level"],
+        "evidence_level": level,
+        "evidence_detail": detail,
+        "evidence_context": record["record_setting"],
+        "curated_confidence": confidence,
+        "curation_action": None,
+        "evidence_basis": None,
+        "source_checked": None,
+        "citation_for_ui": source["short_citation"],
+        "notes_for_web_app": record["notes_for_web_app"],
+        "caveats": None,
+        "claim_check": record["claim_check"],
+        "page_or_table": record["page_or_table"],
+        "use_for_default_download": (
+            record["host_taxon_rank"] in {"species", "genus"} and confidence_allows_default_download(confidence)
+        ),
     }
 
 
-def load_confidence_audit(path: Path | None) -> dict[int, dict[str, str]]:
-    if not path or not path.exists():
-        return {}
-    with path.open(newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        return {
-            int(row["row_id"]): row
-            for row in reader
-            if clean_text(row.get("row_id")) and str(row["row_id"]).isdigit()
-        }
-
-
-def apply_confidence_audit(
+def build_association_outputs(
     records: list[dict[str, Any]],
-    audit_rows: dict[int, dict[str, str]],
-) -> None:
-    if not audit_rows:
-        return
-    rows_by_taxon_key: dict[tuple[str, str, str], list[dict[str, str]]] = {}
-    for row in audit_rows.values():
-        key = (
-            (clean_text(row.get("butterfly_taxon")) or "").lower(),
-            (clean_text(row.get("host_taxon_name")) or "").lower(),
-            (clean_text(row.get("host_taxon_rank")) or "").lower(),
-        )
-        rows_by_taxon_key.setdefault(key, []).append(row)
-
-    for index, record in enumerate(records, 1):
-        taxon = canonical_host_taxon(record)
-        key = (
-            (clean_text(record.get("butterfly_taxon")) or "").lower(),
-            taxon["canonical_name"].lower(),
-            taxon["rank"].lower(),
-        )
-        rows = rows_by_taxon_key.get(key)
-        row = rows.pop(0) if rows else audit_rows.get(index)
-        if not row:
-            continue
-        curated_confidence = normalize_confidence(row.get("curated_confidence"))
-        if curated_confidence != "unknown":
-            record["confidence"] = curated_confidence
-        record["curated_confidence"] = row.get("curated_confidence")
-        record["curated_confidence_bucket"] = confidence_bucket(row.get("curated_confidence"))
-        record["curation_action"] = clean_text(row.get("curation_action"))
-        record["evidence_basis"] = clean_text(row.get("evidence_basis"))
-        record["source_checked"] = clean_text(row.get("source_checked"))
-        record["citation_for_ui"] = clean_text(row.get("citation_for_ui"))
-        record["notes_for_web_app"] = clean_text(row.get("notes_for_web_app"))
-
-
-def load_source_level_audit(path: Path | None) -> dict[int, dict[str, str]]:
-    return load_confidence_audit(path)
-
-
-def apply_source_level_audit(
-    records: list[dict[str, Any]],
-    audit_rows: dict[int, dict[str, str]],
-) -> None:
-    if not audit_rows:
-        return
-    for index, record in enumerate(records, 1):
-        row = audit_rows.get(index)
-        if not row:
-            continue
-        if clean_text(row.get("host_id_level")):
-            record["host_id_level"] = normalize_host_id_level(row.get("host_id_level"))
-        if clean_text(row.get("evidence_level")):
-            record["evidence_level"] = normalize_evidence_level(row.get("evidence_level"))
-        if clean_text(row.get("source_url_override")):
-            record["source_url_override"] = clean_text(row.get("source_url_override"))
-        detail = (
-            clean_text(row.get("evidence_detail"))
-            or clean_text(row.get("source_level_detail"))
-            or clean_text(row.get("evidence_basis"))
-            or clean_text(row.get("notes_for_web_app"))
-        )
-        if detail:
-            record["evidence_detail"] = detail
-
-
-def build_association_outputs(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    associations = []
-    taxa_by_key: dict[tuple[str, str, str | None], dict[str, Any]] = {}
-
-    for index, record in enumerate(records):
-        if confidence_is_excluded(record.get("confidence")) or record_marked_erroneous(record):
-            continue
-
-        taxon = canonical_host_taxon(record)
-        confidence = normalize_confidence(record.get("confidence"))
-        host_id_level = normalize_host_id_level(record.get("host_id_level") or taxon["rank"])
-        evidence_level = normalize_evidence_level(
-            record.get("evidence_level"),
-            record.get("evidence_type"),
-            record.get("evidence_basis"),
-            record.get("source_checked"),
-            record.get("notes_for_web_app"),
-            record.get("confidence"),
-        )
-        evidence_detail = evidence_detail_for_record(record)
-        default_download_override = record.get("use_for_default_download")
-        if isinstance(default_download_override, str):
-            default_download_override = default_download_override.strip().lower() in {"1", "true", "yes", "y"}
-        use_for_default_download = (
-            bool(default_download_override)
-            if default_download_override is not None
-            else (taxon["resolvable_to_gbif"] and confidence_allows_default_download(confidence))
-        )
-        taxon_key = (taxon["canonical_name"].lower(), taxon["rank"], taxon["family"])
-
-        association = {
-            "id": f"assoc_{index + 1:04d}",
-            "butterfly_taxon": clean_text(record.get("butterfly_taxon")),
-            "butterfly_rank_used": clean_text(record.get("butterfly_rank_used")),
-            "host_taxon_name": taxon["canonical_name"],
-            "host_taxon_rank": taxon["rank"],
-            "host_taxon_slug": taxon["slug"],
-            "host_plant_family": taxon["family"],
-            "host_plant_genus": taxon["genus"],
-            "host_plant_species": taxon["species"],
-            "host_plant_name_verbatim": clean_text(record.get("host_plant_name_verbatim")),
-            "evidence_type": clean_text(record.get("evidence_type")),
-            "beccaloni_marker": clean_text(record.get("beccaloni_marker")),
-            "source_citation": clean_text(record.get("source_citation")),
-            "source_refs": clean_text(record.get("source_refs")),
-            "doi_or_url": source_url_for_record(record),
-            "confidence": confidence,
-            "confidence_bucket": confidence_bucket(confidence),
-            "host_id_level": host_id_level,
-            "evidence_level": evidence_level,
-            "evidence_detail": evidence_detail,
-            "evidence_context": clean_text(record.get("evidence_context")),
-            "curated_confidence": clean_text(record.get("curated_confidence")) or confidence,
-            "curation_action": clean_text(record.get("curation_action")),
-            "evidence_basis": clean_text(record.get("evidence_basis")),
-            "source_checked": clean_text(record.get("source_checked")),
-            "citation_for_ui": clean_text(record.get("citation_for_ui")),
-            "notes_for_web_app": clean_text(record.get("notes_for_web_app")),
-            "caveats": clean_text(record.get("caveats")),
-            "use_for_default_download": use_for_default_download,
-        }
-        associations.append(association)
-
-        entry = taxa_by_key.setdefault(
-            taxon_key,
-            {
-                "canonical_name": taxon["canonical_name"],
-                "rank": taxon["rank"],
-                "family": taxon["family"],
-                "genus": taxon["genus"],
-                "species": taxon["species"],
-                "slug": taxon["slug"],
-                "resolvable_to_gbif": taxon["resolvable_to_gbif"],
-                "use_for_default_download": False,
-                "association_count": 0,
-                "butterfly_taxa": [],
-                "confidence_counts": {},
-                "host_id_level_counts": {},
-                "evidence_counts": {},
-                "occurrence_file": None,
-            },
-        )
-        entry["association_count"] += 1
-        entry["use_for_default_download"] = entry["use_for_default_download"] or use_for_default_download
-        if association["butterfly_taxon"] and association["butterfly_taxon"] not in entry["butterfly_taxa"]:
-            entry["butterfly_taxa"].append(association["butterfly_taxon"])
-        entry["_confidence_counter"] = entry.get("_confidence_counter", Counter())
-        entry["_confidence_counter"][confidence] += 1
-        entry["_host_id_level_counter"] = entry.get("_host_id_level_counter", Counter())
-        entry["_host_id_level_counter"][host_id_level] += 1
-        entry["_evidence_counter"] = entry.get("_evidence_counter", Counter())
-        entry["_evidence_counter"][evidence_level] += 1
-
-    taxa = []
-    for taxon in taxa_by_key.values():
-        counter = taxon.pop("_confidence_counter", Counter())
-        taxon["confidence_counts"] = dict(counter)
-        taxon["host_id_level_counts"] = dict(taxon.pop("_host_id_level_counter", Counter()))
-        taxon["evidence_counts"] = dict(taxon.pop("_evidence_counter", Counter()))
-        taxon["butterfly_taxa"].sort()
-        taxa.append(taxon)
-
+    sources: dict[str, dict[str, Any]],
+    tombstones: list[dict[str, Any]] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    associations = [
+        association_from_record(record, repeats, sources)
+        for record, repeats in public_records(records, tombstones or [])
+    ]
     associations.sort(key=lambda item: (
-        item["butterfly_taxon"] or "",
-        item["host_taxon_rank"],
-        item["host_taxon_name"],
+        item["butterfly_taxon"], item["host_taxon_rank"], item["host_taxon_name"], item["id"],
     ))
-    taxa.sort(key=lambda item: (item["rank"], item["canonical_name"]))
+    taxa_by_slug: dict[str, dict[str, Any]] = {}
+    for association in associations:
+        rank = association["host_taxon_rank"]
+        entry = taxa_by_slug.setdefault(association["host_taxon_slug"], {
+            "canonical_name": association["host_taxon_name"],
+            "rank": rank,
+            "family": association["host_plant_family"],
+            "genus": association["host_plant_genus"],
+            "species": association["host_plant_species"],
+            "slug": association["host_taxon_slug"],
+            "resolvable_to_gbif": rank in {"species", "genus"},
+            "use_for_default_download": False,
+            "association_count": 0,
+            "butterfly_taxa": [],
+            "confidence_counts": {},
+            "host_id_level_counts": {},
+            "evidence_counts": {},
+            "occurrence_file": None,
+        })
+        entry["association_count"] += 1
+        entry["use_for_default_download"] |= association["use_for_default_download"]
+        if association["butterfly_taxon"] not in entry["butterfly_taxa"]:
+            entry["butterfly_taxa"].append(association["butterfly_taxon"])
+        for field, value in (
+            ("confidence_counts", association["confidence"]),
+            ("host_id_level_counts", association["host_id_level"]),
+            ("evidence_counts", association["evidence_level"]),
+        ):
+            entry[field][value] = entry[field].get(value, 0) + 1
+    taxa = sorted(taxa_by_slug.values(), key=lambda item: (item["rank"], item["canonical_name"]))
+    for taxon in taxa:
+        taxon["butterfly_taxa"].sort()
     return associations, taxa
+
+
+def preserve_map_metadata(taxa: list[dict[str, Any]], old_manifest: dict[str, Any]) -> dict[str, Any]:
+    """Carry the plant map points and photo indexes of an existing manifest over to rebuilt taxa.
+
+    Taxa are matched by slug. Layers whose plant is no longer in the data are listed, never dropped silently.
+    """
+    old_metadata = old_manifest.get("metadata", {})
+    old_taxa = {taxon["slug"]: taxon for taxon in old_manifest.get("taxa", [])}
+    slugs = {taxon["slug"] for taxon in taxa}
+    for taxon in taxa:
+        old = old_taxa.get(taxon["slug"])
+        if old:
+            taxon.update({key: old[key] for key in MAP_TAXON_KEYS if key in old})
+        else:
+            taxon.update({
+                "gbif_resolution": {"query": taxon["canonical_name"], "rank": taxon["rank"], "status": "not_queried"},
+                "gbif_taxon_key": None, "gbif_status": "not_queried",
+                "occurrence_count": 0, "occurrence_mode": "not_generated",
+            })
+    refs = {s: path for s, path in (old_metadata.get("occurrence_refs_by_taxon") or {}).items() if s in slugs}
+    galleries = {s: path for s, path in (old_metadata.get("gallery_indexes_by_taxon") or {}).items() if s in slugs}
+    metadata = {key: old_metadata[key] for key in MAP_METADATA_KEYS if key in old_metadata}
+    metadata.update({
+        "occurrence_refs_by_taxon": refs,
+        "occurrence_ref_count": len(refs),
+        "gallery_indexes_by_taxon": galleries,
+        "gallery_index_count": len(galleries),
+        "map_metadata_generated_at": old_metadata.get("map_metadata_generated_at") or old_metadata.get("generated_at"),
+        "removed_map_layers": sorted(
+            s for s, taxon in old_taxa.items() if taxon.get("occurrence_count") and s not in slugs),
+    })
+    return metadata
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -1041,43 +913,83 @@ def to_geojson(taxon: dict[str, Any], resolution: dict[str, Any], records: list[
     }
 
 
-def build_manifest(taxa: list[dict[str, Any]], seed_metadata: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
+def relative_name(path: Path) -> str:
+    """Repository-relative path, so published files do not carry a machine's folder names."""
+    path = path.resolve()
+    return str(path.relative_to(PROJECT_ROOT)) if path.is_relative_to(PROJECT_ROOT) else path.name
+
+
+def input_metadata(args: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "generated_at": utc_now(),
+        "source_ledger": relative_name(args.ledger),
+        "source_registry": relative_name(args.registry),
+        "tombstones": relative_name(args.tombstones),
+    }
+
+
+def build_manifest(
+    taxa: list[dict[str, Any]],
+    args: argparse.Namespace,
+    map_metadata: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     return {
         "metadata": {
-            "generated_at": utc_now(),
-            "source_seed": str(args.seed),
-            "source_confidence_audit": (
-                str(args.confidence_audit)
-                if args.confidence_audit and args.confidence_audit.exists()
-                else None
-            ),
-            "seed_metadata": seed_metadata,
+            **input_metadata(args),
             "study_extent": STUDY_EXTENT,
             "confidence_policy": {
-                "association_metadata": "high, medium, and low confidence records are retained unless excluded or erroneous.",
+                "association_metadata": "Observed, reported and needs-check records are published; excluded records are not.",
                 "ui_thresholds": (
-                    "High shows direct or life-history evidence only; Medium includes High plus "
-                    "catalogue-backed records; Low also includes tentative or needs-check records."
+                    "High shows observed host use only; Medium adds hosts reported by a catalogue or paper; "
+                    "Low adds records that need checking."
                 ),
-                "default_occurrence_downloads": "high and medium only; low and needs-check records are not default GBIF targets.",
+                "default_occurrence_downloads": "High and medium only; records that need checking are not default GBIF targets.",
             },
             "scientific_caveat": (
                 "Host-plant GBIF layers are optional context overlays. They are not SDM predictors "
                 "and do not demonstrate local host use."
             ),
-            "gbif_download_doi": getattr(args, "gbif_download_doi", None),
-            "gbif_download_doi_note": (
-                "Host plant occurrences are generated through the same GBIF Download API "
-                "method as the database update pipeline when GBIF credentials are available."
-            ),
-            "occurrence_limit_per_taxon": args.occurrence_limit if args.occurrence_limit > 0 else None,
-            "gbif_method": args.gbif_method,
-            "occurrence_dataset": OCCURRENCE_DATASET_NAME,
-            "occurrence_core_dataset": OCCURRENCE_CORE_DATASET_NAME,
-            "gallery_dataset": GALLERY_DATASET_NAME,
+            **(map_metadata or {
+                "gbif_download_doi": getattr(args, "gbif_download_doi", None),
+                "gbif_download_doi_note": (
+                    "Host plant occurrences are generated through the same GBIF Download API "
+                    "method as the database update pipeline when GBIF credentials are available."
+                ),
+                "occurrence_limit_per_taxon": args.occurrence_limit if args.occurrence_limit > 0 else None,
+                "gbif_method": args.gbif_method,
+                "occurrence_dataset": OCCURRENCE_DATASET_NAME,
+                "occurrence_core_dataset": OCCURRENCE_CORE_DATASET_NAME,
+                "gallery_dataset": GALLERY_DATASET_NAME,
+            }),
         },
         "taxa": taxa,
     }
+
+
+def write_metadata_files(
+    args: argparse.Namespace,
+    associations: list[dict[str, Any]],
+    taxa: list[dict[str, Any]],
+    map_metadata: dict[str, Any] | None = None,
+) -> None:
+    write_json(args.output / "host_plant_associations.json", {
+        "metadata": {
+            **input_metadata(args),
+            "record_count": len(associations),
+            "host_filter_schema": {
+                "host_id_level": ["species", "genus", "family"],
+                "evidence_level": ["direct", "literature", "needs_check"],
+                "defaults": {"host_id_level": ["species"], "evidence_level": ["direct", "literature"]},
+            },
+            "excluded_policy": "Records marked as errors or refuted are omitted; repeats from one source are shown once.",
+        },
+        "associations": associations,
+    })
+    write_json(args.output / "host_plant_taxa.json", {
+        "metadata": {**input_metadata(args), "taxon_count": len(taxa)},
+        "taxa": taxa,
+    })
+    write_json(args.output / "host_plant_layers_manifest.json", build_manifest(taxa, args, map_metadata))
 
 
 def select_taxa_for_occurrence_download(
@@ -1107,20 +1019,27 @@ def select_taxa_for_occurrence_download(
 
 
 def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
-    seed = load_json(args.seed)
-    records = list(seed.get("records", []))
-    supplement_metadata = None
-    if args.supplement and args.supplement.exists():
-        supplement = load_json(args.supplement)
-        supplement_metadata = supplement.get("metadata", {})
-        records.extend(supplement.get("records", []))
-    confidence_audit = load_confidence_audit(args.confidence_audit)
-    apply_confidence_audit(records, confidence_audit)
-    source_level_audit = load_source_level_audit(args.source_level_audit)
-    apply_source_level_audit(records, source_level_audit)
-    records_to_change = load_source_level_audit(args.records_to_change)
-    apply_source_level_audit(records, records_to_change)
-    associations, taxa = build_association_outputs(records)
+    ledger = load_json(args.ledger)
+    registry = load_json(args.registry)
+    tombstones = load_json(args.tombstones)
+    associations, taxa = build_association_outputs(
+        ledger["records"], registry["sources"], tombstones["tombstones"])
+
+    if args.staging_dir:
+        args.output = args.staging_dir
+        if args.output.resolve().is_relative_to((PROJECT_ROOT / "public").resolve()):
+            raise SystemExit("--staging-dir must be outside public/, so a trial build cannot replace the live files.")
+    if args.staging_dir or args.preserve_manifest_from:
+        if not args.preserve_manifest_from:
+            raise SystemExit("--staging-dir needs --preserve-manifest-from, or every plant map would be set to 0 points.")
+        map_metadata = preserve_map_metadata(taxa, load_json(args.preserve_manifest_from))
+        write_metadata_files(args, associations, taxa, map_metadata)
+        return {"associations": associations, "taxa": taxa, "selected": [], "map_metadata": map_metadata}
+
+    live_manifest = args.output / "host_plant_layers_manifest.json"
+    if args.dry_run and live_manifest.exists() and load_json(live_manifest)["metadata"].get("occurrence_refs_by_taxon"):
+        raise SystemExit("A dry run here would set every mapped plant to 0 points. "
+                         "Use --staging-dir with --preserve-manifest-from instead.")
     cache = load_cache(args.cache)
 
     selected = select_taxa_for_occurrence_download(
@@ -1201,53 +1120,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         )
 
     write_json(args.cache, cache)
-    write_json(args.output / "host_plant_associations.json", {
-        "metadata": {
-            "generated_at": utc_now(),
-            "source_seed": str(args.seed),
-            "source_supplement": str(args.supplement) if args.supplement and args.supplement.exists() else None,
-            "source_confidence_audit": (
-                str(args.confidence_audit)
-                if args.confidence_audit and args.confidence_audit.exists()
-                else None
-            ),
-            "source_level_audit": (
-                str(args.source_level_audit)
-                if args.source_level_audit and args.source_level_audit.exists()
-                else None
-            ),
-            "records_to_change": (
-                str(args.records_to_change)
-                if args.records_to_change and args.records_to_change.exists()
-                else None
-            ),
-            "record_count": len(associations),
-            "host_filter_schema": {
-                "host_id_level": ["species", "genus", "family"],
-                "evidence_level": ["direct", "literature", "needs_check"],
-                "defaults": {"host_id_level": ["species"], "evidence_level": ["direct", "literature"]},
-            },
-            "excluded_policy": "confidence=exclude and records marked erroneous are omitted.",
-        },
-        "associations": associations,
-    })
-    write_json(args.output / "host_plant_taxa.json", {
-        "metadata": {
-            "generated_at": utc_now(),
-            "source_seed": str(args.seed),
-            "source_supplement": str(args.supplement) if args.supplement and args.supplement.exists() else None,
-            "source_confidence_audit": (
-                str(args.confidence_audit)
-                if args.confidence_audit and args.confidence_audit.exists()
-                else None
-            ),
-            "taxon_count": len(taxa),
-        },
-        "taxa": taxa,
-    })
-    seed.setdefault("metadata", {})["supplement"] = supplement_metadata
-    manifest = build_manifest(taxa, seed.get("metadata", {}), args)
-    write_json(args.output / "host_plant_layers_manifest.json", manifest)
+    write_metadata_files(args, associations, taxa)
     if not args.dry_run and (args.output / OCCURRENCE_DATASET_NAME).exists():
         from scripts.host_plants.build_host_plant_taxon_shards import build_taxon_shards
 
@@ -1257,11 +1130,21 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=Path, default=DEFAULT_SEED_PATH)
-    parser.add_argument("--supplement", type=Path, default=DEFAULT_SUPPLEMENT_PATH)
-    parser.add_argument("--confidence-audit", type=Path, default=DEFAULT_CONFIDENCE_AUDIT_PATH)
-    parser.add_argument("--source-level-audit", type=Path, default=DEFAULT_SOURCE_LEVEL_AUDIT_PATH)
-    parser.add_argument("--records-to-change", type=Path, default=DEFAULT_RECORDS_TO_CHANGE_PATH)
+    parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER_PATH)
+    parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY_PATH)
+    parser.add_argument("--tombstones", type=Path, default=DEFAULT_TOMBSTONES_PATH)
+    parser.add_argument(
+        "--staging-dir",
+        type=Path,
+        default=None,
+        help="Write only the three metadata files to this folder. No network, no live files.",
+    )
+    parser.add_argument(
+        "--preserve-manifest-from",
+        type=Path,
+        default=None,
+        help="Existing manifest whose map points and photo indexes are kept for plants still in the data.",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH)
     parser.add_argument("--taxon", action="append", default=[], help="Canonical host taxon name or slug to generate.")
@@ -1309,9 +1192,12 @@ def main() -> None:
     args = parse_args()
     result = run_pipeline(args)
     print(
-        f"Wrote {len(result['associations'])} host associations, "
-        f"{len(result['taxa'])} host taxa, selected {len(result['selected'])} occurrence layer(s)."
+        f"Wrote {len(result['associations'])} host associations and {len(result['taxa'])} host taxa to {args.output}; "
+        f"selected {len(result['selected'])} occurrence layer(s) for download."
     )
+    if "map_metadata" in result:
+        kept = sum(1 for taxon in result["taxa"] if taxon["occurrence_count"])
+        print(f"Kept {kept} mapped plants; removed: {', '.join(result['map_metadata']['removed_map_layers']) or 'none'}.")
 
 
 if __name__ == "__main__":

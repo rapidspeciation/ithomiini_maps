@@ -1,0 +1,1154 @@
+{
+ "metadata": {
+  "description": "One entry per source used in the host-plant ledger. Citation text and links shown in the app come only from here.",
+  "archive_note": "Full texts are kept outside the repository because most are copyrighted; file hashes identify the copy that was read.",
+  "banned_identifiers": {
+   "10.5555/20093181648": "CABI abstract number that was displayed as a DOI for Beccaloni et al. 2008; it is not a registered DOI."
+  }
+ },
+ "sources": {
+  "beccaloni_2008": {
+   "short_citation": "Beccaloni et al. 2008",
+   "full_citation": "Beccaloni, G. W., Viloria, A. L., Hall, S. K. & Robinson, G. S. (2008). Catalogue of the hostplants of the Neotropical butterflies / Catálogo de las plantas huésped de las mariposas neotropicales. m3m-Monografías Tercer Milenio, vol. 8. Sociedad Entomológica Aragonesa, Zaragoza. ISBN 978-84-935872-2-2.",
+   "type": "catalogue",
+   "doi": null,
+   "url": "https://www.researchgate.net/publication/262099000_Catalogue_of_the_Hostplants_of_the_Neotropical_Butterflies_Catalogo_de_las_Plantas_Huesped_de_las_Mariposas_Neotropicales",
+   "isbn": "978-84-935872-2-2",
+   "note": "Printed book without a DOI; the link is the authors' ResearchGate copy. The CABI number formerly shown is an abstract record, not a registered DOI.",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "brown_freitas_1994": {
+   "short_citation": "Brown & Freitas 1994",
+   "full_citation": "Brown, K. S. & Freitas, A. V. L. (1994). Juvenile stages of Ithomiinae: overview and systematics (Lepidoptera: Nymphalidae). Tropical Lepidoptera 5(1): 9-20.",
+   "type": "article",
+   "doi": null,
+   "url": "https://journals.flvc.org/troplep/article/view/89949",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "costa_1999": {
+   "short_citation": "Costa 1999",
+   "full_citation": "Costa, F. A. P. L. (1999). New records of larval hostplants for Ithomiinae butterflies (Nymphalidae). Revista Brasileira de Biologia 59(3): 455-459.",
+   "type": "article",
+   "doi": "10.1590/s0034-71081999000300010",
+   "url": "https://doi.org/10.1590/S0034-71081999000300010",
+   "archive": {
+    "file": "costa_1999.pdf",
+    "sha256": "d5d915735c5e1e15bb066a372d247947ff665cf8a808de51791929d60d00ba43",
+    "text_file": "costa_1999.txt",
+    "text_sha256": "a1440f98d6790f1c120ef7935cc57c53c5ddd9d5ad8154585ee99e68675c8234",
+    "retrieved_from": "https://doi.org/10.1590/S0034-71081999000300010",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "santacruz_2019": {
+   "short_citation": "Santacruz et al. 2019",
+   "full_citation": "Santacruz, P. G., Despland, E. & Giraldo, C. E. (2019). Ciclo de vida y enemigos naturales de Mechanitis menapis (Lepidoptera: Ithomiini). Revista de Biología Tropical 67(6): 1488-1504.",
+   "type": "article",
+   "doi": "10.15517/rbt.v67i6.33654",
+   "url": "https://doi.org/10.15517/rbt.v67i6.33654",
+   "archive": {
+    "file": "santacruz_2019.html",
+    "sha256": "d27d08fb80c4b8270ab3910c83e5efb87cdd9ed6dfc839da4c416729840ae9f3",
+    "text_file": "santacruz_2019.txt",
+    "text_sha256": "caf8b4933a55257fcf270f551370c8754ae4d3eade01a00e3d12d70705eaab43",
+    "retrieved_from": "https://www.scielo.sa.cr/scielo.php?pid=S0034-77442019000601488&script=sci_arttext",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "carvalho_2021": {
+   "short_citation": "Carvalho & Vasconcellos-Neto 2021",
+   "full_citation": "Carvalho, M. R. M. & Vasconcellos-Neto, J. (2021). Host plant selection and larval performance in the Neotropical butterfly Mechanitis polymnia casabranca. Entomologia Experimentalis et Applicata 169(3): 255-263.",
+   "type": "article",
+   "doi": "10.1111/eea.13011",
+   "url": "https://doi.org/10.1111/eea.13011",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "freitas_brown_2008": {
+   "short_citation": "Freitas & Brown 2008",
+   "full_citation": "Freitas, A. V. L. & Brown, K. S. (2008). Immature stages of Ithomia salapia ardea (Lepidoptera: Nymphalidae, Ithomiinae). Tropical Lepidoptera Research 18(1): 17-19.",
+   "type": "article",
+   "doi": null,
+   "url": "https://journals.flvc.org/troplep/article/view/90225",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "freitas_brown_2002": {
+   "short_citation": "Freitas & Brown 2002",
+   "full_citation": "Freitas, A. V. L. & Brown, K. S. (2002). Immature stages of Sais rosalia (Nymphalidae, Ithomiinae). Journal of the Lepidopterists' Society 56(2): 104-106.",
+   "type": "article",
+   "doi": null,
+   "url": "https://images.peabody.yale.edu/lepsoc/jls/2000s/2002/2002-56(2)104-Freitas.pdf",
+   "archive": {
+    "file": "freitas_brown_2002.pdf",
+    "sha256": "0f679e33aebf4695ff62b59976dff83218eebaaa37904863407fdeba04fc7e91",
+    "text_file": "freitas_brown_2002.txt",
+    "text_sha256": "527fa3e8c8f6881c0185516a7e812852864c2aeba9fa79637c00eead180a193e",
+    "retrieved_from": "https://images.peabody.yale.edu/lepsoc/jls/2000s/2002/2002-56(2)104-Freitas.pdf",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "mcclure_elias_2016": {
+   "short_citation": "McClure & Elias 2016",
+   "full_citation": "McClure, M. & Elias, M. (2016). Unravelling the role of host plant expansion in the diversification of a Neotropical butterfly genus. BMC Evolutionary Biology 16: 128.",
+   "type": "article",
+   "doi": "10.1186/s12862-016-0701-5",
+   "url": "https://doi.org/10.1186/s12862-016-0701-5",
+   "archive": {
+    "file": "mcclure_elias_2016.xml",
+    "sha256": "ab2f12ef2ab1605e3e76155e85d3b424822b2fd9e2e2b16260c188e754173645",
+    "text_file": "mcclure_elias_2016.txt",
+    "text_sha256": "7bec26139072326e9f74d676794d1ca560828ea1fd6e8cb95565367f7f093316",
+    "retrieved_from": "Europe PMC PMC4910189",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "desilva_2011": {
+   "short_citation": "De-Silva et al. 2011",
+   "full_citation": "De-Silva, D. L., Silva Vásquez, A. & Mallet, J. (2011). Selection for enemy-free space: eggs placed away from the host plant increase survival of a neotropical ithomiine butterfly. Ecological Entomology 36(6): 667-672.",
+   "type": "article",
+   "doi": "10.1111/j.1365-2311.2011.01310.x",
+   "url": "https://doi.org/10.1111/j.1365-2311.2011.01310.x",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "freitas_vasconcellos_2024": {
+   "short_citation": "Freitas & Vasconcellos-Neto 2024",
+   "full_citation": "Freitas, A. V. L. & Vasconcellos-Neto, J. (2024). Population biology of Mcclungia cymo salonina (Nymphalidae: Ithomiini). Journal of the Lepidopterists' Society 78(3): 182-189.",
+   "type": "article",
+   "doi": "10.18473/lepi.78i3.a5",
+   "url": "https://doi.org/10.18473/lepi.78i3.a5",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "giraldo_uribe_2010_hirtum": {
+   "short_citation": "Giraldo & Uribe 2010a",
+   "full_citation": "Giraldo, C. E. & Uribe, S. I. (2010). Solanum hirtum as a host plant for Mechanitis menapis menapis (Lepidoptera: Ithomiinae) in Colombia. Revista Colombiana de Entomología 36(1): 169-171.",
+   "type": "article",
+   "doi": "10.25100/socolen.v36i1.9137",
+   "url": "https://doi.org/10.25100/socolen.v36i1.9137",
+   "archive": {
+    "file": "giraldo_uribe_2010_hirtum.pdf",
+    "sha256": "deaec5fc17f98721954d1acf01037d08d79d8f97bc6ed22c4b42226030968aff",
+    "text_file": "giraldo_uribe_2010_hirtum.txt",
+    "text_sha256": "e76afc8d8321f8c5247004ebfe9ff77c1fdac6f307c68dab0c137ca9f36d07c5",
+    "retrieved_from": "https://doi.org/10.25100/socolen.v36i1.9137",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "giraldo_uribe_2010_jamaicense": {
+   "short_citation": "Giraldo & Uribe 2010b",
+   "full_citation": "Giraldo, C. E. & Uribe, S. I. (2010). Registro de Mechanitis polymnia (Lepidoptera: Ithomiinae) en Solanum jamaicense y ciclo de vida en laboratorio. Revista Colombiana de Entomología 36(1): 165-168.",
+   "type": "article",
+   "doi": "10.25100/socolen.v36i1.9136",
+   "url": "https://doi.org/10.25100/socolen.v36i1.9136",
+   "archive": {
+    "file": "giraldo_uribe_2010_jamaicense.pdf",
+    "sha256": "e8a40ec1339304bf7868adc8c21d85c34944bc1c896fd101fbc93f87feaf3482",
+    "text_file": "giraldo_uribe_2010_jamaicense.txt",
+    "text_sha256": "6a13920fa2afe4b03781d7bcd01e8f605b5d1e2a610f3a05310af9a4faa15e33",
+    "retrieved_from": "https://doi.org/10.25100/socolen.v36i1.9136",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "giraldo_uribe_2012": {
+   "short_citation": "Giraldo & Uribe 2012",
+   "full_citation": "Giraldo, C. E. & Uribe, S. I. (2012). Taxonomy of Mechanitis (F.) (Lepidoptera: Nymphalidae) from the West Colombian Andes: an integrative approach. Neotropical Entomology 41(6): 472-484.",
+   "type": "article",
+   "doi": "10.1007/s13744-012-0071-7",
+   "url": "https://doi.org/10.1007/s13744-012-0071-7",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "giraldo_2013": {
+   "short_citation": "Giraldo et al. 2013",
+   "full_citation": "Giraldo, C. E., Barbosa, E. P. & Freitas, A. V. L. (2013). Immature stages of Pagyris cymothoe cymothoe (Hewitson, 1855) (Lepidoptera, Danainae, Ithomiini). Tropical Zoology 26(4): 145-153.",
+   "type": "article",
+   "doi": "10.1080/03946975.2013.866010",
+   "url": "https://doi.org/10.1080/03946975.2013.866010",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "young_moffett_1979": {
+   "short_citation": "Young & Moffett 1979",
+   "full_citation": "Young, A. M. & Moffett, M. W. (1979). Behavioral regulatory mechanisms in populations of the butterfly Mechanitis isthmia in Costa Rica. Deutsche Entomologische Zeitschrift 26(1-3): 21-38.",
+   "type": "article",
+   "doi": "10.1002/mmnd.19790260104",
+   "url": "https://doi.org/10.1002/mmnd.19790260104",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "hill_2006": {
+   "short_citation": "Hill 2006",
+   "full_citation": "Hill, R. I. (2006). Life history and biology of Forbestra olivencia (Bates, 1862) (Nymphalidae, Ithomiinae). Journal of the Lepidopterists' Society 60(4): 203-210.",
+   "type": "article",
+   "doi": null,
+   "url": "https://images.peabody.yale.edu/lepsoc/jls/2000s/2006/2006(4)203-Hill.pdf",
+   "archive": {
+    "file": "hill_2006.pdf",
+    "sha256": "8e6f2eda13c15c8360e00965253bbd19f3e079a157b47ac48147b4234a3101de",
+    "text_file": "hill_2006.txt",
+    "text_sha256": "fd7f5132e57772f26b93f864783a4bac1f80c569b175ef50f9d024c1b0e3d8c3",
+    "retrieved_from": "https://images.peabody.yale.edu/lepsoc/jls/2000s/2006/2006(4)203-Hill.pdf",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "hill_2012": {
+   "short_citation": "Hill et al. 2012",
+   "full_citation": "Hill, R. I., Elias, M., Dasmahapatra, K. K., Jiggins, C. D., Koong, V., Willmott, K. R. & Mallet, J. (2012). Ecologically relevant cryptic species in the highly polymorphic Amazonian butterfly Mechanitis mazaeus s.l. Biological Journal of the Linnean Society 106: 540-560.",
+   "type": "article",
+   "doi": "10.1111/j.1095-8312.2012.01874.x",
+   "url": "https://doi.org/10.1111/j.1095-8312.2012.01874.x",
+   "archive": {
+    "file": "hill_2012.txt",
+    "sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
+    "text_file": "hill_2012.txt",
+    "text_sha256": "ba31165f2293baf5aae188f9d477868bd7a24bb18ed0130a7e66c3c5ed3d3575",
+    "retrieved_from": "Harvard DASH repository copy",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "hill_tipan_2008": {
+   "short_citation": "Hill & Tipan 2008",
+   "full_citation": "Hill, R. I. & Tipan, L. A. (2008). Description of the immature stages of Methona confusa confusa Butler, 1873 and Methona curvifascia Weymer, 1883 (Nymphalidae, Ithomiinae) from eastern Ecuador. Journal of the Lepidopterists' Society 62(2): 89-98.",
+   "type": "article",
+   "doi": null,
+   "url": "https://scholarlycommons.pacific.edu/cop-facarticles/526/",
+   "archive": {
+    "file": "hill_tipan_2008.pdf",
+    "sha256": "9e78995d7db4659d921a4e3b3396bd9362868eed091b623def4d2773d480830e",
+    "text_file": "hill_tipan_2008.layout.txt",
+    "text_sha256": "1c3a53bcecb351fc64974c227b8ab400c92fd8f0754e867aef218b4b6e0def87",
+    "retrieved_from": "https://zenodo.org/records/16570337",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "anteparra_2011": {
+   "short_citation": "Anteparra et al. 2011",
+   "full_citation": "Anteparra, M. E., Ayvar, J. C. & Granados, L. B. (2011). Algunos aspectos sobre la biología de Mechanitis polymnia proceriformis Bryk, 1953 asociado con la cocona (Solanum sessiliflorum Dunal) en Tingo María. Aporte Santiaguino 4(1): 64-74.",
+   "type": "article",
+   "doi": "10.32911/as.2011.v4.n1.530",
+   "url": "https://doi.org/10.32911/as.2011.v4.n1.530",
+   "archive": {
+    "file": "anteparra_2011.pdf",
+    "sha256": "658e5c37e804a3fcbc1dc15ac4ba60b582c8816709be8f34632a810ac50ba879",
+    "text_file": "anteparra_2011.txt",
+    "text_sha256": "f15072ec107f6f33fbf0c71abeb36743a05857c090d16415228cdee150b4fdec",
+    "retrieved_from": "Dialnet",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "muriel_2011": {
+   "short_citation": "Muriel et al. 2011",
+   "full_citation": "Muriel, S. B., Montoya, J., Restrepo, A. & Muñoz, J. (2011). Nuevos registros de plantas hospederas y disponibilidad de recursos para mariposas Ithomiini (Lepidoptera: Nymphalidae: Danainae), en agroecosistemas de café colombianos. Actualidades Biológicas 33(95): 275-285.",
+   "type": "article",
+   "doi": "10.17533/udea.acbi.14326",
+   "url": "https://doi.org/10.17533/udea.acbi.14326",
+   "archive": {
+    "file": "muriel_2011.pdf",
+    "sha256": "c6c5a940427f8aea8bf837e3d92633eec465df310f6e1483af18af34adbbacc7",
+    "text_file": "muriel_2011.layout.txt",
+    "text_sha256": "5cc32e4ba52e25bca016bdb58057243e61b9942065f248e8136f43aa4ab626fe",
+    "retrieved_from": "https://doi.org/10.17533/udea.acbi.14326",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "ben_chehida_2026": {
+   "short_citation": "Ben Chehida et al. 2026",
+   "full_citation": "Ben Chehida, Y. et al. (2026). Genetic parallelism underpins convergent mimicry coloration in Lepidoptera across 120 million years of evolution. PLOS Biology, e3003742.",
+   "type": "article",
+   "doi": "10.1371/journal.pbio.3003742",
+   "url": "https://doi.org/10.1371/journal.pbio.3003742",
+   "archive": {
+    "file": "ben_chehida_2026.html",
+    "sha256": "dfec5f0d5cae7c1a247a0378927b0a46e91cdc76a2483bdbea1bf08d3549ea9f",
+    "text_file": "ben_chehida_2026.txt",
+    "text_sha256": "883fe94ea66724759e79b7daaa36f62aafa230cb8ce23f44b8068c817df4f567",
+    "retrieved_from": "https://doi.org/10.1371/journal.pbio.3003742",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "melo_freitas_2023": {
+   "short_citation": "Melo & Freitas 2023",
+   "full_citation": "Melo, D. H. A. & Freitas, A. V. L. (2023). Immature stages of Mechanitis lysimnia nesaea (Nymphalidae: Danainae: Ithomiini). Tropical Lepidoptera Research 33(2): 79-85.",
+   "type": "article",
+   "doi": "10.5281/zenodo.7790104",
+   "url": "https://doi.org/10.5281/zenodo.7790104",
+   "archive": {
+    "file": "melo_freitas_2023.pdf",
+    "sha256": "8c8776c1a72d267651a591c45711853374151d4c513523d8fefe136b5ce7c050",
+    "text_file": "melo_freitas_2023.txt",
+    "text_sha256": "8280db3b781dbd04467a87cbfa7ebdee9c5416e09c99e402d47139c7a7dfc266",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.7790104",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
+  },
+  "tavares_2014": {
+   "short_citation": "Tavares et al. 2014",
+   "full_citation": "Tavares, W. S. et al. (2014). Mechanitis polymnia casabranca and Ithomia lichyi lichyi (Lepidoptera: Nymphalidae) damaging tree of Solanum granuloso-leprosum (Solanaceae). CERNE 20(1).",
+   "type": "article",
+   "doi": "10.1590/s0104-77602014000100020",
+   "url": "https://doi.org/10.1590/S0104-77602014000100020",
+   "archive": {
+    "file": "tavares_2014.html",
+    "sha256": "17cbd54c19aec4708bd38cfd4431b137a9258d8d4b5f382a8feb08500ac96378",
+    "text_file": "tavares_2014.txt",
+    "text_sha256": "8e2ece72c0220193767c42c03b9148a936fcf1d35a6484066f2cea6adacd9c3e",
+    "retrieved_from": "https://www.scielo.br/j/cerne/a/gGHSPj5c58sVGLn4hGxDR7s/?lang=en",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
+  },
+  "reiman_gardens": {
+   "short_citation": "Reiman Gardens (web page)",
+   "full_citation": "Reiman Gardens butterfly page for Greta oto. The page is no longer online; it probably relied on captive rearing in Hall (1996).",
+   "type": "web_page",
+   "doi": null,
+   "url": null,
+   "dead_url": "https://reimanbutterfly.com/butterfly/Greta%20oto",
+   "link_status": "offline",
+   "link_checked_on": "2026-12-23"
+  }
+ },
+ "trail_sources": {
+  "acevedo_1992": {
+   "short_citation": "Acevedo 1992",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "alexander_1961": {
+   "short_citation": "Alexander 1961",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "alston_smith_pc_1984": {
+   "short_citation": "Alston-Smith pers. comm. 1984",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "andrews_1983": {
+   "short_citation": "Andrews 1983",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "ap_drummond_brown_1987": {
+   "short_citation": "Ap Drummond & Brown 1987",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "arruda_arruda_1971": {
+   "short_citation": "Arruda & Arruda 1971",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "barcant_1970": {
+   "short_citation": "Barcant 1970",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "barro_pc_2000": {
+   "short_citation": "Barro pers. comm. 2000",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "beccaloni_1995": {
+   "short_citation": "Beccaloni 1995",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "beccaloni_pc_1996": {
+   "short_citation": "Beccaloni pers. comm. 1996",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "beebe_et_al_1960": {
+   "short_citation": "Beebe et al. 1960",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "benson_et_al_1976": {
+   "short_citation": "Benson et al. 1976",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "beutelspacher_1980": {
+   "short_citation": "Beutelspacher 1980",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "biezanko_1938a": {
+   "short_citation": "Biezanko 1938a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "biezanko_1949": {
+   "short_citation": "Biezanko 1949",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "biezanko_et_al_1957": {
+   "short_citation": "Biezanko et al. 1957",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "biezanko_et_al_1974b": {
+   "short_citation": "Biezanko et al. 1974b",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "biezanko_et_al_1976": {
+   "short_citation": "Biezanko et al. 1976",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "bizarro_pc_1997": {
+   "short_citation": "Bizarro pers. comm. 1997",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "bolivar_posada_1984": {
+   "short_citation": "Bolívar & Posada 1984",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "bonninghausen_1896": {
+   "short_citation": "Bönninghausen 1896",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "brown_1970": {
+   "short_citation": "Brown 1970",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "brown_1989": {
+   "short_citation": "Brown 1989",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "brown_1992a": {
+   "short_citation": "Brown 1992a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "brown_benson_1975a": {
+   "short_citation": "Brown & Benson 1975a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "brown_fernandez_1985": {
+   "short_citation": "Brown & Fernández 1985",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "brown_mielke_1972": {
+   "short_citation": "Brown & Mielke 1972",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "brown_mielke_1998a": {
+   "short_citation": "Brown & Mielke 1998a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "brown_pc_1996": {
+   "short_citation": "Brown pers. comm. 1996",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "bruner_et_al_1975": {
+   "short_citation": "Bruner et al. 1975",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "chacon_rojas_1984": {
+   "short_citation": "Chacón & Rojas 1984",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "constantino_1998": {
+   "short_citation": "Constantino 1998",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "corrales_1996": {
+   "short_citation": "Corrales 1996",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "d_almeida_1922": {
+   "short_citation": "d'Almeida 1922",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "d_almeida_1944a": {
+   "short_citation": "d'Almeida 1944a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "debrot_et_al_1999": {
+   "short_citation": "Debrot et al. 1999",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "devries_1986": {
+   "short_citation": "DeVries 1986",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "devries_1987": {
+   "short_citation": "DeVries 1987",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "devries_1991": {
+   "short_citation": "DeVries 1991",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "drummond_1988": {
+   "short_citation": "Drummond 1988",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "drummond_brown_1987": {
+   "short_citation": "Drummond & Brown 1987",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "dyer_1995": {
+   "short_citation": "Dyer 1995",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "elias_willmott_pers_comm": {
+   "short_citation": "Elias & Willmott pers. comm.",
+   "type": "personal communication",
+   "cited_in": "hill_2006"
+  },
+  "ellwood_harvey_1990": {
+   "short_citation": "Ellwood & Harvey 1990",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "enrico_pinchon_1969": {
+   "short_citation": "Enrico & Pinchon 1969",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "estrada_beltran_pc_1998": {
+   "short_citation": "Estrada & Beltrán pers. comm. 1998",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "fassl_1912": {
+   "short_citation": "Fassl 1912",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "fonseca_amante_1973": {
+   "short_citation": "Fonseca & Amante 1973",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "fox_pc_2000": {
+   "short_citation": "Fox pers. comm. 2000",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_1993": {
+   "short_citation": "Freitas 1993",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_1996": {
+   "short_citation": "Freitas 1996",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_chaves_patto_pc_1998": {
+   "short_citation": "Freitas, Chaves & Patto pers. comm. 1998",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1988": {
+   "short_citation": "Freitas pers. comm. 1988",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1989": {
+   "short_citation": "Freitas pers. comm. 1989",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1990": {
+   "short_citation": "Freitas pers. comm. 1990",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1991": {
+   "short_citation": "Freitas pers. comm. 1991",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1992": {
+   "short_citation": "Freitas pers. comm. 1992",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1993": {
+   "short_citation": "Freitas pers. comm. 1993",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1994": {
+   "short_citation": "Freitas pers. comm. 1994",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1996": {
+   "short_citation": "Freitas pers. comm. 1996",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1997": {
+   "short_citation": "Freitas pers. comm. 1997",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1998": {
+   "short_citation": "Freitas pers. comm. 1998",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_1999": {
+   "short_citation": "Freitas pers. comm. 1999",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_pc_2000": {
+   "short_citation": "Freitas pers. comm. 2000",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "freitas_ramos_pc_1997": {
+   "short_citation": "Freitas & Ramos pers. comm. 1997",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "gallego_velez_1974": {
+   "short_citation": "Gallego & Vélez 1974",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "gentry_dyer_pc_2000": {
+   "short_citation": "Gentry & Dyer pers. comm. 2000",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "gilbert_1991": {
+   "short_citation": "Gilbert 1991",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "guagliumi_1967": {
+   "short_citation": "Guagliumi 1967",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "haag_araujo_1994": {
+   "short_citation": "Haag & Araújo 1994",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "haber_pc_1998": {
+   "short_citation": "Haber pers. comm. 1998",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hall_1996": {
+   "short_citation": "Hall 1996",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "hall_pc_1986": {
+   "short_citation": "Hall pers. comm. 1986",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hall_pc_1987": {
+   "short_citation": "Hall pers. comm. 1987",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hall_pc_1988": {
+   "short_citation": "Hall pers. comm. 1988",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hall_pc_1989": {
+   "short_citation": "Hall pers. comm. 1989",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hall_pc_1990": {
+   "short_citation": "Hall pers. comm. 1990",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hall_pc_1992": {
+   "short_citation": "Hall pers. comm. 1992",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hall_pc_1994": {
+   "short_citation": "Hall pers. comm. 1994",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hayward_1931c": {
+   "short_citation": "Hayward 1931c",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "hayward_1943": {
+   "short_citation": "Hayward 1943",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "hayward_1960": {
+   "short_citation": "Hayward 1960",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "hayward_1969": {
+   "short_citation": "Hayward 1969",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "heredia_pc_1999": {
+   "short_citation": "Heredia pers. comm. 1999",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "hernandez_alayo_in_prep": {
+   "short_citation": "Hernández & Alayo In prep.",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "hoffmann_1931b": {
+   "short_citation": "Hoffmann 1931b",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "hoffmann_1933": {
+   "short_citation": "Hoffmann 1933",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "hoffmann_1935a": {
+   "short_citation": "Hoffmann 1935a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "hoffmann_1937a": {
+   "short_citation": "Hoffmann 1937a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "jal_comstock_vazquez_1961": {
+   "short_citation": "Jal, Comstock & Vázquez 1961",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "janzen_hallwachs_2000": {
+   "short_citation": "Janzen & Hallwachs 2000",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "jiggins_et_al_1996": {
+   "short_citation": "Jiggins et al. 1996",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "jiggins_et_al_1997": {
+   "short_citation": "Jiggins et al. 1997",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "jrgensen_1924": {
+   "short_citation": "Jørgensen 1924",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "knapp_helgason_1997": {
+   "short_citation": "Knapp & Helgason 1997",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "knapp_in_press": {
+   "short_citation": "Knapp In press",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "kohler_1929": {
+   "short_citation": "Köhler 1929",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "lamas_1976": {
+   "short_citation": "Lamas 1976",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "lamas_1985": {
+   "short_citation": "Lamas 1985",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "lima_1928": {
+   "short_citation": "Lima 1928",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "lima_1947": {
+   "short_citation": "Lima 1947",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "mallet_1984": {
+   "short_citation": "Mallet 1984",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "mallet_jackson_1980": {
+   "short_citation": "Mallet & Jackson 1980",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "mallet_pc_1980": {
+   "short_citation": "Mallet pers. comm. 1980",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "mallet_pc_1981": {
+   "short_citation": "Mallet pers. comm. 1981",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "mallet_pc_1982": {
+   "short_citation": "Mallet pers. comm. 1982",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "mallet_pc_1984": {
+   "short_citation": "Mallet pers. comm. 1984",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "mallet_pc_1986": {
+   "short_citation": "Mallet pers. comm. 1986",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "marin_1965": {
+   "short_citation": "Marín 1965",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "medal_et_al_1996": {
+   "short_citation": "Medal et al. 1996",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "meerman_in_press": {
+   "short_citation": "Meerman In press",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "menna_barreto_araujo_1985": {
+   "short_citation": "Menna-Barreto & Araújo 1985",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "muller_1878": {
+   "short_citation": "Müller 1878",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "muller_1886": {
+   "short_citation": "Müller 1886",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "muyshondt_et_al_1976": {
+   "short_citation": "Muyshondt et al. 1976",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "muyshondt_pc_1999": {
+   "short_citation": "Muyshondt pers. comm. 1999",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "nishida_pc_2000": {
+   "short_citation": "Nishida pers. comm. 2000",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "oliveira_moreira_1997a": {
+   "short_citation": "Oliveira & Moreira 1997a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "oliveira_moreira_1997b": {
+   "short_citation": "Oliveira & Moreira 1997b",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "orellana_pc_1998": {
+   "short_citation": "Orellana pers. comm. 1998",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "otero_1986": {
+   "short_citation": "Otero 1986",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "otero_marigo_1990": {
+   "short_citation": "Otero & Marigo 1990",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "penz_pc_1997": {
+   "short_citation": "Penz pers. comm. 1997",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "perico_araujo_1991": {
+   "short_citation": "Perico & Araújo 1991",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "peters_1896_97": {
+   "short_citation": "Peters 1896-97",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "ramos_freitas_1999": {
+   "short_citation": "Ramos & Freitas 1999",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "remillet_1988": {
+   "short_citation": "Remillet 1988",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "robbins_aiello_1982": {
+   "short_citation": "Robbins & Aiello 1982",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "ronna_1933_34a": {
+   "short_citation": "Ronna 1933-34a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "ross_1965": {
+   "short_citation": "Ross 1965",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "ross_1976": {
+   "short_citation": "Ross 1976",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "salazar_pc_1997": {
+   "short_citation": "Salazar pers. comm. 1997",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "schreiter_1943": {
+   "short_citation": "Schreiter 1943",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "seitz_1913a": {
+   "short_citation": "Seitz 1913a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "seitz_1924b": {
+   "short_citation": "Seitz 1924b",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "silva_et_al_1968": {
+   "short_citation": "Silva et al. 1968",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "silva_tarrago_neto_pc_2000": {
+   "short_citation": "Silva, Tarragó & Neto pers. comm. 2000",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "smiley_1982": {
+   "short_citation": "Smiley 1982",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "smith_et_al_1994": {
+   "short_citation": "Smith et al. 1994",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "sourakov_1995": {
+   "short_citation": "Sourakov 1995",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "sourakov_emmel_1995b": {
+   "short_citation": "Sourakov & Emmel 1995b",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "srygley_penz_pc_1997": {
+   "short_citation": "Srygley & Penz pers. comm. 1997",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "steinhauser_pc_1997": {
+   "short_citation": "Steinhauser pers. comm. 1997",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "thomas_1990": {
+   "short_citation": "Thomas 1990",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "turner_1974": {
+   "short_citation": "Turner 1974",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "urich_pc_1988": {
+   "short_citation": "Urich pers. comm. 1988",
+   "type": "personal communication",
+   "cited_in": "beccaloni_2008"
+  },
+  "varga_1997": {
+   "short_citation": "Varga 1997",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "vasconcellos_neto_1986": {
+   "short_citation": "Vasconcellos-Neto 1986",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "vasconcellos_neto_1991": {
+   "short_citation": "Vasconcellos-Neto 1991",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "velez_salazar_1991": {
+   "short_citation": "Vélez & Salazar 1991",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1973b": {
+   "short_citation": "Young 1973b",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1973e": {
+   "short_citation": "Young 1973e",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1974c": {
+   "short_citation": "Young 1974c",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1974e": {
+   "short_citation": "Young 1974e",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1975c": {
+   "short_citation": "Young 1975c",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1977a": {
+   "short_citation": "Young 1977a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1977c": {
+   "short_citation": "Young 1977c",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1978a": {
+   "short_citation": "Young 1978a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1978c": {
+   "short_citation": "Young 1978c",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1978e": {
+   "short_citation": "Young 1978e",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "young_1981a": {
+   "short_citation": "Young 1981a",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  },
+  "zikan_zikan_1968": {
+   "short_citation": "Zikán & Zikán 1968",
+   "type": "cited work",
+   "cited_in": "beccaloni_2008"
+  }
+ }
+}

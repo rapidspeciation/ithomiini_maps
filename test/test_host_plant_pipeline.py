@@ -1,300 +1,185 @@
-import unittest
 import json
-from unittest.mock import patch
+import random
+import subprocess
+import sys
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from scripts.host_plants.host_plant_pipeline import (
     GBIF_OCCURRENCE_SEARCH_URL,
-    apply_confidence_audit,
     build_association_outputs,
-    canonical_host_taxon,
     confidence_allows_default_download,
-    confidence_is_excluded,
     attach_multimedia_to_occurrences,
     fetch_occurrences,
+    preserve_map_metadata,
     process_download_api_occurrences,
     resolve_taxon,
     selected_taxa_for_download_request,
     select_taxa_for_occurrence_download,
     taxon_key_map,
-    normalize_host_id_level,
-    normalize_evidence_level,
-    apply_source_level_audit,
 )
+from scripts.host_plants.validate_host_plant_outputs import validate
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = PROJECT_ROOT / "scripts" / "host_plants"
+LIVE = PROJECT_ROOT / "public" / "data" / "host_plants"
+SOURCES = {
+    "paper_a": {"short_citation": "Author 2001", "full_citation": "Author (2001). Paper A.", "url": "https://doi.org/10.1/a"},
+    "paper_b": {"short_citation": "Writer 2002", "full_citation": "Writer (2002). Paper B.", "url": None},
+}
+
+
+def ledger_record(number, **changes):
+    record = {
+        "record_id": f"assoc_{number:04d}", "source_id": "paper_a", "original_source_id": ["paper_a"],
+        "butterfly_taxon": "Aeria elara", "butterfly_name_verbatim": "Aeria elara", "butterfly_tribe": "Ithomiini",
+        "host_taxon_name": "Prestonia coalita", "host_plant_name_verbatim": "Prestonia coalita",
+        "host_taxon_rank": "species", "host_id_level": "species", "host_plant_genus": "Prestonia",
+        "host_plant_species": "Prestonia coalita", "host_plant_family": "Apocynaceae", "country_or_region": "Brazil",
+        "life_stage": "larva", "interaction_type": "larval_host", "record_setting": "wild",
+        "evidence_level": "literature", "evidence_detail": "Listed as a host.", "notes_for_web_app": None,
+        "source_refs": "Brazil", "beccaloni_marker": None, "claim_check": "abstract", "page_or_table": None,
+        "merged_into": None,
+    }
+    record.update(changes)
+    return record
 
 
 class HostPlantPipelineTests(unittest.TestCase):
 
-    def test_anteparra_pdf_evidence_is_curated_for_mechanitis_polymnia_sessiliflorum(self):
-        supplement_path = PROJECT_ROOT / "scripts" / "host_plants" / "host_plant_literature_supplement.json"
-        supplement = json.loads(supplement_path.read_text(encoding="utf-8"))
+    def test_citation_and_link_always_come_from_the_records_own_source(self):
+        associations, _taxa = build_association_outputs(
+            [ledger_record(1), ledger_record(2, source_id="paper_b", butterfly_taxon="Aeria olena")], SOURCES)
 
-        matching_records = [
-            record
-            for record in supplement["records"]
-            if record.get("butterfly_taxon") == "Mechanitis polymnia"
-            and record.get("host_plant_species") == "Solanum sessiliflorum"
-            and record.get("doi_or_url") == "https://doi.org/10.32911/as.2011.v4.n1.530"
-        ]
+        by_id = {association["id"]: association for association in associations}
+        self.assertEqual(by_id["assoc_0001"]["citation_for_ui"], "Author 2001")
+        self.assertEqual(by_id["assoc_0001"]["doi_or_url"], "https://doi.org/10.1/a")
+        self.assertEqual(by_id["assoc_0002"]["source_citation"], "Writer (2002). Paper B.")
+        self.assertIsNone(by_id["assoc_0002"]["doi_or_url"])
 
-        self.assertEqual(len(matching_records), 1)
-        record = matching_records[0]
-        self.assertEqual(record["confidence"], "high")
-        self.assertEqual(record["evidence_level"], "direct")
-        self.assertIn("field-collected eggs and larvae", record["evidence_type"])
-        self.assertIn("Tingo Maria", record["source_refs"])
+    def test_confidence_follows_the_evidence_level(self):
+        levels = {"direct": "high", "literature": "medium", "needs_check": "low"}
+        for level, confidence in levels.items():
+            associations, taxa = build_association_outputs([ledger_record(1, evidence_level=level)], SOURCES)
+            self.assertEqual(associations[0]["confidence"], confidence)
+            self.assertEqual(associations[0]["confidence_bucket"], confidence)
+            self.assertEqual(associations[0]["use_for_default_download"], level != "needs_check")
+            self.assertEqual(taxa[0]["evidence_counts"], {level: 1})
 
-    def test_host_id_and_evidence_fields_are_normalized(self):
-        records = [
-            {
-                "butterfly_taxon": "Aeria elara",
-                "host_plant_species": "Prestonia coalita",
-                "host_plant_genus": "Prestonia",
-                "host_plant_family": "Apocynaceae",
-                "host_taxon_rank": "species",
-                "confidence": "high",
-                "evidence_type": "larvae feeding observed in field",
-                "evidence_basis": "Direct juvenile-stage evidence.",
-            },
-            {
-                "butterfly_taxon": "Aeria elara",
-                "host_plant_genus": "Markea",
-                "host_plant_family": "Solanaceae",
-                "host_taxon_rank": "genus_spp",
-                "confidence": "low",
-                "evidence_type": "catalogue record",
-            },
-        ]
+    def test_excluded_records_are_not_published(self):
+        associations, taxa = build_association_outputs(
+            [ledger_record(1), ledger_record(2, evidence_level="exclude", host_taxon_name="Prestonia bad")], SOURCES)
 
-        associations, taxa = build_association_outputs(records)
-
-        by_name = {association["host_taxon_name"]: association for association in associations}
-        self.assertEqual(by_name["Prestonia coalita"]["host_id_level"], "species")
-        self.assertEqual(by_name["Prestonia coalita"]["evidence_level"], "direct")
-        self.assertEqual(by_name["Prestonia coalita"]["evidence_detail"], "Direct juvenile-stage evidence.")
-        self.assertEqual(by_name["Markea"]["host_id_level"], "genus")
-        self.assertEqual(by_name["Markea"]["evidence_level"], "literature")
-        taxa_by_name = {taxon["canonical_name"]: taxon for taxon in taxa}
-        self.assertEqual(taxa_by_name["Markea"]["host_id_level_counts"], {"genus": 1})
-        self.assertEqual(taxa_by_name["Prestonia coalita"]["evidence_counts"], {"direct": 1})
-
-    def test_source_level_audit_can_override_new_evidence_fields(self):
-        records = [{
-            "butterfly_taxon": "Aeria elara",
-            "host_plant_family": "Apocynaceae",
-            "host_taxon_rank": "family",
-            "confidence": "low",
-            "evidence_type": "catalogue row",
-        }]
-
-        apply_source_level_audit(records, {1: {
-            "evidence_level": "needs_check",
-            "evidence_detail": "Family-only Beccaloni fallback; check primary refs.",
-            "host_id_level": "family",
-        }})
-        associations, _taxa = build_association_outputs(records)
-
-        self.assertEqual(associations[0]["host_id_level"], "family")
-        self.assertEqual(associations[0]["evidence_level"], "needs_check")
-        self.assertIn("Family-only", associations[0]["evidence_detail"])
-
-    def test_source_level_audit_overrides_source_url(self):
-        # A Beccaloni-mediated row whose display citation would otherwise map to
-        # the Beccaloni PDF can be repointed to the cited primary source.
-        records = [{
-            "butterfly_taxon": "Ceratinia tutia",
-            "host_plant_species": "Solanum aphyodendron",
-            "host_plant_genus": "Solanum",
-            "host_plant_family": "Solanaceae",
-            "host_taxon_rank": "species",
-            "confidence": "high",
-            "source_citation": "Beccaloni et al. 2008",
-            "doi_or_url": "https://www.cabidigitallibrary.org/doi/full/10.5555/20093181648",
-        }]
-
-        apply_source_level_audit(records, {1: {
-            "evidence_level": "direct",
-            "source_url_override": "https://doi.org/10.17533/udea.acbi.14326",
-        }})
-        associations, _taxa = build_association_outputs(records)
-
-        self.assertEqual(associations[0]["evidence_level"], "direct")
-        self.assertEqual(
-            associations[0]["doi_or_url"],
-            "https://doi.org/10.17533/udea.acbi.14326",
-        )
-
-    def test_normalization_helpers_map_rank_and_source_text(self):
-        self.assertEqual(normalize_host_id_level("genus_spp"), "genus")
-        self.assertEqual(normalize_host_id_level("unidentified_species"), "family")
-        self.assertEqual(normalize_evidence_level("eggs observed on plant"), "direct")
-        self.assertEqual(normalize_evidence_level("Beccaloni catalogue citation"), "literature")
-        self.assertEqual(normalize_evidence_level("unresolved needs check"), "needs_check")
-    def test_excludes_records_marked_exclude_or_erroneous(self):
-        # Each rule on its own drops a record: a curator's "exclude", and a caveat calling the record erroneous.
-        records = [
-            {
-                "butterfly_taxon": "Aeria elara",
-                "host_plant_species": "Prestonia coalita",
-                "host_plant_genus": "Prestonia",
-                "host_plant_family": "Apocynaceae",
-                "host_taxon_rank": "species",
-                "confidence": "medium",
-                "source_citation": "Source",
-            },
-            {
-                "butterfly_taxon": "Aeria elara",
-                "host_plant_species": "Solanum excluded",
-                "host_plant_genus": "Solanum",
-                "host_plant_family": "Solanaceae",
-                "host_taxon_rank": "species",
-                "confidence": "exclude",
-                "source_citation": "Source",
-            },
-            {
-                "butterfly_taxon": "Aeria elara",
-                "host_plant_species": "Solanum badrecord",
-                "host_plant_genus": "Solanum",
-                "host_plant_family": "Solanaceae",
-                "host_taxon_rank": "species",
-                "confidence": "medium",
-                "caveats": "Erroneous host record.",
-                "source_citation": "Source",
-            },
-        ]
-
-        associations, taxa = build_association_outputs(records)
-
-        self.assertEqual(len(associations), 1)
-        self.assertEqual(associations[0]["host_taxon_name"], "Prestonia coalita")
+        self.assertEqual([association["id"] for association in associations], ["assoc_0001"])
         self.assertEqual([taxon["canonical_name"] for taxon in taxa], ["Prestonia coalita"])
 
-    def test_low_confidence_association_is_kept_but_not_default_download_target(self):
+    def test_a_tombstoned_pair_stops_the_build_under_any_id_or_source(self):
+        stone = {"record_id": "assoc_0190", "butterfly_taxon": "Aeria elara", "host_taxon_name": "Prestonia coalita",
+                 "blocks_pair": True, "reason": "refuted"}
+
+        with self.assertRaisesRegex(ValueError, "tombstoned"):
+            build_association_outputs([ledger_record(9001, source_id="paper_b")], SOURCES, [stone])
+
+    def test_ledger_order_does_not_change_the_output(self):
+        ledger = json.loads((SCRIPTS / "host_plant_ledger.json").read_text(encoding="utf-8"))["records"]
+        sources = json.loads((SCRIPTS / "source_registry.json").read_text(encoding="utf-8"))["sources"]
+        shuffled = list(ledger)
+        random.Random(7).shuffle(shuffled)
+
+        self.assertEqual(build_association_outputs(shuffled, sources), build_association_outputs(ledger, sources))
+
+    def test_repeats_from_one_source_are_shown_once_without_lending_weaker_evidence(self):
         records = [
-            {
-                "butterfly_taxon": "Callithomia alexirrhoe",
-                "host_plant_genus": "Solanum",
-                "host_plant_family": "Solanaceae",
-                "host_taxon_rank": "genus_spp",
-                "confidence": "low",
-                "evidence_type": "dubious catalogue row",
-                "source_citation": "Source",
-            }
+            ledger_record(1),
+            ledger_record(2, merged_into="assoc_0001", country_or_region="Peru", source_refs="Peru"),
+            ledger_record(3, merged_into="assoc_0001", country_or_region="Cuba", evidence_level="needs_check"),
         ]
 
-        associations, taxa = build_association_outputs(records)
+        associations, _taxa = build_association_outputs(records, SOURCES)
 
         self.assertEqual(len(associations), 1)
-        self.assertEqual(associations[0]["confidence"], "low")
-        self.assertFalse(associations[0]["use_for_default_download"])
-        self.assertFalse(taxa[0]["use_for_default_download"])
+        self.assertEqual(associations[0]["merged_record_ids"], ["assoc_0002", "assoc_0003"])
+        self.assertEqual(associations[0]["country_or_region"], "Brazil; Peru")
+        self.assertIn("2 further entries", associations[0]["evidence_detail"])
 
-    def test_deduplicates_taxa_by_name_rank_and_family(self):
-        records = [
-            {
-                "butterfly_taxon": "Aeria elara",
-                "host_plant_species": "Prestonia coalita",
-                "host_plant_genus": "Prestonia",
-                "host_plant_family": "Apocynaceae",
-                "host_taxon_rank": "species",
-                "confidence": "medium",
-            },
-            {
-                "butterfly_taxon": "Aeria olena",
-                "host_plant_species": "Prestonia coalita",
-                "host_plant_genus": "Prestonia",
-                "host_plant_family": "Apocynaceae",
-                "host_taxon_rank": "species",
-                "confidence": "high",
-            },
-        ]
-
-        associations, taxa = build_association_outputs(records)
+    def test_deduplicates_taxa_across_butterflies(self):
+        associations, taxa = build_association_outputs(
+            [ledger_record(1), ledger_record(2, butterfly_taxon="Aeria olena", evidence_level="direct")], SOURCES)
 
         self.assertEqual(len(associations), 2)
         self.assertEqual(len(taxa), 1)
         self.assertEqual(taxa[0]["association_count"], 2)
         self.assertEqual(taxa[0]["confidence_counts"], {"medium": 1, "high": 1})
+        self.assertEqual(taxa[0]["butterfly_taxa"], ["Aeria elara", "Aeria olena"])
 
-    def test_family_level_records_do_not_become_species_targets(self):
-        taxon = canonical_host_taxon({
-            "host_plant_name_verbatim": "Unidentified species",
-            "host_plant_family": "Apocynaceae",
-            "host_taxon_rank": "unidentified_species",
-        })
+    def test_family_level_records_do_not_become_map_targets(self):
+        _associations, taxa = build_association_outputs(
+            [ledger_record(1, host_taxon_rank="family", host_id_level="family", host_taxon_name="Apocynaceae")], SOURCES)
 
-        self.assertEqual(taxon["canonical_name"], "Apocynaceae")
-        self.assertEqual(taxon["rank"], "family")
-        self.assertFalse(taxon["resolvable_to_gbif"])
+        self.assertFalse(taxa[0]["resolvable_to_gbif"])
+        self.assertFalse(taxa[0]["use_for_default_download"])
 
-    def test_uses_host_plant_species_value_without_pipeline_name_correction(self):
-        taxon = canonical_host_taxon({
-            "host_plant_species": "Solanum stramonifolium",
-            "host_plant_genus": "Solanum",
-            "host_plant_family": "Solanaceae",
-            "host_taxon_rank": "species",
-        })
+    def test_existing_plant_slugs_do_not_change(self):
+        _associations, taxa = build_association_outputs(
+            [ledger_record(1, host_taxon_name="Solanum stramonifolium")], SOURCES)
 
-        self.assertEqual(taxon["canonical_name"], "Solanum stramonifolium")
-        self.assertEqual(taxon["slug"], "species_solanum_stramonifolium")
+        self.assertEqual(taxa[0]["slug"], "species_solanum_stramonifolium")
 
-    def test_confidence_helpers_are_case_insensitive(self):
-        self.assertTrue(confidence_is_excluded("Exclude"))
+    def test_confidence_helper_is_case_insensitive(self):
         self.assertTrue(confidence_allows_default_download("HIGH"))
         self.assertFalse(confidence_allows_default_download("low"))
 
-    def test_confidence_audit_overrides_records_before_association_build(self):
-        records = [
-            {
-                "butterfly_taxon": "Aeria elara",
-                "host_plant_species": "Prestonia coalita",
-                "host_plant_genus": "Prestonia",
-                "host_plant_family": "Apocynaceae",
-                "host_taxon_rank": "species",
-                "confidence": "medium",
-            }
-        ]
-        apply_confidence_audit(records, {
-            1: {
-                "curated_confidence": "high",
-                "curation_action": "upgrade",
-                "evidence_basis": "Direct juvenile-stage evidence.",
-                "citation_for_ui": "Brown & Freitas 1994",
-            }
-        })
+    def test_map_layers_are_kept_by_slug_and_lost_ones_are_listed(self):
+        _associations, taxa = build_association_outputs(
+            [ledger_record(1), ledger_record(2, host_taxon_name="Prestonia nova")], SOURCES)
+        kept, gone = "species_prestonia_coalita", "species_solanum_sp"
+        old = {
+            "metadata": {
+                "generated_at": "2026-06-13", "occurrence_store_version": 2, "occurrence_chunks": {"c": {"records": 9}},
+                "occurrence_refs_by_taxon": {kept: "refs/a.json", gone: "refs/b.json"},
+                "gallery_indexes_by_taxon": {kept: "gallery/a.json"},
+            },
+            "taxa": [{"slug": kept, "occurrence_count": 9, "gbif_taxon_key": 5},
+                     {"slug": gone, "occurrence_count": 265}],
+        }
 
-        associations, taxa = build_association_outputs(records)
+        metadata = preserve_map_metadata(taxa, old)
 
-        self.assertEqual(associations[0]["confidence"], "high")
-        self.assertEqual(associations[0]["confidence_bucket"], "high")
-        self.assertEqual(associations[0]["curation_action"], "upgrade")
-        self.assertEqual(associations[0]["citation_for_ui"], "Brown & Freitas 1994")
-        self.assertEqual(
-            associations[0]["doi_or_url"],
-            "https://journals.flvc.org/troplep/article/download/89949/86313",
-        )
-        self.assertEqual(taxa[0]["confidence_counts"], {"high": 1})
+        by_slug = {taxon["slug"]: taxon for taxon in taxa}
+        self.assertEqual((by_slug[kept]["occurrence_count"], by_slug[kept]["gbif_taxon_key"]), (9, 5))
+        self.assertEqual(by_slug["species_prestonia_nova"]["occurrence_count"], 0)
+        self.assertEqual(metadata["occurrence_refs_by_taxon"], {kept: "refs/a.json"})
+        self.assertEqual(metadata["occurrence_chunks"], {"c": {"records": 9}})
+        self.assertEqual(metadata["removed_map_layers"], [gone])
 
-    def test_source_url_matches_beccaloni_display_citation(self):
-        records = [
-            {
-                "butterfly_taxon": "Aeria elara",
-                "host_plant_family": "Apocynaceae",
-                "host_taxon_rank": "family",
-                "confidence": "low",
-                "citation_for_ui": "Beccaloni et al. 2008",
-                "doi_or_url": "https://www.cabidigitallibrary.org/doi/full/10.5555/20093181648",
-            }
-        ]
+    def run_build(self, *arguments):
+        return subprocess.run([sys.executable, str(SCRIPTS / "host_plant_pipeline.py"), *map(str, arguments)],
+                              capture_output=True, text=True, check=False)
 
-        associations, _taxa = build_association_outputs(records)
+    def test_staging_build_writes_only_metadata_and_validates_against_the_live_map_files(self):
+        manifest = LIVE / "host_plant_layers_manifest.json"
+        before = manifest.read_bytes()
+        with TemporaryDirectory() as temp_dir:
+            result = self.run_build("--staging-dir", temp_dir, "--preserve-manifest-from", manifest)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(sorted(path.name for path in Path(temp_dir).iterdir()), [
+                "host_plant_associations.json", "host_plant_layers_manifest.json", "host_plant_taxa.json"])
+            self.assertEqual(validate(Path(temp_dir), LIVE), [])
+        self.assertEqual(manifest.read_bytes(), before)
 
-        self.assertIn("researchgate.net", associations[0]["doi_or_url"])
-        self.assertIn("Catalogue-of-the-Hostplants", associations[0]["doi_or_url"])
+    def test_builds_that_would_empty_or_replace_the_live_maps_are_refused(self):
+        before = (LIVE / "host_plant_layers_manifest.json").read_bytes()
+        with TemporaryDirectory() as temp_dir:
+            for arguments in (
+                ["--staging-dir", temp_dir],
+                ["--staging-dir", LIVE, "--preserve-manifest-from", LIVE / "host_plant_layers_manifest.json"],
+                ["--dry-run"],
+            ):
+                self.assertNotEqual(self.run_build(*arguments).returncode, 0, arguments)
+        self.assertEqual((LIVE / "host_plant_layers_manifest.json").read_bytes(), before)
 
     def test_select_taxa_can_limit_to_species_rank(self):
         taxa = [

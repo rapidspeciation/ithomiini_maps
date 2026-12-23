@@ -85,3 +85,6 @@ test/*.mjs
 !test/no-ai*.mjs
 test/screenshots/
 test-results/
+
+# Full texts of host-plant sources (copyrighted; kept outside the repository)
+scripts/host_plants/sources/archive
