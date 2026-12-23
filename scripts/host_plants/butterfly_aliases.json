@@ -1,8 +1,8 @@
 {
  "metadata": {
-  "description": "Older or variant butterfly names and the name the app displays. A record filed under \"name\" is stored under \"display_name\", with the original kept in butterfly_name_verbatim.",
+  "description": "Older or variant butterfly names and the name the app displays. A record filed under \"name\" is stored under \"display_name\", with the original kept in butterfly_name_verbatim. Entries with keep_source_name are different: the map shows both names, so the record stays under the source's name and the pair is only counted once.",
   "double_count_rule": "Where both names are in the frozen inventory, the pair counts as one covered species.",
-  "reference_note": "confirmed_in_app_corrections is true when public/data/taxonomy_name_corrections.json already carries the change; the other references come from the campaign plan and should be checked before a record relies on them."
+  "reference_note": "checklist_entry is the line that supports the change in Butterflies of America (Warren et al., checklist of 9 March 2024), https://www.butterfliesofamerica.com/L/Nymphalidae.htm, read on 2026-12-23. confirmed_in_app_corrections is true when public/data/taxonomy_name_corrections.json carries the same change. Lamas (2004) and van der Heijden et al. (2025) are cited as given in the campaign plan; neither was opened."
  },
  "aliases": [
   {
@@ -11,7 +11,8 @@
    "kind": "genus transfer",
    "reference": "Butterflies of America 2024",
    "confirmed_in_app_corrections": true,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Pagyris euryanassa (C. Felder & R. Felder, 1860)"
   },
   {
    "name": "Greta nero",
@@ -19,15 +20,18 @@
    "kind": "genus transfer",
    "reference": "Butterflies of America 2024; Doré et al. 2022",
    "confirmed_in_app_corrections": true,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Godyris nero (Hewitson, [1855])"
   },
   {
    "name": "Mechanitis isthmia",
    "display_name": "Mechanitis polymnia",
    "kind": "now a subspecies (M. polymnia isthmia)",
    "reference": "van der Heijden et al. 2025; Butterflies of America 2024",
-   "confirmed_in_app_corrections": true,
-   "both_names_in_inventory": false
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Mechanitis polymnia isthmia H. Bates, 1863",
+   "map_records_as_subspecies": 685
   },
   {
    "name": "Agraulis vanillae",
@@ -35,7 +39,8 @@
    "kind": "genus transfer",
    "reference": "Butterflies of America 2024; Zhang et al. 2019",
    "confirmed_in_app_corrections": true,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Dione vanillae (Linnaeus, 1758)"
   },
   {
    "name": "Pierella incanescens",
@@ -43,7 +48,9 @@
    "kind": "now a subspecies (P. helvina incanescens)",
    "reference": "Butterflies of America 2024; Lamas 2004",
    "confirmed_in_app_corrections": true,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Pierella helvina incanescens Godman & Salvin, 1877",
+   "map_records_as_subspecies": 554
   },
   {
    "name": "Pierella rhea",
@@ -51,7 +58,8 @@
    "kind": "synonym",
    "reference": "Butterflies of America 2024; Lamas 2004",
    "confirmed_in_app_corrections": true,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Pierella lamia (Sulzer, 1776)"
   },
   {
    "name": "Pierella helvetia",
@@ -59,15 +67,19 @@
    "kind": "older name used in DeVries 1987",
    "reference": "Lamas 2004",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": null,
+   "note": "Not in the checklist. HOSTS gives the author as Godman & Salvin and the country as Costa Rica, which fits P. helvina incanescens Godman & Salvin, 1877."
   },
   {
    "name": "Euptoieta meridiana",
    "display_name": "Euptoieta hegesia",
-   "kind": "now a subspecies (E. hegesia meridiana)",
+   "kind": "now a subspecies (E. hegesia meridiania)",
    "reference": "Lamas 2004",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Euptoieta hegesia meridiania Stichel, 1938",
+   "map_records_as_subspecies": 7295
   },
   {
    "name": "Heliconius charitonius",
@@ -75,23 +87,26 @@
    "kind": "spelling variant",
    "reference": "Lamas 2004",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius charithonia (Linnaeus, 1767)"
   },
   {
    "name": "Issoria cytheris",
    "display_name": "Yramea cytheris",
    "kind": "genus transfer",
    "reference": "Lamas 2004",
-   "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": false
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Yramea cytheris (Drury, 1773)"
   },
   {
    "name": "Pteronymia obscurata",
-   "display_name": "Pteronymia obsurata",
-   "kind": "correct spelling; the map data display the misspelling \"obsurata\"",
+   "display_name": "Pteronymia obscuratus",
+   "kind": "spelling variant",
    "reference": "Lamas 2004",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Pteronymia obscuratus (Fabricius, 1793)"
   },
   {
    "name": "Pierella hyalina",
@@ -99,7 +114,8 @@
    "kind": "spelling variant; the map data display \"hyalinus\"",
    "reference": "Lamas 2004",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": false
+   "both_names_in_inventory": false,
+   "checklist_entry": "Pierella hyalinus (Gmelin, [1790])"
   },
   {
    "name": "Aeria eurimedea",
@@ -107,7 +123,8 @@
    "kind": "spelling variant",
    "reference": "Lamas 2004",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Aeria eurimedia (Cramer, 1777)"
   },
   {
    "name": "Elzunia humboldtii",
@@ -115,7 +132,8 @@
    "kind": "spelling variant",
    "reference": "Lamas 2004",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Elzunia humboldt (Latreille, [1809])"
   },
   {
    "name": "Patricia olygyrtis",
@@ -123,7 +141,8 @@
    "kind": "spelling variant",
    "reference": "Lamas 2004",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Patricia oligyrtis (Hewitson, 1877)"
   },
   {
    "name": "Heteroscada reckia",
@@ -131,7 +150,8 @@
    "kind": "genus transfer",
    "reference": "van der Heijden et al. 2025",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Scada reckia (Hübner, [1808])"
   },
   {
    "name": "Rhodussa cantobrica",
@@ -139,7 +159,8 @@
    "kind": "genus transfer",
    "reference": "van der Heijden et al. 2025",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Hypothyris cantobrica (Hewitson, 1876)"
   },
   {
    "name": "Dygoris dircenna",
@@ -147,7 +168,8 @@
    "kind": "genus transfer",
    "reference": "van der Heijden et al. 2025",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Godyris dircenna (C. Felder & R. Felder, 1865)"
   },
   {
    "name": "Aremfoxia ferra",
@@ -155,7 +177,8 @@
    "kind": "genus transfer",
    "reference": "van der Heijden et al. 2025",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Epityches ferra (Haensch, 1909)"
   },
   {
    "name": "Roswellia acrisione",
@@ -163,7 +186,8 @@
    "kind": "genus transfer",
    "reference": "van der Heijden et al. 2025",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Athesis acrisione Hewitson, 1869"
   },
   {
    "name": "Mechanitis doryssus",
@@ -171,7 +195,548 @@
    "kind": "now a subspecies (M. menapis doryssus)",
    "reference": "van der Heijden et al. 2025",
    "confirmed_in_app_corrections": false,
-   "both_names_in_inventory": true
+   "both_names_in_inventory": true,
+   "checklist_entry": "Mechanitis menapis doryssus H. Bates, 1864",
+   "map_records_as_subspecies": 647
+  },
+  {
+   "name": "Heliconius galanthus",
+   "display_name": "Heliconius cydno",
+   "kind": "now a subspecies (H. cydno galanthus)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius cydno galanthus H. Bates, 1864",
+   "map_records_as_subspecies": 792
+  },
+  {
+   "name": "Heliconius zuleika",
+   "display_name": "Heliconius hecale",
+   "kind": "now a subspecies (H. hecale zuleika)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius hecale zuleika (Hewitson, 1854)",
+   "map_records_as_subspecies": 1114
+  },
+  {
+   "name": "Heliconius petiverana",
+   "display_name": "Heliconius erato",
+   "kind": "now a subspecies (H. erato petiverana)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius erato petiverana (E. Doubleday, 1847)",
+   "map_records_as_subspecies": 6617
+  },
+  {
+   "name": "Heliconius telchinia",
+   "display_name": "Heliconius ismenius",
+   "kind": "now a subspecies (H. ismenius telchinia)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius ismenius telchinia (E. Doubleday, 1847)",
+   "map_records_as_subspecies": 1964
+  },
+  {
+   "name": "Heliconius formosus",
+   "display_name": "Heliconius hecalesia",
+   "kind": "now a subspecies (H. hecalesia formosus)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius hecalesia formosus H. Bates, 1866",
+   "map_records_as_subspecies": 205
+  },
+  {
+   "name": "Heliconius leuce",
+   "display_name": "Heliconius sapho",
+   "kind": "now a subspecies (H. sapho leuce)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius sapho leuce (E. Doubleday, 1847)",
+   "map_records_as_subspecies": 581
+  },
+  {
+   "name": "Heliconius rosina",
+   "display_name": "Heliconius melpomene",
+   "kind": "now a subspecies (H. melpomene rosina)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius melpomene rosina (Boisduval, 1870)",
+   "map_records_as_subspecies": 328
+  },
+  {
+   "name": "Heliconius vazquezae",
+   "display_name": "Heliconius charithonia",
+   "kind": "now a subspecies (H. charithonia vazquezae)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius charithonia vazquezae W. Comstock & F. Brown, 1950",
+   "map_records_as_subspecies": 16580
+  },
+  {
+   "name": "Eueides vialis",
+   "display_name": "Eueides vibilia",
+   "kind": "now a subspecies (E. vibilia vialis)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides vibilia vialis Stichel, 1903",
+   "map_records_as_subspecies": 162
+  },
+  {
+   "name": "Eueides vulgiformis",
+   "display_name": "Eueides procula",
+   "kind": "now a subspecies (E. procula vulgiformis)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides procula vulgiformis A. Butler & H. Druce, 1872",
+   "map_records_as_subspecies": 30
+  },
+  {
+   "name": "Eueides cleobaea",
+   "display_name": "Eueides isabella",
+   "kind": "now a subspecies (E. isabella cleobaea)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides isabella cleobaea Geyer, 1832",
+   "map_records_as_subspecies": 0
+  },
+  {
+   "name": "Dione huascuma",
+   "display_name": "Dione juno",
+   "kind": "now a subspecies (D. juno huascuma)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Dione juno huascuma (Reakirt, 1866)",
+   "map_records_as_subspecies": 0
+  },
+  {
+   "name": "Greta lyra",
+   "display_name": "Greta andromica",
+   "kind": "now a subspecies (G. andromica lyra)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Greta andromica lyra (Salvin, 1869)",
+   "map_records_as_subspecies": 64
+  },
+  {
+   "name": "Hyposcada evanides",
+   "display_name": "Hyposcada virginiana",
+   "kind": "now a subspecies (H. virginiana evanides)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Hyposcada virginiana evanides Haensch, 1909",
+   "map_records_as_subspecies": 92
+  },
+  {
+   "name": "Mechanitis saturata",
+   "display_name": "Mechanitis menapis",
+   "kind": "now a subspecies (M. menapis saturata)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Mechanitis menapis saturata Godman, 1901",
+   "map_records_as_subspecies": 137
+  },
+  {
+   "name": "Napeogenes amara",
+   "display_name": "Napeogenes tolosa",
+   "kind": "now a subspecies (N. tolosa amara)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Napeogenes tolosa amara Godman, 1899",
+   "map_records_as_subspecies": 74
+  },
+  {
+   "name": "Thyridia melantho",
+   "display_name": "Thyridia psidii",
+   "kind": "now a subspecies (T. psidii melantho)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Thyridia psidii melantho H. Bates, 1866",
+   "map_records_as_subspecies": 80
+  },
+  {
+   "name": "Pierella pallida",
+   "display_name": "Pierella luna",
+   "kind": "now a subspecies (P. luna pallida)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Pierella luna pallida (Salvin & Godman, 1868)",
+   "map_records_as_subspecies": 0
+  },
+  {
+   "name": "Dryas moderata",
+   "display_name": "Dryas iulia",
+   "kind": "now a subspecies (D. iulia moderata); the checklist places it in D. alcionea, which the app shows as D. iulia",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Dryas alcionea moderata (N. Riley, 1926)",
+   "map_records_as_subspecies": 21
+  },
+  {
+   "name": "Heliconius wernickei",
+   "display_name": "Philaethria wernickei",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Philaethria wernickei (Röber, 1906)"
+  },
+  {
+   "name": "Hypomenitis annette",
+   "display_name": "Greta annette",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Greta annette (Guérin-Méneville, [1844])"
+  },
+  {
+   "name": "Hypomenitis andromica",
+   "display_name": "Greta andromica",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Greta andromica (Hewitson, [1855])"
+  },
+  {
+   "name": "Greta diaphana",
+   "display_name": "Greta diaphanus",
+   "kind": "spelling variant",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Greta diaphanus (Drury, 1773)"
+  },
+  {
+   "name": "Heliconius athis",
+   "display_name": "Heliconius atthis",
+   "kind": "spelling variant",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius atthis (E. Doubleday, 1847)"
+  },
+  {
+   "name": "Placidula euryanassa",
+   "display_name": "Pagyris euryanassa",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Pagyris euryanassa (C. Felder & R. Felder, 1860)"
+  },
+  {
+   "name": "Prittwitzia hymenaea",
+   "display_name": "Episcada hymenaea",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Episcada hymenaea (Prittwitz, 1865)"
+  },
+  {
+   "name": "Neruda aoede",
+   "display_name": "Heliconius aoede",
+   "kind": "genus transfer; the app keeps Neruda in Heliconius",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Neruda aoede (Hübner, [1813])"
+  },
+  {
+   "name": "Dircenna euchytma",
+   "display_name": "Dircenna dero",
+   "kind": "now a subspecies (D. dero euchytma)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Dircenna dero euchytma (C. Felder & R. Felder, 1865)",
+   "map_records_as_subspecies": 143
+  },
+  {
+   "name": "Dircenna relata",
+   "display_name": "Dircenna olyras",
+   "kind": "now a subspecies (D. olyras relata)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Dircenna olyras relata A. Butler & H. Druce, 1872",
+   "map_records_as_subspecies": 70
+  },
+  {
+   "name": "Eueides olympia",
+   "display_name": "Eueides lybia",
+   "kind": "now a subspecies (E. lybia olympia)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Eueides lybia olympia (Fabricius, 1793)",
+   "map_records_as_subspecies": 105
+  },
+  {
+   "name": "Greta oto",
+   "display_name": "Greta morgane",
+   "kind": "now a subspecies (G. morgane oto)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Greta morgane oto (Hewitson, [1855])",
+   "map_records_as_subspecies": 2166
+  },
+  {
+   "name": "Greta umbrana",
+   "display_name": "Hypomenitis polissena",
+   "kind": "now a subspecies (H. polissena umbrana)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Hypomenitis polissena umbrana (Haensch, 1908)",
+   "map_records_as_subspecies": 3
+  },
+  {
+   "name": "Hypoleria cassotis",
+   "display_name": "Hypoleria lavinia",
+   "kind": "now a subspecies (H. lavinia cassotis)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Hypoleria lavinia cassotis (H. Bates, 1864)",
+   "map_records_as_subspecies": 210
+  },
+  {
+   "name": "Hypoleria rhene",
+   "display_name": "Hypoleria lavinia",
+   "kind": "now a subspecies (H. lavinia rhene)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Hypoleria lavinia rhene (Godman & Salvin, 1878)",
+   "map_records_as_subspecies": 8
+  },
+  {
+   "name": "Ithomia hippocrenis",
+   "display_name": "Ithomia diasia",
+   "kind": "now a subspecies (I. diasia hippocrenis)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Ithomia diasia hippocrenis H. Bates, 1866",
+   "map_records_as_subspecies": 301
+  },
+  {
+   "name": "Pteronymia fulvescens",
+   "display_name": "Pteronymia latilla",
+   "kind": "now a subspecies (P. latilla fulvescens)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Pteronymia latilla fulvescens Godman & Salvin, 1879",
+   "map_records_as_subspecies": 49
+  },
+  {
+   "name": "Pteronymia notilla",
+   "display_name": "Pteronymia picta",
+   "kind": "now a subspecies (P. picta notilla)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Pteronymia picta notilla A. Butler & H. Druce, 1872",
+   "map_records_as_subspecies": 53
+  },
+  {
+   "name": "Tithorea helicaon",
+   "display_name": "Tithorea harmonia",
+   "kind": "now a subspecies (T. harmonia helicaon)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Tithorea harmonia helicaon Godman & Salvin, 1879",
+   "map_records_as_subspecies": 34
+  },
+  {
+   "name": "Tithorea pinthias",
+   "display_name": "Tithorea tarricina",
+   "kind": "now a subspecies (T. tarricina pinthias)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Tithorea tarricina pinthias Godman & Salvin, 1878",
+   "map_records_as_subspecies": 218
+  },
+  {
+   "name": "Oleria ilerda",
+   "display_name": "Oleria onega",
+   "kind": "now a subspecies (O. onega ilerda)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Oleria onega ilerda (Hewitson, [1854])",
+   "map_records_as_subspecies": 1
+  },
+  {
+   "name": "Ceratiscada canaria",
+   "display_name": "Episcada zajciwi",
+   "kind": "now a subspecies (E. zajciwi canaria)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Episcada zajciwi canaria (K. Brown & R.F. d'Almeida, 1970)",
+   "map_records_as_subspecies": 2
+  },
+  {
+   "name": "Mcclungia salonina",
+   "display_name": "Mcclungia cymo",
+   "kind": "now a subspecies (M. cymo salonina)",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Mcclungia cymo salonina (Hewitson, 1855)",
+   "map_records_as_subspecies": 102
+  },
+  {
+   "name": "Heliconius fulgius",
+   "display_name": "Heliconius sara",
+   "kind": "misspelling of H. sara fulgidus. GBIF assigns the DNA barcode group of the Guanacaste specimens (BOLD:AAC7209) to H. sara",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Heliconius sara fulgidus Stichel, 1906",
+   "map_records_as_subspecies": 478
+  },
+  {
+   "name": "Pteronymia sylvo",
+   "display_name": "Episcada sylvo",
+   "kind": "genus transfer",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Episcada sylvo (Geyer, 1832)"
+  },
+  {
+   "name": "Pteronymia obsurata",
+   "display_name": "Pteronymia obscuratus",
+   "kind": "misspelling",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "keep_source_name": true,
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": true,
+   "checklist_entry": "Pteronymia obscuratus (Fabricius, 1793)"
+  },
+  {
+   "name": "Euides aliphera",
+   "display_name": "Eueides aliphera",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides aliphera (Godart, 1819)"
+  },
+  {
+   "name": "Euides isabella",
+   "display_name": "Eueides isabella",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides isabella (Stoll, 1781)"
+  },
+  {
+   "name": "Euides lampeto",
+   "display_name": "Eueides lampeto",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides lampeto H. Bates, 1862"
+  },
+  {
+   "name": "Euides lineata",
+   "display_name": "Eueides lineata",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides lineata Salvin & Godman, 1868"
+  },
+  {
+   "name": "Euides lybia",
+   "display_name": "Eueides lybia",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides lybia (Fabricius, 1775)"
+  },
+  {
+   "name": "Euides pavana",
+   "display_name": "Eueides pavana",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides pavana Ménétriés, 1857"
+  },
+  {
+   "name": "Euides procula",
+   "display_name": "Eueides procula",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides procula E. Doubleday, [1847]"
+  },
+  {
+   "name": "Euides tales",
+   "display_name": "Eueides tales",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides tales (Cramer, 1775)"
+  },
+  {
+   "name": "Euides vibilia",
+   "display_name": "Eueides vibilia",
+   "kind": "misspelled genus in the McLellan & Montgomery (2024) data file",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Eueides vibilia (Godart, 1819)"
   }
  ]
 }

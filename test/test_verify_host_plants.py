@@ -24,6 +24,13 @@ needs_archive = pytest.mark.skipif(ARCHIVE is None, reason="the source papers ar
 def real():
     """The committed ledger, and the build made from it."""
     ctx = v.Context.load(archive_dir=ARCHIVE, archive_optional=ARCHIVE is None)
+    if ARCHIVE is None:
+        # The verifier always needs the two data tables, so without them only the other sources can be tested.
+        ctx.ledger = {i: r for i, r in ctx.ledger.items() if r["source_id"] not in (v.BOREALIS, v.NHM_HOSTS)}
+    else:
+        # Read the large tables once here; tests that change a file or the archive drop the copy.
+        for source_id in (v.BOREALIS, v.NHM_HOSTS):
+            ctx.source_table(source_id)
     tombstones = json.loads((SCRIPTS / "tombstones.json").read_text(encoding="utf-8"))["tombstones"]
     rows, taxa = build_association_outputs(list(ctx.ledger.values()), ctx.sources, tombstones)
     old = json.loads((LIVE / "host_plant_layers_manifest.json").read_text(encoding="utf-8"))
@@ -37,7 +44,7 @@ def build(real):
     ctx, rows, manifest = real
     ctx = copy.copy(ctx)
     ctx.ledger, ctx.sources = copy.deepcopy(ctx.ledger), copy.deepcopy(ctx.sources)
-    ctx._texts, ctx._tables = {}, {}
+    ctx._texts, ctx._tables = {}, dict(ctx._tables)
     rows = copy.deepcopy(rows)
     by_id = {row["id"]: row for row in rows}
 
@@ -188,10 +195,11 @@ def test_observed_from_an_abstract_is_caught(build):
 
 
 def test_missing_archive_fails_unless_allowed(build):
-    build.ctx.archive_dir, build.ctx.archive_optional = None, False
+    build.ctx.archive_dir, build.ctx.archive_optional, build.ctx._tables = None, False, {}
     assert build.failures()["unbacked_observed_count"] >= 40
     build.ctx.archive_optional = True
-    assert build.failures() == {}
+    # Papers may be missing on another machine. Rows read from a data table can never be accepted without it.
+    assert set(build.failures()) <= {"cached_table_mismatch_count"}
 
 
 def test_evidence_and_confidence_must_agree(build):
@@ -244,11 +252,12 @@ def test_row_from_outside_the_neotropics_does_not_cover(build, region):
 
 
 def test_nearctic_butterfly_never_counts(build):
+    before = v.verify(build.rows, build.manifest, build.ctx)["clades"]["Argynnini"]["covered"]
     build.add("assoc_0002", "assoc_9002", butterfly_taxon="Speyeria aphrodite", butterfly_tribe="Heliconiini",
               butterfly_name_verbatim="Speyeria aphrodite", host_plant_family="Violaceae")
     receipt = v.verify(build.rows, build.manifest, build.ctx)
     assert receipt["guardrails"]["extralimital_covering_count"] == 1
-    assert receipt["clades"]["Argynnini"]["covered"] == 0
+    assert receipt["clades"]["Argynnini"]["covered"] == before
 
 
 # --- Plants ----------------------------------------------------------------------------------------
@@ -325,9 +334,13 @@ def test_missing_and_unknown_records_are_caught(build):
 
 
 def cached(build, tmp_path, source_id, content, name, **row):
+    # The small made-up table replaces the real one, so the real rows of that source go too.
+    build.ctx.ledger = {i: record for i, record in build.ctx.ledger.items() if record["source_id"] != source_id}
+    build.rows[:] = [published for published in build.rows if published["source_id"] != source_id]
     (tmp_path / name).write_text(content, encoding="utf-8")
     digest = hashlib.sha256((tmp_path / name).read_bytes()).hexdigest()
     build.ctx.archive_dir, build.ctx.archive_optional = tmp_path, True
+    build.ctx._tables.pop(source_id, None)
     build.ctx.sources[source_id] = {
         "short_citation": "Cached 2025", "full_citation": "Cached (2025).", "url": "https://example.org", "doi": None,
         "archive": {"file": name, "sha256": digest, "text_file": name, "text_sha256": digest}}
@@ -419,6 +432,7 @@ def test_ledger_reproduces_from_the_raw_files_except_for_later_records(tmp_path)
     assert [record["record_id"] for record in rebuilt] == [f"assoc_{number:04d}" for number in range(1, 880)]
 
 
+@needs_archive
 def test_command_line_prints_only_the_score(tmp_path):
     staging = tmp_path / "staging"
     subprocess.run([sys.executable, str(SCRIPTS / "host_plant_pipeline.py"), "--staging-dir", str(staging),

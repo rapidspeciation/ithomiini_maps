@@ -337,6 +337,27 @@
    "dead_url": "https://reimanbutterfly.com/butterfly/Greta%20oto",
    "link_status": "offline",
    "link_checked_on": "2026-12-23"
+  },
+  "borealis_acg_2025": {
+   "short_citation": "Quicke et al. 2025",
+   "full_citation": "Quicke, D. L. et al. (2025). Replication data for: Caterpillar diet breadth in Area de Conservación Guanacaste (ACG), a large and diverse Neotropical wildland in northwestern Costa Rica: toxins, silica, aluminium and sclerophylly. Version 1.0. Borealis. https://doi.org/10.5683/SP3/NX043G",
+   "type": "dataset",
+   "doi": "10.5683/sp3/nx043g",
+   "url": "https://doi.org/10.5683/SP3/NX043G",
+   "license": "CC BY 4.0",
+   "attribution": "Quicke et al. (2025), Borealis, CC BY 4.0. Changes: records grouped by butterfly and plant, and names matched to the ones this app displays.",
+   "note": "Data behind Quicke et al. (2025), Frontiers in Ecology and Evolution 13. Rearing inventory led by D. H. Janzen and W. Hallwachs.",
+   "archive": {
+    "file": "borealis_acg_2025_TableS1.tab",
+    "sha256": "0c6499c715a0e2277608bd9b95c429e6145c6c99479b61cdb89f4786b28f27e6",
+    "text_file": "borealis_acg_2025_3tribes.txt",
+    "text_sha256": "52cc87cd95e7802d78a61d544ca4d365100a73de24c9ec55ccbc17d05bb77893",
+    "text_note": "Unchanged lines of Table S1 for the butterfly genera in this app.",
+    "retrieved_from": "https://borealisdata.ca/api/access/datafile/966786",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23"
   }
  },
  "trail_sources": {

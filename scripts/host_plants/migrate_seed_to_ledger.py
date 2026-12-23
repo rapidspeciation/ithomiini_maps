@@ -4,7 +4,7 @@
 The ledger is the canonical file from here on; later records are added to it directly. This script is
 kept so the first version can be reproduced and checked:
 
-    python3 scripts/host_plants/migrate_seed_to_ledger.py
+    python3 scripts/host_plants/migrate_seed_to_ledger.py --output-dir <scratch folder>
 
 Records are identified by their fixed position in the raw files (assoc_0001 = first seed record), the
 numbering the app already uses. No audit spreadsheet is joined: the earlier spreadsheets were sorted
@@ -535,7 +535,8 @@ def merge_repeats(records: list[dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=HERE)
+    parser.add_argument("--output-dir", type=Path, required=True,
+                        help="Use a scratch folder: writing here would drop the records added by sources/ingest_*.py.")
     args = parser.parse_args()
     ledger, tombstones, registry = build()
     for name, document in (("host_plant_ledger.json", ledger), ("tombstones.json", tombstones), ("source_registry.json", registry)):
