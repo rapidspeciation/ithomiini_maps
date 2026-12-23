@@ -176,6 +176,29 @@ jobs:
           echo "🔬 Running taxonomic curation pipeline..."
           python scripts/taxonomic_curation.py --apply
 
+      - name: Verify Doré deploy-vs-curated parity
+        run: |
+          python scripts/process_data.py --build-dore-layer --dore-output /tmp/map_points_dore_deploy.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          curated = json.loads(Path("public/data/map_points_dore.json").read_text(encoding="utf-8"))
+          deploy = json.loads(Path("/tmp/map_points_dore_deploy.json").read_text(encoding="utf-8"))
+          assert len(curated) == len(deploy) == 19271, (len(curated), len(deploy))
+          fields = (
+              "id", "scientific_name", "genus", "species", "subspecies",
+              "scientific_name_original", "curation_status", "curation_basis",
+              "curated_name", "literature_action", "country", "mimicry_ring",
+              "mimicry_ring_male", "mimicry_ring_female", "spatial_check",
+          )
+          for idx, (c_row, d_row) in enumerate(zip(curated, deploy)):
+              c_vals = {k: c_row.get(k) for k in fields}
+              d_vals = {k: d_row.get(k) for k in fields}
+              if c_vals != d_vals:
+                  raise AssertionError(f"Doré parity mismatch at row {idx} ({c_row.get('id')}): curated={c_vals} vs deploy={d_vals}")
+          print(f"Verified 100% Doré curation-vs-deploy parity across {len(curated):,} rows.")
+          PY
+
       - name: Fetch GoaT genomic data
         run: |
           echo "🧬 Fetching GoaT (Genomes on a Tree) data..."

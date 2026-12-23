@@ -155,9 +155,11 @@ def test_unlisted_subspecies_congener_conflict_returns_unknown_and_nonconflict_i
     pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
     for sci, ssp in [
         ("Pteronymia teresita", "thabena"),
+        ("Pteronymia oneida", "asopo"),
         ("Melinaea ethra", "parallelis"),
         ("Melinaea ethra", "kayei"),
         ("Melinaea ethra", "mnemopsis"),
+        ("Melinaea ethra", "scylax"),
         ("Napeogenes aethra", "otaxes"),
         ("Napeogenes aethra", "deucalion"),
         ("Godyris nepos", "hewitsoni"),
@@ -248,34 +250,169 @@ def test_zenodo_fetcher_tampered_xlsx_corrupt_zip_self_heal_and_retries(tmp_path
     assert healed["grid_cell_records"]["zip_verified"] is True
 
 
-def test_build_dore_public_layer_parity_and_fail_loud(tmp_path):
+def test_dore_decisions_schema_validation_fails_closed(tmp_path):
     import json
 
-    # Fail-loud on missing, malformed, or incomplete curation decisions table
     with pytest.raises(FileNotFoundError):
-        pipeline.build_dore_public_layer(
-            output_path=tmp_path / "dore.json",
-            decisions_path=tmp_path / "missing.json",
-        )
+        pipeline.load_dore_curation_decisions(tmp_path / "missing.json")
+
     bad_json = tmp_path / "bad.json"
     bad_json.write_text("{not json", encoding="utf-8")
     with pytest.raises(ValueError, match="Malformed JSON"):
-        pipeline.build_dore_public_layer(output_path=tmp_path / "dore.json", decisions_path=bad_json)
+        pipeline.load_dore_curation_decisions(bad_json)
+
+    # Valid JSON, malformed entry: curation_status=None / missing curation_basis / unrecognized enum
+    base_meta = {
+        "source_doi": "10.5281/zenodo.5777452",
+        "species_count": 1,
+        "spatial_check": pipeline.DORE_SPATIAL_CHECK,
+    }
+    valid_entry = {
+        "scientific_name": "Aeria elara",
+        "genus": "Aeria",
+        "species": "elara",
+        "subspecies": None,
+        "curation_status": "verified",
+        "curated_name": "Aeria elara",
+        "curation_basis": "GBIF",
+        "literature_action": None,
+    }
+    bad_payloads = [
+        ({**base_meta, "source_doi": "wrong"}, "unexpected source_doi"),
+        ({**base_meta, "spatial_check": "OK"}, "unexpected spatial_check"),
+        ({**base_meta, "decisions": {"Aeria elara": valid_entry}, "species_count": 99}, "species_count"),
+        ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "curation_status": None}}}, "unrecognized curation_status"),
+        ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "curation_status": "bogus"}}}, "unrecognized curation_status"),
+        ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "curation_basis": None}}}, "curation_basis"),
+        ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "genus": ""}}}, "genus"),
+        ({**base_meta, "decisions": {"Aeria elara": {**valid_entry, "subspecies": ""}}}, "subspecies"),
+    ]
+    for idx, (payload, pattern) in enumerate(bad_payloads):
+        p = tmp_path / f"bad_schema_{idx}.json"
+        p.write_text(json.dumps(payload), encoding="utf-8")
+        with pytest.raises(ValueError, match=pattern):
+            pipeline.load_dore_curation_decisions(p)
+
+    # Valid schema for 1 species, but incomplete relative to 19,271 Zenodo 5777452 rows -> fails loud
     incomplete = tmp_path / "incomplete.json"
-    incomplete.write_text(json.dumps({"decisions": {"Aeria elara": {}}}), encoding="utf-8")
+    incomplete.write_text(json.dumps({**base_meta, "decisions": {"Aeria elara": valid_entry}}), encoding="utf-8")
     with pytest.raises(ValueError, match="Unreviewed Doré taxa"):
         pipeline.build_dore_public_layer(output_path=tmp_path / "dore.json", decisions_path=incomplete)
 
-    # Parity check against published public/data/map_points_dore.json
-    built_path = pipeline.build_dore_public_layer(output_path=tmp_path / "built_dore.json")
-    built = json.loads(built_path.read_text(encoding="utf-8"))
-    published = json.loads((ROOT / "public" / "data" / "map_points_dore.json").read_text(encoding="utf-8"))
-    assert len(built) == len(published) == pipeline.EXPECTED_DORE_RECORDS
+
+def test_real_curation_apply_to_deploy_parity_with_synonym_to_subspecies(tmp_path, monkeypatch):
+    import json
+    from scripts.curation import apply as cur_apply
+    from scripts.curation import output as cur_out
+    from scripts.country_utils import standardize_country
+
+    raw_df = pd.DataFrame([
+        {
+            "id": "DORE_1", "scientific_name": "Mechanitis macrinus", "genus": "Mechanitis",
+            "species": "macrinus", "subspecies": None, "taxon_rank": None,
+            "family": "Nymphalidae", "tribe": "Ithomiini", "lat": 5.125, "lng": -75.625,
+            "mimicry_ring": "Mamercus", "mimicry_ring_male": None, "mimicry_ring_female": None,
+            "mimicry_assignment_level": "dore_record", "mimicry_assignment_confidence": "source",
+            "mimicry_source_taxon": "Mechanitis macrinus", "sequencing_status": "Published",
+            "source": "Dore et al. (2022)", "image_url": None, "country": "Trinidad & Tobago",
+            "collection_location": None, "observation_date": None, "sex": None,
+            "coordinate_uncertainty": None,
+        },
+        {
+            "id": "DORE_2", "scientific_name": "Aeria elara", "genus": "Aeria",
+            "species": "elara", "subspecies": None, "taxon_rank": None,
+            "family": "Nymphalidae", "tribe": "Ithomiini", "lat": 10.125, "lng": -68.125,
+            "mimicry_ring": "Eurimedia", "mimicry_ring_male": None, "mimicry_ring_female": None,
+            "mimicry_assignment_level": "dore_record", "mimicry_assignment_confidence": "source",
+            "mimicry_source_taxon": "Aeria elara", "sequencing_status": "Published",
+            "source": "Dore et al. (2022)", "image_url": None, "country": "Venezuela",
+            "collection_location": None, "observation_date": None, "sex": None,
+            "coordinate_uncertainty": None,
+        },
+        {
+            "id": "DORE_3", "scientific_name": "Genus2 andromica", "genus": "Genus2",
+            "species": "andromica", "subspecies": None, "taxon_rank": None,
+            "family": "Nymphalidae", "tribe": "Ithomiini", "lat": -1.125, "lng": -77.625,
+            "mimicry_ring": "Agnosia", "mimicry_ring_male": None, "mimicry_ring_female": None,
+            "mimicry_assignment_level": "dore_record", "mimicry_assignment_confidence": "source",
+            "mimicry_source_taxon": "Genus2 andromica", "sequencing_status": "Published",
+            "source": "Dore et al. (2022)", "image_url": None, "country": "Ecuador",
+            "collection_location": None, "observation_date": None, "sex": None,
+            "coordinate_uncertainty": None,
+        },
+    ])
+    raw_records = pipeline.serialize_records_for_json(pipeline.finalize_merged_dataframe(raw_df))
+    results = [
+        {
+            "original_scientific_name": "Mechanitis macrinus",
+            "input": {"scientific_name": "Mechanitis macrinus", "subspecies": None},
+            "status": "synonym_resolved",
+            "flags": ["SYNONYM"],
+            "accepted_name": {"canonicalName": "Mechanitis lysimnia macrinus", "rank": "SUBSPECIES"},
+            "curated_name": "Mechanitis lysimnia macrinus",
+            "curation_basis": "GBIF Synonym",
+            "literature_action": None,
+        },
+        {
+            "original_scientific_name": "Aeria elara",
+            "input": {"scientific_name": "Aeria elara", "subspecies": None},
+            "status": "verified",
+            "flags": [],
+            "accepted_name": {"canonicalName": "Aeria elara", "rank": "SPECIES"},
+            "curated_name": "Aeria elara",
+            "curation_basis": "GBIF",
+            "literature_action": None,
+        },
+    ]
+    empty_tables = {
+        "spelling": {}, "overrides": {}, "subspecies_remap": {},
+        "valid_not_in_gbif": set(), "ssp_typos": {},
+    }
+    captured = {}
+
+    def fake_write_app(curated_records, *args, **kwargs):
+        for r in curated_records:
+            r["spatial_check"] = pipeline.DORE_SPATIAL_CHECK
+            if "country" in r:
+                r["country"] = standardize_country(r["country"])
+        cur_out.sanitize_for_json(curated_records)
+        captured["curated"] = curated_records
+
+    monkeypatch.setattr(cur_apply, "write_app_outputs", fake_write_app)
+    cur_apply.apply_corrections(raw_records, results, empty_tables, sanger_species={"aeria elara"})
+    curated = captured["curated"]
+
+    decisions_file = tmp_path / "dore_curation_decisions.json"
+    cur_out._write_dore_curation_decisions(curated, decisions_file, pipeline.DORE_SPATIAL_CHECK)
+
+    monkeypatch.setattr(pipeline, "EXPECTED_DORE_RECORDS", len(raw_df))
+    monkeypatch.setattr(pipeline, "load_local_data", lambda cache_dir=None, expected_rows=None: raw_df.copy())
+    built_path = pipeline.build_dore_public_layer(
+        output_path=tmp_path / "rebuilt_dore.json",
+        decisions_path=decisions_file,
+    )
+    rebuilt = json.loads(built_path.read_text(encoding="utf-8"))
+
+    assert rebuilt[0]["scientific_name"] == "Mechanitis lysimnia"
+    assert rebuilt[0]["subspecies"] == "macrinus"
+    assert rebuilt[0]["scientific_name_original"] == "Mechanitis macrinus"
+    assert rebuilt[0]["curated_name"] == "Mechanitis lysimnia macrinus"
     fields = (
-        "id", "scientific_name", "scientific_name_original", "curation_status",
-        "curation_basis", "curated_name", "country", "mimicry_ring",
+        "id", "scientific_name", "genus", "species", "subspecies",
+        "scientific_name_original", "curation_status", "curation_basis",
+        "curated_name", "literature_action", "country", "mimicry_ring",
         "mimicry_ring_male", "mimicry_ring_female", "spatial_check",
     )
-    for b_row, p_row in zip(built, published):
-        assert tuple(b_row.get(k) for k in fields) == tuple(p_row.get(k) for k in fields)
-        assert b_row["spatial_check"] == pipeline.DORE_SPATIAL_CHECK
+    for c_row, r_row in zip(curated, rebuilt):
+        assert {k: c_row.get(k) for k in fields} == {k: r_row.get(k) for k in fields}
+
+
+def test_taxonomy_sheet_and_app_output_fail_closed_when_empty(monkeypatch):
+    from scripts.curation import output as cur_out
+
+    monkeypatch.setattr(pipeline.pd, "read_csv", lambda *args, **kwargs: pd.DataFrame())
+    with pytest.raises(RuntimeError, match="empty or malformed"):
+        pipeline.download_sanger_taxonomy()
+
+    with pytest.raises(RuntimeError, match="Sanger reference taxonomy sheet"):
+        cur_out.write_app_outputs([], [], [], {}, {}, sanger_species=set())

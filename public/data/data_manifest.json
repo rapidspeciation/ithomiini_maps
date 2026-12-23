@@ -158,20 +158,20 @@
       "tribe": "Ithomiini",
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/ithomiini_gbif_other_001.json",
-      "count": 21463,
-      "bytes": 19999754,
+      "count": 21465,
+      "bytes": 19999524,
       "species_count": 397,
-      "gzip_bytes": 1076267
+      "gzip_bytes": 1076174
     },
     {
       "id": "ithomiini_gbif_other_002",
       "tribe": "Ithomiini",
       "source": "GBIF (Other Institutions)",
       "path": "occurrences/ithomiini_gbif_other_002.json",
-      "count": 10610,
-      "bytes": 9923899,
+      "count": 10608,
+      "bytes": 9921789,
       "species_count": 371,
-      "gzip_bytes": 660483
+      "gzip_bytes": 660302
     },
     {
       "id": "heliconiini_gbif_other_001",
@@ -1165,5 +1165,5 @@
     }
   },
   "image_supplement": "map_points_images.json",
-  "generated_at": "2026-12-23T14:56:02Z"
+  "generated_at": "2026-12-23T15:17:07Z"
 }

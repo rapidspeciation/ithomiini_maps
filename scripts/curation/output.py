@@ -79,6 +79,14 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
             rec["source"] = "GBIF (Other Institutions)"
         source_groups.setdefault(rec["source"], []).append(rec)
 
+    # Fail closed if the reference taxonomy sheet was missing/empty (prevents
+    # overwriting Ref. Taxonomy overrides in scripts/dore_curation_decisions.json).
+    if not sanger_species:
+        raise RuntimeError(
+            "Refusing to write app outputs and Dore curation decisions without a non-empty "
+            "Sanger reference taxonomy sheet (public/data/sanger_taxonomy.csv)"
+        )
+
     # Fail closed if the Doré Zenodo 5777452 layer is missing or truncated, and
     # refresh scripts/dore_curation_decisions.json so deploy builds stay identical.
     dore_rows = source_groups.get(DORE_SOURCE, [])
@@ -225,6 +233,7 @@ def _write_dore_curation_decisions(dore_rows, decisions_path, spatial_check):
             "scientific_name": rec["scientific_name"],
             "genus": rec["genus"],
             "species": rec["species"],
+            "subspecies": rec.get("subspecies"),
             "curation_status": rec.get("curation_status", "not_curated"),
         }
         if rec.get("scientific_name_original"):
@@ -235,6 +244,11 @@ def _write_dore_curation_decisions(dore_rows, decisions_path, spatial_check):
             entry["curation_basis"] = rec["curation_basis"]
         if "literature_action" in rec:
             entry["literature_action"] = rec["literature_action"]
+        existing = decisions.get(orig_sci)
+        if existing is not None and existing != entry:
+            raise ValueError(
+                f"Inconsistent Doré curation decisions for {orig_sci!r}: {existing} vs {entry}"
+            )
         decisions[orig_sci] = entry
     payload = {
         "source_doi": "10.5281/zenodo.5777452",

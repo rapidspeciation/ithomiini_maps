@@ -69,6 +69,11 @@ def main():
     # Load correction tables and Sanger taxonomy
     correction_tables = load_corrections(args.corrections)
     sanger_species = load_sanger_taxonomy()
+    if args.apply and args.input is None and not sanger_species:
+        raise RuntimeError(
+            "Refusing to run --apply on app data without public/data/sanger_taxonomy.csv "
+            "(run scripts/process_data.py first so Ref. Taxonomy overrides are preserved)."
+        )
 
     # Load data
     records, preset, input_path = load_data(args.input)

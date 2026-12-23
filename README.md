@@ -112,7 +112,7 @@ python -m pip install --no-deps -e .
 # Fetch and verify public CC-BY-4.0 Doré Zenodo archives (pinned MD5 + SHA-256)
 python scripts/fetch_dore_public_zenodo.py --out-dir .cache/dore_public
 
-# Build only the gitignored Doré map layer (needed for local Vite dev/build & release checks)
+# Build only the gitignored Doré map layer (required before local `npm run test:py`, Vite dev/build, and release checks)
 python scripts/process_data.py --build-dore-layer
 
 # Download GBIF data (run this first if you need GBIF records)
@@ -250,8 +250,6 @@ Additional output fields:
   - Dore et al. (2022) - Published occurrence data
   - Sanger Institute - Sequencing data
   - GBIF - Global biodiversity data
-
-## License
 
 ## License
 

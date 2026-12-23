@@ -103,7 +103,7 @@ Sinilia                    98        9         14  Brevioleria aelia, Hyposcada 
 Susiana                   244       14         19  Hyposcada attilodes, Hyposcada taliata, Megoleria orestilla
 Thabena-F                  77        7          7  Oleria deronda, Oleria derondina, Ollantaya aegineta
 Theudelinda               125        8         14  Hypomenitis hermana, Hypomenitis oneidodes, Hypomenitis theudelinda
-Ticida-M                  248        8          7  Episcada ticidella, Hyalenna sulmona, Ithomia avella
+Ticidam                   248        8          7  Episcada ticidella, Hyalenna sulmona, Ithomia avella
 Umbrosa                    42        3          5  Godyris lauta, Hypomenitis depauperata, Hypomenitis ochretis
 Vestilla                   20        1          1  Pteronymia vestilla
 

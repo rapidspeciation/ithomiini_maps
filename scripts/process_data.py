@@ -281,10 +281,20 @@ def lookup_mimicry_assignment(scientific_name, subspecies=None, sex=None):
             species_rings = MIMICRY_LOOKUP[key]
             genus_lower = name.split()[0] if name else ''
             congener_rings = GENUS_SUBSPECIES_RINGS.get((genus_lower, ssp_lower), {})
-            if any(
+            congener_species = f"{genus_lower} {ssp_lower}"
+            congener_species_rings = (
+                MIMICRY_LOOKUP.get((congener_species, None))
+                if congener_species != name
+                else None
+            )
+            has_trinomial_conflict = any(
                 other_sci != name and other_rings != species_rings
                 for other_sci, other_rings in congener_rings.items()
-            ):
+            )
+            has_species_conflict = (
+                congener_species_rings is not None and congener_species_rings != species_rings
+            )
+            if has_trinomial_conflict or has_species_conflict:
                 return {
                     'mimicry_ring': 'Unknown',
                     'assignment_level': 'unassigned',
@@ -868,23 +878,94 @@ def load_local_data(cache_dir=None, expected_rows=EXPECTED_DORE_RECORDS):
     return result
 
 
+VALID_DORE_CURATION_STATUSES = {
+    "verified",
+    "verified_literature",
+    "synonym_resolved",
+    "corrected_literature",
+    "higher_rank_only",
+    "not_curated",
+    "not_found",
+    "api_error",
+}
+
+
+def _require_nonempty_str(value, field_name, context):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"Invalid Doré curation decision for {context}: '{field_name}' must be a non-empty string")
+
+
 def load_dore_curation_decisions(decisions_path=None):
     """
-    Load the reviewed species-level curation decision table for Zenodo 5777452.
-    Fails loud if missing or malformed so deploy builds never invent fake curation metadata.
+    Load and strictly validate the reviewed species-level curation decision
+    table for Zenodo 5777452. Fails loud on missing, malformed, or schema-invalid
+    metadata/entries so deploy builds never emit incomplete or fabricated metadata.
     """
     path = Path(decisions_path) if decisions_path else DORE_CURATION_DECISIONS_PATH
     if not path.exists():
-        raise FileNotFoundError(
-            f"Missing Doré curation decisions table: {path}"
-        )
+        raise FileNotFoundError(f"Missing Doré curation decisions table: {path}")
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise ValueError(f"Malformed JSON in {path}: {exc}") from exc
-    decisions = payload.get("decisions") if isinstance(payload, dict) else None
+    if not isinstance(payload, dict):
+        raise ValueError(f"Invalid Doré curation decisions table (expected JSON object): {path}")
+
+    if payload.get("source_doi") != "10.5281/zenodo.5777452":
+        raise ValueError(
+            f"Invalid Doré curation decisions metadata in {path}: unexpected source_doi={payload.get('source_doi')!r}"
+        )
+    if payload.get("spatial_check") != DORE_SPATIAL_CHECK:
+        raise ValueError(
+            f"Invalid Doré curation decisions metadata in {path}: unexpected spatial_check={payload.get('spatial_check')!r}"
+        )
+
+    decisions = payload.get("decisions")
     if not isinstance(decisions, dict) or not decisions:
         raise ValueError(f"Invalid Doré curation decisions table (missing 'decisions' map): {path}")
+    species_count = payload.get("species_count")
+    if isinstance(species_count, bool) or not isinstance(species_count, int) or species_count != len(decisions):
+        raise ValueError(
+            f"Invalid Doré curation decisions metadata in {path}: species_count={species_count!r} != {len(decisions)}"
+        )
+
+    for orig_sci, entry in decisions.items():
+        if not isinstance(orig_sci, str) or not orig_sci.strip():
+            raise ValueError(f"Invalid Doré curation decision key in {path}: {orig_sci!r}")
+        if not isinstance(entry, dict):
+            raise ValueError(f"Invalid Doré curation decision for {orig_sci!r}: expected object")
+        _require_nonempty_str(entry.get("scientific_name"), "scientific_name", orig_sci)
+        _require_nonempty_str(entry.get("genus"), "genus", orig_sci)
+        _require_nonempty_str(entry.get("species"), "species", orig_sci)
+
+        status = entry.get("curation_status")
+        if status not in VALID_DORE_CURATION_STATUSES:
+            raise ValueError(
+                f"Invalid Doré curation decision for {orig_sci!r}: unrecognized curation_status={status!r}"
+            )
+
+        subspecies = entry.get("subspecies")
+        if subspecies is not None:
+            _require_nonempty_str(subspecies, "subspecies", orig_sci)
+
+        sci_orig = entry.get("scientific_name_original")
+        if sci_orig is not None:
+            _require_nonempty_str(sci_orig, "scientific_name_original", orig_sci)
+
+        lit_action = entry.get("literature_action")
+        if lit_action is not None:
+            _require_nonempty_str(lit_action, "literature_action", orig_sci)
+
+        if status != "not_curated":
+            curated_name = entry.get("curated_name")
+            if status in {"higher_rank_only", "not_found", "api_error"}:
+                if curated_name is not None:
+                    _require_nonempty_str(curated_name, "curated_name", orig_sci)
+            else:
+                _require_nonempty_str(curated_name, "curated_name", orig_sci)
+            if status not in {"not_found", "api_error"}:
+                _require_nonempty_str(entry.get("curation_basis"), "curation_basis", orig_sci)
+
     return decisions
 
 
@@ -894,7 +975,9 @@ def build_dore_public_layer(output_path=None, cache_dir=None, decisions_path=Non
     verified public CC-BY-4.0 Zenodo 5777452 and the tracked species-level
     curation decision table (`scripts/dore_curation_decisions.json`).
 
-    Emits the exact same schema, curation metadata, and spatial flag
+    Emits the exact same schema, curation metadata (including `subspecies` when
+    synonym resolution promotes a species to a subspecies, e.g. Mechanitis
+    macrinus -> Mechanitis lysimnia macrinus), and spatial flag
     (`Not checked (0.25° grid centroid)`) as the full curation pipeline so
     `update_data.yml` and `deploy.yml` produce identical outputs.
     """
@@ -922,6 +1005,7 @@ def build_dore_public_layer(output_path=None, cache_dir=None, decisions_path=Non
         rec["scientific_name"] = entry["scientific_name"]
         rec["genus"] = entry["genus"]
         rec["species"] = entry["species"]
+        rec["subspecies"] = entry.get("subspecies")
         if entry.get("scientific_name_original"):
             rec["scientific_name_original"] = entry["scientific_name_original"]
         rec["curation_status"] = entry["curation_status"]
@@ -1343,18 +1427,27 @@ def load_gbif_bulk_download():
 # ══════════════════════════════════════════════════════════════════════════════
 
 def download_sanger_taxonomy():
-    """Download the Sanger taxonomy reference sheet for use by the curation pipeline."""
+    """Download the Sanger taxonomy reference sheet for use by the curation pipeline.
+
+    Fails closed if the download fails or returns zero species so taxonomic
+    curation never silently overwrites Ref. Taxonomy decisions with GBIF fallbacks.
+    """
     print("\n>> Downloading Sanger taxonomy reference sheet...")
-    taxonomy_output = os.path.join(OUTPUT_DIR, "sanger_taxonomy.csv")
-    try:
-        url = get_google_export_url(SHEET_GIDS["Taxonomy_v18Jun25"])
-        df = pd.read_csv(url, dtype=str)
-        df.to_csv(taxonomy_output, index=False)
-        species_count = (df['taxon_rank'] == 'species').sum() if 'taxon_rank' in df.columns else '?'
-        print(f"   Saved {len(df)} rows ({species_count} species) to {taxonomy_output}")
-    except Exception as e:
-        print(f"   WARNING: Failed to download taxonomy sheet: {e}")
-        print(f"   Curation will proceed without Sanger taxonomy reference.")
+    taxonomy_output = Path(__file__).resolve().parents[1] / OUTPUT_DIR / "sanger_taxonomy.csv"
+    taxonomy_output.parent.mkdir(parents=True, exist_ok=True)
+    url = get_google_export_url(SHEET_GIDS["Taxonomy_v18Jun25"])
+    df = pd.read_csv(url, dtype=str)
+    if df.empty or 'taxon_rank' not in df.columns:
+        raise RuntimeError(
+            "Reference taxonomy sheet download returned an empty or malformed table"
+        )
+    species_count = int((df['taxon_rank'] == 'species').sum())
+    if species_count == 0:
+        raise RuntimeError(
+            "Reference taxonomy sheet download returned 0 species-rank rows"
+        )
+    df.to_csv(taxonomy_output, index=False)
+    print(f"   Saved {len(df)} rows ({species_count} species) to {taxonomy_output}")
 
 
 def finalize_merged_dataframe(df_merged, standardize_country_fn=None):
@@ -1464,10 +1557,16 @@ def main(argv=None):
         default=None,
         help="Override local Doré Zenodo cache directory (default: .cache/dore_public)",
     )
+    parser.add_argument(
+        "--dore-output",
+        type=Path,
+        default=None,
+        help="Override output path for --build-dore-layer (default: public/data/map_points_dore.json)",
+    )
     args = parser.parse_args(argv)
 
     if args.build_dore_layer:
-        build_dore_public_layer(cache_dir=args.dore_cache_dir)
+        build_dore_public_layer(output_path=args.dore_output, cache_dir=args.dore_cache_dir)
         return
 
     print("=" * 70)
