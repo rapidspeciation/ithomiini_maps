@@ -358,6 +358,27 @@
    },
    "link_status": "opens",
    "link_checked_on": "2026-12-23"
+  },
+  "nhm_hosts": {
+   "short_citation": "Robinson et al. 2023 (HOSTS)",
+   "full_citation": "Robinson, G. S., Ackery, P. R., Kitching, I., Beccaloni, G. W. & Hernández, L. M. (2023). HOSTS - a Database of the World's Lepidopteran Hostplants. Natural History Museum. https://doi.org/10.5519/havt50xw",
+   "type": "database",
+   "doi": "10.5519/havt50xw",
+   "url": "https://doi.org/10.5519/havt50xw",
+   "license": "CC0",
+   "attribution": "HOSTS, Natural History Museum, London (CC0).",
+   "note": "Shares an author and probably many references with Beccaloni et al. (2008), so agreement between the two is not independent confirmation. HOSTS does not name the publication behind each record. Its place names are not always reliable: some butterflies known only from Brazil are listed for Ecuador.",
+   "archive": {
+    "file": "nhm_hosts_3tribes_raw.json",
+    "sha256": "ba7b13a44d6119ae48b9fbc5f5703f4b571a3ff5a465ec7ad479e5862cc6e9c9",
+    "text_file": "nhm_hosts_3tribes_raw.json",
+    "text_sha256": "ba7b13a44d6119ae48b9fbc5f5703f4b571a3ff5a465ec7ad479e5862cc6e9c9",
+    "text_note": "Records of 86 butterfly genera and older genus names, from the museum's data portal.",
+    "retrieved_from": "https://data.nhm.ac.uk, resource 877f387a-36a3-486c-a0c1-b8d5fb69f85a",
+    "retrieved_on": "2026-12-23"
+   },
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23"
   }
  },
  "trail_sources": {

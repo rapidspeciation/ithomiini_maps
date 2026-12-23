@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts" / "host_plants"
 ARCHIVE = v.default_archive()
 needs_archive = pytest.mark.skipif(ARCHIVE is None, reason="the source files are not on this machine")
-INGESTS = {"borealis_acg_2025": "ingest_acg.py"}
+INGESTS = {"borealis_acg_2025": "ingest_acg.py", "nhm_hosts": "ingest_nhm_hosts.py"}
 
 
 def load(name):
@@ -97,3 +97,35 @@ def test_no_guanacaste_voucher_of_a_displayed_butterfly_is_left_out():
     with path.open(encoding="utf-8", newline="") as handle:
         expected = {row["Voucher"] for row in csv.DictReader(handle, delimiter="\t") if row["Herbivore.species"] in known}
     assert {voucher for record in records_of("borealis_acg_2025") for voucher in record["source_record_ids"]} == expected
+
+
+@needs_archive
+def test_museum_database_records_match_the_export_and_stay_reported_at_most():
+    path = ARCHIVE / load("source_registry.json")["sources"]["nhm_hosts"]["archive"]["file"]
+    export = {row["HOSTS ID"]: row for row in v.hosts_rows(json.loads(path.read_text(encoding="utf-8")))}
+    records = records_of("nhm_hosts")
+    used = Counter(number for record in records for number in record["source_record_ids"])
+    assert set(used.values()) == {1}
+    for record in records:
+        rows = [export[number] for number in record["source_record_ids"]]
+        assert record["evidence_level"] in {"literature", "needs_check"}
+        for row in rows:
+            assert f"{row['Insect Genus']} {row['Insect Species']}" == record["butterfly_name_verbatim"]
+            assert f"{row['Hostplant Genus']} {row['Hostplant Species']}".strip() == record["host_plant_name_verbatim"]
+            assert row["Location"] in v.NEOTROPICAL_REGIONS | {"New World"}
+            if row["Lab Rearing"] or row["Location"] == "New World":
+                assert record["evidence_level"] == "needs_check"
+    neotropical = [row for row in export.values() if row["Location"] in v.NEOTROPICAL_REGIONS]
+    assert len(neotropical) == 769
+    assert not [number for number in used if export[number]["Location"] in {"USA", "Nearctic", "Europe", "India"}]
+
+
+def test_museum_database_does_not_overrule_doubts_of_the_catalogue():
+    catalogue = {}
+    for record in records_of("beccaloni_2008"):
+        key = (record["butterfly_taxon"], record["host_taxon_name"])
+        catalogue.setdefault(key, set()).add(record["evidence_level"])
+    for record in records_of("nhm_hosts"):
+        levels = catalogue.get((record["butterfly_taxon"], record["host_taxon_name"]))
+        if levels and not levels & {"direct", "literature"}:
+            assert record["evidence_level"] == "needs_check"

@@ -19,6 +19,7 @@ ARCHIVE = SCRIPTS / "sources" / "archive"
 CONFIDENCE = {"direct": "high", "literature": "medium", "needs_check": "low"}
 LEVEL_ORDER = {"direct": 0, "literature": 1, "needs_check": 2}
 SPECIES = re.compile(r"[A-Z][a-z]+(?:-[a-z]+)? [a-z]+(?:-[a-z]+)*")
+ADDED_SOURCES = ("borealis_acg_2025", "nhm_hosts", "mclellan_montgomery_2024")
 CLAIM_CHECK_TEXT = {"source_table": "read directly from the archived data file, row by row"}
 
 # Spellings changed so that one plant keeps one name. The source's own spelling stays in host_plant_name_verbatim.
@@ -159,9 +160,14 @@ class Ingest:
             pair = (record["butterfly_taxon"], record["host_taxon_name"], record["host_taxon_rank"])
             if first.setdefault(pair, record["record_id"]) != record["record_id"]:
                 record["merged_into"] = first[pair]
-        self.ledger["records"] = [*self.other, *self.records]
+        # The first ledger's records (assoc_...) lead, then one block per added source, whatever the order of the runs.
+        self.ledger["records"] = sorted([*self.other, *self.records],
+                                        key=lambda r: (not r["record_id"].startswith("assoc_"), r["record_id"]))
         self.ledger["metadata"]["claim_check"].update(CLAIM_CHECK_TEXT)
         self.registry["sources"][self.source_id] = source
+        self.registry["sources"] = {name: self.registry["sources"][name] for name in (
+            *(n for n in self.registry["sources"] if n not in ADDED_SOURCES),
+            *(n for n in ADDED_SOURCES if n in self.registry["sources"]))}
         self.registry["trail_sources"] = dict(sorted({**self.registry["trail_sources"], **(trail or {})}.items()))
         save("host_plant_ledger.json", self.ledger)
         save("source_registry.json", self.registry)

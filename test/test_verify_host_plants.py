@@ -414,7 +414,7 @@ def test_ablation_reports_what_a_source_adds(real):
     ctx, rows, manifest = real
     receipt = v.verify(rows, manifest, ctx, ablate=["beccaloni_2008"])
     assert receipt["passed"]
-    assert receipt["ablation"]["species_lost"] > 50
+    assert receipt["ablation"]["species_lost"] > 20
     assert receipt["ablation"]["score_without"] < receipt["verified_3tribe_coverage_score"]
 
 
