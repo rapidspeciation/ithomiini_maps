@@ -338,6 +338,40 @@
    "link_status": "offline",
    "link_checked_on": "2026-12-23"
   },
+  "escalante_arteaga_2026": {
+   "short_citation": "Escalante-Arteaga et al. 2026",
+   "full_citation": "Escalante-Arteaga, Z., Vega, Y., Fiallos-Yanez, K., Nuñoncca Chuctaya, J. J., Jennings, A. W. & Gallice, G. R. (2026). Born among Araceae: description of the immature stages of Haetera piera pakitza Lamas, 1998 (Lepidoptera: Nymphalidae: Satyrinae) and new host plant records in the southern Peruvian Amazon. Tropical Lepidoptera Research 36(2): 79-88.",
+   "type": "article",
+   "doi": "10.5281/zenodo.24729228",
+   "url": "https://doi.org/10.5281/zenodo.24729228",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "escalante_arteaga_2026.pdf",
+    "sha256": "005c9b1692bc1d2670fa98db4acb8328e3e646442dd232a3e963f655e221e004",
+    "text_file": "escalante_arteaga_2026.txt",
+    "text_sha256": "4830f1d4da3792aa73664f78a970f78283f1c7ee385f55c27552412ec782734d",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.24729228",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "murillo_hiller_2009": {
+   "short_citation": "Murillo-Hiller 2009",
+   "full_citation": "Murillo-Hiller, L. R. (2009). Early stages and natural history of Cithaerias p. pireta (Satyrinae) from Costa Rica. Journal of the Lepidopterists' Society 63(3): 169-172.",
+   "type": "article",
+   "doi": "10.5281/zenodo.15964249",
+   "url": "https://doi.org/10.5281/zenodo.15964249",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "murillo_hiller_2009.pdf",
+    "sha256": "8dafc44615c820f014efbb68612f9e8408995d521b8855f221c3e8d2cc22011d",
+    "text_file": "murillo_hiller_2009.txt",
+    "text_sha256": "9c06293259ecee9e63d6ccfff4fede74bc482127d9c8b1deba651ed25b63a6e8",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.15964249",
+    "retrieved_on": "2026-12-23"
+   }
+  },
   "borealis_acg_2025": {
    "short_citation": "Quicke et al. 2025",
    "full_citation": "Quicke, D. L. et al. (2025). Replication data for: Caterpillar diet breadth in Area de Conservación Guanacaste (ACG), a large and diverse Neotropical wildland in northwestern Costa Rica: toxins, silica, aluminium and sclerophylly. Version 1.0. Borealis. https://doi.org/10.5683/SP3/NX043G",
@@ -568,6 +602,11 @@
    "short_citation": "Chacón & Rojas 1984",
    "type": "cited work",
    "cited_in": "beccaloni_2008"
+  },
+  "constantino_1993": {
+   "short_citation": "Constantino 1993",
+   "type": "cited work",
+   "cited_in": "escalante_arteaga_2026"
   },
   "constantino_1998": {
    "short_citation": "Constantino 1998",

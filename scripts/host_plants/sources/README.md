@@ -18,3 +18,10 @@ Three sources are open data files, each read by its own script in this folder:
 
 Each script checks the file's hash and replaces only its own records in `host_plant_ledger.json`, so it can be run again.
 The verifier needs the first two files even with `--archive-optional`. Without them the tests cover the other sources only.
+
+## Papers read one by one
+
+`ingest_wave2_primary.py` adds host records quoted from primary papers, one butterfly group at a time. It reads two files
+from `archive`: the extraction, and a second reader's decision on every row. A row without a decision stops the run, a
+rejected row is never written, and corrections are applied as signed. A pair already in the ledger from the same paper is
+updated under its own `record_id`. The signature is kept in each record's `second_reader` field.
