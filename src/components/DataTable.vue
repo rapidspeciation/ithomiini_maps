@@ -362,7 +362,7 @@ const exportTableCsv = () => {
             type="button"
             :class="{ active: !showAllHostRecords }"
             :aria-pressed="!showAllHostRecords"
-            title="Each host plant once per butterfly, with its sources merged"
+            title="Each reported host plant once per butterfly, with its sources merged"
             @click="showAllHostRecords = false"
           >Deduplicated</button>
           <button
@@ -480,7 +480,6 @@ const exportTableCsv = () => {
         :columns="activeHostButterflyColumns"
         :visible-columns="visibleHostButterflyColumns"
         :expanded="expandedHostButterflies"
-        :show-all-records="showAllHostRecords"
         :show-column-filters="showColumnFilters"
         :sort-key="hostButterflySort.sortKey.value"
         :sort-direction="hostButterflySort.sortDirection.value"

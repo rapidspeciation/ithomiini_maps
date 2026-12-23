@@ -372,6 +372,7 @@ const segmentStyle = (segment) => ({
   font-size: 0.72rem;
   font-weight: 400;
   line-height: 1.25;
+  white-space: normal;
 }
 
 .option-match-meta {

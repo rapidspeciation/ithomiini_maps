@@ -163,12 +163,14 @@ describe('useHostPlantStore', () => {
     expect(store.getButterflyOptionsForHostPlants()).toEqual([
       expect.objectContaining({
         label: 'Aeria elara',
-        meta: '1 species · 0 genus · 0 family · 1 observed · 0 reported · 0 needs check',
+        meta: '1 observed · 0 reported · 0 needs check',
+        hostIdCounts: { species: 1, genus: 0, family: 0 },
       }),
       expect.objectContaining({
         label: 'Callithomia alexirrhoe',
         // The family-only record is covered by the genus.
-        meta: '0 species · 1 genus · 0 family · 0 observed · 0 reported · 1 needs check',
+        meta: '0 observed · 0 reported · 1 needs check',
+        hostIdCounts: { species: 0, genus: 1, family: 0 },
       }),
     ])
   })

@@ -14,7 +14,6 @@ defineProps({
   columns: { type: Array, required: true },
   visibleColumns: { type: Object, required: true },
   expanded: { type: Object, required: true },
-  showAllRecords: { type: Boolean, default: false },
   showColumnFilters: { type: Boolean, default: false },
   sortKey: { type: String, default: 'butterfly' },
   sortDirection: { type: String, default: 'asc' },
@@ -123,9 +122,9 @@ const { columnFilters, setFilter } = useTableColumnFilters()
         <tr v-if="expanded.has(row.butterfly)" class="host-expanded-row">
           <td :colspan="columns.length">
             <div class="host-expanded-content">
-              <p v-if="!showAllRecords && row.consolidation" class="host-consolidation">{{ row.consolidation }}</p>
-              <p v-else-if="showAllRecords && row.hostPlants.some(plant => plant.overlap)" class="host-consolidation">
-                Dashed: already covered by a more precise host of this butterfly
+              <p v-if="row.consolidation" class="host-consolidation">{{ row.consolidation }}</p>
+              <p v-if="row.hides_stronger_genus_record" class="host-consolidation">
+                Stronger evidence at genus level is available in All source records.
               </p>
               <div class="host-expanded-panel">
                 <div
@@ -317,12 +316,12 @@ const { columnFilters, setFilter } = useTableColumnFilters()
 
 .host-chip.overlapping {
   border-style: dashed;
-  border-color: currentColor !important;
+  border-color: currentColor;
 }
 
 .host-consolidation {
   margin: 0 0 8px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.74rem;
 }
 
@@ -377,7 +376,7 @@ const { columnFilters, setFilter } = useTableColumnFilters()
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.72rem;
 }
 
@@ -411,6 +410,11 @@ const { columnFilters, setFilter } = useTableColumnFilters()
   color: #9f1239 !important;
 }
 
+:global(html.light .host-chip.overlapping) {
+  border-color: currentColor !important;
+  border-color: color-mix(in srgb, currentColor 70%, black) !important; /* 6:1 on the grey drawer too */
+}
+
 :global(html.light .host-chip .reported-name),
 :global(html.light .host-chip .accepted-name),
 :global(html.light .host-chip .accepted-name em),
@@ -419,6 +423,20 @@ const { columnFilters, setFilter } = useTableColumnFilters()
 }
 
 :global(html.light .host-chip-names.has-accepted-name .reported-name) {
-  color: #64748b !important;
+  color: #475569 !important;
+}
+
+@media (max-width: 768px) {
+  .row-expand-btn,
+  .host-chip.more {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  /* The larger button uses the cell's own padding, so the name keeps its room. */
+  .host-butterfly-row .cell-species .row-expand-btn {
+    margin: -4px 4px -4px -10px;
+  }
 }
 </style>

@@ -69,16 +69,10 @@ export function evidenceLevelForAssociation(association) {
  * `associations` lists the group's source records, strongest evidence first, and
  * `overlap` names the finer rank that already covers a genus-only or family-only
  * host for the same butterfly (null when the group adds a host of its own).
+ * `outranks_cover` marks a covered group with stronger evidence than every host covering it.
  */
 export function groupHostPlantAssociations(associations, taxaBySlug = new Map()) {
   const groups = new Map()
-  const coveredBy = new Map()
-  const cover = (butterfly, rank, name, finerRank) => {
-    if (!name) return
-    const key = `${butterfly}|${rank}|${normalizeHostName(name)}`
-    if (coveredBy.get(key) !== 'species') coveredBy.set(key, finerRank)
-  }
-
   for (const association of associations) {
     const butterfly = association.butterfly_taxon
     if (!butterfly) continue
@@ -103,24 +97,34 @@ export function groupHostPlantAssociations(associations, taxaBySlug = new Map())
     groups.set(key, group)
   }
 
+  // For each butterfly's genus or family: the finest rank covering it and the strongest evidence there.
+  const covers = new Map()
+  const coverKey = (group, level, name) => `${group.butterfly}|${level}|${normalizeHostName(name)}`
+  const cover = (group, level, name) => {
+    if (!name) return
+    const key = coverKey(group, level, name)
+    const known = covers.get(key)
+    covers.set(key, {
+      rank: known?.rank === 'species' ? 'species' : group.host_id_level,
+      evidence: Math.max(known?.evidence || 0, evidenceRank[group.evidence_level]),
+    })
+  }
   for (const group of groups.values()) {
-    if (group.host_id_level === 'species') {
-      for (const genus of group.genera) cover(group.butterfly, 'genus', genus, 'species')
-    }
-    if (group.host_id_level !== 'family') cover(group.butterfly, 'family', group.family, group.host_id_level)
+    group.associations.sort((a, b) =>
+      evidenceRank[evidenceLevelForAssociation(b)] - evidenceRank[evidenceLevelForAssociation(a)])
+    group.evidence_level = evidenceLevelForAssociation(group.associations[0])
+    if (group.host_id_level === 'species') for (const genus of group.genera) cover(group, 'genus', genus)
+    if (group.host_id_level !== 'family') cover(group, 'family', group.family)
   }
 
   return [...groups.values()].map(({ genera, ...group }) => {
     const names = { species: [], genus: [...genera], family: [group.family] }[group.host_id_level]
-    const sorted = [...group.associations].sort((a, b) =>
-      evidenceRank[evidenceLevelForAssociation(b)] - evidenceRank[evidenceLevelForAssociation(a)])
+    const covering = names.map(name => covers.get(coverKey(group, group.host_id_level, name))).filter(Boolean)
     return {
       ...group,
-      associations: sorted,
-      evidence_level: evidenceLevelForAssociation(sorted[0]),
-      overlap: names
-        .map(name => coveredBy.get(`${group.butterfly}|${group.host_id_level}|${normalizeHostName(name)}`))
-        .find(Boolean) || null,
+      overlap: covering[0]?.rank || null,
+      outranks_cover: covering.length > 0
+        && covering.every(({ evidence }) => evidence < evidenceRank[group.evidence_level]),
     }
   })
 }
@@ -147,28 +151,46 @@ export const compactSourceLabel = (source) => {
 
 const distinct = (values) => [...new Set(values.map(value => String(value || '').trim()).filter(Boolean))]
 
-const associationSource = (association) =>
+const recordedLabel = (association) =>
   association.citation_for_ui || association.source_citation || association.source_refs || '—'
+const ownCitation = (association) => String(association.source_citation || '').split(',')[0].trim()
 
-/** One link per citation and URL. A label shared by two URLs falls back to each record's own citation. */
-function associationSourceLinks(associations) {
-  const links = new Map()
+/**
+ * Citation label for each record. Some records carry another paper's label: "Beccaloni et al. 2008" on
+ * Muriel et al.'s DOI. When a label is used with several URLs, the record's own citation replaces it
+ * if the label belongs to a different URL, or if the citation belongs to this one.
+ */
+function citationLabeller(associations) {
+  const urlsByLabel = new Map()
+  const homes = new Map()
+  const add = (map, key, url) => map.set(key, (map.get(key) || new Set()).add(url))
   for (const association of associations) {
-    const label = associationSource(association)
-    const url = association.doi_or_url || null
-    const key = `${label}|${url || ''}`
-    if (!links.has(key)) {
-      links.set(key, { label, url, citation: String(association.source_citation || '').split(',')[0].trim() })
-    }
+    const label = recordedLabel(association)
+    add(urlsByLabel, label, association.doi_or_url)
+    if (label === ownCitation(association)) add(homes, label, association.doi_or_url)
   }
-  const all = [...links.values()]
-  return all.map(({ label, url, citation }) => ({
-    label: citation && all.filter(link => link.label === label).length > 1 ? citation : label,
-    url,
-  }))
+  return (association) => {
+    const label = recordedLabel(association)
+    const citation = ownCitation(association)
+    const url = association.doi_or_url
+    if (!citation || !(urlsByLabel.get(label)?.size > 1)) return label
+    const labelLivesElsewhere = homes.has(label) && !homes.get(label).has(url)
+    return labelLivesElsewhere || homes.get(citation)?.has(url) ? citation : label
+  }
 }
 
-function hostPlantRow(group, associations, hostPlantStore) {
+/** One link per citation and URL. */
+function associationSourceLinks(associations, labelFor) {
+  const links = new Map()
+  for (const association of associations) {
+    const label = labelFor(association)
+    const url = association.doi_or_url || null
+    links.set(`${label}|${url || ''}`, { label, url })
+  }
+  return [...links.values()]
+}
+
+function hostPlantRow(group, associations, hostPlantStore, labelFor) {
   const [association] = associations
   const taxon = hostPlantStore.taxaBySlug.get(association.host_taxon_slug)
   const accepted = acceptedHostName(taxon)
@@ -179,13 +201,14 @@ function hostPlantRow(group, associations, hostPlantStore) {
   const evidenceItems = distinct(associations.map(a =>
     cleanHostNote(a.evidence_detail) || cleanHostNote(a.evidence_basis) || a.evidence_type))
   const noteItems = distinct(associations.map(a => cleanHostNote(a.notes_for_web_app) || cleanHostNote(a.caveats)))
-  const sourceLinks = associationSourceLinks(associations)
+  const sourceLinks = associationSourceLinks(associations, labelFor)
   const source = distinct(sourceLinks.map(link => link.label)).join('; ')
   return {
     id: association.id,
     source_ids: associations.map(a => a.id),
     source_record_count: associations.length,
     overlap: group.overlap,
+    outranks_cover: group.outranks_cover,
     butterfly: association.butterfly_taxon,
     host: association.host_taxon_name,
     reported_as: reportedAs.join('; '),
@@ -209,41 +232,55 @@ function hostPlantRow(group, associations, hostPlantStore) {
   }
 }
 
+const activeHostGroups = (activeSpecies, hostPlantStore) => groupHostPlantAssociations(
+  hostPlantStore.associations.filter(a => activeSpecies.has(a.butterfly_taxon)), hostPlantStore.taxaBySlug)
+
 /** Every source record of the active butterflies, one row each. */
 export function buildHostPlantEvidenceRows(activeSpecies, hostPlantStore) {
-  const groups = groupHostPlantAssociations(
-    hostPlantStore.associations.filter(a => activeSpecies.has(a.butterfly_taxon)), hostPlantStore.taxaBySlug)
-  const groupOf = new Map(groups.flatMap(group => group.associations.map(a => [a, group])))
+  const labelFor = citationLabeller(hostPlantStore.associations)
+  const groupOf = new Map(activeHostGroups(activeSpecies, hostPlantStore)
+    .flatMap(group => group.associations.map(a => [a, group])))
   return hostPlantStore.associations
     .filter(association => groupOf.has(association))
-    .map(association => hostPlantRow(groupOf.get(association), [association], hostPlantStore))
+    .map(association => hostPlantRow(groupOf.get(association), [association], hostPlantStore, labelFor))
 }
 
 /** One row per distinct butterfly, host plant and rank, with its source records merged. */
 export function buildHostPlantTaxonRows(activeSpecies, hostPlantStore) {
-  return groupHostPlantAssociations(
-    hostPlantStore.associations.filter(a => activeSpecies.has(a.butterfly_taxon)), hostPlantStore.taxaBySlug)
-    .map(group => hostPlantRow(group, group.associations, hostPlantStore))
+  const labelFor = citationLabeller(hostPlantStore.associations)
+  return activeHostGroups(activeSpecies, hostPlantStore)
+    .map(group => hostPlantRow(group, group.associations, hostPlantStore, labelFor))
 }
 
 /** The default view: leave out genus and family rows that a finer host already covers. */
 export const nonOverlappingHostRows = (taxonRows) => taxonRows.filter(row => !row.overlap)
 
-const plural = (count, singular) => `${count.toLocaleString()} ${singular}${count === 1 ? '' : 's'}`
+const counted = (count, one, many = `${one}s`) => `${count.toLocaleString()} ${count === 1 ? one : many}`
 
-/** e.g. "Consolidated from 61 source records (6 repeated citations, 8 overlapping genus-only records)" */
-export function hostConsolidationSummary(taxonRows) {
+/**
+ * The drawer's line on how the listed hosts relate to the source records, or null when they match one to one.
+ * e.g. "Consolidated from 61 source records (6 additional records for listed hosts, 8 overlapping genus-only records)"
+ */
+export function hostConsolidationSummary(taxonRows, { includeOverlapping = false } = {}) {
   const recordsIn = rows => rows.reduce((sum, row) => sum + row.source_record_count, 0)
-  const kept = nonOverlappingHostRows(taxonRows)
   const total = recordsIn(taxonRows)
+  if (includeOverlapping) {
+    return [
+      total > taxonRows.length
+        ? `${counted(taxonRows.length, 'host name')} from ${counted(total, 'source record')} (see Evidence rows for individual citations).`
+        : null,
+      taxonRows.some(row => row.overlap) ? 'Dashed: already covered by a more precise host of this butterfly.' : null,
+    ].filter(Boolean).join(' ') || null
+  }
+  const kept = nonOverlappingHostRows(taxonRows)
   if (total === kept.length) return null
+  const additional = recordsIn(kept) - kept.length
   const overlapping = level => recordsIn(taxonRows.filter(row => row.overlap && row.host_id_level === level))
   const parts = [
-    [recordsIn(kept) - kept.length, 'repeated citation'],
-    [overlapping('genus'), 'overlapping genus-only record'],
-    [overlapping('family'), 'overlapping family-only record'],
-  ].filter(([count]) => count > 0).map(([count, label]) => plural(count, label))
-  return `Consolidated from ${plural(total, 'source record')} (${parts.join(', ')})`
+    additional && counted(additional, 'additional record for listed hosts', 'additional records for listed hosts'),
+    ...['genus', 'family'].map(level => overlapping(level) && counted(overlapping(level), `overlapping ${level}-only record`)),
+  ].filter(Boolean)
+  return `Consolidated from ${counted(total, 'source record')} (${parts.join(', ')})`
 }
 
 /** One row per butterfly. Counts always describe the host plants in `hostPlants`, never raw records. */
@@ -289,7 +326,9 @@ export function buildHostPlantButterflyRows(taxonRows, { includeOverlapping = fa
       host_count: hosts.length,
       counts: Object.fromEntries(HOST_LEVELS.map(level => [level, byLevel[level].length])),
       source_record_count: allRows.reduce((sum, row) => sum + row.source_record_count, 0),
-      consolidation: hostConsolidationSummary(allRows),
+      consolidation: hostConsolidationSummary(allRows, { includeOverlapping }),
+      hides_stronger_genus_record: !includeOverlapping
+        && allRows.some(row => row.host_id_level === 'genus' && row.outranks_cover),
       families,
       sources: distinct(sourceLinks.map(link => link.label)),
       sourceLinks,

@@ -255,7 +255,8 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
         return {
           label: name,
           value: name,
-          meta: `${hostIdCounts.species} species · ${hostIdCounts.genus} genus · ${hostIdCounts.family} family · ${evidenceCounts.direct} observed · ${evidenceCounts.literature} reported · ${evidenceCounts.needs_check} needs check`,
+          // The badges below carry the rank counts.
+          meta: `${evidenceCounts.direct} observed · ${evidenceCounts.literature} reported · ${evidenceCounts.needs_check} needs check`,
           badges: [
             { key: 'species', label: `${hostIdCounts.species} species` },
             { key: 'genus', label: `${hostIdCounts.genus} genus` },

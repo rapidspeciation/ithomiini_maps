@@ -9,6 +9,7 @@ import {
   buildHostPlantTaxonRows,
   cleanHostNote,
   compactSourceLabel,
+  filterHostPlantEvidenceRows,
   groupHostPlantAssociations,
   hostDisplayTitle,
   hostPlantsByHostIdLevel,
@@ -85,15 +86,22 @@ describe('host plant rows', () => {
     })
   })
 
-  it('names each source when one label covers two URLs', () => {
-    const [row] = taxonRows([
-      association('a', 'Solanum torvum', { citation_for_ui: 'Beccaloni et al. 2008', source_citation: 'Beccaloni et al. 2008, Catalogue' }),
-      association('b', 'Solanum torvum', { citation_for_ui: 'Beccaloni et al. 2008', source_citation: 'Muriel et al. 2011, Actualidades' }),
+  it('labels a source by the paper its URL belongs to', () => {
+    const beccaloni = 'Beccaloni et al. 2008'
+    const catalogue = { source_citation: `${beccaloni}, Catalogue`, doi_or_url: 'https://example.org/catalogue' }
+    const rows = taxonRows([
+      association('a', 'Solanum torvum', { ...catalogue, citation_for_ui: beccaloni }),
+      // Another paper's DOI under the catalogue's label.
+      association('b', 'Solanum hayesii', { citation_for_ui: beccaloni, source_citation: 'Muriel et al. 2011, Actualidades' }),
+      // One label on two URLs: the catalogue's page takes the catalogue's name, the paper's own page keeps its name.
+      association('c', 'Solanum asperum', { ...catalogue, citation_for_ui: 'Carvalho 2021' }),
+      association('d', 'Solanum hirtum', { ...catalogue, citation_for_ui: 'Carvalho 2021', doi_or_url: 'https://example.org/carvalho' }),
+      // A label with a single URL is left alone.
+      association('e', 'Solanum rugosum', { ...catalogue, citation_for_ui: 'Tavares et al. 2014' }),
     ])
-    expect(row.sourceLinks).toEqual([
-      { label: 'Beccaloni et al. 2008', url: 'https://example.org/a' },
-      { label: 'Muriel et al. 2011', url: 'https://example.org/b' },
-    ])
+    expect(Object.fromEntries(rows.map(row => [row.id, row.source]))).toEqual({
+      a: beccaloni, b: 'Muriel et al. 2011', c: beccaloni, d: 'Carvalho 2021', e: 'Tavares et al. 2014',
+    })
     expect(compactSourceLabel('Giraldo et al. 2012; Beccaloni et al. 2008')).toBe('Giraldo et al. 2012')
   })
 
@@ -184,10 +192,37 @@ describe('host plant rows on the published data', () => {
     const polymnia = rows.find(row => row.butterfly === 'Mechanitis polymnia')
     expect(polymnia.counts).toEqual({ species: 47, genus: includeOverlapping ? 3 : 0, family: 0 })
     expect(polymnia.source_record_count).toBe(61)
+    if (includeOverlapping) {
+      expect(polymnia.consolidation).toBe('50 host names from 61 source records (see Evidence rows for individual citations). '
+        + 'Dashed: already covered by a more precise host of this butterfly.')
+      expect(rows.some(row => row.hides_stronger_genus_record)).toBe(false)
+      return
+    }
+    expect(rows.filter(row => row.hides_stronger_genus_record).map(row => row.butterfly).sort())
+      .toEqual(['Dircenna adina', 'Ithomia diasia', 'Ithomia salapia'])
     expect(polymnia.consolidation)
-      .toBe('Consolidated from 61 source records (6 repeated citations, 8 overlapping genus-only records)')
+      .toBe('Consolidated from 61 source records (6 additional records for listed hosts, 8 overlapping genus-only records)')
     expect(rows.find(row => row.butterfly === 'Dircenna loreta').consolidation)
       .toBe('Consolidated from 6 source records (1 overlapping genus-only record)')
+  })
+
+  it('cites the same source for a record in both modes, also under the Source filter', () => {
+    const merged = taxonRows(associations, taxa)
+    const raw = buildHostPlantEvidenceRows(new Set(associations.map(a => a.butterfly_taxon)), store)
+    const muriel = 'https://doi.org/10.17533/udea.acbi.14326'
+    const labelsAt = (rows, url) => new Set(rows.flatMap(row => row.sourceLinks).filter(link => link.url === url).map(link => link.label))
+    expect(labelsAt(raw, muriel)).toEqual(new Set(['Muriel et al. 2011']))
+    expect(labelsAt(merged, muriel)).toEqual(new Set(['Muriel et al. 2011']))
+
+    const mergedOf = new Map(merged.flatMap(row => row.source_ids.map(id => [id, row])))
+    for (const row of raw) expect(mergedOf.get(row.id).sourceLinks).toContainEqual(row.sourceLinks[0])
+    for (const source of ['muriel', 'beccaloni', 'costa 1999', 'carvalho']) {
+      const found = filterHostPlantEvidenceRows(raw, { source })
+      expect(found.length).toBeGreaterThan(0)
+      expect(new Set(filterHostPlantEvidenceRows(merged, { source }).map(row => row.id)))
+        .toEqual(new Set(found.map(row => mergedOf.get(row.id).id)))
+    }
+    expect(filterHostPlantEvidenceRows(raw, { source: 'muriel' }).filter(row => row.sourceLinks[0].url === muriel)).toHaveLength(10)
   })
 
   it('gives the sidebar picker the same counts as the default table', () => {
@@ -196,7 +231,7 @@ describe('host plant rows on the published data', () => {
     expect(options.size).toBe(112)
     for (const row of table) expect(options.get(row.butterfly).hostIdCounts).toEqual(row.counts)
     expect(options.get('Mechanitis polymnia').meta)
-      .toBe('47 species · 0 genus · 0 family · 31 observed · 15 reported · 1 needs check')
+      .toBe('31 observed · 15 reported · 1 needs check')
     // The map's genus overlay still finds the covered genera.
     expect(store.getTaxaForButterflies(['Mechanitis polymnia'], {
       hostIdLevels: ['genus'], evidenceLevels: ['direct', 'literature', 'needs_check'],

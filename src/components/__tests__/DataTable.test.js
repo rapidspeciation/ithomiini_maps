@@ -258,7 +258,7 @@ it('switches host plants between deduplicated and all source records, in the tab
     expect(pills()).toEqual(['1', '0', '0'])
     expect(drawer()).toEqual(pills())
     expect(host.querySelector('.host-consolidation').textContent)
-      .toBe('Consolidated from 3 source records (1 repeated citation, 1 overlapping genus-only record)')
+      .toBe('Consolidated from 3 source records (1 additional record for listed hosts, 1 overlapping genus-only record)')
     let csv = await exportCsv()
     expect(csv.name).toMatch(/^ithomiini_host_plants_by_butterfly_\d/)
     expect(csv.lines[0]).toMatch(/,Records$/)
@@ -269,6 +269,8 @@ it('switches host plants between deduplicated and all source records, in the tab
     expect(pills()).toEqual(['1', '1', '0'])
     expect(drawer()).toEqual(pills())
     expect(host.querySelectorAll('.host-expanded-panel .host-chip.overlapping')).toHaveLength(1)
+    expect(host.querySelector('.host-consolidation').textContent)
+      .toBe('2 host names from 3 source records (see Evidence rows for individual citations). Dashed: already covered by a more precise host of this butterfly.')
     expect((await exportCsv()).name).toMatch(/_by_butterfly_all_records_/)
 
     await press('Evidence rows')
