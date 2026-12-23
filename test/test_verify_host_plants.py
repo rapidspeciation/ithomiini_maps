@@ -317,7 +317,10 @@ def test_cut_off_text_is_caught(build):
 def test_lost_or_emptied_map_layer_is_caught(real):
     ctx, rows, manifest = real
     manifest = copy.deepcopy(manifest)
-    mapped = [taxon for taxon in manifest["taxa"] if taxon["occurrence_count"]]
+    mapped = [taxon for taxon in manifest["taxa"] if taxon["slug"] in ctx.mapped_plants]
+    manifest["metadata"]["map_metadata_generated_at"] = ctx.map_date
+    for taxon in mapped:
+        taxon["occurrence_count"] = ctx.mapped_plants[taxon["slug"]]
     mapped[0]["occurrence_count"] = 0
     manifest["metadata"]["occurrence_refs_by_taxon"].pop(mapped[1]["slug"])
     mapped[2]["occurrence_count"] += 1

@@ -6,13 +6,20 @@ Inputs: host_plant_ledger.json (records), source_registry.json (citations and li
 
     python3 scripts/host_plants/host_plant_pipeline.py --staging-dir <new folder> \\
         --preserve-manifest-from public/data/host_plants/host_plant_layers_manifest.json
+
+To refresh the plant map points and photos from GBIF, with one download and its DOI:
+
+    ... host_plant_pipeline.py --resolve-taxa                    # GBIF keys of the plants, into the cache
+    ... host_plant_pipeline.py --request-download <new folder>   # needs GBIF_USERNAME and GBIF_PASSWORD
+    ... host_plant_pipeline.py --download-status <folder>        # exit 0 once <folder>/<key>.zip can be fetched
+    ... host_plant_pipeline.py --build-maps <folder>             # writes every file of public/data/host_plants
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import json
+import os
 import re
 import sys
 import time
@@ -23,8 +30,6 @@ from typing import Any
 import requests
 
 
-csv.field_size_limit(sys.maxsize)
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 HOST_PLANT_SCRIPTS = PROJECT_ROOT / "scripts" / "host_plants"
 DEFAULT_LEDGER_PATH = HOST_PLANT_SCRIPTS / "host_plant_ledger.json"
@@ -32,15 +37,16 @@ DEFAULT_REGISTRY_PATH = HOST_PLANT_SCRIPTS / "source_registry.json"
 DEFAULT_TOMBSTONES_PATH = HOST_PLANT_SCRIPTS / "tombstones.json"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "public" / "data" / "host_plants"
 DEFAULT_CACHE_PATH = PROJECT_ROOT / "scripts" / "host_plants" / "gbif_host_plant_taxa_cache.json"
-OCCURRENCE_DATASET_NAME = "host_plant_occurrences.json"
-OCCURRENCE_CORE_DATASET_NAME = "host_plant_occurrence_core.json"
-GALLERY_DATASET_NAME = "host_plant_gallery.json"
 GBIF_SPECIES_URL = "https://api.gbif.org/v1/species"
 GBIF_SPECIES_MATCH_URL = f"{GBIF_SPECIES_URL}/match"
-GBIF_OCCURRENCE_SEARCH_URL = "https://api.gbif.org/v1/occurrence/search"
-GBIF_PLANT_KINGDOM_KEY = 6
+GBIF_DOWNLOAD_URL = "https://api.gbif.org/v1/occurrence/download"
+# The plant keys are GBIF Backbone Taxonomy keys, so the download must use that checklist too.
+GBIF_BACKBONE = "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c"
 REQUEST_DELAY_SECONDS = 0.2
-MAX_COORDINATE_UNCERTAINTY_METERS = 100_000
+# "near", "cf." and unnamed plants are never looked up as species.
+UNCERTAIN_NAME = re.compile(r"(?<![\w-])(nr|cf|aff|sp|spp)\b", re.IGNORECASE)
+# Names GBIF cannot match by themselves, with the accepted name to look up instead.
+GBIF_NAME_OVERRIDES = {"Lycopersicon esculentum": "Solanum lycopersicum"}
 STUDY_EXTENT = {
     "min_lon": -120,
     "max_lon": -30,
@@ -56,7 +62,9 @@ EVIDENCE_TYPE_TEXT = {
 }
 # Manifest entries that describe the plant occurrence maps and photos, not the host records.
 MAP_METADATA_KEYS = (
-    "gbif_download_doi", "gbif_download_doi_note", "occurrence_limit_per_taxon", "gbif_method", "occurrence_dataset",
+    "gbif_download_key", "gbif_download_doi", "gbif_download_doi_url", "gbif_download_created", "gbif_download_records",
+    "gbif_download_license", "gbif_download_doi_note", "map_point_rules", "occurrence_limit_per_taxon",
+    "gallery_limit_per_taxon", "gbif_method", "occurrence_dataset",
     "occurrence_core_dataset", "gallery_dataset", "occurrence_store_version", "occurrence_chunk_size",
     "occurrence_chunks", "unique_occurrence_count", "gallery_page_size", "gallery_initial_limit",
     "occurrence_core_shards_by_taxon", "occurrence_core_shard_strategy", "gallery_shards_by_taxon",
@@ -64,7 +72,7 @@ MAP_METADATA_KEYS = (
     "gallery_photo_context_order", "gallery_photo_contexts",
 )
 MAP_TAXON_KEYS = ("gbif_resolution", "gbif_taxon_key", "gbif_status", "occurrence_count", "occurrence_mode",
-                  "occurrence_cap", "download_request", "occurrence_file")
+                  "gbif_record_count", "gallery_count", "gallery_total_records", "occurrence_file")
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
@@ -336,6 +344,9 @@ def enrich_accepted_usage(resolution: dict[str, Any], cache: dict[str, Any]) -> 
 
 
 def resolve_taxon(taxon: dict[str, Any], cache: dict[str, Any], *, refresh: bool = False) -> dict[str, Any]:
+    if taxon["rank"] == "species" and UNCERTAIN_NAME.search(taxon["canonical_name"]):
+        return {"query": taxon["canonical_name"], "rank": taxon["rank"], "status": "not_resolved",
+                "note": "Uncertain or unnamed plant; not looked up as a species."}
     cache_key = f"{taxon['rank']}:{taxon['canonical_name'].lower()}"
     if not refresh and cache_key in cache.get("taxa", {}):
         cached = cache["taxa"][cache_key]
@@ -366,8 +377,9 @@ def resolve_taxon(taxon: dict[str, Any], cache: dict[str, Any], *, refresh: bool
         cache.setdefault("taxa", {})[cache_key] = resolution
         return resolution
 
+    override = GBIF_NAME_OVERRIDES.get(taxon["canonical_name"])
     params = {
-        "name": taxon["canonical_name"],
+        "name": override or taxon["canonical_name"],
         "rank": taxon["rank"].upper(),
         "kingdom": "Plantae",
         "verbose": "true",
@@ -379,8 +391,8 @@ def resolve_taxon(taxon: dict[str, Any], cache: dict[str, Any], *, refresh: bool
     usage_key = data.get("usageKey") or data.get("acceptedUsageKey")
     kingdom = data.get("kingdom")
     match_type = data.get("matchType")
-    gbif_rank = clean_text(data.get("rank")).lower()
-    requested_rank = clean_text(taxon.get("rank")).lower()
+    gbif_rank = (clean_text(data.get("rank")) or "").lower()
+    requested_rank = taxon["rank"]
     rank_mismatch = requested_rank in {"species", "genus"} and gbif_rank != requested_rank
 
     if not usage_key or match_type == "NONE" or rank_mismatch or (kingdom and kingdom != "Plantae"):
@@ -414,6 +426,8 @@ def resolve_taxon(taxon: dict[str, Any], cache: dict[str, Any], *, refresh: bool
             "genus": data.get("genus") or taxon.get("genus"),
             "resolved_at": utc_now(),
         }
+        if override:
+            resolution["looked_up_as"] = override
 
     resolution = enrich_accepted_usage(resolution, cache)
     cache.setdefault("taxa", {})[cache_key] = resolution
@@ -421,496 +435,70 @@ def resolve_taxon(taxon: dict[str, Any], cache: dict[str, Any], *, refresh: bool
     return resolution
 
 
-def within_study_extent(lon: float, lat: float) -> bool:
-    return (
-        STUDY_EXTENT["min_lon"] <= lon <= STUDY_EXTENT["max_lon"]
-        and STUDY_EXTENT["min_lat"] <= lat <= STUDY_EXTENT["max_lat"]
-    )
+def gbif_key(taxon: dict[str, Any]) -> int | None:
+    """The accepted GBIF key. A synonym's own key would miss every record filed under the accepted name."""
+    resolution = taxon.get("gbif_resolution") or {}
+    key = resolution.get("accepted_usage_key") or taxon.get("gbif_taxon_key")
+    return int(key) if key else None
 
 
-def occurrence_is_usable(record: dict[str, Any]) -> bool:
-    lon = record.get("decimalLongitude")
-    lat = record.get("decimalLatitude")
-    if lon is None or lat is None:
-        return False
-    if record.get("occurrenceStatus") and str(record["occurrenceStatus"]).upper() != "PRESENT":
-        return False
-    if "COORDINATE_INVALID" in record.get("issues", []):
-        return False
-    return within_study_extent(float(lon), float(lat))
+def taxa_to_download(taxa: list[dict[str, Any]], kept_genera: set[str]) -> list[dict[str, Any]]:
+    """Every resolved species, whether or not its genus is also in the data.
 
-
-def fetch_occurrences(taxon_key: int, *, limit: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    records: list[dict[str, Any]] = []
-    offset = 0
-    page_limit = min(300, limit)
-    seen_coordinates: set[tuple[float, float]] = set()
-    query = {
-        "taxonKey": taxon_key,
-        "kingdomKey": GBIF_PLANT_KINGDOM_KEY,
-        "hasCoordinate": "true",
-        "occurrenceStatus": "PRESENT",
-        "decimalLongitude": f"{STUDY_EXTENT['min_lon']},{STUDY_EXTENT['max_lon']}",
-        "decimalLatitude": f"{STUDY_EXTENT['min_lat']},{STUDY_EXTENT['max_lat']}",
-    }
-
-    while len(records) < limit:
-        params = {**query, "limit": page_limit, "offset": offset}
-        response = requests.get(GBIF_OCCURRENCE_SEARCH_URL, params=params, timeout=45)
-        response.raise_for_status()
-        data = response.json()
-        for item in data.get("results", []):
-            if not occurrence_is_usable(item):
-                continue
-            lon = round(float(item["decimalLongitude"]), 6)
-            lat = round(float(item["decimalLatitude"]), 6)
-            coord = (lon, lat)
-            if coord in seen_coordinates:
-                continue
-            seen_coordinates.add(coord)
-            records.append({
-                "gbifID": item.get("gbifID"),
-                "species": item.get("species"),
-                "genus": item.get("genus"),
-                "family": item.get("family"),
-                "scientificName": item.get("scientificName"),
-                "decimalLongitude": lon,
-                "decimalLatitude": lat,
-                "coordinateUncertaintyInMeters": item.get("coordinateUncertaintyInMeters"),
-                "basisOfRecord": item.get("basisOfRecord"),
-                "eventDate": item.get("eventDate"),
-                "country": item.get("country"),
-                "datasetName": item.get("datasetName"),
-                "publisher": item.get("publisher"),
-                "license": item.get("license"),
-                "issues": item.get("issues", []),
-            })
-            if len(records) >= limit:
-                break
-        if data.get("endOfRecords") or not data.get("results"):
-            break
-        offset += page_limit
-        time.sleep(REQUEST_DELAY_SECONDS)
-
-    meta = {
-        "query": query,
-        "limit": limit,
-        "returned_unique_coordinate_records": len(records),
-        "dedupe": "Exact duplicate coordinates removed per taxon.",
-        "download_doi": None,
-        "download_doi_note": "GBIF occurrence/search API was used; no formal GBIF download DOI was minted.",
-    }
-    return records, meta
-
-
-def submit_host_plant_download_request(credentials: dict[str, str], taxa: list[dict[str, Any]]) -> str:
-    """Submit a host-plant occurrence request through GBIF's async Download API.
-
-    This intentionally mirrors the app's update-database GBIF path in
-    scripts/gbif_download_api.py instead of using occurrence/search for normal
-    production data generation.
+    A genus is asked for only when no species of it is named and its map was already published.
     """
-    taxon_keys = taxon_key_map(taxa)
-    if not taxon_keys:
-        raise ValueError("No resolved GBIF taxon keys available for host plant download.")
-
-    from scripts.gbif_download_api import submit_download_request as submit_ithomiini_download_request
-
-    # Reuse the update database helper for the actual request submission.
-    # It builds the same core predicates: TAXON_KEY, HAS_COORDINATE,
-    # HAS_GEOSPATIAL_ISSUE=false, OCCURRENCE_STATUS=PRESENT, DWCA output.
-    return submit_ithomiini_download_request(credentials, taxon_keys)
+    named = {taxon["genus"] for taxon in taxa if taxon["rank"] == "species"}
+    return [
+        taxon for taxon in taxa
+        if gbif_key(taxon) and (
+            taxon["rank"] == "species"
+            or (taxon["rank"] == "genus" and taxon["genus"] not in named and taxon["slug"] in kept_genera)
+        )
+    ]
 
 
-def taxon_key_map(taxa: list[dict[str, Any]]) -> dict[str, int]:
-    return {
-        taxon["slug"]: int(taxon["gbif_taxon_key"])
-        for taxon in taxa
-        if taxon.get("gbif_taxon_key")
-    }
-
-
-def accepted_genus(taxon: dict[str, Any]) -> str | None:
-    resolution = taxon.get("gbif_resolution") or {}
-    return clean_text(resolution.get("genus")) or clean_text(taxon.get("genus"))
-
-
-def selected_taxa_for_download_request(taxa: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, str]]:
-    """Avoid redundant species predicates when an accepted genus is already requested."""
-    selected_genera = {
-        accepted_genus(taxon)
-        for taxon in taxa
-        if taxon.get("rank") == "genus" and taxon.get("gbif_taxon_key")
-    }
-    selected_genera = {genus for genus in selected_genera if genus}
-    suppressed: dict[str, str] = {}
-    targets = []
-    for taxon in taxa:
-        if not taxon.get("gbif_taxon_key"):
-            continue
-        if taxon.get("rank") == "species":
-            genus = accepted_genus(taxon)
-            literal_genus = clean_text(taxon.get("genus"))
-            if genus and genus in selected_genera and genus == literal_genus:
-                suppressed[taxon["slug"]] = f"covered_by_genus:{genus}"
-                continue
-        targets.append(taxon)
-    return targets, suppressed
-
-
-def _dwca_row_to_occurrence(row: dict[str, str]) -> dict[str, Any] | None:
-    lon = row.get("decimalLongitude")
-    lat = row.get("decimalLatitude")
-    if not lon or not lat:
-        return None
-    try:
-        lon_float = round(float(lon), 6)
-        lat_float = round(float(lat), 6)
-    except (TypeError, ValueError):
-        return None
-    if not within_study_extent(lon_float, lat_float):
-        return None
-    if row.get("occurrenceStatus") and row["occurrenceStatus"].upper() != "PRESENT":
-        return None
-    uncertainty = clean_text(row.get("coordinateUncertaintyInMeters"))
-    if uncertainty:
-        try:
-            if float(uncertainty) > MAX_COORDINATE_UNCERTAINTY_METERS:
-                return None
-        except ValueError:
-            pass
+def download_request(keys: list[int]) -> dict[str, Any]:
+    def limit(kind: str, key: str, value: float) -> dict[str, str]:
+        return {"type": kind, "key": key, "value": str(value)}
 
     return {
-        "gbifID": row.get("gbifID"),
-        "taxonKey": row.get("taxonKey"),
-        "acceptedTaxonKey": row.get("acceptedTaxonKey"),
-        "speciesKey": row.get("speciesKey"),
-        "taxonRank": row.get("taxonRank"),
-        "taxonomicStatus": row.get("taxonomicStatus"),
-        "acceptedScientificName": row.get("acceptedScientificName"),
-        "species": row.get("species"),
-        "genus": row.get("genus"),
-        "family": row.get("family"),
-        "scientificName": row.get("scientificName"),
-        "decimalLongitude": lon_float,
-        "decimalLatitude": lat_float,
-        "coordinateUncertaintyInMeters": row.get("coordinateUncertaintyInMeters"),
-        "basisOfRecord": row.get("basisOfRecord"),
-        "eventDate": row.get("eventDate"),
-        "country": row.get("country"),
-        "datasetName": row.get("datasetName"),
-        "publisher": row.get("publisher"),
-        "license": row.get("license"),
-        "issues": [issue for issue in (row.get("issue") or row.get("issues") or "").split(";") if issue],
+        "format": "DWCA",
+        "checklistKey": GBIF_BACKBONE,
+        "sendNotification": False,
+        "predicate": {"type": "and", "predicates": [
+            {"type": "in", "key": "TAXON_KEY", "checklistKey": GBIF_BACKBONE,
+             "values": [str(key) for key in sorted(set(keys))]},
+            limit("greaterThanOrEquals", "DECIMAL_LONGITUDE", STUDY_EXTENT["min_lon"]),
+            limit("lessThanOrEquals", "DECIMAL_LONGITUDE", STUDY_EXTENT["max_lon"]),
+            limit("greaterThanOrEquals", "DECIMAL_LATITUDE", STUDY_EXTENT["min_lat"]),
+            limit("lessThanOrEquals", "DECIMAL_LATITUDE", STUDY_EXTENT["max_lat"]),
+            limit("equals", "HAS_COORDINATE", "true"),
+            limit("equals", "HAS_GEOSPATIAL_ISSUE", "false"),
+            limit("equals", "OCCURRENCE_STATUS", "PRESENT"),
+            {"type": "not", "predicate": {
+                "type": "in", "key": "BASIS_OF_RECORD", "values": ["FOSSIL_SPECIMEN", "LIVING_SPECIMEN"]}},
+        ]},
     }
 
 
-def occurrence_species_name(record: dict[str, Any]) -> str | None:
-    species = clean_scientific_name(record.get("species"))
-    if species:
-        return species
-    genus = clean_text(record.get("genus"))
-    scientific = clean_scientific_name(record.get("scientificName"))
-    if scientific and genus and scientific.split()[0] == genus and len(scientific.split()) >= 2:
-        return scientific
-    return None
+def submit_download(request: dict[str, Any]) -> str:
+    username, password = os.environ["GBIF_USERNAME"], os.environ["GBIF_PASSWORD"]
+    response = requests.post(f"{GBIF_DOWNLOAD_URL}/request", json={**request, "creator": username},
+                             auth=(username, password), timeout=60)
+    if not response.ok:
+        # Never print the body: GBIF can echo the account name.
+        raise SystemExit(f"GBIF refused the download request (HTTP {response.status_code}).")
+    return response.text.strip()
 
 
-def species_match_names(taxon: dict[str, Any]) -> set[str]:
-    resolution = taxon.get("gbif_resolution") or {}
-    names = {
-        lower_name(taxon.get("canonical_name")),
-        lower_name(taxon.get("species")),
-        lower_name(resolution.get("canonical_name")),
-        lower_name(resolution.get("scientific_name")),
-        lower_name(resolution.get("accepted_canonical_name")),
-        lower_name(resolution.get("accepted_scientific_name")),
-    }
-    return {name for name in names if name}
-
-
-def occurrence_matches_taxon(record: dict[str, Any], taxon: dict[str, Any]) -> bool:
-    rank = taxon.get("rank")
-    if rank == "species":
-        record_species = lower_name(occurrence_species_name(record))
-        if not record_species:
-            return False
-        return record_species in species_match_names(taxon)
-    if rank == "genus":
-        record_genus = clean_text(record.get("genus"))
-        target_genus = accepted_genus(taxon)
-        return bool(record_genus and target_genus and record_genus.lower() == target_genus.lower())
-    return False
-
-
-def process_download_api_occurrences(
-    extract_dir: Path,
-    taxa: list[dict[str, Any]],
-    *,
-    limit: int,
-    download_info: dict[str, Any],
-) -> dict[str, tuple[list[dict[str, Any]], dict[str, Any]]]:
-    effective_limit = limit if limit and limit > 0 else None
-    occurrence_path = extract_dir / "occurrence.txt"
-    records_by_slug: dict[str, list[dict[str, Any]]] = {taxon["slug"]: [] for taxon in taxa}
-    seen_by_slug: dict[str, set[tuple[float, float]]] = {taxon["slug"]: set() for taxon in taxa}
-    taxa_by_slug = {taxon["slug"]: taxon for taxon in taxa}
-
-    species_slugs_by_name: dict[str, set[str]] = {}
-    species_slugs_by_key: dict[str, set[str]] = {}
-    genus_slugs_by_name: dict[str, set[str]] = {}
-    for taxon in taxa:
-        if taxon.get("rank") == "species":
-            for name in species_match_names(taxon):
-                species_slugs_by_name.setdefault(name, set()).add(taxon["slug"])
-            resolution = taxon.get("gbif_resolution") or {}
-            for key in (taxon.get("gbif_taxon_key"), resolution.get("accepted_usage_key")):
-                key_text = clean_text(key)
-                if key_text:
-                    species_slugs_by_key.setdefault(key_text, set()).add(taxon["slug"])
-        elif taxon.get("rank") == "genus":
-            genus = accepted_genus(taxon)
-            if genus:
-                genus_slugs_by_name.setdefault(genus.lower(), set()).add(taxon["slug"])
-
-    with occurrence_path.open(encoding="utf-8") as handle:
-        reader = csv.DictReader(handle, delimiter="\t")
-        for row in reader:
-            record = _dwca_row_to_occurrence(row)
-            if not record:
-                continue
-            candidate_slugs: set[str] = set()
-            record_species = lower_name(occurrence_species_name(record))
-            if record_species:
-                candidate_slugs.update(species_slugs_by_name.get(record_species, set()))
-            for key in (record.get("taxonKey"), record.get("acceptedTaxonKey"), record.get("speciesKey")):
-                key_text = clean_text(key)
-                if key_text:
-                    candidate_slugs.update(species_slugs_by_key.get(key_text, set()))
-            record_genus = clean_text(record.get("genus"))
-            if record_genus:
-                candidate_slugs.update(genus_slugs_by_name.get(record_genus.lower(), set()))
-
-            for slug in candidate_slugs:
-                taxon = taxa_by_slug[slug]
-                if effective_limit is not None and len(records_by_slug[slug]) >= effective_limit:
-                    continue
-                coord = (record["decimalLongitude"], record["decimalLatitude"])
-                if coord in seen_by_slug[slug]:
-                    continue
-                seen_by_slug[slug].add(coord)
-                records_by_slug[slug].append({
-                    **record,
-                    "host_taxon_slug": slug,
-                    "host_taxon_rank": taxon["rank"],
-                    "host_taxon_name": taxon["canonical_name"],
-                    "resolved_taxon_key": taxon.get("gbif_taxon_key"),
-                })
-
-    doi = download_info.get("doi")
-    query_meta = {
-        "method": "gbif_download_api",
-        "download_key": download_info.get("key"),
-        "download_doi": doi,
-        "download_doi_url": f"https://doi.org/{doi}" if doi else None,
-        "limit": effective_limit,
-        "dedupe": "Exact duplicate coordinates removed per taxon after DWCA download.",
-        "filters": (
-            "GBIF Download API DWCA with TAXON_KEY, HAS_COORDINATE=true, "
-            "HAS_GEOSPATIAL_ISSUE=false, OCCURRENCE_STATUS=PRESENT; app study extent and "
-            "coordinate uncertainty <=100km applied locally."
-        ),
-    }
-    return {
-        slug: (records, {**query_meta, "returned_unique_coordinate_records": len(records)})
-        for slug, records in records_by_slug.items()
-    }
-
-
-def to_occurrence_feature_collection(
-    occurrence_results: dict[str, tuple[list[dict[str, Any]], dict[str, Any]]],
-    *,
-    download_info: dict[str, Any] | None,
-) -> dict[str, Any]:
-    features = []
-    for records, _meta in occurrence_results.values():
-        for record in records:
-            features.append({
-                "type": "Feature",
-                "geometry": {
-                    "type": "Point",
-                    "coordinates": [record["decimalLongitude"], record["decimalLatitude"]],
-                },
-                "properties": {
-                    key: value
-                    for key, value in record.items()
-                    if key not in {"decimalLongitude", "decimalLatitude"}
-                },
-            })
-    doi = (download_info or {}).get("doi")
-    return {
-        "type": "FeatureCollection",
-        "metadata": {
-            "generated_at": utc_now(),
-            "method": "gbif_download_api",
-            "download_key": (download_info or {}).get("key"),
-            "download_doi": doi,
-            "download_doi_url": f"https://doi.org/{doi}" if doi else None,
-            "feature_count": len(features),
-            "filters": (
-                "GBIF Download API DWCA with TAXON_KEY, HAS_COORDINATE=true, "
-                "HAS_GEOSPATIAL_ISSUE=false, OCCURRENCE_STATUS=PRESENT; app study extent and "
-                "coordinate uncertainty <=100km applied locally. Species/genus assignment uses "
-                "each occurrence row's own taxonomy."
-            ),
-        },
-        "features": features,
-    }
-
-
-def _dwca_media_row_to_image(row: dict[str, str]) -> dict[str, Any] | None:
-    identifier = clean_text(row.get("identifier"))
-    if not identifier or not identifier.startswith(("http://", "https://")):
-        return None
-    media_type = (clean_text(row.get("type")) or "").lower()
-    media_format = (clean_text(row.get("format")) or "").lower()
-    if media_type and media_type != "stillimage":
-        return None
-    if media_format and not media_format.startswith("image/"):
-        return None
-    return {
-        "url": identifier,
-        "references": clean_text(row.get("references")),
-        "title": clean_text(row.get("title")),
-        "creator": clean_text(row.get("creator")),
-        "publisher": clean_text(row.get("publisher")),
-        "license": clean_text(row.get("license")),
-        "rightsHolder": clean_text(row.get("rightsHolder")),
-    }
-
-
-def attach_multimedia_to_occurrences(
-    extract_dir: Path,
-    occurrence_results: dict[str, tuple[list[dict[str, Any]], dict[str, Any]]],
-) -> None:
-    multimedia_path = extract_dir / "multimedia.txt"
-    if not multimedia_path.exists():
-        return
-
-    records_by_id: dict[str, list[dict[str, Any]]] = {}
-    for records, _meta in occurrence_results.values():
-        for record in records:
-            gbif_id = clean_text(record.get("gbifID"))
-            if not gbif_id:
-                continue
-            records_by_id.setdefault(gbif_id, []).append(record)
-
-    representative_by_species: dict[str, dict[str, Any]] = {}
-    with multimedia_path.open(encoding="utf-8") as handle:
-        reader = csv.DictReader(handle, delimiter="\t")
-        for row in reader:
-            records = records_by_id.get(str(row.get("gbifID") or ""))
-            if not records:
-                continue
-            image = _dwca_media_row_to_image(row)
-            if not image:
-                continue
-            for record in records:
-                record.setdefault("media", []).append(image)
-                species_key = clean_text(record.get("species")) or clean_text(record.get("scientificName"))
-                if species_key and species_key not in representative_by_species:
-                    representative_by_species[species_key] = image
-
-    for records, _meta in occurrence_results.values():
-        for record in records:
-            if record.get("media"):
-                continue
-            species_key = clean_text(record.get("species")) or clean_text(record.get("scientificName"))
-            fallback = representative_by_species.get(species_key) if species_key else None
-            if fallback:
-                record["fallback_media"] = fallback
-
-
-def fetch_occurrences_via_download_api(
-    taxa: list[dict[str, Any]],
-    *,
-    limit: int,
-    reuse_download_hours: int,
-    download_key: str | None,
-) -> tuple[dict[str, tuple[list[dict[str, Any]], dict[str, Any]]], dict[str, Any], dict[str, str]]:
-    from scripts.gbif_download_api import (
-        download_and_extract,
-        find_recent_download,
-        load_credentials,
-        wait_for_download,
-    )
-
-    download_targets, suppressed = selected_taxa_for_download_request(taxa)
-    if not download_targets:
-        raise ValueError("No resolved GBIF taxon keys available for host plant download.")
-
-    local_extract_dir = PROJECT_ROOT / "temp_gbif_download" / "extracted"
-    if download_key and (local_extract_dir / "occurrence.txt").exists():
-        download_info = {
-            "key": download_key,
-            "doi": "10.15468/dl.3464gs" if download_key == "0009656-260519110011954" else None,
-            "downloadLink": None,
-            "local_extract_dir": str(local_extract_dir),
-        }
-        extract_dir = local_extract_dir
-    else:
-        credentials = load_credentials()
-        if download_key:
-            download_info = wait_for_download(download_key, credentials)
-        else:
-            download_info = find_recent_download(
-                credentials,
-                taxon_key_map(download_targets),
-                max_age_hours=reuse_download_hours,
-            )
-        if not download_info and not download_key:
-            download_key = submit_host_plant_download_request(credentials, download_targets)
-            download_info = wait_for_download(download_key, credentials)
-        extract_dir = download_and_extract(download_info)
-    results = process_download_api_occurrences(
-        extract_dir,
-        taxa,
-        limit=limit,
-        download_info=download_info,
-    )
-    attach_multimedia_to_occurrences(extract_dir, results)
-    return results, download_info, suppressed
-
-
-def to_geojson(taxon: dict[str, Any], resolution: dict[str, Any], records: list[dict[str, Any]], meta: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "type": "FeatureCollection",
-        "metadata": {
-            "host_taxon": taxon,
-            "gbif_resolution": resolution,
-            "occurrence_query": meta,
-            "scientific_caveat": (
-                "GBIF plant occurrences are sampling-biased context records and do not prove "
-                "local host use or ecological availability for the butterfly."
-            ),
-            "generated_at": utc_now(),
-        },
-        "features": [
-            {
-                "type": "Feature",
-                "geometry": {
-                    "type": "Point",
-                    "coordinates": [record["decimalLongitude"], record["decimalLatitude"]],
-                },
-                "properties": {
-                    key: value
-                    for key, value in record.items()
-                    if key not in {"decimalLongitude", "decimalLatitude"}
-                },
-            }
-            for record in records
-        ],
-    }
+def refresh_download_status(folder: Path) -> dict[str, Any]:
+    key = load_json(folder / "download.json")["key"]
+    response = requests.get(f"{GBIF_DOWNLOAD_URL}/{key}", timeout=30)
+    response.raise_for_status()
+    info = response.json()
+    info.get("request", {}).pop("creator", None)
+    write_json(folder / "download.json", info)
+    return info
 
 
 def relative_name(path: Path) -> str:
@@ -931,7 +519,7 @@ def input_metadata(args: argparse.Namespace) -> dict[str, Any]:
 def build_manifest(
     taxa: list[dict[str, Any]],
     args: argparse.Namespace,
-    map_metadata: dict[str, Any] | None = None,
+    map_metadata: dict[str, Any],
 ) -> dict[str, Any]:
     return {
         "metadata": {
@@ -943,24 +531,13 @@ def build_manifest(
                     "High shows observed host use only; Medium adds hosts reported by a catalogue or paper; "
                     "Low adds records that need checking."
                 ),
-                "default_occurrence_downloads": "High and medium only; records that need checking are not default GBIF targets.",
+                "default_occurrence_downloads": "Every named species is mapped. A genus has no map of its own when species of it are named.",
             },
             "scientific_caveat": (
                 "Host-plant GBIF layers are optional context overlays. They are not SDM predictors "
                 "and do not demonstrate local host use."
             ),
-            **(map_metadata or {
-                "gbif_download_doi": getattr(args, "gbif_download_doi", None),
-                "gbif_download_doi_note": (
-                    "Host plant occurrences are generated through the same GBIF Download API "
-                    "method as the database update pipeline when GBIF credentials are available."
-                ),
-                "occurrence_limit_per_taxon": args.occurrence_limit if args.occurrence_limit > 0 else None,
-                "gbif_method": args.gbif_method,
-                "occurrence_dataset": OCCURRENCE_DATASET_NAME,
-                "occurrence_core_dataset": OCCURRENCE_CORE_DATASET_NAME,
-                "gallery_dataset": GALLERY_DATASET_NAME,
-            }),
+            **map_metadata,
         },
         "taxa": taxa,
     }
@@ -970,7 +547,7 @@ def write_metadata_files(
     args: argparse.Namespace,
     associations: list[dict[str, Any]],
     taxa: list[dict[str, Any]],
-    map_metadata: dict[str, Any] | None = None,
+    map_metadata: dict[str, Any],
 ) -> None:
     write_json(args.output / "host_plant_associations.json", {
         "metadata": {
@@ -992,30 +569,27 @@ def write_metadata_files(
     write_json(args.output / "host_plant_layers_manifest.json", build_manifest(taxa, args, map_metadata))
 
 
-def select_taxa_for_occurrence_download(
-    taxa: list[dict[str, Any]],
-    *,
-    taxon_filters: list[str],
-    rank_filters: list[str],
-    max_taxa: int | None,
-    include_low_confidence: bool,
-) -> list[dict[str, Any]]:
-    filters = {value.lower() for value in taxon_filters}
-    ranks = {value.lower() for value in rank_filters}
-    selected = []
+def resolve_taxa(taxa: list[dict[str, Any]], cache_path: Path, *, refresh: bool = False) -> None:
+    """Attach GBIF keys to the taxa and keep the cache to exactly the plants in the data."""
+    cache = load_cache(cache_path)
+    before = json.dumps(cache, sort_keys=True)
     for taxon in taxa:
-        if filters and taxon["canonical_name"].lower() not in filters and taxon["slug"].lower() not in filters:
-            continue
-        if ranks and taxon["rank"].lower() not in ranks:
-            continue
-        if not taxon["resolvable_to_gbif"]:
-            continue
-        if not include_low_confidence and not taxon["use_for_default_download"]:
-            continue
-        selected.append(taxon)
-    if max_taxa is not None:
-        selected = selected[:max_taxa]
-    return selected
+        resolution = resolve_taxon(taxon, cache, refresh=refresh)
+        taxon["gbif_resolution"] = resolution
+        taxon["gbif_taxon_key"] = resolution.get("gbif_taxon_key")
+        taxon["gbif_status"] = resolution["status"]
+    current = {f"{taxon['rank']}:{taxon['canonical_name'].lower()}" for taxon in taxa}
+    cache["taxa"] = {key: value for key, value in sorted(cache["taxa"].items()) if key in current}
+    used = {str(value.get("accepted_usage_key")) for value in cache["taxa"].values()}
+    cache["accepted_taxa"] = {
+        key: value for key, value in sorted(cache.get("accepted_taxa", {}).items()) if key in used}
+    if json.dumps(cache, sort_keys=True) != before:
+        write_json(cache_path, cache)
+
+
+def kept_genus_layers() -> set[str]:
+    baseline = load_json(HOST_PLANT_SCRIPTS / "mapped_plants_baseline.json")["mapped_plants"]
+    return {slug for slug in baseline if slug.startswith("genus_")}
 
 
 def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
@@ -1029,176 +603,77 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         args.output = args.staging_dir
         if args.output.resolve().is_relative_to((PROJECT_ROOT / "public").resolve()):
             raise SystemExit("--staging-dir must be outside public/, so a trial build cannot replace the live files.")
-    if args.staging_dir or args.preserve_manifest_from:
         if not args.preserve_manifest_from:
             raise SystemExit("--staging-dir needs --preserve-manifest-from, or every plant map would be set to 0 points.")
+    if args.preserve_manifest_from:
         map_metadata = preserve_map_metadata(taxa, load_json(args.preserve_manifest_from))
         write_metadata_files(args, associations, taxa, map_metadata)
-        return {"associations": associations, "taxa": taxa, "selected": [], "map_metadata": map_metadata}
+        kept = sum(1 for taxon in taxa if taxon["occurrence_count"])
+        return {"message": f"Wrote {len(associations)} host records and {len(taxa)} plants to {args.output}; kept {kept} "
+                           f"mapped plants; removed: {', '.join(map_metadata['removed_map_layers']) or 'none'}."}
 
-    live_manifest = args.output / "host_plant_layers_manifest.json"
-    if args.dry_run and live_manifest.exists() and load_json(live_manifest)["metadata"].get("occurrence_refs_by_taxon"):
-        raise SystemExit("A dry run here would set every mapped plant to 0 points. "
-                         "Use --staging-dir with --preserve-manifest-from instead.")
-    cache = load_cache(args.cache)
+    resolve_taxa(taxa, args.cache, refresh=args.refresh_taxa)
+    if args.resolve_taxa:
+        missing = [taxon["canonical_name"] for taxon in taxa if taxon["rank"] == "species" and not gbif_key(taxon)]
+        return {"message": f"Resolved {sum(1 for t in taxa if t['rank'] == 'species') - len(missing)} species; "
+                           f"not resolved: {', '.join(missing) or 'none'}."}
+    targets = taxa_to_download(taxa, kept_genus_layers())
+    if args.request_download:
+        request = download_request([gbif_key(taxon) for taxon in targets])
+        args.request_download.mkdir(parents=True, exist_ok=False)
+        write_json(args.request_download / "request.json", request)
+        key = submit_download(request)
+        write_json(args.request_download / "download.json", {"key": key})
+        return {"message": f"Requested GBIF download {key} for {len(targets)} plants."}
 
-    selected = select_taxa_for_occurrence_download(
-        taxa,
-        taxon_filters=args.taxon,
-        rank_filters=args.host_rank,
-        max_taxa=args.max_taxa,
-        include_low_confidence=args.include_low_confidence,
-    )
+    from scripts.host_plants.build_host_plant_taxon_shards import build_maps
 
-    occurrence_dir = args.output / "occurrences"
-    selected_slugs = {taxon["slug"] for taxon in selected}
-    for index, taxon in enumerate(taxa, 1):
-        if selected_slugs and taxon["slug"] in selected_slugs:
-            if index == 1 or index % 25 == 0:
-                print(f"Resolving host plant taxa [{index}/{len(taxa)}]...", flush=True)
-            resolution = resolve_taxon(taxon, cache, refresh=args.refresh_taxa)
-            write_json(args.cache, cache)
-        else:
-            resolution = {
-                "query": taxon["canonical_name"],
-                "rank": taxon["rank"],
-                "status": "not_queried",
-                "note": "Resolution deferred until this host taxon is selected for occurrence generation.",
-            }
-        taxon["gbif_resolution"] = resolution
-        taxon["gbif_taxon_key"] = resolution.get("gbif_taxon_key")
-        taxon["gbif_status"] = resolution.get("status")
-        taxon["occurrence_count"] = 0
-        taxon["occurrence_mode"] = "not_generated"
-
-    selected_resolved = [
-        taxon
-        for taxon in taxa
-        if taxon["slug"] in selected_slugs and taxon["gbif_resolution"].get("status") == "resolved"
-    ]
-
-    download_api_results: dict[str, tuple[list[dict[str, Any]], dict[str, Any]]] = {}
-    suppressed_download_slugs: dict[str, str] = {}
-    download_info: dict[str, Any] | None = None
-    if not args.dry_run and selected_resolved and args.gbif_method == "download-api":
-        download_api_results, download_info, suppressed_download_slugs = fetch_occurrences_via_download_api(
-            selected_resolved,
-            limit=args.occurrence_limit,
-            reuse_download_hours=args.reuse_download_hours,
-            download_key=args.download_key,
-        )
-        args.gbif_download_doi = download_info.get("doi")
-
-    if not args.dry_run:
-        unified_results: dict[str, tuple[list[dict[str, Any]], dict[str, Any]]] = {}
-        for taxon in selected_resolved:
-            resolution = taxon["gbif_resolution"]
-            if args.gbif_method == "download-api":
-                records, meta = download_api_results.get(taxon["slug"], ([], {}))
-            else:
-                records, meta = fetch_occurrences(int(resolution["gbif_taxon_key"]), limit=args.occurrence_limit)
-                records = [
-                    {
-                        **record,
-                        "host_taxon_slug": taxon["slug"],
-                        "host_taxon_rank": taxon["rank"],
-                        "host_taxon_name": taxon["canonical_name"],
-                        "resolved_taxon_key": taxon.get("gbif_taxon_key"),
-                    }
-                    for record in records
-                    if occurrence_matches_taxon(record, taxon)
-                ]
-            unified_results[taxon["slug"]] = (records, meta)
-            taxon["occurrence_count"] = len(records)
-            taxon["occurrence_mode"] = "unified_dataset"
-            taxon["occurrence_cap"] = args.occurrence_limit if args.occurrence_limit > 0 else None
-            if taxon["slug"] in suppressed_download_slugs:
-                taxon["download_request"] = suppressed_download_slugs[taxon["slug"]]
-        write_json(
-            args.output / OCCURRENCE_DATASET_NAME,
-            to_occurrence_feature_collection(unified_results, download_info=download_info),
-        )
-
-    write_json(args.cache, cache)
-    write_metadata_files(args, associations, taxa)
-    if not args.dry_run and (args.output / OCCURRENCE_DATASET_NAME).exists():
-        from scripts.host_plants.build_host_plant_taxon_shards import build_taxon_shards
-
-        build_taxon_shards(args.output)
-    return {"associations": associations, "taxa": taxa, "selected": selected}
+    download = load_json(args.build_maps / "download.json")
+    requested = set(load_json(args.build_maps / "request.json")["predicate"]["predicates"][0]["values"])
+    new = [taxon["canonical_name"] for taxon in targets if str(gbif_key(taxon)) not in requested]
+    if new:
+        raise SystemExit(f"This download does not cover {', '.join(new)}. Request a new one.")
+    map_metadata = build_maps(
+        args.build_maps / f"{download['key']}.zip", download, taxa, targets, kept_genus_layers(), args.output)
+    write_metadata_files(args, associations, taxa, map_metadata)
+    return {"message": f"Wrote {map_metadata['unique_occurrence_count']:,} map points for "
+                       f"{map_metadata['occurrence_ref_count']} plants to {args.output}."}
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER_PATH)
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY_PATH)
     parser.add_argument("--tombstones", type=Path, default=DEFAULT_TOMBSTONES_PATH)
-    parser.add_argument(
-        "--staging-dir",
-        type=Path,
-        default=None,
-        help="Write only the three metadata files to this folder. No network, no live files.",
-    )
-    parser.add_argument(
-        "--preserve-manifest-from",
-        type=Path,
-        default=None,
-        help="Existing manifest whose map points and photo indexes are kept for plants still in the data.",
-    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH)
-    parser.add_argument("--taxon", action="append", default=[], help="Canonical host taxon name or slug to generate.")
-    parser.add_argument(
-        "--host-rank",
-        action="append",
-        default=[],
-        choices=["species", "genus"],
-        help="Restrict occurrence generation to a host taxon rank. Repeat for multiple ranks.",
-    )
-    parser.add_argument("--max-taxa", type=int, default=None, help="Maximum number of taxa to generate occurrences for.")
-    parser.add_argument(
-        "--occurrence-limit",
-        type=int,
-        default=0,
-        help="Maximum unique-coordinate records per taxon. Use 0 for all available records.",
-    )
-    parser.add_argument(
-        "--gbif-method",
-        choices=["download-api", "search-api"],
-        default="download-api",
-        help=(
-            "GBIF occurrence source. download-api is the normal path and matches the "
-            "database update pipeline; search-api is only a quick local development fallback."
-        ),
-    )
-    parser.add_argument(
-        "--reuse-download-hours",
-        type=int,
-        default=24,
-        help="Lookback window for reusing a completed matching GBIF Download API job on the account.",
-    )
-    parser.add_argument(
-        "--download-key",
-        default=None,
-        help="Process a specific existing GBIF Download API job key instead of submitting a new job.",
-    )
-    parser.add_argument("--include-low-confidence", action="store_true")
-    parser.add_argument("--refresh-taxa", action="store_true")
-    parser.add_argument("--dry-run", action="store_true")
-    return parser.parse_args()
+    parser.add_argument("--refresh-taxa", action="store_true", help="Look up every plant again, ignoring the cache.")
+    parser.add_argument("--preserve-manifest-from", type=Path,
+                        help="Existing manifest whose map points and photo indexes are kept for plants still in the data.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--staging-dir", type=Path,
+                      help="Write only the three metadata files to this folder. No network, no live files.")
+    mode.add_argument("--resolve-taxa", action="store_true", help="Only look up the plants' GBIF keys.")
+    mode.add_argument("--request-download", type=Path, metavar="FOLDER", help="Ask GBIF for the plant records.")
+    mode.add_argument("--download-status", type=Path, metavar="FOLDER", help="Update FOLDER/download.json from GBIF.")
+    mode.add_argument("--build-maps", type=Path, metavar="FOLDER", help="Build all files from the fetched download.")
+    args = parser.parse_args()
+    if not any((args.preserve_manifest_from, args.staging_dir, args.resolve_taxa, args.request_download,
+                args.download_status, args.build_maps)):
+        parser.error("choose what to do: --preserve-manifest-from, --staging-dir, --resolve-taxa, --request-download, "
+                     "--download-status or --build-maps")
+    return args
 
 
-def main() -> None:
+def main() -> int:
     args = parse_args()
-    result = run_pipeline(args)
-    print(
-        f"Wrote {len(result['associations'])} host associations and {len(result['taxa'])} host taxa to {args.output}; "
-        f"selected {len(result['selected'])} occurrence layer(s) for download."
-    )
-    if "map_metadata" in result:
-        kept = sum(1 for taxon in result["taxa"] if taxon["occurrence_count"])
-        print(f"Kept {kept} mapped plants; removed: {', '.join(result['map_metadata']['removed_map_layers']) or 'none'}.")
+    if args.download_status:
+        info = refresh_download_status(args.download_status)
+        print(f"GBIF download {info['key']}: {info['status']}, {info.get('totalRecords', 0):,} records.")
+        return {"SUCCEEDED": 0, "PREPARING": 1, "RUNNING": 1, "SUSPENDED": 1}.get(info["status"], 2)
+    print(run_pipeline(args)["message"])
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

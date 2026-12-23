@@ -3,22 +3,20 @@ import random
 import subprocess
 import sys
 import unittest
+import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from scripts.host_plants.build_host_plant_taxon_shards import build_maps, cell, pack_chunks, thin
 from scripts.host_plants.host_plant_pipeline import (
-    GBIF_OCCURRENCE_SEARCH_URL,
     build_association_outputs,
     confidence_allows_default_download,
-    attach_multimedia_to_occurrences,
-    fetch_occurrences,
+    download_request,
+    gbif_key,
     preserve_map_metadata,
-    process_download_api_occurrences,
     resolve_taxon,
-    selected_taxa_for_download_request,
-    select_taxa_for_occurrence_download,
-    taxon_key_map,
+    taxa_to_download,
 )
 from scripts.host_plants.validate_host_plant_outputs import validate
 
@@ -176,46 +174,10 @@ class HostPlantPipelineTests(unittest.TestCase):
             for arguments in (
                 ["--staging-dir", temp_dir],
                 ["--staging-dir", LIVE, "--preserve-manifest-from", LIVE / "host_plant_layers_manifest.json"],
-                ["--dry-run"],
+                [],
             ):
                 self.assertNotEqual(self.run_build(*arguments).returncode, 0, arguments)
         self.assertEqual((LIVE / "host_plant_layers_manifest.json").read_bytes(), before)
-
-    def test_select_taxa_can_limit_to_species_rank(self):
-        taxa = [
-            {
-                "canonical_name": "Prestonia coalita",
-                "slug": "species_prestonia_coalita",
-                "rank": "species",
-                "resolvable_to_gbif": True,
-                "use_for_default_download": True,
-            },
-            {
-                "canonical_name": "Solanum",
-                "slug": "genus_solanum",
-                "rank": "genus",
-                "resolvable_to_gbif": True,
-                "use_for_default_download": True,
-            },
-        ]
-
-        selected = select_taxa_for_occurrence_download(
-            taxa,
-            taxon_filters=[],
-            rank_filters=["species"],
-            max_taxa=None,
-            include_low_confidence=False,
-        )
-
-        self.assertEqual([taxon["slug"] for taxon in selected], ["species_prestonia_coalita"])
-
-    def test_taxon_key_map_uses_slugs_for_download_cache_matching(self):
-        taxa = [
-            {"slug": "species_prestonia_coalita", "gbif_taxon_key": 5536637},
-            {"slug": "unresolved", "gbif_taxon_key": None},
-        ]
-
-        self.assertEqual(taxon_key_map(taxa), {"species_prestonia_coalita": 5536637})
 
     def test_species_resolution_rejects_higher_rank_gbif_match(self):
         taxon = {
@@ -248,243 +210,138 @@ class HostPlantPipelineTests(unittest.TestCase):
         self.assertEqual(resolution["status"], "not_resolved")
         self.assertIn("refusing higher-rank occurrence layer", resolution["note"])
 
-    def test_zero_download_limit_keeps_all_unique_coordinates(self):
-        taxa = [{
-            "slug": "species_prestonia_coalita",
-            "canonical_name": "Prestonia coalita",
-            "rank": "species",
-            "species": "Prestonia coalita",
-            "genus": "Prestonia",
-            "gbif_taxon_key": 5536637,
-        }]
-        with TemporaryDirectory() as temp_dir:
-            occurrence_path = Path(temp_dir) / "occurrence.txt"
-            occurrence_path.write_text(
-                "\t".join([
-                    "taxonKey",
-                    "species",
-                    "genus",
-                    "decimalLongitude",
-                    "decimalLatitude",
-                    "occurrenceStatus",
-                    "gbifID",
-                ])
-                + "\n"
-                + "5536637\tPrestonia coalita\tPrestonia\t-78.1\t-0.1\tPRESENT\t1\n"
-                + "5536637\tPrestonia coalita\tPrestonia\t-78.2\t-0.2\tPRESENT\t2\n"
-                + "5536637\tPrestonia coalita\tPrestonia\t-78.3\t-0.3\tPRESENT\t3\n",
-                encoding="utf-8",
-            )
+    def test_uncertain_and_unnamed_plants_are_never_looked_up_as_species(self):
+        with patch("scripts.host_plants.host_plant_pipeline.requests.get") as get:
+            for name in ("Solanum nr nudum", "Solanum cf. nudum", "Solanum sp", "Solanum aff. nudum", "Solanum spp."):
+                resolution = resolve_taxon(
+                    {"canonical_name": name, "rank": "species", "resolvable_to_gbif": True}, {"taxa": {}})
+                self.assertEqual(resolution["status"], "not_resolved", name)
+        get.assert_not_called()
 
-            results = process_download_api_occurrences(
-                Path(temp_dir),
-                taxa,
-                limit=0,
-                download_info={"key": "test-download", "doi": "10.15468/test"},
-            )
+    def test_every_species_is_downloaded_even_when_its_genus_is_in_the_data(self):
+        def plant(rank, name, key):
+            return {"slug": f"{rank}_{name}".lower().replace(" ", "_"), "rank": rank, "canonical_name": name,
+                    "genus": name.split()[0], "gbif_taxon_key": key}
+        taxa = [plant("genus", "Solanum", 1), plant("species", "Solanum crinitum", 2), plant("genus", "Echites", 3),
+                plant("genus", "Panicum", 4), plant("species", "Solanum hirsutum", None)]
 
-        records, meta = results["species_prestonia_coalita"]
-        self.assertEqual(len(records), 3)
-        self.assertIsNone(meta["limit"])
+        targets = taxa_to_download(taxa, {"genus_solanum", "genus_echites"})
 
-    def test_download_processing_excludes_high_coordinate_uncertainty(self):
-        taxa = [{
-            "slug": "species_prestonia_coalita",
-            "canonical_name": "Prestonia coalita",
-            "rank": "species",
-            "species": "Prestonia coalita",
-            "genus": "Prestonia",
-            "gbif_taxon_key": 5536637,
-        }]
-        with TemporaryDirectory() as temp_dir:
-            occurrence_path = Path(temp_dir) / "occurrence.txt"
-            occurrence_path.write_text(
-                "\t".join([
-                    "taxonKey",
-                    "species",
-                    "genus",
-                    "decimalLongitude",
-                    "decimalLatitude",
-                    "coordinateUncertaintyInMeters",
-                    "occurrenceStatus",
-                    "gbifID",
-                ])
-                + "\n"
-                + "5536637\tPrestonia coalita\tPrestonia\t-78.1\t-0.1\t100000\tPRESENT\t1\n"
-                + "5536637\tPrestonia coalita\tPrestonia\t-78.2\t-0.2\t100001\tPRESENT\t2\n",
-                encoding="utf-8",
-            )
+        self.assertEqual([taxon["slug"] for taxon in targets], ["species_solanum_crinitum", "genus_echites"])
 
-            results = process_download_api_occurrences(
-                Path(temp_dir),
-                taxa,
-                limit=0,
-                download_info={"key": "test-download", "doi": "10.15468/test"},
-            )
+    def test_a_synonym_is_downloaded_under_its_accepted_key(self):
+        self.assertEqual(gbif_key({"gbif_taxon_key": 5, "gbif_resolution": {"accepted_usage_key": 9}}), 9)
+        self.assertEqual(gbif_key({"gbif_taxon_key": 5}), 5)
 
-        records, _meta = results["species_prestonia_coalita"]
-        self.assertEqual([record["gbifID"] for record in records], ["1"])
+    def test_download_request_has_the_agreed_filters(self):
+        predicates = download_request([7, 3, 7])["predicate"]["predicates"]
 
-    def test_species_chip_does_not_receive_genus_only_rows(self):
-        taxa = [
-            {
-                "slug": "species_solanum_crinitum",
-                "canonical_name": "Solanum crinitum",
-                "rank": "species",
-                "species": "Solanum crinitum",
-                "genus": "Solanum",
-                "gbif_taxon_key": 2931012,
-            },
-            {
-                "slug": "genus_solanum",
-                "canonical_name": "Solanum",
-                "rank": "genus",
-                "genus": "Solanum",
-                "gbif_taxon_key": 2928997,
-            },
+        self.assertEqual(predicates[0]["values"], ["3", "7"])
+        limits = {(p["type"], p["key"]): p["value"] for p in predicates if "value" in p}
+        self.assertEqual(limits, {
+            ("greaterThanOrEquals", "DECIMAL_LONGITUDE"): "-120", ("lessThanOrEquals", "DECIMAL_LONGITUDE"): "-30",
+            ("greaterThanOrEquals", "DECIMAL_LATITUDE"): "-60", ("lessThanOrEquals", "DECIMAL_LATITUDE"): "35",
+            ("equals", "HAS_COORDINATE"): "true", ("equals", "HAS_GEOSPATIAL_ISSUE"): "false",
+            ("equals", "OCCURRENCE_STATUS"): "PRESENT"})
+        self.assertEqual(predicates[-1]["predicate"]["values"], ["FOSSIL_SPECIMEN", "LIVING_SPECIMEN"])
+
+
+class MapPointTests(unittest.TestCase):
+
+    def test_thinning_keeps_the_outer_limits_and_every_occupied_degree_cell(self):
+        rng = random.Random(3)
+        records = [{"gbifID": str(i), "lat": round(rng.gauss(0, 0.3), 4), "lng": round(rng.gauss(-78, 0.3), 4)}
+                   for i in range(3000)]
+        records += [{"gbifID": str(9000 + i), "lat": -20.0 + i, "lng": -60.0 + i} for i in range(20)]
+
+        kept = thin(records, 200)
+
+        self.assertEqual(len(kept), 200)
+        self.assertEqual(kept, thin(records, 200))
+        self.assertEqual({cell(r, 1) for r in kept}, {cell(r, 1) for r in records})
+        for field in ("lat", "lng"):
+            for pick in (min, max):
+                self.assertEqual(pick(r[field] for r in kept), pick(r[field] for r in records))
+
+    def test_a_plant_is_never_split_over_two_chunks_and_shared_points_are_stored_once(self):
+        first = [{"gbifID": str(i)} for i in range(3000)]
+        second = [{"gbifID": str(i)} for i in range(5000, 8000)]
+
+        chunks, places = pack_chunks([first, second, first[:10]])
+
+        self.assertEqual([len(chunk) for chunk in chunks], [3000, 3000])
+        self.assertEqual({places[record["gbifID"]][0] for record in second}, {1})
+
+    def build(self, folder, rows, media, taxa, kept_genera=frozenset()):
+        columns = ["gbifID", "taxonKey", "acceptedTaxonKey", "speciesKey", "genusKey", "species", "acceptedScientificName",
+                   "decimalLongitude", "decimalLatitude", "coordinateUncertaintyInMeters", "basisOfRecord", "eventDate",
+                   "countryCode", "datasetName", "publisher", "occurrenceStatus"]
+        defaults = {"decimalLongitude": "-78", "decimalLatitude": "-1", "basisOfRecord": "HUMAN_OBSERVATION",
+                    "eventDate": "2020-01-02T10:00", "countryCode": "EC", "occurrenceStatus": "PRESENT"}
+        table = [columns] + [[{**defaults, **row}.get(column, "") for column in columns] for row in rows]
+        photos = [["gbifID", "type", "format", "identifier"]] + media
+        archive = Path(folder) / "download.zip"
+        with zipfile.ZipFile(archive, "w") as handle:
+            handle.writestr("occurrence.txt", "".join("\t".join(row) + "\n" for row in table))
+            handle.writestr("multimedia.txt", "".join("\t".join(row) + "\n" for row in photos))
+        download = {"key": "k", "doi": "10.15468/dl.test", "created": "2026", "license": "x", "totalRecords": len(rows)}
+        out = Path(folder) / "out"
+        targets = [taxon for taxon in taxa if taxon.get("gbif_taxon_key")]
+        metadata = build_maps(archive, download, taxa, targets, set(kept_genera), out)
+        shown = {}
+        for slug, name in metadata["occurrence_refs_by_taxon"].items():
+            chunks = json.loads((out / name).read_text())["chunks"]
+            shown[slug] = sorted(
+                (json.loads((out / chunk).read_text())["records"][i] for chunk, indexes in chunks.items() for i in indexes),
+                key=lambda record: record["gbifID"])
+        return metadata, shown, out
+
+    @staticmethod
+    def plant(rank, name, key=None):
+        return {"slug": f"{rank}_{name}".lower().replace(" ", "_"), "rank": rank, "canonical_name": name,
+                "genus": name.split()[0], "family": "Solanaceae", "gbif_taxon_key": key}
+
+    def test_records_are_filtered_and_one_is_kept_per_place(self):
+        rows = [
+            {"gbifID": "1", "speciesKey": "2", "coordinateUncertaintyInMeters": "100000"},
+            {"gbifID": "2", "speciesKey": "2", "decimalLatitude": "-1.00001", "species": 'Solanum "x'},
+            {"gbifID": "3", "speciesKey": "2", "decimalLatitude": "-3", "coordinateUncertaintyInMeters": "100001"},
+            {"gbifID": "4", "speciesKey": "2", "decimalLatitude": "50"},
+            {"gbifID": "5", "taxonKey": "8", "acceptedTaxonKey": "2", "decimalLatitude": "-4", "occurrenceStatus": "DETECTED"},
+            {"gbifID": "6", "speciesKey": "99", "decimalLatitude": "-5"},
+            {"gbifID": "7", "speciesKey": "2", "decimalLatitude": "-6", "occurrenceStatus": "ABSENT"},
         ]
-        with TemporaryDirectory() as temp_dir:
-            occurrence_path = Path(temp_dir) / "occurrence.txt"
-            occurrence_path.write_text(
-                "taxonKey\tspecies\tgenus\tscientificName\tdecimalLongitude\tdecimalLatitude\toccurrenceStatus\tgbifID\n"
-                "2928997\t\tSolanum\tSolanum L.\t-76.1\t-1.1\tPRESENT\tgenus-row\n"
-                "2931012\tSolanum crinitum\tSolanum\tSolanum crinitum Lam.\t-76.2\t-1.2\tPRESENT\tspecies-row\n",
-                encoding="utf-8",
-            )
+        with TemporaryDirectory() as folder:
+            taxa = [self.plant("species", "Solanum crinitum", 2)]
+            metadata, shown, _out = self.build(
+                folder, rows, [["2", "StillImage", "image/jpeg", "https://example.test/a.jpg"]], taxa)
 
-            results = process_download_api_occurrences(
-                Path(temp_dir),
-                taxa,
-                limit=0,
-                download_info={"key": "test-download", "doi": "10.15468/test"},
-            )
+        self.assertEqual([r["gbifID"] for r in shown["species_solanum_crinitum"]], ["2", "5"])
+        self.assertEqual(shown["species_solanum_crinitum"][0]["country"], "Ecuador")
+        self.assertEqual((taxa[0]["occurrence_count"], taxa[0]["gbif_record_count"]), (2, 2))
+        self.assertEqual(metadata["gbif_download_doi"], "10.15468/dl.test")
 
-        species_records, _ = results["species_solanum_crinitum"]
-        genus_records, _ = results["genus_solanum"]
-        self.assertEqual([record["gbifID"] for record in species_records], ["species-row"])
-        self.assertEqual([record["gbifID"] for record in genus_records], ["genus-row", "species-row"])
+    def test_a_kept_genus_map_shows_only_its_named_species_and_others_have_none(self):
+        rows = [{"gbifID": "1", "speciesKey": "2", "genusKey": "1"},
+                {"gbifID": "2", "speciesKey": "77", "genusKey": "1", "decimalLatitude": "-2"}]
+        taxa = [self.plant("genus", "Solanum"), self.plant("species", "Solanum crinitum", 2), self.plant("genus", "Viola")]
+        with TemporaryDirectory() as folder:
+            _metadata, shown, _out = self.build(folder, rows, [], taxa, {"genus_solanum"})
 
-    def test_species_download_is_suppressed_when_selected_genus_covers_it(self):
-        taxa = [
-            {
-                "slug": "genus_solanum",
-                "canonical_name": "Solanum",
-                "rank": "genus",
-                "genus": "Solanum",
-                "gbif_taxon_key": 2928997,
-            },
-            {
-                "slug": "species_solanum_crinitum",
-                "canonical_name": "Solanum crinitum",
-                "rank": "species",
-                "genus": "Solanum",
-                "gbif_taxon_key": 2931012,
-            },
-            {
-                "slug": "species_jaltomata_procumbens",
-                "canonical_name": "Solanum procumbens",
-                "rank": "species",
-                "genus": "Solanum",
-                "gbif_taxon_key": 123,
-                "gbif_resolution": {"genus": "Jaltomata"},
-            },
-        ]
+        self.assertEqual([r["gbifID"] for r in shown["genus_solanum"]], ["1"])
+        self.assertEqual([t["occurrence_mode"] for t in taxa], ["points_of_named_species", "chunked_refs", "not_mapped"])
 
-        targets, suppressed = selected_taxa_for_download_request(taxa)
+    def test_photos_are_capped_and_every_record_gets_one_before_any_gets_two(self):
+        rows = [{"gbifID": str(i), "speciesKey": "2", "decimalLatitude": f"-{i}"} for i in range(1, 4)]
+        media = [[str(i), "StillImage", "image/jpeg", f"https://example.test/{i}{letter}.jpg"]
+                 for i in range(1, 4) for letter in "ab"]
+        with TemporaryDirectory() as folder, \
+                patch("scripts.host_plants.build_host_plant_taxon_shards.MAX_PHOTOS_PER_SPECIES", 4):
+            _metadata, _shown, out = self.build(folder, rows, media, [self.plant("species", "Solanum crinitum", 2)])
+            items = json.loads((out / "gallery_taxa/species_solanum_crinitum/page_001.json").read_text())["items"]
 
-        self.assertEqual([taxon["slug"] for taxon in targets], ["genus_solanum", "species_jaltomata_procumbens"])
-        self.assertEqual(suppressed, {"species_solanum_crinitum": "covered_by_genus:Solanum"})
-
-    def test_multimedia_fallback_uses_same_species_image(self):
-        results = {
-            "species_solanum": ([
-                {"gbifID": "1", "species": "Solanum testum"},
-                {"gbifID": "2", "species": "Solanum testum"},
-            ], {})
-        }
-        with TemporaryDirectory() as temp_dir:
-            multimedia_path = Path(temp_dir) / "multimedia.txt"
-            multimedia_path.write_text(
-                "gbifID\ttype\tformat\tidentifier\treferences\tlicense\n"
-                "2\tStillImage\timage/jpeg\thttps://example.test/plant.jpg\thttps://gbif.test/2\tCC_BY_4_0\n",
-                encoding="utf-8",
-            )
-
-            attach_multimedia_to_occurrences(Path(temp_dir), results)
-
-        records, _meta = results["species_solanum"]
-        self.assertEqual(records[1]["media"][0]["url"], "https://example.test/plant.jpg")
-        self.assertEqual(records[0]["fallback_media"]["url"], "https://example.test/plant.jpg")
-
-    def test_fetch_occurrences_uses_gbif_search_endpoint_and_deduplicates_coordinates(self):
-        class FakeResponse:
-            def __init__(self, payload):
-                self._payload = payload
-
-            def raise_for_status(self):
-                return None
-
-            def json(self):
-                return self._payload
-
-        pages = [
-            FakeResponse({
-                "results": [
-                    {
-                        "gbifID": "101",
-                        "species": "Solanum sessiliflorum",
-                        "genus": "Solanum",
-                        "family": "Solanaceae",
-                        "scientificName": "Solanum sessiliflorum Dunal",
-                        "decimalLongitude": -77.1234561,
-                        "decimalLatitude": -1.2345671,
-                        "occurrenceStatus": "PRESENT",
-                        "issues": [],
-                    },
-                    {
-                        # Duplicate coordinate after 6-decimal rounding -> skipped
-                        "gbifID": "102",
-                        "species": "Solanum sessiliflorum",
-                        "decimalLongitude": -77.1234564,
-                        "decimalLatitude": -1.2345674,
-                        "occurrenceStatus": "PRESENT",
-                        "issues": [],
-                    },
-                    {
-                        # Outside study extent -> skipped
-                        "gbifID": "103",
-                        "species": "Solanum sessiliflorum",
-                        "decimalLongitude": 10.0,
-                        "decimalLatitude": 50.0,
-                        "occurrenceStatus": "PRESENT",
-                        "issues": [],
-                    },
-                    {
-                        # Invalid coordinate flag -> skipped
-                        "gbifID": "104",
-                        "species": "Solanum sessiliflorum",
-                        "decimalLongitude": -75.0,
-                        "decimalLatitude": -2.0,
-                        "occurrenceStatus": "PRESENT",
-                        "issues": ["COORDINATE_INVALID"],
-                    },
-                ],
-                "endOfRecords": True,
-            }),
-        ]
-
-        with (
-            patch("scripts.host_plants.host_plant_pipeline.requests.get", side_effect=pages) as mock_get,
-            patch("scripts.host_plants.host_plant_pipeline.time.sleep"),
-        ):
-            records, meta = fetch_occurrences(2931012, limit=5)
-
-        self.assertEqual(GBIF_OCCURRENCE_SEARCH_URL, "https://api.gbif.org/v1/occurrence/search")
-        mock_get.assert_called_once()
-        self.assertEqual(mock_get.call_args.args[0], GBIF_OCCURRENCE_SEARCH_URL)
-        self.assertEqual(mock_get.call_args.kwargs["params"]["taxonKey"], 2931012)
-        self.assertEqual([r["gbifID"] for r in records], ["101"])
-        self.assertEqual(meta["returned_unique_coordinate_records"], 1)
+        self.assertEqual(len(items), 4)
+        self.assertEqual({item["gbifID"] for item in items}, {"1", "2", "3"})
 
 
 if __name__ == "__main__":

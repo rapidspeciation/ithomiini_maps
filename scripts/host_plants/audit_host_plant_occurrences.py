@@ -30,12 +30,8 @@ def build_audit(output_dir: Path = HOST_PLANT_DIR) -> dict[str, Any]:
     manifest = load_json(output_dir / "host_plant_layers_manifest.json")
     taxa_doc = load_json(output_dir / "host_plant_taxa.json")
     associations_doc = load_json(output_dir / "host_plant_associations.json")
-    occurrence_name = manifest.get("metadata", {}).get("occurrence_dataset", "host_plant_occurrences.json")
-    occurrences = load_json(output_dir / occurrence_name)
-
     taxa = taxa_doc.get("taxa", [])
     associations = associations_doc.get("associations", [])
-    features = occurrences.get("features", [])
     taxa_by_slug = {taxon.get("slug"): taxon for taxon in taxa}
 
     associations_by_rank_confidence: Counter[tuple[str, str]] = Counter()
@@ -44,12 +40,6 @@ def build_audit(output_dir: Path = HOST_PLANT_DIR) -> dict[str, Any]:
         rank = taxon.get("rank") or association.get("host_taxon_rank") or "unknown"
         confidence = association.get("confidence_bucket") or association.get("confidence") or "unknown"
         associations_by_rank_confidence[(rank, confidence)] += 1
-
-    occurrences_by_slug: Counter[str] = Counter()
-    for feature in features:
-        slug = feature.get("properties", {}).get("host_taxon_slug")
-        if slug:
-            occurrences_by_slug[slug] += 1
 
     unresolved = [
         {
@@ -63,28 +53,29 @@ def build_audit(output_dir: Path = HOST_PLANT_DIR) -> dict[str, Any]:
         if taxon.get("resolvable_to_gbif") and not taxon.get("gbif_taxon_key")
     ]
 
-    suppressed = (
-        manifest.get("metadata", {})
-        .get("download_request", {})
-        .get("suppressed_species_downloads", {})
-    )
-
     mapped_taxa = [
         {
-            "slug": slug,
-            "name": taxa_by_slug.get(slug, {}).get("canonical_name", slug),
-            "rank": taxa_by_slug.get(slug, {}).get("rank"),
-            "occurrence_count": count,
+            "slug": taxon["slug"],
+            "name": taxon["canonical_name"],
+            "rank": taxon["rank"],
+            "occurrence_count": taxon["occurrence_count"],
+            "gbif_record_count": taxon.get("gbif_record_count"),
+            "occurrence_mode": taxon["occurrence_mode"],
         }
-        for slug, count in occurrences_by_slug.most_common()
+        for taxon in sorted(taxa, key=lambda taxon: (-taxon["occurrence_count"], taxon["slug"]))
+        if taxon["occurrence_count"]
     ]
+    metadata = manifest["metadata"]
 
     return {
         "metadata": {
-            "occurrence_dataset": occurrence_name,
+            "gbif_download_key": metadata["gbif_download_key"],
+            "gbif_download_doi": metadata["gbif_download_doi"],
+            "map_point_rules": metadata["map_point_rules"],
             "association_count": len(associations),
             "host_taxon_count": len(taxa),
-            "mapped_occurrence_count": len(features),
+            "mapped_taxon_count": len(mapped_taxa),
+            "mapped_occurrence_count": metadata["unique_occurrence_count"],
         },
         "associations_by_rank_confidence": {
             f"{rank}:{confidence}": count
@@ -92,7 +83,10 @@ def build_audit(output_dir: Path = HOST_PLANT_DIR) -> dict[str, Any]:
         },
         "mapped_occurrences_by_host_taxon": mapped_taxa,
         "unresolved_or_skipped_taxa": unresolved,
-        "suppressed_species_downloads": suppressed,
+        "resolved_species_without_map_points": [
+            taxon["canonical_name"] for taxon in taxa
+            if taxon["rank"] == "species" and taxon.get("gbif_taxon_key") and not taxon["occurrence_count"]
+        ],
     }
 
 
