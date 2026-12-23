@@ -737,6 +737,15 @@
    "confirmed_in_app_corrections": false,
    "both_names_in_inventory": false,
    "checklist_entry": "Eueides vibilia (Godart, 1819)"
+  },
+  {
+   "name": "Heliconius charitonia",
+   "display_name": "Heliconius charithonia",
+   "kind": "spelling variant",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Heliconius charithonia (Linnaeus, 1767)"
   }
  ]
 }

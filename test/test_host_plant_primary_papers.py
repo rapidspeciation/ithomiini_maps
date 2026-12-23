@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts" / "host_plants"
 ARCHIVE = v.default_archive()
 needs_archive = pytest.mark.skipif(ARCHIVE is None, reason="the source papers are not on this machine")
-GROUPS = ["haeterini"]
+GROUPS = ["haeterini", "heliconiini"]
 
 
 def load(name):
@@ -174,3 +174,16 @@ def test_a_pair_already_read_in_the_same_paper_is_updated_under_its_own_id():
     assert (done["added"], done["updated"]) == ([], ["assoc_0826"])
     assert len(records) == 1 and records[0]["evidence_level"] == "literature" and records[0]["confidence"] == "medium"
     assert records[0]["verbatim_quote"] == "Mechanitis lysimnia S. lycocarpum (fr)"
+
+
+def test_the_plant_the_caterpillars_refused_is_not_a_host_record():
+    """Row w2_022: larvae offered Passiflora edulis did not eat it (Arantes-Garcia et al. 2021)."""
+    assert "w2_022" not in SIGNED and "primary_022" not in LEDGER
+    plants = {record["host_taxon_name"] for record in LEDGER.values() if record["source_id"] == "arantes_garcia_2021"}
+    assert plants == {"Passiflora misera", "Passiflora pohlii", "Passiflora suberosa"}
+
+
+def test_the_united_states_record_is_kept_but_never_published():
+    [record] = [record for record in LEDGER.values() if record["source_id"] == "dunford_2009"]
+    assert record["butterfly_taxon"] == "Speyeria nokomis"
+    assert record["evidence_level"] == "exclude" and record["exclusion_reason"]

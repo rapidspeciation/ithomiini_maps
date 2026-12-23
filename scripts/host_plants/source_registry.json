@@ -372,6 +372,211 @@
     "retrieved_on": "2026-12-23"
    }
   },
+  "farfan_2022": {
+   "short_citation": "Farfán et al. 2022",
+   "full_citation": "Farfán, J., Cerdeña, J., Vargas, H. A., Gonçalves, G. L., Lamas, G. & Moreira, G. R. P. (2022). A peculiar new species of Dione (Agraulis) Boisduval & Le Conte (Lepidoptera, Nymphalidae, Heliconiinae) associated with Malesherbia Ruiz & Pavón (Passifloraceae) in xeric western slopes of the Andes. ZooKeys 1113: 199-226.",
+   "type": "article",
+   "doi": "10.3897/zookeys.1113.85769",
+   "url": "https://doi.org/10.3897/zookeys.1113.85769",
+   "license": "CC BY 4.0",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "farfan_2022.html",
+    "sha256": "e9e799ef202c7d489a6bc7446f9d69215fbf8acfe52d111356f1aa289a07c9d8",
+    "text_file": "farfan_2022.txt",
+    "text_sha256": "db5ca5cf941a7918bb0be4659394f393773fa6ce7ba94b9c9270ff29eb7e1ba4",
+    "retrieved_from": "https://doi.org/10.3897/zookeys.1113.85769",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "silva_2006_agraulis": {
+   "short_citation": "Silva et al. 2006",
+   "full_citation": "Silva, D. S. da, Dell'Erba, R., Kaminski, L. A. & Moreira, G. R. P. (2006). Morfologia externa dos estágios imaturos de heliconíneos neotropicais: V. Agraulis vanillae maculosa (Lepidoptera, Nymphalidae, Heliconiinae). Iheringia, Série Zoologia 96(2): 219-228.",
+   "type": "article",
+   "doi": "10.1590/s0073-47212006000200013",
+   "url": "https://doi.org/10.1590/s0073-47212006000200013",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "silva_2006_agraulis.pdf",
+    "sha256": "f439b705c1fd6138c5cb7057a9ebd13813383231ebc94cb66af75ebe204d957c",
+    "text_file": "silva_2006_agraulis.txt",
+    "text_sha256": "957dc0378e1132f40c40b0325fa917555f612906d9e3e291baa7b23b397a80b8",
+    "retrieved_from": "https://doi.org/10.1590/s0073-47212006000200013",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "kaminski_2008_dione_moneta": {
+   "short_citation": "Kaminski et al. 2008",
+   "full_citation": "Kaminski, L. A., Dell'Erba, R. & Moreira, G. R. P. (2008). Morfologia externa dos estágios imaturos de heliconíneos neotropicais: VI. Dione moneta moneta Hübner (Lepidoptera, Nymphalidae, Heliconiinae). Revista Brasileira de Entomologia 52(1): 13-23.",
+   "type": "article",
+   "doi": "10.1590/s0085-56262008000100003",
+   "url": "https://doi.org/10.1590/s0085-56262008000100003",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "kaminski_2008_dione_moneta.pdf",
+    "sha256": "0299953a6f679b7326d5e678048feb23b9583faa00d13d80c05c1ca4fe47b97e",
+    "text_file": "kaminski_2008_dione_moneta.txt",
+    "text_sha256": "ea38435290a04b51ed4bbc4653a851689227b7930d3d3870704d3d2a71cc0179",
+    "retrieved_from": "https://doi.org/10.1590/s0085-56262008000100003",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "silva_2008_dryadula": {
+   "short_citation": "Silva et al. 2008",
+   "full_citation": "Silva, D. S. da, Kaminski, L. A., Dell'Erba, R. & Moreira, G. R. P. (2008). Morfologia externa dos estágios imaturos de heliconíneos neotropicais: VII. Dryadula phaetusa (Linnaeus) (Lepidoptera, Nymphalidae, Heliconiinae). Revista Brasileira de Entomologia 52(4): 500-509.",
+   "type": "article",
+   "doi": "10.1590/s0085-56262008000400003",
+   "url": "https://doi.org/10.1590/s0085-56262008000400003",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "silva_2008_dryadula.pdf",
+    "sha256": "09dd20721606f8666243efe2d792cab7f823b0fa66c511fc70aa36a07f136db2",
+    "text_file": "silva_2008_dryadula.txt",
+    "text_sha256": "2d83aeac5c35d05a2bc292ac9acc7fd4bb29a0b70c9dd750d4cc5557a4f7cbcc",
+    "retrieved_from": "https://doi.org/10.1590/s0085-56262008000400003",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "barao_moreira_2010": {
+   "short_citation": "Barão & Moreira 2010",
+   "full_citation": "Barão, K. R. & Moreira, G. R. P. (2010). External morphology of the immature stages of Neotropical heliconians: VIII. Philaethria wernickei (Röber) (Lepidoptera, Nymphalidae, Heliconiinae). Revista Brasileira de Entomologia 54(3): 406-418.",
+   "type": "article",
+   "doi": "10.1590/s0085-56262010000300008",
+   "url": "https://doi.org/10.1590/s0085-56262010000300008",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "barao_moreira_2010.pdf",
+    "sha256": "dfff63a6246dc1c72055facf0f22dc81c16a92998d9ca638097033e9050eaed1",
+    "text_file": "barao_moreira_2010.txt",
+    "text_sha256": "eab9065f45901d66acfac1d45c1549ecc9aae06c041e895f9a50f123d19e1f53",
+    "retrieved_from": "https://doi.org/10.1590/s0085-56262010000300008",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "barao_2015_sara": {
+   "short_citation": "Barão et al. 2015",
+   "full_citation": "Barão, K. R., Silva, D. S. & Moreira, G. R. P. (2015). External morphology of the immature stages of Neotropical heliconians: X. Heliconius sara apseudes (Lepidoptera, Nymphalidae, Heliconiinae). Iheringia, Série Zoologia 105(4): 523-533.",
+   "type": "article",
+   "doi": "10.1590/1678-476620151054523533",
+   "url": "https://doi.org/10.1590/1678-476620151054523533",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "barao_2015_sara.pdf",
+    "sha256": "49ff92b9179a77696f88f121fc91a3e0a104e5565c4bc36031120d1c8d3d8b02",
+    "text_file": "barao_2015_sara.txt",
+    "text_sha256": "a47db3e0c3c78f7a1cd5ab10a2d189249827b042e7200e5ea511819b1a8be70b",
+    "retrieved_from": "https://doi.org/10.1590/1678-476620151054523533",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "young_1974_dido": {
+   "short_citation": "Young 1974",
+   "full_citation": "Young, A. M. (1974). Further observations on the natural history of Philaethria dido dido (Lepidoptera: Nymphalidae: Heliconiinae). Journal of the New York Entomological Society 82(1): 30-41.",
+   "type": "article",
+   "doi": "10.5281/zenodo.16016827",
+   "url": "https://doi.org/10.5281/zenodo.16016827",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "young_1974_dido.pdf",
+    "sha256": "876ed1078ab8cbe2371e6a029ceddda438b2872fe2b771cd77295788f72adf54",
+    "text_file": "young_1974_dido.txt",
+    "text_sha256": "6fdc2031a622b48605f979f848c8b0c112f1a607f27976908d48e29fc0aa3636",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.16016827",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "vasconcelos_2026_pygmalion": {
+   "short_citation": "Vasconcelos et al. 2026",
+   "full_citation": "Vasconcelos, N. C., Santos, S. E., Sousa, J. A. P., Lima, T. C., Okada, Y. & Couceiro, S. R. M. (2026). Biological cycle of Philaethria pygmalion (Fruhstorfer, 1912) (Lepidoptera, Nymphalidae, Heliconiinae). Ciência e Natura 48: e92156.",
+   "type": "article",
+   "doi": "10.5902/2179460x92156",
+   "url": "https://doi.org/10.5902/2179460x92156",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "vasconcelos_2026_pygmalion.pdf",
+    "sha256": "21dc35cebed928203e595e342ae36f0b455a3218f4e0e2385734efce8b6cbd46",
+    "text_file": "vasconcelos_2026_pygmalion.txt",
+    "text_sha256": "688cf35970d5565bb793f78fd81ea25bef1f71a1a26709df64901030580245fa",
+    "retrieved_from": "https://doi.org/10.5902/2179460x92156",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "arantes_garcia_2021": {
+   "short_citation": "Arantes-Garcia et al. 2021",
+   "full_citation": "Arantes-Garcia, L., Maia, R. A., Valadão, P., Oki, Y. & Fernandes, G. W. (2021). Dryas iulia (Lepidoptera, Nymphalidae) larval choice and performance on four Passiflora species. European Journal of Ecology 7(1): 54-68.",
+   "type": "article",
+   "doi": "10.17161/eurojecol.v7i1.13781",
+   "url": "https://doi.org/10.17161/eurojecol.v7i1.13781",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "arantes_garcia_2021.pdf",
+    "sha256": "1d34543225ace5694505d3d3db3f1f75cbfb52a7dd8f653f5054e5422d8c2106",
+    "text_file": "arantes_garcia_2021.txt",
+    "text_sha256": "893756b4b10bbb7f9fdef44c3ebc0dd88804895b5ad7ae94909e4f84a4d4d11a",
+    "retrieved_from": "https://doi.org/10.17161/eurojecol.v7i1.13781",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "dellerba_2005": {
+   "short_citation": "Dell'Erba et al. 2005",
+   "full_citation": "Dell'Erba, R., Kaminski, L. A. & Moreira, G. R. P. (2005). O estágio de ovo dos Heliconiini (Lepidoptera, Nymphalidae) do Rio Grande do Sul, Brasil. Iheringia, Série Zoologia 95(1): 29-46.",
+   "type": "article",
+   "doi": "10.1590/s0073-47212005000100006",
+   "url": "https://doi.org/10.1590/s0073-47212005000100006",
+   "link_status": "opens",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "dellerba_2005.pdf",
+    "sha256": "64996a9e6df97a9413f6557c2bc7aac8009b293e5b3df48f6b1a606e65e32d11",
+    "text_file": "dellerba_2005.txt",
+    "text_sha256": "f8bf6363a230afefa16b69aa5b83f7731e576109fdd30051a0e23545439fb05a",
+    "retrieved_from": "https://doi.org/10.1590/s0073-47212005000100006",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "gilbert_1991": {
+   "short_citation": "Gilbert 1991",
+   "full_citation": "Gilbert, L. E. (1991). Biodiversity of a Central American Heliconius community: pattern, process, and problems. In: Price, P. W., Lewinsohn, T. M., Fernandes, G. W. & Benson, W. W. (eds.), Plant-Animal Interactions: Evolutionary Ecology in Tropical and Temperate Regions, pp. 403-427. John Wiley & Sons, New York.",
+   "type": "book chapter",
+   "doi": "10.5281/zenodo.23378482",
+   "url": "https://doi.org/10.5281/zenodo.23378482",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "gilbert_1991.pdf",
+    "sha256": "c83713c1a7a4edeaf02702eed8a70635c34f5b8feb93aad149aac360057738cd",
+    "text_file": "gilbert_1991.txt",
+    "text_sha256": "1930a49f6a2551d72c19bacf8f01c04212175f20da71f9ac0c80e50f0d4e377a",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.23378482",
+    "retrieved_on": "2026-12-23"
+   }
+  },
+  "dunford_2009": {
+   "short_citation": "Dunford 2009",
+   "full_citation": "Dunford, J. C. (2009). Taxonomic overview of the greater fritillary genus Speyeria Scudder and the atlantis-hesperis species complexes, with species accounts, type images, and relevant literature (Lepidoptera: Nymphalidae). Insecta Mundi 0090: 1-74.",
+   "type": "article",
+   "doi": "10.5281/zenodo.5352659",
+   "url": "https://doi.org/10.5281/zenodo.5352659",
+   "link_status": "blocks automated checks (403); identifier registered",
+   "link_checked_on": "2026-12-23",
+   "archive": {
+    "file": "dunford_2009.pdf",
+    "sha256": "042115ed23ebf9035ee0501b5d6b53dabce981ae5369ebd5be22e244a4ce0c56",
+    "text_file": "dunford_2009.txt",
+    "text_sha256": "ea4a78f89ac7ea5b5b680d752aa4a72ecbfc888dbc8fef9842e66db80d110f0e",
+    "retrieved_from": "https://doi.org/10.5281/zenodo.5352659",
+    "retrieved_on": "2026-12-23"
+   }
+  },
   "borealis_acg_2025": {
    "short_citation": "Quicke et al. 2025",
    "full_citation": "Quicke, D. L. et al. (2025). Replication data for: Caterpillar diet breadth in Area de Conservación Guanacaste (ACG), a large and diverse Neotropical wildland in northwestern Costa Rica: toxins, silica, aluminium and sclerophylly. Version 1.0. Borealis. https://doi.org/10.5683/SP3/NX043G",
@@ -673,6 +878,11 @@
    "type": "cited work",
    "cited_in": "beccaloni_2008"
   },
+  "emmel_1970": {
+   "short_citation": "Emmel et al. 1970",
+   "type": "cited work",
+   "cited_in": "dunford_2009"
+  },
   "enrico_pinchon_1969": {
    "short_citation": "Enrico & Pinchon 1969",
    "type": "cited work",
@@ -788,10 +998,10 @@
    "type": "personal communication",
    "cited_in": "beccaloni_2008"
   },
-  "gilbert_1991": {
-   "short_citation": "Gilbert 1991",
+  "gilbert_1982a": {
+   "short_citation": "Gilbert 1982a",
    "type": "cited work",
-   "cited_in": "beccaloni_2008"
+   "cited_in": "gilbert_1991"
   },
   "guagliumi_1967": {
    "short_citation": "Guagliumi 1967",
@@ -963,6 +1173,11 @@
    "type": "cited work",
    "cited_in": "beccaloni_2008"
   },
+  "longino_1984": {
+   "short_citation": "Longino 1984",
+   "type": "cited work",
+   "cited_in": "gilbert_1991"
+  },
   "mallet_1984": {
    "short_citation": "Mallet 1984",
    "type": "cited work",
@@ -1103,6 +1318,11 @@
    "type": "cited work",
    "cited_in": "beccaloni_2008"
   },
+  "robinson_2002": {
+   "short_citation": "Robinson et al. 2002",
+   "type": "cited work",
+   "cited_in": "dunford_2009"
+  },
   "ronna_1933_34a": {
    "short_citation": "Ronna 1933-34a",
    "type": "cited work",
@@ -1127,6 +1347,16 @@
    "short_citation": "Schreiter 1943",
    "type": "cited work",
    "cited_in": "beccaloni_2008"
+  },
+  "scott_1986a": {
+   "short_citation": "Scott 1986a",
+   "type": "cited work",
+   "cited_in": "dunford_2009"
+  },
+  "scott_mattoon_1981": {
+   "short_citation": "Scott & Mattoon 1981",
+   "type": "cited work",
+   "cited_in": "dunford_2009"
   },
   "seitz_1913a": {
    "short_citation": "Seitz 1913a",
