@@ -342,23 +342,25 @@ function renderClusterCompositionRings(rings) {
 
 function renderCountryBoundaries(boundaries) {
   if (!Array.isArray(boundaries?.paths) || boundaries.paths.length === 0) return ''
-  const stroke = parseCssColor(boundaries.color || '#000000')
-  const strokeOpacity = round3(stroke.opacity * (boundaries.opacity ?? 0.5))
-  const strokeWidth = round2(boundaries.width ?? 1)
-  if (strokeWidth <= 0 || strokeOpacity <= 0) return ''
   const items = []
-  for (const points of boundaries.paths) {
-    const d = polylinePath(points)
-    if (!d) continue
-    items.push(`<path${formatAttrs({
-      d,
-      fill: 'none',
-      stroke: stroke.hex,
-      'stroke-width': strokeWidth,
-      'stroke-opacity': strokeOpacity < 1 ? strokeOpacity : undefined,
-      'stroke-linejoin': 'round',
-      'stroke-linecap': 'round',
-    })}/>`)
+  for (const line of [boundaries.casing, boundaries].filter(Boolean)) {
+    const stroke = parseCssColor(line.color || '#000000')
+    const strokeOpacity = round3(stroke.opacity * (line.opacity ?? 0.5))
+    const strokeWidth = round2(line.width ?? 1)
+    if (strokeWidth <= 0 || strokeOpacity <= 0) continue
+    for (const points of boundaries.paths) {
+      const d = polylinePath(points)
+      if (!d) continue
+      items.push(`<path${formatAttrs({
+        d,
+        fill: 'none',
+        stroke: stroke.hex,
+        'stroke-width': strokeWidth,
+        'stroke-opacity': strokeOpacity < 1 ? strokeOpacity : undefined,
+        'stroke-linejoin': 'round',
+        'stroke-linecap': 'round',
+      })}/>`)
+    }
   }
   if (!items.length) return ''
   return `<g id="country-boundaries" clip-path="url(#map-viewport)">${items.join('')}</g>`

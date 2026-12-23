@@ -224,3 +224,11 @@ it('uses the preview geometry and omits disabled controls from the R snapshot', 
   expect(snapshot.attribution).toBeNull()
   expect(snapshot.scale).toBeNull()
 })
+
+it('draws marker rings and border edges as vectors in R, and drops the suitability key with its raster', async () => {
+  const script = generateRScript(300)
+  const points = script.slice(script.indexOf('paint_points <- function'))
+  expect(points.indexOf('style$halo')).toBeGreaterThan(0)
+  expect(script).toContain('list(borders$casing, borders)')
+  expect(script).toMatch(/group\$id == "suitability-scale" && !SETTINGS\$show_sdm/)
+})

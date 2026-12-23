@@ -12,6 +12,8 @@ const props = defineProps({
   fitRecords: Function,
   // An SDM is on the map, so the figure can show its colour scale.
   suitability: Boolean,
+  // Some records are not in the frame.
+  outside: Boolean,
 })
 const emit = defineEmits(['close'])
 const groups = ['Frame & Preset', 'Elements']
@@ -20,11 +22,14 @@ const presets = {
   '16:9': 'Slide 16:9', '1:1': 'Square 1:1', custom: 'Custom',
 }
 const elements = computed(() => [
-  ['Map', { includeLegend: 'Legend', ...(props.suitability && { includeSuitability: 'Suitability scale' }),
+  ['Map', { includeOccurrences: 'Occurrences', includeLegend: 'Legend', ...(props.suitability && { includeSuitability: 'Suitability scale' }),
     includeBorders: 'Borders', includeSiteLabels: 'Site labels' }],
   ['Frame', { showCoordinates: 'Coordinates', includeScaleBar: 'Scale bar', includeNorthArrow: 'North arrow',
     includeAttribution: 'Attribution' }],
 ])
+// Without occurrences there is nothing for these two to name.
+const occurrences = computed(() => s.value.includeOccurrences !== false)
+const locked = key => !occurrences.value && ['includeLegend', 'includeSiteLabels'].includes(key)
 const formats = { png: 'PNG', svg: 'Hybrid SVG', r: 'R ZIP' }
 const panel = ref(null)
 let trigger
@@ -38,7 +43,7 @@ const open = ref(true)
 const busy = ref(false)
 const error = ref('')
 const s = computed(() => props.settings)
-const canPlace = computed(() => s.value.includeLegend || (props.suitability && s.value.includeSuitability))
+const canPlace = computed(() => (s.value.includeLegend && occurrences.value) || (props.suitability && s.value.includeSuitability))
 const notice = computed(() => error.value || props.warning)
 const dimensions = computed(() => {
   try { return imageExportDimensions(s.value) } catch { return null }
@@ -117,14 +122,16 @@ async function run(action) {
               <div v-for="[title, options] in elements" :key="title" role="group" :aria-label="title">
                 <h3>{{ title }}</h3>
                 <div class="grid">
-                  <button v-for="(label, key) in options" :key="key" class="toggle" :aria-pressed="Boolean(s[key])" @click="s[key] = !s[key]">
-                    <span><Check v-if="s[key]" :size="13" /></span>{{ label }}
+                  <button v-for="(label, key) in options" :key="key" class="toggle" :aria-pressed="Boolean(s[key]) && !locked(key)"
+                    :disabled="locked(key)" :title="locked(key) ? 'Needs Occurrences' : undefined" @click="s[key] = !s[key]">
+                    <span><Check v-if="s[key] && !locked(key)" :size="13" /></span>{{ label }}
                   </button>
                 </div>
                 <div v-if="title === 'Map'" class="row actions">
                   <button :disabled="busy || !canPlace" @click="run(placeLegend)">Auto-place Legend</button>
-                  <button :disabled="busy" @click="run(fitRecords)">Fit to records</button>
+                  <button :disabled="busy" @click="run(fitRecords)">{{ occurrences ? 'Fit to records' : 'Fit to map' }}</button>
                 </div>
+                <p v-if="title === 'Map' && outside && occurrences" class="outside" role="status">Some records are outside the frame</p>
               </div>
               <div class="row">
                 <label>Panel Badge<input v-model.trim="s.panelBadge" maxlength="2" placeholder="A" /></label>
@@ -192,6 +199,9 @@ footer { border-top: 1px solid var(--color-border); padding-top: 12px; }
 .notice { display: flex; align-items: center; gap: 7px; margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--color-warning); border-radius: 8px; background: var(--color-bg-secondary); color: var(--color-warning-text); font-size: 12px; font-weight: 500; }
 .notice.error { border-color: var(--color-danger); color: var(--color-danger-text); }
 .notice svg { flex: none; }
+.outside { margin: 6px 0 0; color: var(--color-warning-text); font-size: 12px; font-weight: 500; text-align: right; }
+/* The app-wide ring is green like this button, and !important. */
+.primary:focus-visible { outline-color: var(--color-on-accent) !important; }
 .primary { background: var(--color-accent); color: var(--color-on-accent); border: none; min-height: 44px; font-size: 13px; }
 @media (max-width: 768px) {
   .figure { order: 2; flex: none; width: 100%; margin: 0; }

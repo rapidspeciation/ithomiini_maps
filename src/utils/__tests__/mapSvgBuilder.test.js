@@ -57,6 +57,7 @@ describe('mapSvgBuilder', () => {
         color: '#000000',
         opacity: 0.5,
         width: 1,
+        casing: { color: '#0b0f17', opacity: 0.55, width: 2.6 },
         paths: [[[10, 10], [200, 150], [300, 200]]],
       },
       pointsHalo: [
@@ -224,6 +225,9 @@ describe('mapSvgBuilder', () => {
     // Verify occurrence-markers sorted by symbol-sort-key (-individuals): pie (40) before triangle (2)
     const markerKinds = [...doc.querySelectorAll('#occurrence-markers > g')].map(el => el.getAttribute('data-kind'))
     expect(markerKinds).toEqual(['pie', 'point'])
+
+    // The dark edge of a border goes under its line.
+    expect([...doc.querySelectorAll('#country-boundaries path')].map(el => el.getAttribute('stroke-width'))).toEqual(['2.6', '1'])
 
     // Verify outward-stroke halo radius: 14 + 1.5/2 = 14.75
     const haloCircle = doc.querySelector('#points-halo circle')

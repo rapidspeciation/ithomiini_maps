@@ -3,7 +3,8 @@ import { removeLayerAndSource } from '../utils/mapHelpers'
 import { MAP_STYLES } from '../utils/mapStyles'
 import { log } from '../utils/logger'
 
-const BOUNDARIES_URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson'
+// Built by scripts/build_country_borders.mjs from Natural Earth, and served with the app.
+const BOUNDARIES_URL = `${import.meta.env?.BASE_URL || '/'}geo/countries.json`
 
 // Styles with light/white land where borders need to be dark
 const DARK_BORDER_STYLES = new Set([
@@ -54,6 +55,7 @@ export function sharedBorders({ features }) {
 /** `figureWidth()`: line width in px for the export figure, or null while exploring. */
 export function useCountryBoundaries(map, currentStyle, { figureWidth = () => null } = {}) {
   const showBoundaries = ref(false)
+  const boundariesFailed = ref(false)
   let sharedData = null
   let boundariesData = null
   let updateRun = 0
@@ -63,12 +65,21 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
 
     try {
       const response = await fetch(BOUNDARIES_URL)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
       boundariesData = await response.json()
+      boundariesFailed.value = false
       return boundariesData
     } catch (error) {
+      boundariesFailed.value = true
       log.map.error('Failed to load country boundaries:', error)
       return null
     }
+  }
+
+  const removeBoundariesLayers = () => {
+    removeLayerAndSource(map.value, 'country-boundaries-fill')
+    removeLayerAndSource(map.value, 'country-boundaries-casing')
+    removeLayerAndSource(map.value, 'country-boundaries-line', 'country-boundaries')
   }
 
   const addBoundariesLayer = async () => {
@@ -77,8 +88,7 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
 
     // If toggling off, just remove
     if (!showBoundaries.value) {
-      removeLayerAndSource(map.value, 'country-boundaries-fill')
-      removeLayerAndSource(map.value, 'country-boundaries-line', 'country-boundaries')
+      removeBoundariesLayers()
       return
     }
 
@@ -87,8 +97,7 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
     if (!data || !showBoundaries.value || run !== updateRun || !map.value?.getStyle()) return
 
     // Atomic remove + add: no gap where borders are missing
-    removeLayerAndSource(map.value, 'country-boundaries-fill')
-    removeLayerAndSource(map.value, 'country-boundaries-line', 'country-boundaries')
+    removeBoundariesLayers()
 
     const borderStyle = getBorderStyle(currentStyle.value)
     const width = figureWidth()
@@ -108,6 +117,17 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
         paint: { 'fill-color': 'transparent', 'fill-opacity': 0 }
       }, beforeLayer)
 
+      // A figure's light lines get a dark edge, or they fade into the brightest suitability.
+      const cased = width && borderStyle.color === '#ffffff'
+      if (cased) {
+        map.value.addLayer({
+          id: 'country-boundaries-casing',
+          type: 'line',
+          source: 'country-boundaries',
+          paint: { 'line-color': '#0b0f17', 'line-width': width * 2.6, 'line-opacity': 0.55 }
+        }, beforeLayer)
+      }
+
       map.value.addLayer({
         id: 'country-boundaries-line',
         type: 'line',
@@ -120,7 +140,7 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
             6, 1 * borderStyle.widthMultiplier,
             10, 1.5 * borderStyle.widthMultiplier
           ],
-          'line-opacity': width ? 0.7 : 0.5
+          'line-opacity': cased ? 1 : width ? 0.7 : 0.5
         }
       }, beforeLayer)
     } catch (err) {
@@ -135,6 +155,7 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
 
   return {
     showBoundaries,
+    boundariesFailed,
     toggleBoundaries,
     addBoundariesLayer
   }

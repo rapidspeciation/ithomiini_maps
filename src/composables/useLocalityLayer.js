@@ -6,7 +6,7 @@ import { clusterCircleRadius } from '../utils/clusterComposition'
 import { visibleSiteRadius } from './useDataLayer'
 import { MERGED_SIZE_CAP, markerSizeFactor, siteKeyFor } from '../utils/sites'
 import { drawLocalityLeader, groupLocalityAnchors, leaderImageSpec, LOCALITY_PALETTES } from '../utils/localityArrows'
-import { isFigure } from '../utils/figureChrome'
+import { hidesOccurrences, isFigure } from '../utils/figureChrome'
 import { labelBudget, layoutLocalityLabels } from '../utils/localityLayout'
 
 const SOURCE = 'collection-localities'
@@ -31,7 +31,7 @@ const interpolateRadius = (stops, zoom) => {
 
 /** Figures have their own switch, so an export never changes the labels used while exploring. */
 export const siteLabelsShown = (exportSettings, localitySettings) =>
-  (isFigure(exportSettings) ? Boolean(exportSettings.includeSiteLabels) : localitySettings?.enabled !== false)
+  (isFigure(exportSettings) ? Boolean(exportSettings.includeSiteLabels) && !hidesOccurrences(exportSettings) : localitySettings?.enabled !== false)
 
 /** Native text and leaders share a screen-space placement, then render in MapLibre. */
 // `obstacles()`: boxes { x, y, width, height } (CSS px of the canvas) labels must stay clear of.

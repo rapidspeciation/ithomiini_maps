@@ -214,17 +214,26 @@ paint_points <- function() {
   if (!SETTINGS$show_points || view$layers$editablePoints == 0) return(invisible(NULL))
   style <- view$layers$pointStyle
   fill_opacity <- clamp(style$fillOpacity * SETTINGS$point_opacity_multiplier)
+  marker_size <- function(p) (if (is.null(p$display_size_factor)) 1 else p$display_size_factor) * SETTINGS$point_radius_multiplier
+  # Dark rings first, so no ring crosses a neighbouring marker.
+  if (!is.null(style$halo)) for (feature in data$features) {
+    p <- feature$properties
+    draw_shape(p$screen_x, p$screen_y, style$radius * marker_size(p) + style$halo$offset + style$halo$width / 2,
+      "circle", NA, color(style$halo$color), style$halo$width)
+  }
   for (feature in data$features) {
     p <- feature$properties
-    size <- if (is.null(p$display_size_factor)) 1 else p$display_size_factor
-    radius <- style$radius * size * SETTINGS$point_radius_multiplier + style$strokeWidth / 2
+    # Site markers grow with their border, which stays inside the outer radius.
+    radius <- style$radius * marker_size(p) + style$strokeWidth / 2
+    line_width <- if (is.null(style$rim)) style$strokeWidth else radius * style$rim
+    if (!is.null(style$rim)) radius <- radius * 15.5 / 16 - line_width / 2
     stroke <- p$display_stroke_color
     if (is.null(stroke)) stroke <- style$strokeColor
     merged <- !is.null(p$display_site_count) && p$display_site_count > 1
     if (length(p$display_segments) > 1) {
       draw_pie(p$screen_x, p$screen_y, radius, p$display_segments, fill_opacity,
-        color(stroke, style$strokeOpacity), style$strokeWidth)
-      if (merged) draw_merged_ring(p$screen_x, p$screen_y, radius, color(stroke, style$strokeOpacity), style$strokeWidth)
+        color(stroke, style$strokeOpacity), line_width)
+      if (merged) draw_merged_ring(p$screen_x, p$screen_y, radius, color(stroke, style$strokeOpacity), line_width)
       next
     }
     fill <- p$display_color
@@ -234,8 +243,8 @@ paint_points <- function() {
     }
     draw_shape(p$screen_x, p$screen_y, radius,
       if (style$useShapes && !is.null(p$display_shape)) p$display_shape else "circle",
-      color(fill, fill_opacity), color(stroke, style$strokeOpacity), style$strokeWidth)
-    if (merged) draw_merged_ring(p$screen_x, p$screen_y, radius, color(stroke, style$strokeOpacity), style$strokeWidth)
+      color(fill, fill_opacity), color(stroke, style$strokeOpacity), line_width)
+    if (merged) draw_merged_ring(p$screen_x, p$screen_y, radius, color(stroke, style$strokeOpacity), line_width)
   }
 }
 
@@ -275,10 +284,11 @@ paint_borders <- function() {
   borders <- view$layers$borders
   if (!SETTINGS$show_borders || is.null(borders)) return(invisible(NULL))
   if (!is.null(view$layers$rasterComposite) && SETTINGS$background == "captured") return(invisible(NULL))
-  for (path in borders$paths) {
+  # On dark maps a wider dark line goes under the light one.
+  for (line in Filter(Negate(is.null), list(borders$casing, borders))) for (path in borders$paths) {
     xy <- matrix(as.numeric(unlist(path)), ncol = 2, byrow = TRUE)
     grid::grid.lines(x = grid::unit(xy[, 1], "native"), y = grid::unit(xy[, 2], "native"),
-      gp = grid::gpar(col = color(borders$color, borders$opacity), lwd = borders$width * SETTINGS$output_scale, linejoin = "round"))
+      gp = grid::gpar(col = color(line$color, line$opacity), lwd = line$width * SETTINGS$output_scale, linejoin = "round"))
   }
 }
 
@@ -443,6 +453,9 @@ paint_figure <- function() {
   for (group in view$controls$figure) {
     if (group$id == "scale-bar" && !SETTINGS$show_scale) next
     if (group$id == "attribution" && !SETTINGS$show_attribution) next
+    # The key goes with its raster; a captured heatmap or cluster background still contains it.
+    if (group$id == "suitability-scale" && !SETTINGS$show_sdm &&
+      (is.null(view$layers$rasterComposite) || SETTINGS$background != "captured")) next
     for (mark in group$marks) {
       a <- mark$attrs
       if (grepl("^url", a$fill)) {

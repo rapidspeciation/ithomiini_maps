@@ -71,7 +71,7 @@ const CLUSTER_RADII = [12, 16, 20, 25, 32]
 export const POINT_CIRCLE_SCALE_STOPS = [[3, 0.55], [6, 0.75], [10, 1], [14, 1.5]]
 export const BORDER_SCALE_STOPS = [[3, 0.33], [10, 1]]
 // Site icons are 32 CSS px square, so icon-size 1 renders a 16 px radius.
-const SITE_ICON_RADIUS = 16
+export const SITE_ICON_RADIUS = 16
 const clusterOutlineName = radius => `cluster-outline-${radius}`
 
 /** Clusters sum the individuals of their sites; thresholds match clusterCircleRadius. */
@@ -91,8 +91,15 @@ export function interpolateZoom(stops, zoom) {
   return startValue + (endValue - startValue) * (zoom - startZoom) / (endZoom - startZoom)
 }
 
+/** The zoom that sets a marker's size. A figure reads it at the reference width, so it is the same on every screen. */
+export const markerZoom = (style, zoom) => zoom - (style.zoomShift || 0)
+
+/** Border width inside the marker icon. The icon is scaled to the paper as a whole, so its border must not be scaled before. */
+export const iconBorderWidth = style => (style.borderWidth || 0) / (style.markerScale ?? 1)
+
 /** Outer radius of a site marker in screen pixels, including half its border. */
-export function visibleSiteRadius(style, zoom, sizeFactor = 1) {
+export function visibleSiteRadius(style, mapZoom, sizeFactor = 1) {
+  const zoom = markerZoom(style, mapZoom)
   const circleRadius = style.pointSize * 0.9 * interpolateZoom(POINT_CIRCLE_SCALE_STOPS, zoom) * sizeFactor
   const borderWidth = (style.borderWidth || 0) * interpolateZoom(BORDER_SCALE_STOPS, zoom)
   return circleRadius + borderWidth / 2
@@ -105,7 +112,7 @@ function siteRadiusExpression(style, extra = 0, sizeFactor = SITE_SIZE) {
   const base = style.pointSize * 0.9
   return ['interpolate', ['linear'], ['zoom'],
     ...POINT_CIRCLE_SCALE_STOPS.flatMap(([zoom, scale]) => [
-      zoom, ['+', ['*', base * scale, sizeFactor], extra],
+      zoom + (style.zoomShift || 0), ['+', ['*', base * scale, sizeFactor], extra],
     ])]
 }
 
@@ -115,7 +122,7 @@ export function buildSiteIconSize(style, sizeFactor = SITE_SIZE) {
   return ['interpolate', ['linear'], ['zoom'],
     ...POINT_CIRCLE_SCALE_STOPS.map(([zoom, scale]) => {
       const border = style.borderWidth * interpolateZoom(BORDER_SCALE_STOPS, zoom) / 2
-      return [zoom, ['/', ['+', ['*', base * scale, sizeFactor], border], SITE_ICON_RADIUS]]
+      return [zoom + (style.zoomShift || 0), ['/', ['+', ['*', base * scale, sizeFactor], border], SITE_ICON_RADIUS]]
     }).flat()]
 }
 
@@ -123,7 +130,20 @@ export function buildSiteIconSize(style, sizeFactor = SITE_SIZE) {
  * Sites closer on screen than about one marker width merge into one marker
  * (MapLibre clustering in point view); zooming in splits them again.
  */
-export const mergeRadius = style => Math.round(style.pointSize * 2)
+export const mergeRadius = style => style.mergeRadius ?? Math.round(style.pointSize * 2)
+
+/** Merge distance of a figure, in pixels at the reference width. */
+const FIGURE_MERGE_PX = 28
+/**
+ * Merge radius that covers the same part of the picture on every screen, so a phone and a laptop group the
+ * same sites. MapLibre groups at whole zoom levels, so a fixed radius would cover up to twice as much
+ * depending on the zoom between them. `scale` is the paper width over the reference width.
+ */
+export function figureMergeRadius(zoom, scale) {
+  // Quarter steps: small differences in framing, or a nudge of the map, keep the groups.
+  const pictureZoom = Math.round((zoom - Math.log2(scale)) * 4) / 4
+  return +(FIGURE_MERGE_PX * 2 ** (Math.floor(zoom) - pictureZoom)).toFixed(4)
+}
 const MERGE_MAX_ZOOM = 16
 
 /** Size factor of a merged marker: markerSizeFactor(individuals, MERGED_SIZE_CAP). */
@@ -588,10 +608,10 @@ export function useDataLayer(map, options = {}) {
         })
         const segments = foldMinorSegments(site.segments)
         const name = shape !== 'circle' && segments.length === 1
-          ? addShapeImage({ shape, fill: segments[0].color, stroke, width: style.borderWidth,
+          ? addShapeImage({ shape, fill: segments[0].color, stroke, width: iconBorderWidth(style),
               fillOpacity: style.fillOpacity, strokeOpacity: style.borderOpacity })
           : addPieImage(segments.length ? segments : [{ color: OTHER_COLOR, fraction: 1 }], {
-              stroke, strokeWidth: style.borderWidth, fillOpacity: style.fillOpacity, strokeOpacity: style.borderOpacity,
+              stroke, strokeWidth: iconBorderWidth(style), fillOpacity: style.fillOpacity, strokeOpacity: style.borderOpacity,
             })
         activeMarkerImages.add(name)
         return name
@@ -604,7 +624,7 @@ export function useDataLayer(map, options = {}) {
     mergeContext = mergeSites ? {
       prefix: `merged-pie:${dataGeneration}:`,
       colors: [...plan.colored.map(group => group.color), OTHER_COLOR],
-      pieStyle: { stroke: style.borderColor, strokeWidth: style.borderWidth, fillOpacity: style.fillOpacity,
+      pieStyle: { stroke: style.borderColor, strokeWidth: iconBorderWidth(style), fillOpacity: style.fillOpacity,
         strokeOpacity: style.borderOpacity, merged: true },
     } : null
     if (!imageMissingRegistered) {

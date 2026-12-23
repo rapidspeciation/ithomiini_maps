@@ -24,6 +24,7 @@ export const MAP_STYLES = {
   terrain: {
     name: 'Terrain',
     theme: 'day',
+    labelsInImage: true,
     style: {
       version: 8,
       sources: {
@@ -52,6 +53,7 @@ export const MAP_STYLES = {
   streets: {
     name: 'Streets',
     theme: 'day',
+    labelsInImage: true,
     style: {
       version: 8,
       sources: {

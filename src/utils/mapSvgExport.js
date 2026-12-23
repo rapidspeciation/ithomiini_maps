@@ -1,4 +1,4 @@
-import { figureChrome, figureColors, figureFrame, isFigure } from './figureChrome'
+import { figureChrome, figureColors, figureFrame, isFigure, showsLegend } from './figureChrome'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { useHostPlantStore } from '../stores/hostPlants'
@@ -31,7 +31,9 @@ import { resolveHeatmapRamp, resolveHexRamp } from './heatmap'
 import {
   BORDER_SCALE_STOPS,
   HEX_RAMP,
+  iconBorderWidth,
   interpolateZoom,
+  markerZoom,
   POINT_CIRCLE_SCALE_STOPS,
   resolveSiteMarkerStyle,
 } from '../composables/useDataLayer'
@@ -70,6 +72,7 @@ const NON_BASEMAP_LAYER_IDS = new Set([
   'range-outline',
   'range-points',
   'country-boundaries-fill',
+  'country-boundaries-casing',
   'country-boundaries-line',
   'collection-locality-labels',
   'collection-locality-callouts',
@@ -269,14 +272,14 @@ function computeSiteIconSize(style, zoom, sizeFactor) {
     const border = bw * interpolateZoom(BORDER_SCALE_STOPS, zStop) / 2
     return [zStop, (base * scale * sizeFactor + border) / SITE_ICON_RADIUS]
   })
-  return interpolateZoom(stops, zoom)
+  return interpolateZoom(stops, markerZoom(style, zoom))
 }
 
 function computePointsHaloRadius(style, zoom, sizeFactor) {
   const base = (style.pointSize || 10) * 0.9
   const extra = (style.borderWidth || 0) / 2 + 0.75 * (style.markerScale ?? 1)
   const stops = POINT_CIRCLE_SCALE_STOPS.map(([zStop, scale]) => [zStop, base * scale * sizeFactor + extra])
-  return interpolateZoom(stops, zoom)
+  return interpolateZoom(stops, markerZoom(style, zoom))
 }
 
 function interpolateHexColor(density) {
@@ -295,7 +298,8 @@ function interpolateHexColor(density) {
   return HEX_RAMP[HEX_RAMP.length - 1]
 }
 
-function computePixelRatio(map, settings, widthCss, heightCss) {
+/** Pixel ratio that captures the basemap at the figure's print resolution. */
+export function computePixelRatio(map, settings, widthCss, heightCss) {
   let requestedRatio
   if (settings?.enabled) {
     const { width: outW, height: outH } = imageExportDimensions(settings)
@@ -388,7 +392,7 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
   }
 
   // Main legend
-  const showLegend = settings?.enabled ? settings.includeLegend !== false : true
+  const showLegend = settings?.enabled ? showsLegend(settings) : true
   const legendEl = showLegend ? container.querySelector('.legend-container') : null
   if (legendEl && isElementVisible(legendEl)) {
     const rect = legendEl.getBoundingClientRect()
@@ -656,7 +660,7 @@ function projectRingWithOffset(map, ring, offsetDeg) {
 export function collectCountryBoundaries(map, width, height) {
   const geo = map.getLayer('country-boundaries-line') ? collectGeojsonSourceData(map, 'country-boundaries') : null
   if (!geo?.features?.length) return null
-  const paint = name => map.getPaintProperty('country-boundaries-line', name)
+  const paint = (name, layer = 'line') => map.getPaintProperty(`country-boundaries-${layer}`, name)
   // A number, or ['interpolate', ['linear'], ['zoom'], z1, w1, ...].
   const rawWidth = paint('line-width')
   const lineWidth = Array.isArray(rawWidth)
@@ -677,7 +681,10 @@ export function collectCountryBoundaries(map, width, height) {
       }
     }
   }
-  return paths.length ? { color: paint('line-color'), opacity: paint('line-opacity'), width: lineWidth, paths } : null
+  if (!paths.length) return null
+  const casing = map.getLayer('country-boundaries-casing')
+    ? { color: paint('line-color', 'casing'), opacity: paint('line-opacity', 'casing'), width: paint('line-width', 'casing') } : null
+  return { color: paint('line-color'), opacity: paint('line-opacity'), width: lineWidth, casing, paths }
 }
 
 function ringLngRange(rings) {
@@ -882,7 +889,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
         if (!Array.isArray(coords) || coords.length < 2) continue
 
         const offsets = worldOffsetsForLngSpan(coords[0], coords[0], viewLngRange, renderWorldCopies)
-        const bw = style.borderWidth || 0
+        const bw = iconBorderWidth(style)
 
         if (isMerged) {
           const individuals = Number(props.individuals ?? props.point_count) || 1

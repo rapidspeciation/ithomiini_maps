@@ -29,6 +29,10 @@ export const journalSizes = {
 /** The figure layout applies in the export preview; ?export=1 pictures keep their fixed frame. */
 export const isFigure = settings => Boolean(settings?.enabled && !settings.scripted)
 
+/** A figure of the prediction alone: no occurrences, so no legend for them either. */
+export const hidesOccurrences = settings => isFigure(settings) && settings.includeOccurrences === false
+export const showsLegend = settings => settings?.includeLegend !== false && !hidesOccurrences(settings)
+
 export const figureColors = dark => (dark
   ? { ink: '#f8fafc', muted: '#cbd5e1', paper: '#12161f' }
   : { ink: '#1e293b', muted: '#475569', paper: '#ffffff' })
@@ -256,15 +260,17 @@ function suitabilityGroup(suitability, { pt, text: figureText }, dark, place) {
   // The same text size as the legend it belongs to.
   const text = size => Math.max(MIN_TEXT_PT * pt, figureText(size) * (suitability.scale ?? 1))
   const { ink, muted } = figureColors(dark)
-  const { species, opacity, showNames } = suitability
+  const { species, opacity, showNames, fullExtent } = suitability
   const pad = 4 * pt
   const title = 'Habitat suitability'
-  const note = `<${SUITABILITY_MIN} not shown`
+  // By default the map leaves out predictions far from the records, so blank land is not always unsuitable.
+  const notes = fullExtent ? [`<${SUITABILITY_MIN} not shown`] : [`Blank land: <${SUITABILITY_MIN} or`, 'outside model area']
+  const lineH = text(6) * 1.2
   const barH = 5 * pt
-  const inner = Math.max(textEm(title) * text(7) * 1.08, textEm(note) * text(6), 72 * pt,
+  const inner = Math.max(textEm(title) * text(7) * 1.08, ...notes.map(note => textEm(note) * text(6)), 72 * pt,
     ...(showNames ? species.map(name => textEm(name) * text(7)) : []))
   const rowH = barH + 2.5 * pt + (showNames ? text(7) + 2 * pt : 0)
-  const height = pad * 2 + text(7) + 3 * pt + species.length * rowH + text(6) * 2 + 1.5 * pt
+  const height = pad * 2 + text(7) + 3 * pt + species.length * rowH + text(6) + notes.length * lineH + 0.5 * pt
   const box = place({ width: inner + 2 * pad, height })
   const x = box.x + pad
   const barW = box.width - 2 * pad
@@ -290,7 +296,7 @@ function suitabilityGroup(suitability, { pt, text: figureText }, dark, place) {
   write('0', x, y, text(6))
   write('0.5', x + barW / 2, y, text(6), { 'text-anchor': 'middle' })
   write('1', x + barW, y, text(6), { 'text-anchor': 'end' })
-  write(note, x, y + text(6) + 1.5 * pt, text(6), { fill: muted })
+  notes.forEach((note, i) => write(note, x, y + lineH * (i + 1) + 0.5 * pt, text(6), { fill: muted }))
   return { id: 'suitability-scale', marks, gradients }
 }
 
@@ -432,9 +438,9 @@ export function figureChrome(map, settings, dark, { suitability = null } = {}) {
   }
 
   if (suitability?.species.length && settings.includeSuitability !== false) {
-    const legend = settings.includeLegend !== false ? childBox(container, '.legend-container') : null
+    const legend = showsLegend(settings) ? childBox(container, '.legend-container') : null
     const blocked = [groupBox(groups, 'scale-bar'), groupBox(groups, 'north-arrow'),
-      settings.includeLegend !== false ? childBox(container, '.density-legend') : null].filter(Boolean)
+      showsLegend(settings) ? childBox(container, '.density-legend') : null].filter(Boolean)
     groups.push(suitabilityGroup(suitability, metrics, dark, size => placeColorbar(size,
       { width, height, margin, gap: 3 * pt, dock: legend, blocked, corner: suitability.corner })))
   }

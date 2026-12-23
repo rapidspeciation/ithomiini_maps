@@ -1,6 +1,6 @@
 import { imageExportDimensions } from './mapImageExport'
-import { figureColors, figureFrame, isFigure } from './figureChrome'
-import { collectCountryBoundaries } from './mapSvgExport'
+import { figureColors, figureFrame, isFigure, showsLegend } from './figureChrome'
+import { collectCountryBoundaries, computePixelRatio } from './mapSvgExport'
 import { zipSync, strToU8 } from 'fflate'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
@@ -11,7 +11,7 @@ import { resolveHexRamp } from './heatmap'
 import { groupRecordsBySite, mergeSiteSummaries, summarizeSites } from './sites'
 import { getSingleSpeciesName } from './taxonRank'
 import { readClusterLeaves } from './clusterLeaves'
-import { POINT_CIRCLE_SCALE_STOPS } from '../composables/useDataLayer'
+import { BORDER_SCALE_STOPS, iconBorderWidth, markerZoom, POINT_CIRCLE_SCALE_STOPS, SITE_ICON_RADIUS } from '../composables/useDataLayer'
 import { withMapExport } from './mapExportQueue'
 import { generateSpeciesBorderColors } from './colors'
 import { useHostPlantStore } from '../stores/hostPlants'
@@ -42,7 +42,7 @@ export function resolveExportSiteStyling({
 const commitHash = typeof __COMMIT_HASH__ !== 'undefined' ? __COMMIT_HASH__ : 'dev'
 const shortHash = commitHash.substring(0, 7)
 const SCIENTIFIC_LAYERS = [
-  'points-layer', 'points-hover', 'points-glow', 'points-highlight', 'clusters', 'cluster-count',
+  'points-halo', 'points-layer', 'points-hover', 'points-glow', 'points-highlight', 'clusters', 'cluster-count', 'cluster-composition-rings',
   'cluster-points-layer', 'cluster-extent-dynamic', 'cluster-extent-dynamic-outline',
   'heatmap-layer', 'heatmap-sites-layer', 'heatmap-hex-fill', 'heatmap-hex-outline', 'heatmap-hex-hover',
   'range-fill', 'range-outline', 'range-points'
@@ -119,8 +119,9 @@ const interpolate = (zoom, stops) => {
   return stops.at(-1)[1]
 }
 
-function pointStyle(store, legendStore, zoom, mode) {
+function pointStyle(map, store, legendStore, mapZoom, mode) {
   const style = store.markerStyle
+  const zoom = mode === 'ranges' ? mapZoom : markerZoom(style, mapZoom)
   if (mode === 'ranges') {
     const hex = store.rangeSettings.method === 'hexbin'
     return {
@@ -135,9 +136,17 @@ function pointStyle(store, legendStore, zoom, mode) {
   return {
     radius: interpolate(zoom, POINT_CIRCLE_SCALE_STOPS.map(([stop, scale]) => [stop, base * scale])),
     fillOpacity: style.fillOpacity,
-    strokeWidth: interpolate(zoom, [[3, style.borderWidth * 0.33], [10, style.borderWidth]]),
+    strokeWidth: interpolate(zoom, BORDER_SCALE_STOPS.map(([stop, scale]) => [stop, style.borderWidth * scale])),
+    // Border as a share of the marker's outer radius, as in the map's icons.
+    rim: iconBorderWidth(style) / SITE_ICON_RADIUS,
     strokeColor: style.borderColor,
     strokeOpacity: style.borderOpacity,
+    // The dark ring around each marker on light basemaps, drawn above the SDM as on the map.
+    halo: map.getLayer('points-halo') ? {
+      offset: style.borderWidth / 2 + 0.75 * (style.markerScale ?? 1),
+      width: map.getPaintProperty('points-halo', 'circle-stroke-width'),
+      color: map.getPaintProperty('points-halo', 'circle-stroke-color'),
+    } : null,
     useShapes: legendStore.shapeSettings.enabled
   }
 }
@@ -243,16 +252,25 @@ async function exportForRLocked(map) {
     throw new Error('Editable R export of SDM rasters needs a flat map view. Reset map pitch to 0° and retry.')
   }
   const sdm = exportSdmLayers(map, overlays, project)
-  const borders = collectCountryBoundaries(map, container.clientWidth, container.clientHeight)
+  const borders = collectCountryBoundaries(map, width, height)
+  const frame = figureFrame(container, store.exportSettings)
   const hasHostLayer = overlays.includes('host-plant-layer')
   const hostPlants = hasHostLayer ? exportHostPlants(hostPlantStore, project, zoom) : null
 
   // Always include a clean basemap. For active scientific raster overlays, also
   // include a composite frame, labelled as such in the manifest and README.
-  const basemap = await captureWithoutLayers(map, [...overlays, ...scientific, 'country-boundaries-line'])
-  const background = rasterVisualization
-    ? await captureWithoutLayers(map, overlays.filter(id => id === 'host-plant-layer'))
-    : basemap
+  let basemap, background, pixelRatio
+  const originalPixelRatio = map.getPixelRatio()
+  try {
+    map.setPixelRatio(computePixelRatio(map, store.exportSettings, frame.paperWidth, frame.paperHeight).pixelRatio)
+    basemap = await captureWithoutLayers(map, [...overlays, ...scientific, 'country-boundaries-casing', 'country-boundaries-line'])
+    background = rasterVisualization
+      ? await captureWithoutLayers(map, overlays.filter(id => id === 'host-plant-layer'))
+      : basemap
+    pixelRatio = canvas.width / width
+  } finally {
+    map.setPixelRatio(originalPixelRatio)
+  }
   assertStable()
 
   const speciesBorderColors = legendStore.speciesStyling.borderColor && store.colorBy === 'subspecies'
@@ -333,9 +351,9 @@ async function exportForRLocked(map) {
     colorAttribute: store.colorByAttribute,
     basemapStyle: map.getStyle().name || 'See source style in the web app',
     projection: 'MapLibre projected CSS pixel coordinates; geographic source data remain in data.geojson',
-    canvas: { width, height, pixelRatio: canvas.width / width },
+    canvas: { width, height, pixelRatio },
     // Where the map sits on the figure's paper; the axes and credit are drawn in the margin.
-    paper: isFigure(store.exportSettings) ? { ...figureFrame(container, store.exportSettings), color: figureColors(isDark).paper } : null,
+    paper: isFigure(store.exportSettings) ? { ...frame, color: figureColors(isDark).paper } : null,
     bounds: { west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth() },
     center: { lng: center.lng, lat: center.lat },
     zoom,
@@ -355,7 +373,7 @@ async function exportForRLocked(map) {
       hostPlantStyle: hostPlants?.style || null,
       editablePoints: drawPoints ? features.length : 0,
       editableRanges: ranges?.features.length || 0,
-      pointStyle: pointStyle(store, legendStore, zoom, mode),
+      pointStyle: pointStyle(map, store, legendStore, zoom, mode),
       rangeStyle: mode === 'ranges' ? {
         fillOpacity: store.rangeSettings.opacity,
         outlineWidth: rangeMethod === 'hexbin' ? 0.5 : interpolate(zoom, [[3, 0.3], [8, 0.8], [14, 1.5]]),
@@ -369,7 +387,7 @@ async function exportForRLocked(map) {
       } : null
     }
   }
-  const includeLegend = store.exportSettings.enabled ? store.exportSettings.includeLegend !== false : true
+  const includeLegend = store.exportSettings.enabled ? showsLegend(store.exportSettings) : true
   const hexMaxCount = isHeatmapHex && ranges?.features?.length
     ? Math.max(0, ...ranges.features.map(f => Number(f.properties?.value ?? f.properties?.count) || 0))
     : (mode === 'ranges' && rangeMethod === 'hexbin' && ranges?.features?.length

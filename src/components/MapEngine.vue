@@ -7,7 +7,7 @@ import { useLegendStore } from '../stores/legend'
 import PointPopup from './PointPopup.vue'
 import PlantPopup from './PlantPopup.vue'
 import { Legend } from './Legend'
-import { CORNERS, figureChrome, figureColors, figureMargin, figureMetrics, frameInsets, groupBox, isFigure, journalSizes, measureInsetContent } from '../utils/figureChrome'
+import { CORNERS, figureChrome, figureColors, figureMargin, figureMetrics, frameInsets, groupBox, hidesOccurrences, isFigure, journalSizes, measureInsetContent, showsLegend } from '../utils/figureChrome'
 import { anyOverlap, coversLess, legendColumn, legendCover } from '../utils/figurePlacement'
 import {
   MAP_STYLES,
@@ -31,7 +31,7 @@ import { imageExportDimensions, waitForMapIdle } from '../utils/mapImageExport'
 import { readClusterLeaves } from '../utils/clusterLeaves'
 import { useLocalityLayer } from '../composables/useLocalityLayer'
 import { useClusterComposition } from '../composables/useClusterComposition'
-import { HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from '../composables/useDataLayer'
+import { figureMergeRadius, HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from '../composables/useDataLayer'
 import { computeLogTicks } from '../utils/hexGrid'
 import SiteComparison from './SiteComparison.vue'
 import { useThemeStore } from '../stores/theme'
@@ -62,7 +62,9 @@ const themeStore = useThemeStore()
 const sdmStore = useSDMStore()
 // The export preview (not the fixed ?export=1 picture).
 const figureMode = computed(() => isFigure(store.exportSettings))
-const emit = defineEmits(['map-ready', 'open-gallery', 'figure-warning'])
+// The occurrence legend, on the live map or in the figure.
+const legendShown = computed(() => !store.exportSettings.enabled || showsLegend(store.exportSettings))
+const emit = defineEmits(['map-ready', 'open-gallery', 'figure-warning', 'figure-outside'])
 const mapWrapper = ref(null) // Parent wrapper element
 const mapContainer = ref(null)
 const pointPopupContainer = ref(null)
@@ -91,6 +93,7 @@ let ownFit = false
 const legendRef = ref(null)
 let legendChoice = null
 let siteRegistry = null
+let drawnRecords = []
 const piesDrawn = ref(false)
 let layerUpdates = 0
 
@@ -290,10 +293,12 @@ const toggleDock = () => {
 
 const { addDataLayer, fitBoundsToData, hexMaxCount, clearClusterExtentCircle, recreateClusterExtentCircle, updateClusterExtentColors, setStyleChanging } = useDataLayer(map, { onShowPopup: handleShowPopup, isDarkBasemap, onDataChanged: (data, sites) => {
   siteRegistry = sites
+  drawnRecords = data?.features || []
   piesDrawn.value = Boolean(sites?.list().some(site => site.segments?.length > 1))
   layerUpdates++
   localityLayer.invalidate(data, sites)
   clusterComposition.invalidate(data, sites)
+  if (figureMode.value) scheduleFigure()
 } })
 const { currentStyle, switchStyle } = useStyleSwitcher(map, addDataLayer, {
   // Carto Positron or Dark Matter, as the page
@@ -302,6 +307,8 @@ const { currentStyle, switchStyle } = useStyleSwitcher(map, addDataLayer, {
   setStyleChanging,
   onStyleStart: () => invalidatePendingSDM(),
   onStyleReady: () => {
+    hiddenLabels.clear() // they belonged to the previous style
+    updateBasemapLabels()
     if (showBoundaries.value) {
       addBoundariesLayer()
     }
@@ -310,11 +317,11 @@ const { currentStyle, switchStyle } = useStyleSwitcher(map, addDataLayer, {
   },
   onStyleIdle: () => updateSDMLayer()
 })
-const { showBoundaries, toggleBoundaries, addBoundariesLayer } = useCountryBoundaries(map, currentStyle, {
+const { showBoundaries, boundariesFailed, toggleBoundaries, addBoundariesLayer } = useCountryBoundaries(map, currentStyle, {
   figureWidth: () => (figureLayout.value ? 0.5 * figureLayout.value.pt : null),
 })
 watch(currentStyle, () => { sdmStore.darkBasemap = isDarkBasemap() }, { immediate: true, flush: 'sync' })
-const { updateLayer: updateSDMLayer, invalidatePending: invalidatePendingSDM, getSuitabilityAt, cursorValue: sdmCursorValue, cursorPos: sdmCursorPos } = useSDMLayer(map)
+const { updateLayer: updateSDMLayer, invalidatePending: invalidatePendingSDM, getSuitabilityAt, getVisibleExtents, cursorValue: sdmCursorValue, cursorPos: sdmCursorPos } = useSDMLayer(map)
 const { updateLayer: updateHostPlantLayer } = useHostPlantLayer(map, { onShowPopup: handleShowPopup })
 const {
   isDrawing: isBboxDrawing,
@@ -335,6 +342,24 @@ const isMapReady = () => {
     return !!map.value.getStyle()
   } catch {
     return false
+  }
+}
+
+// The basemap sizes its place names for the screen and the frame would cut them, so a figure hides them.
+const hiddenLabels = new Map()
+function updateBasemapLabels() {
+  if (!isMapReady()) return
+  const m = map.value
+  if (!figureMode.value) {
+    for (const [id, visibility] of hiddenLabels) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', visibility)
+    hiddenLabels.clear()
+    return
+  }
+  for (const layer of m.getStyle().layers) {
+    // The app's own symbols come from GeoJSON sources, without a source layer.
+    if (layer.type !== 'symbol' || !layer['source-layer'] || hiddenLabels.has(layer.id)) continue
+    hiddenLabels.set(layer.id, layer.layout?.visibility || 'visible')
+    m.setLayoutProperty(layer.id, 'visibility', 'none')
   }
 }
 
@@ -435,6 +460,19 @@ function updateFigure() {
   }
   marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap(), store.figureContext)
   updateWarning()
+  if (figureLayout.value && !map.value.isMoving()) {
+    store.markerMergeRadius = figureMergeRadius(map.value.getZoom(), figureLayout.value.width / REFERENCE_WIDTH)
+    emit('figure-outside', recordsOutside())
+  }
+}
+/** Whether the frame leaves out some of the records drawn. */
+function recordsOutside() {
+  const { clientWidth, clientHeight } = mapContainer.value
+  const sites = store.visualizationMode === 'points' || store.visualizationMode === 'clusters' ? siteRegistry?.list() : null
+  return (sites?.map(site => site.coordinates) || drawnRecords.map(({ geometry }) => geometry.coordinates)).some(position => {
+    const { x, y } = map.value.project(position)
+    return x < 0 || y < 0 || x > clientWidth || y > clientHeight
+  })
 }
 function scheduleFigure() {
   figureFrameId ??= requestAnimationFrame(() => { figureFrameId = null; updateFigure() })
@@ -442,11 +480,13 @@ function scheduleFigure() {
 function updateWarning() {
   if (!map.value || !store.exportSettings.enabled) return
   const warnings = []
-  if (store.exportSettings.includeLegend && legendTruncated(mapContainer.value)) warnings.push('Legend is cut off: try Auto-place Legend, or a lower Text & legend size')
+  if (showsLegend(store.exportSettings) && legendTruncated(mapContainer.value)) warnings.push('Legend is cut off: try Auto-place Legend, or a lower Text & legend size')
   if (Math.abs(map.value.getPitch()) > 0.01) warnings.push('Reset the map tilt to export SVG')
+  if (figureMode.value && showBoundaries.value && boundariesFailed.value) warnings.push('Borders could not load')
+  if (figureMode.value && MAP_STYLES[currentStyle.value]?.labelsInImage) warnings.push('This basemap has its place names in the image: choose Journal Light to leave them out')
   emit('figure-warning', warnings.join(' · '))
 }
-watch([() => store.exportSettings, currentStyle, () => store.visualizationMode, () => store.heatmapSettings, () => store.figureContext], () => {
+watch([() => store.exportSettings, currentStyle, boundariesFailed, () => store.visualizationMode, () => store.heatmapSettings, () => store.figureContext], () => {
   figureObserver?.disconnect()
   if (!store.exportSettings.enabled) return
   if (showEnhancedPopup.value) closeEnhancedPopup()
@@ -458,11 +498,16 @@ watch([() => store.exportSettings, currentStyle, () => store.visualizationMode, 
   figureObserver.observe(mapContainer.value, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] })
 }, { deep: true, flush: 'post' })
 
+const MIN_ZOOM = 2
 // Borders and site labels have their own switches in a figure; exploring gets its state back on close.
 let exploringBorders = false
 watch(figureMode, on => {
   const settings = store.exportSettings
+  updateBasemapLabels()
+  // A phone's small frame needs to zoom out further to show what a laptop's does.
+  map.value?.setMinZoom(on ? 0 : MIN_ZOOM)
   if (on) {
+    settings.includeOccurrences = true
     exploringBorders = showBoundaries.value
     legendLayout.value = { scale: 1, columns: 1 }
     settings.includeBorders = exploringBorders || sdmStore.activeSpecies.length > 0
@@ -513,6 +558,7 @@ watch(() => store.legendSettings.showLegend, (show) => {
   legendStore.showLegend = show
 }, { immediate: true })
 
+const REFERENCE_WIDTH = 970
 const insetContent = ref({})
 // The legend layout auto-placement chose: full or smaller text, one or two columns.
 const legendLayout = ref({ scale: 1, columns: 1 })
@@ -546,8 +592,8 @@ const figureLayout = computed(() => {
     ...figureMetrics(store.exportSettings, width) }
 })
 
-// Markers keep their share of the picture on any screen: a laptop preview, about 970 px wide, sets their size.
-watch(() => (figureLayout.value ? +(figureLayout.value.width / 970).toFixed(2) : 1), scale => { store.markerScale = scale }, { immediate: true })
+// Markers keep their share of the picture on any screen: a laptop preview's width sets their size.
+watch(() => (figureLayout.value ? +(figureLayout.value.width / REFERENCE_WIDTH).toFixed(3) : 1), scale => { store.markerScale = scale }, { immediate: true })
 
 const figurePaperStyle = computed(() => (figureLayout.value ? {
   width: `${figureLayout.value.width}px`, height: `${figureLayout.value.height}px`,
@@ -656,7 +702,7 @@ const initMap = () => {
       fitBoundsOptions: linkedBboxFit() } : {}),
     attributionControl: false,
     maxZoom: 18,
-    minZoom: 2,
+    minZoom: MIN_ZOOM,
     canvasContextAttributes: {
       preserveDrawingBuffer: true
     }
@@ -765,8 +811,9 @@ const debouncedAddDataLayer = (options = {}) => {
 // Watch for displayGeoJSON changes
 watch(
   () => store.displayGeoJSON,
-  (newData) => {
-    const newLength = newData?.features?.length || 0
+  () => {
+    // The filtered records: a figure without occurrences is not a new selection to frame.
+    const newLength = store.filteredGeoJSON?.features?.length || 0
 
     if (!isMapReady()) return
 
@@ -1072,7 +1119,7 @@ const LEGEND_LAYOUTS = [{ scale: 1, columns: 1 }, { scale: 1, columns: 2 }, { sc
 function figureBoxes() {
   const container = mapContainer.value
   const origin = container.getBoundingClientRect()
-  const legend = store.exportSettings.includeLegend ? container.querySelector('.legend-container')?.getBoundingClientRect() : null
+  const legend = legendShown.value ? container.querySelector('.legend-container')?.getBoundingClientRect() : null
   return {
     legend: [
       legend && { x: legend.left - origin.left, y: legend.top - origin.top, width: legend.width, height: legend.height },
@@ -1085,7 +1132,7 @@ function figureBoxes() {
 /** What the legend hides where it is now. */
 function figureCover(markers, suitability) {
   const { legend, reserved } = figureBoxes()
-  const cut = (store.exportSettings.includeLegend && legendTruncated(mapContainer.value)) || anyOverlap([...legend, ...reserved])
+  const cut = (legendShown.value && legendTruncated(mapContainer.value)) || anyOverlap([...legend, ...reserved])
   return { cut: cut ? 1 : 0, ...legendCover(legend, { markers, reserved, suitability }) }
 }
 
@@ -1094,7 +1141,6 @@ function figureCover(markers, suitability) {
  * predicted habitat, together with the suitability scale placed around it.
  */
 async function placeFigureLegend() {
-  const settings = store.exportSettings
   const { markers } = await collectExportState()
   const place = async ({ corner, layout }) => {
     legendLayout.value = layout
@@ -1113,7 +1159,7 @@ async function placeFigureLegend() {
   const start = legendRef.value?.exportPlacement?.().corner
   let best = null
   for (const layout of LEGEND_LAYOUTS) {
-    if (best && (!settings.includeLegend || !(best.cover.cut || best.cover.sites))) break
+    if (best && (!legendShown.value || !(best.cover.cut || best.cover.sites))) break
     for (const corner of [start, ...CORNERS].filter((value, i, all) => CORNERS.includes(value) && all.indexOf(value) === i)) {
       await place({ corner, layout })
       const cover = figureCover(markers, suitability)
@@ -1127,17 +1173,32 @@ async function placeFigureLegend() {
 }
 
 /**
+ * Frame everything the prediction draws, for a figure without occurrences, and move its scale off the habitat.
+ */
+async function fitToPrediction() {
+  const extents = getVisibleExtents()
+  if (!extents.length) throw new Error('No suitability map to fit yet. Turn on Occurrences, or wait for the map to load.')
+  const bounds = new maplibregl.LngLatBounds()
+  for (const [west, south, east, north] of extents) bounds.extend([west, south]).extend([east, north])
+  const camera = map.value.cameraForBounds(bounds, { padding: 6 * figureLayout.value.pt, bearing: map.value.getBearing() })
+  if (camera) map.value.jumpTo(camera)
+  await waitForVisualReady()
+  return placeFigureLegend()
+}
+
+/**
  * Frame the drawn records so that no marker, at its size for the new zoom, touches the map edge. The legend
  * moves only if it hides something; if no corner is free, the records make room for it beside them.
  */
 async function fitToRecords() {
   const m = map.value
   if (!m) return
+  if (hidesOccurrences(store.exportSettings)) return fitToPrediction()
   const hidden = new Set(legendStore.hiddenItems || [])
   const bounds = new maplibregl.LngLatBounds()
   const located = (store.displayGeoJSON?.features || []).filter(({ geometry }) => geometry?.coordinates?.every(Number.isFinite))
   const shown = located.filter(({ properties }) => !hidden.has(properties?.[store.colorByAttribute]))
-  // A figure of the prediction alone hides its records; they still set the region.
+  // With every legend entry hidden, the records still set the region.
   for (const { geometry } of shown.length ? shown : located) bounds.extend(geometry.coordinates)
   if (bounds.isEmpty()) throw new Error('No records to fit. Change the filters first.')
   const spare = 6 * (figureLayout.value?.pt ?? 1)
@@ -1163,7 +1224,7 @@ async function fitToRecords() {
   const cover = figureCover(markers)
   if (!cover.cut && !cover.sites) return
   const placed = await placeFigureLegend()
-  if ((!placed.cut && !placed.occluded_sites) || !store.exportSettings.includeLegend || m.getBearing()) return placed
+  if ((!placed.cut && !placed.occluded_sites) || !legendShown.value || m.getBearing()) return placed
   const gaps = { left: m.project(bounds.getSouthWest()).x, right: mapContainer.value.clientWidth - m.project(bounds.getNorthEast()).x }
   legendLayout.value = { scale: 0.8, columns: 1 }
   await nextTick()
@@ -1217,7 +1278,7 @@ function exportOverlays() {
   const settings = store.exportSettings
   const boxes = []
   for (const [kind, selector] of OVERLAY_SELECTORS) {
-    if (kind === 'legend' && !settings.includeLegend) continue
+    if (kind === 'legend' && selector !== '#suitability-scale' && !legendShown.value) continue
     if (kind === 'scale' && !settings.includeScaleBar) continue
     if (kind === 'attribution' && !settings.includeAttribution) continue
     for (const node of container.querySelectorAll(selector)) {
@@ -1331,6 +1392,7 @@ async function collectExportState() {
  */
 async function waitForVisualReady({ timeoutMs = 15000 } = {}) {
   const deadline = performance.now() + timeoutMs
+  await nextTick() // a camera move just made may still ask for a new marker layer
   await waitUntil(() => mapLoaded && isMapReady() && map.value.isStyleLoaded() && !addDataLayerTimer,
     deadline, 'The map layers did not finish loading for export.')
   await waitUntil(() => !map.value.isMoving(), deadline, 'The map did not stop moving for export.')
@@ -1383,12 +1445,12 @@ defineExpose({
           <component v-for="(mark, i) in group.marks" :key="i" :is="mark.tag" v-bind="mark.attrs">{{ mark.text }}</component>
         </g>
       </svg>
-      <div v-if="store.visualizationMode === 'heatmap' && !isHeatmapHex && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" title="Relative density of filtered records">
+      <div v-if="store.visualizationMode === 'heatmap' && !isHeatmapHex && legendShown" class="density-legend" role="note" title="Relative density of filtered records">
         <strong>{{ kdeLegendTitle }}</strong>
         <div class="density-ramp" :style="{ background: densityRamp }"></div><div class="density-scale"><span>Low</span><span>High</span></div>
       </div>
       <!-- Interactive Hex Grid (Heatmap Hex or Ranges Hex Density): exact log-scale numeric ticks. -->
-      <div v-else-if="showHexKey && (store.exportSettings.includeLegend || !store.exportSettings.enabled)" class="density-legend" role="note" :title="hexLegendTooltip">
+      <div v-else-if="showHexKey && legendShown" class="density-legend" role="note" :title="hexLegendTooltip">
         <strong>{{ hexLegendTitle }}</strong>
         <!-- Ramp and swatch at the layer's fill opacity, so they match the hexagons. -->
         <template v-if="hexMaxCount > 1">
@@ -1400,7 +1462,7 @@ defineExpose({
       <div v-if="store.exportMode" class="export-title-strip">{{ exportTitleText }}</div>
       <!-- Legend Component (customizable, draggable; hidden in heatmap mode where density colorbar is the key) -->
       <Legend
-        v-if="(store.exportSettings.includeLegend || !store.exportSettings.enabled) && store.visualizationMode !== 'heatmap'"
+        v-if="legendShown && store.visualizationMode !== 'heatmap'"
         ref="legendRef"
         :container-ref="mapContainer"
         :figure="figureLegend"

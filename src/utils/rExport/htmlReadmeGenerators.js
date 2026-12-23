@@ -72,6 +72,7 @@ VIEW AND PROVENANCE
 
 The exported point positions are view-specific. After changing geographic
 coordinates or the map extent, re-export to refresh projected screen positions.
+The scale bar is measured at the map centre and is approximate elsewhere (Web Mercator projection).
 For reproducibility, keep this ZIP with the PDF/SVG and cite the data source
 and tile contributors in publication captions.
 `

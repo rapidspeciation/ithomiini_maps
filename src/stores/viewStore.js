@@ -18,7 +18,7 @@ import {
   HEATMAP_STYLES,
   normalizeHeatmapSettings,
 } from '../utils/heatmap'
-import { isFigure, journalSizes } from '../utils/figureChrome'
+import { hidesOccurrences, isFigure, journalSizes, showsLegend } from '../utils/figureChrome'
 import { DEFAULT_SITE_GRID_KM, normalizeSiteGridKm, parseSiteGridParam, siteGridParamFor } from '../utils/sites'
 
 export const useViewStore = defineStore('view', () => {
@@ -136,6 +136,7 @@ export const useViewStore = defineStore('view', () => {
     panelBadge: '',
     title: '',
     journalLight: true,
+    includeOccurrences: true,
     includeLegend: true,
     includeSuitability: true,
     includeBorders: false,
@@ -175,10 +176,12 @@ export const useViewStore = defineStore('view', () => {
 
   // Markers as drawn: sized for the paper, and opaque in a figure over the suitability raster, so category colours match the legend.
   const markerScale = ref(1)
+  const markerMergeRadius = ref(null)
   const markerStyle = computed(() => {
     const style = mapStyle.value
     if (!isFigure(exportSettings.value)) return style
-    return { ...style, markerScale: markerScale.value, pointSize: style.pointSize * markerScale.value,
+    return { ...style, markerScale: markerScale.value, zoomShift: Math.log2(markerScale.value),
+      ...(markerMergeRadius.value && { mergeRadius: markerMergeRadius.value }), pointSize: style.pointSize * markerScale.value,
       borderWidth: style.borderWidth * markerScale.value,
       ...(useSDMStore().activeSpecies.length ? { fillOpacity: 1, borderOpacity: 1 } : {}) }
   })
@@ -191,11 +194,10 @@ export const useViewStore = defineStore('view', () => {
     const sdm = useSDMStore()
     const species = sdm.activeSpecies
     if (!species.length) return { suitability: null }
-    const { includeLegend } = exportSettings.value
     const recorded = new Set((displayGeoJSON.value?.features || []).map(f => f.properties?.scientific_name))
-    const namedByLegend = includeLegend && visualizationMode.value !== 'heatmap' &&
+    const namedByLegend = showsLegend(exportSettings.value) && visualizationMode.value !== 'heatmap' &&
       species.length === 1 && recorded.size === 1 && recorded.has(species[0])
-    return { suitability: { species: [...species], opacity: sdm.opacity, showNames: !namedByLegend, corner: suitabilityCorner.value, scale: suitabilityScale.value } }
+    return { suitability: { species: [...species], opacity: sdm.opacity, showNames: !namedByLegend, fullExtent: sdm.showFullExtent, corner: suitabilityCorner.value, scale: suitabilityScale.value } }
   })
 
   const mapView = ref(getStorage('map-view', {
@@ -214,7 +216,7 @@ export const useViewStore = defineStore('view', () => {
     groupPointsBySpecies,
     getSpeciesWithPhotos,
     displayGeoJSON,
-  } = usePointGrouping(filteredGeoJSONRef)
+  } = usePointGrouping(filteredGeoJSONRef, () => hidesOccurrences(exportSettings.value))
 
   const colorByAttribute = computed(() => {
     const mapping = {
@@ -448,6 +450,7 @@ export const useViewStore = defineStore('view', () => {
     setColorBy,
     mapStyle,
     markerScale,
+    markerMergeRadius,
     markerStyle,
     figureContext,
     suitabilityCorner,

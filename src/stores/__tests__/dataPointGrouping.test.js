@@ -33,3 +33,15 @@ describe('dataPointGrouping', () => {
     })
   })
 })
+
+it('draws no records while a figure hides them, without a new object each time', () => {
+  const geo = ref({ type: 'FeatureCollection', features: [{ id: 1 }] })
+  const hidden = ref(false)
+  const { displayGeoJSON } = usePointGrouping(geo, () => hidden.value)
+  expect(displayGeoJSON.value).toBe(geo.value)
+  hidden.value = true
+  const empty = displayGeoJSON.value
+  expect(empty.features).toEqual([])
+  geo.value = { ...geo.value }
+  expect(displayGeoJSON.value).toBe(empty)
+})

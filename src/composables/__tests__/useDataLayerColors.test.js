@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildClusterOutlineExpression, buildPointColorExpression, buildRangePointCirclePaint,
-  buildSiteIconSize, mergedPieNameExpression, mergedSizeFactorExpression,
+  buildSiteIconSize, figureMergeRadius, iconBorderWidth, mergeRadius, mergedPieNameExpression, mergedSizeFactorExpression,
   resolveSiteMarkerStyle, siteFeatureCollection, visibleSiteRadius,
 } from '../useDataLayer'
 import { resolveExportSiteStyling } from '../../utils/rExport'
@@ -150,5 +150,30 @@ describe('site markers', () => {
     expect(exportStyle.strokeFor(noSpeciesSite)).toBe('#ffffff')
     expect(exportStyle.shapeFor(twoSpeciesSite)).toBe('circle')
     expect(exportStyle.strokeFor(twoSpeciesSite)).toBe('#ffffff')
+  })
+})
+
+describe('figure markers on different screens', () => {
+  // The same picture on a phone (374 px of paper) and a laptop (970 px): the zoom differs by the width ratio.
+  const screens = [970, 374, 825].map(width => ({ scale: width / 970, shift: Math.log2(width / 970) }))
+
+  it('groups the same ground distance on every screen, at any zoom', () => {
+    for (const zoom of [2.6, 3.1, 3.93, 5.2]) {
+      // Sites group by their distance at the whole zoom level below the map's.
+      const ground = screens.map(({ scale, shift }) => figureMergeRadius(zoom + shift, scale) / 2 ** Math.floor(zoom + shift))
+      for (const value of ground) expect(value / ground[0]).toBeCloseTo(1, 3)
+    }
+    expect(mergeRadius({ pointSize: 10 })).toBe(20)
+    expect(mergeRadius({ pointSize: 10, mergeRadius: 31.5 })).toBe(31.5)
+  })
+
+  it('draws a marker at the same share of the paper', () => {
+    const shares = screens.map(({ scale, shift }) => visibleSiteRadius({
+      ...style, pointSize: 10 * scale, borderWidth: 2 * scale, zoomShift: shift,
+    }, 4 + shift) / scale)
+    for (const share of shares) expect(share).toBeCloseTo(shares[0], 6)
+    // The icon is scaled as a whole, so its border is the same drawing everywhere.
+    for (const { scale } of screens) expect(iconBorderWidth({ borderWidth: 2 * scale, markerScale: scale })).toBeCloseTo(2, 9)
+    expect(iconBorderWidth({ borderWidth: 2 })).toBe(2)
   })
 })

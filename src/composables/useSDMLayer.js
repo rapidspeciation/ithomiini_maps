@@ -101,6 +101,24 @@ export function mergeRasterBuffers(coreData, extData = null) {
   return values
 }
 
+/** [west, south, east, north] of the cells the map draws, or null when it draws none. */
+export function visibleExtent({ values, width, height, bbox: [west, south, east, north] }) {
+  let [left, right, top, bottom] = [width, -1, height, -1]
+  for (let i = 0; i < values.length; i++) {
+    if (!(values[i] >= SUITABILITY_MIN)) continue
+    const x = i % width
+    const y = (i - x) / width
+    left = Math.min(left, x)
+    right = Math.max(right, x)
+    top = Math.min(top, y)
+    bottom = Math.max(bottom, y)
+  }
+  if (right < 0) return null
+  const cellX = (east - west) / width
+  const cellY = (north - south) / height
+  return [west + left * cellX, north - (bottom + 1) * cellY, west + (right + 1) * cellX, north - top * cellY]
+}
+
 function hasCompatibleGrid(coreData, extData) {
   if (!extData) return false
   if (
@@ -366,6 +384,10 @@ export function useSDMLayer(map) {
     return results.length > 0 ? results : null
   }
 
+  /** Extents of the predictions on the map, one per species that has something drawn. */
+  const getVisibleExtents = () => activeSpecies.value.map(species => loadedRasters.get(species))
+    .filter(Boolean).map(visibleExtent).filter(Boolean)
+
   function onMouseMove(e) {
     if (activeSpecies.value.length === 0) { cursorValue.value = null; return }
     cursorValue.value = getSuitabilityAt(e.lngLat.lng, e.lngLat.lat)
@@ -386,5 +408,5 @@ export function useSDMLayer(map) {
 
   sdmStore.loadMetadata()
 
-  return { removeAllLayers, updateLayer, invalidatePending, getSuitabilityAt, cursorValue, cursorPos }
+  return { removeAllLayers, updateLayer, invalidatePending, getSuitabilityAt, getVisibleExtents, cursorValue, cursorPos }
 }

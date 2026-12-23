@@ -7,7 +7,7 @@ import * as GeoTIFF from 'geotiff'
 import { useSDMStore } from '../../stores/sdm'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useFilterStore } from '../../stores/filterStore'
-import { detectUint8Raster, mergeRasterBuffers, useSDMLayer } from '../useSDMLayer'
+import { detectUint8Raster, mergeRasterBuffers, useSDMLayer, visibleExtent } from '../useSDMLayer'
 
 // The committed TIFFs are read and decoded for real, but once per file for the whole test file:
 // fetch still answers every request (the tests count them), and each file's bytes and rasters are reused.
@@ -644,4 +644,14 @@ describe('useSDMLayer', () => {
     expect(map.getLayer('sdm-layer-0')).toBeTruthy()
     expect(map.getLayer('sdm-layer-1')).toBeTruthy()
   })
+})
+
+it('measures the part of a prediction the map draws', () => {
+  const values = new Float32Array(20).fill(0.01)
+  values[6] = 0.05 // column 1, row 1
+  values[13] = 0.9 // column 3, row 2
+  values[19] = NaN
+  const raster = { values, width: 5, height: 4, bbox: [-90, -20, -40, 20] }
+  expect(visibleExtent(raster)).toEqual([-80, -10, -50, 10])
+  expect(visibleExtent({ ...raster, values: values.map(() => 0) })).toBeNull()
 })

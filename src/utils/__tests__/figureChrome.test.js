@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { figureChrome, figureMetrics, fitScaleBar, frameInsets, placeColorbar } from '../figureChrome'
+import { figureChrome, figureMetrics, fitScaleBar, frameInsets, hidesOccurrences, placeColorbar, showsLegend } from '../figureChrome'
 
 function makeMockMap({ width = 374, height = 249, scaleWidth = 190, scaleLabel = '1000 km', creditHeight = 14, bounds = [-85, -20, -45, 10], paper = null, credit = '' } = {}) {
   const [west, south, east, north] = bounds
@@ -166,12 +166,36 @@ describe('figure paper', () => {
   it('draws the suitability scale without a legend, and names species the legend does not', () => {
     const { texts, group, width, height } = figure({ includeLegend: false }, 970, { suitability: { ...sdm.suitability, showNames: true } })
     expect(texts('suitability-scale').map(({ text }) => text))
-      .toEqual(['Habitat suitability', 'Mechanitis polymnia', '0', '0.5', '1', '<0.05 not shown'])
+      .toEqual(['Habitat suitability', 'Mechanitis polymnia', '0', '0.5', '1', 'Blank land: <0.05 or', 'outside model area'])
     expect(group('suitability-scale').gradients).toHaveLength(1)
     const box = group('suitability-scale').marks[0].attrs
     expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height).toBe(true)
     expect(figure({ includeSuitability: false }, 970, sdm).group('suitability-scale')).toBeUndefined()
     expect(figure({}, 970).group('suitability-scale')).toBeUndefined()
+  })
+
+  it('says that blank land may be outside the model, and keeps the note inside its box at both widths', () => {
+    for (const [aspectRatio, mm, paperWidth] of [['two-column', 180, 970], ['one-column', 85, 825], ['one-column', 85, 374]]) {
+      for (const fullExtent of [false, true]) {
+        const { texts, group } = figure({ aspectRatio }, paperWidth, { suitability: { ...sdm.suitability, fullExtent } })
+        const notes = texts('suitability-scale').slice(4)
+        expect(notes.map(({ text }) => text)).toEqual(fullExtent ? ['<0.05 not shown'] : ['Blank land: <0.05 or', 'outside model area'])
+        const box = group('suitability-scale').marks[0].attrs
+        for (const { text, attrs } of notes) {
+          expect(attrs['font-size'] / paperWidth * mm / 25.4 * 72).toBeGreaterThanOrEqual(6 - 1e-6)
+          expect(attrs.y + 0.25 * attrs['font-size']).toBeLessThan(box.y + box.height)
+          expect(attrs.x + text.length * 0.55 * attrs['font-size']).toBeLessThan(box.x + box.width)
+        }
+        if (notes[1]) expect(notes[1].attrs.y - notes[0].attrs.y).toBeGreaterThan(notes[0].attrs['font-size'])
+      }
+    }
+  })
+
+  it('leaves the legend out with the occurrences, in figures only', () => {
+    expect(showsLegend({ enabled: true, includeLegend: true })).toBe(true)
+    expect(showsLegend({ enabled: true, includeLegend: true, includeOccurrences: false })).toBe(false)
+    expect(hidesOccurrences({ enabled: true, scripted: true, includeOccurrences: false })).toBe(false)
+    expect(hidesOccurrences({ enabled: false, includeOccurrences: false })).toBe(false)
   })
 
   it('places the suitability scale on the legend, else in a corner clear of other elements', () => {

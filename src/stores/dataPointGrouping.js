@@ -3,10 +3,13 @@
 import { computed } from 'vue'
 import { dedupePointsByIndividual } from '../utils/clusterStats'
 
+const NO_RECORDS = { type: 'FeatureCollection', features: [] }
+
 /**
  * @param {import('vue').Ref} filteredGeoJSON - The filtered GeoJSON ref
+ * @param {() => boolean} hidden - True while a figure draws no occurrences
  */
-export function usePointGrouping(filteredGeoJSON) {
+export function usePointGrouping(filteredGeoJSON, hidden = () => false) {
 
   /**
    * Get all points at the same coordinates (within tolerance)
@@ -95,7 +98,7 @@ export function usePointGrouping(filteredGeoJSON) {
 
   // Occurrences render as one marker per site (see utils/sites.js), so the
   // displayed data is the filtered data.
-  const displayGeoJSON = computed(() => filteredGeoJSON.value)
+  const displayGeoJSON = computed(() => (hidden() && filteredGeoJSON.value ? NO_RECORDS : filteredGeoJSON.value))
 
   return {
     getPointsAtCoordinates,

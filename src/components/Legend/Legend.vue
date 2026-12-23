@@ -181,6 +181,22 @@ const {
   sortedAllItems
 } = base
 
+// Defined before the measurement: a legend that mounts inside a figure needs it at once.
+const boundedMaxHeight = computed(() => {
+  const scale = renderScale.value
+  if (props.figure) {
+    const reserve = stickyEdge.value.right ? cornerHeight.value : 0
+    return Math.max(40, Math.floor((containerBounds.value.height - 2 * margin.value - reserve) / scale))
+  }
+  const layoutWidth = scaleLayoutSize.value?.width ?? effectiveWidth.value
+  const overlapsControls = bottomControlsWidth.value > 0 &&
+    posX.value + layoutWidth * scale > containerBounds.value.width - bottomControlsWidth.value
+  const reserve = overlapsControls ? bottomControlsHeight.value : 0
+  const availH = containerBounds.value.height - 2 * margin.value - reserve
+  return Math.min(maxLegendHeight.value,
+    Math.max(120, Math.floor(availH / scale)))
+})
+
 const {
   measuredItemCount, measuredSnugHeight, prevMeasuredCount,
   maxLegendHeight, effectiveMaxItems, effectiveWidth, effectiveHeight,
@@ -371,21 +387,6 @@ const dotSize = computed(() => props.figure ? 12 : Math.max(10, Math.min(20, dat
 const fontSize = computed(() => props.figure ? 13 : Math.round((isExportMode.value ? 13 : 14) * legendStore.textScale))
 const toolbarBelow = computed(() => corner.value.startsWith('top') || (posY.value ?? 100) < 60)
 const toolbarRight = computed(() => stickyEdge.value.right || posX.value > containerBounds.value.width / 2)
-const boundedMaxHeight = computed(() => {
-  const scale = renderScale.value
-  if (props.figure) {
-    const reserve = stickyEdge.value.right ? cornerHeight.value : 0
-    return Math.max(40, Math.floor((containerBounds.value.height - 2 * margin.value - reserve) / scale))
-  }
-  const layoutWidth = scaleLayoutSize.value?.width ?? effectiveWidth.value
-  const overlapsControls = bottomControlsWidth.value > 0 &&
-    posX.value + layoutWidth * scale > containerBounds.value.width - bottomControlsWidth.value
-  const reserve = overlapsControls ? bottomControlsHeight.value : 0
-  const availH = containerBounds.value.height - 2 * margin.value - reserve
-  return Math.min(maxLegendHeight.value,
-    Math.max(120, Math.floor(availH / scale)))
-})
-
 const positionStyle = computed(() => {
   const transform = `scale(${renderScale.value})`
   if (resizeOverride.value) {

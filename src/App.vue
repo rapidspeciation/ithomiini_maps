@@ -80,6 +80,7 @@ const openExport = () => {
 }
 const editingFigure = computed(() => store.exportSettings.enabled && !store.exportMode)
 const figureWarning = ref('')
+const figureOutside = ref(false)
 function openFigure() {
   closeExport()
   showMobileSidebar.value = false
@@ -303,6 +304,7 @@ onMounted(async () => {
       :settings="store.exportSettings"
       :mobile="isMobile"
       :warning="figureWarning"
+      :outside="figureOutside"
       :download="downloadFigure"
       :place-legend="() => mapEngineRef.autoPlaceLegend()"
       :fit-records="() => mapEngineRef.fitToRecords()"
@@ -337,6 +339,7 @@ onMounted(async () => {
         v-show="!store.loading && currentView === 'map'"
         class="view-container"
         @figure-warning="figureWarning = $event"
+        @figure-outside="figureOutside = $event"
         @map-ready="onMapReady"
         @open-gallery="openImageGallery"
       >

@@ -8,7 +8,7 @@ afterEach(() => app.unmount())
 
 function mount(mobile = false, props = {}) {
   const host = document.createElement('div')
-  const settings = reactive({ aspectRatio: '16:9', dpi: 150, format: 'png', uiScale: 1, includeLegend: true })
+  const settings = reactive({ aspectRatio: '16:9', dpi: 150, format: 'png', uiScale: 1, includeOccurrences: true, includeLegend: true })
   const download = vi.fn()
   const placeLegend = vi.fn()
   app = createApp(FigureExportBar, { settings, mobile, download, placeLegend, warning: 'Legend truncated', ...props })
@@ -69,4 +69,22 @@ it('frames the records, and offers the suitability scale only with a prediction 
   // With a prediction the panel opens on Elements.
   await withSdm.click('Suitability scale')
   expect(withSdm.settings.includeSuitability).toBe(true)
+})
+
+it('turns the occurrences and everything that describes them off together', async () => {
+  const { host, settings, click } = mount(false, { suitability: true, outside: true, warning: '' })
+  const button = label => [...host.querySelectorAll('button')].find(el => el.textContent.trim() === label)
+  expect(host.textContent).toContain('Some records are outside the frame')
+  await click('Occurrences')
+  expect(settings.includeOccurrences).toBe(false)
+  for (const label of ['Legend', 'Site labels']) expect(button(label).disabled, label).toBe(true)
+  expect(button('Legend').getAttribute('aria-pressed')).toBe('false')
+  expect(button('Suitability scale').disabled).toBe(false)
+  expect(button('Fit to map')).toBeTruthy()
+  expect(host.textContent).not.toContain('Some records are outside the frame')
+  await click('Occurrences')
+  // The legend comes back as it was.
+  expect(settings.includeLegend).toBe(true)
+  expect(button('Legend').getAttribute('aria-pressed')).toBe('true')
+  expect(button('Fit to records')).toBeTruthy()
 })
