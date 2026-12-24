@@ -32,7 +32,7 @@ from scripts.curation.apply import curate_records_backbone, load_data
 from scripts.curation.classify import extract_unique_names
 from scripts.curation.config import CURATION_REPORT, DATA_FILE, GBIF_QC_AUDIT_FILE, TAXONOMY_DIR
 from scripts.curation.report import assess_data_quality, print_quality_report
-from scripts.spatial_qc import GBIF_SOURCES
+from scripts.spatial_qc import GBIF_SOURCES, compute_gbif_ids_sha256
 from scripts.taxonomy.resolver import TaxonomyResolver
 
 logging.basicConfig(
@@ -44,7 +44,7 @@ log = logging.getLogger(__name__)
 
 
 def load_matching_gbif_audit(records, audit_path=None):
-    """Return GBIF download/QC/dedup audit metadata only when keyed to the current records."""
+    """Return GBIF download/QC/dedup audit metadata only when digest-bound to the current records."""
     path = Path(audit_path) if audit_path else GBIF_QC_AUDIT_FILE
     if not path.exists():
         return None
@@ -55,20 +55,29 @@ def load_matching_gbif_audit(records, audit_path=None):
         return None
 
     actual_gbif = sum(1 for r in records if r.get("source") in GBIF_SOURCES)
+    actual_sha256 = compute_gbif_ids_sha256(records)
+    expected_sha256 = payload.get("gbif_ids_sha256")
     expected_gbif = (
         payload.get("map_points_gbif_count")
         if payload.get("map_points_gbif_count") is not None
         else (payload.get("spatial_qc") or {}).get("gbif_retained_final")
     )
-    if expected_gbif is None or int(expected_gbif) != actual_gbif:
+    if (
+        not isinstance(expected_sha256, str)
+        or not expected_sha256.strip()
+        or expected_sha256 != actual_sha256
+        or expected_gbif is None
+        or int(expected_gbif) != actual_gbif
+    ):
         log.info(
-            f"Skipping stale GBIF QC audit {path.name}: expected {expected_gbif} GBIF rows, "
-            f"found {actual_gbif}"
+            f"Skipping stale GBIF QC audit {path.name}: "
+            f"expected count={expected_gbif} sha256={expected_sha256}, "
+            f"found count={actual_gbif} sha256={actual_sha256}"
         )
         return None
 
     extra = {}
-    for key in ("gbif_replay_path", "spatial_qc", "duplicate_audit_c082"):
+    for key in ("gbif_ids_sha256", "raw_dwca_sha256", "gbif_replay_path", "spatial_qc", "duplicate_audit_c082"):
         if key in payload and payload[key] is not None:
             extra[key] = payload[key]
     return extra or None

@@ -63,12 +63,10 @@
         "ithomiini_gbif_other_001",
         "ithomiini_gbif_other_002",
         "ithomiini_gbif_other_003",
-        "ithomiini_gbif_other_004",
         "heliconiini_gbif_other_001",
         "heliconiini_gbif_other_002",
         "heliconiini_gbif_other_003",
         "heliconiini_gbif_other_004",
-        "heliconiini_gbif_other_005",
         "haeterini_gbif_other_001"
       ]
     },
@@ -102,90 +100,70 @@
       "tribe": "Ithomiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/ithomiini_gbif_other_001.json",
-      "count": 16253,
-      "bytes": 19999022,
+      "count": 19058,
+      "bytes": 19999438,
       "species_count": 198,
-      "gzip_bytes": 1151809
+      "gzip_bytes": 1293692
     },
     {
       "id": "ithomiini_gbif_other_002",
       "tribe": "Ithomiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/ithomiini_gbif_other_002.json",
-      "count": 17466,
-      "bytes": 19999080,
-      "species_count": 291,
-      "gzip_bytes": 1150335
+      "count": 19500,
+      "bytes": 19999467,
+      "species_count": 295,
+      "gzip_bytes": 1096325
     },
     {
       "id": "ithomiini_gbif_other_003",
       "tribe": "Ithomiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/ithomiini_gbif_other_003.json",
-      "count": 18164,
-      "bytes": 19999770,
-      "species_count": 315,
-      "gzip_bytes": 1174883
-    },
-    {
-      "id": "ithomiini_gbif_other_004",
-      "tribe": "Ithomiini",
-      "source": "GBIF (Museums & other)",
-      "path": "occurrences/ithomiini_gbif_other_004.json",
-      "count": 622,
-      "bytes": 752244,
-      "species_count": 28,
-      "gzip_bytes": 20804
+      "count": 13947,
+      "bytes": 14421628,
+      "species_count": 312,
+      "gzip_bytes": 959555
     },
     {
       "id": "heliconiini_gbif_other_001",
       "tribe": "Heliconiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_001.json",
-      "count": 17182,
-      "bytes": 19999317,
+      "count": 19096,
+      "bytes": 19998957,
       "species_count": 55,
-      "gzip_bytes": 1140499
+      "gzip_bytes": 1213029
     },
     {
       "id": "heliconiini_gbif_other_002",
       "tribe": "Heliconiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_002.json",
-      "count": 16853,
-      "bytes": 19999852,
-      "species_count": 54,
-      "gzip_bytes": 1122282
+      "count": 19129,
+      "bytes": 19999695,
+      "species_count": 64,
+      "gzip_bytes": 1132985
     },
     {
       "id": "heliconiini_gbif_other_003",
       "tribe": "Heliconiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_003.json",
-      "count": 19502,
-      "bytes": 19999779,
-      "species_count": 75,
-      "gzip_bytes": 974053
+      "count": 19967,
+      "bytes": 19999895,
+      "species_count": 77,
+      "gzip_bytes": 1043602
     },
     {
       "id": "heliconiini_gbif_other_004",
       "tribe": "Heliconiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_004.json",
-      "count": 18461,
-      "bytes": 19999385,
-      "species_count": 76,
-      "gzip_bytes": 1123959
-    },
-    {
-      "id": "heliconiini_gbif_other_005",
-      "tribe": "Heliconiini",
-      "source": "GBIF (Museums & other)",
-      "path": "occurrences/heliconiini_gbif_other_005.json",
-      "count": 1007,
-      "bytes": 1093784,
-      "species_count": 44,
-      "gzip_bytes": 40183
+      "count": 14813,
+      "bytes": 15403762,
+      "species_count": 70,
+      "gzip_bytes": 857299
     },
     {
       "id": "haeterini_gbif_other_001",
@@ -193,89 +171,89 @@
       "source": "GBIF (Museums & other)",
       "path": "occurrences/haeterini_gbif_other_001.json",
       "count": 3411,
-      "bytes": 3531315,
+      "bytes": 3470301,
       "species_count": 26,
-      "gzip_bytes": 185116
+      "gzip_bytes": 179733
     },
     {
       "id": "ithomiini_inaturalist_001",
       "tribe": "Ithomiini",
       "source": "iNaturalist",
       "path": "occurrences/ithomiini_inaturalist_001.json",
-      "count": 17320,
-      "bytes": 19999695,
-      "species_count": 271,
-      "gzip_bytes": 1947435
+      "count": 18632,
+      "bytes": 19998964,
+      "species_count": 272,
+      "gzip_bytes": 1992746
     },
     {
       "id": "ithomiini_inaturalist_002",
       "tribe": "Ithomiini",
       "source": "iNaturalist",
       "path": "occurrences/ithomiini_inaturalist_002.json",
-      "count": 7387,
-      "bytes": 8535083,
-      "species_count": 243,
-      "gzip_bytes": 831907
+      "count": 6075,
+      "bytes": 6527720,
+      "species_count": 234,
+      "gzip_bytes": 652429
     },
     {
       "id": "heliconiini_inaturalist_001",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_001.json",
-      "count": 18187,
-      "bytes": 19999420,
+      "count": 18751,
+      "bytes": 19999416,
       "species_count": 72,
-      "gzip_bytes": 1838022
+      "gzip_bytes": 1816790
     },
     {
       "id": "heliconiini_inaturalist_002",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_002.json",
-      "count": 18193,
-      "bytes": 19999294,
-      "species_count": 72,
-      "gzip_bytes": 1841915
+      "count": 18757,
+      "bytes": 19999518,
+      "species_count": 73,
+      "gzip_bytes": 1820955
     },
     {
       "id": "heliconiini_inaturalist_003",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_003.json",
-      "count": 18176,
-      "bytes": 19999715,
+      "count": 18736,
+      "bytes": 19999779,
       "species_count": 71,
-      "gzip_bytes": 1841004
+      "gzip_bytes": 1818708
     },
     {
       "id": "heliconiini_inaturalist_004",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_004.json",
-      "count": 18174,
-      "bytes": 19999581,
+      "count": 18744,
+      "bytes": 19999021,
       "species_count": 75,
-      "gzip_bytes": 1839612
+      "gzip_bytes": 1816828
     },
     {
       "id": "heliconiini_inaturalist_005",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_005.json",
-      "count": 18180,
-      "bytes": 19999185,
+      "count": 18749,
+      "bytes": 19999689,
       "species_count": 76,
-      "gzip_bytes": 1836978
+      "gzip_bytes": 1815398
     },
     {
       "id": "heliconiini_inaturalist_006",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_006.json",
-      "count": 7804,
-      "bytes": 8573375,
-      "species_count": 69,
-      "gzip_bytes": 789089
+      "count": 4977,
+      "bytes": 5304607,
+      "species_count": 67,
+      "gzip_bytes": 483466
     },
     {
       "id": "haeterini_inaturalist_001",
@@ -283,9 +261,9 @@
       "source": "iNaturalist",
       "path": "occurrences/haeterini_inaturalist_001.json",
       "count": 6273,
-      "bytes": 6737073,
+      "bytes": 6536176,
       "species_count": 27,
-      "gzip_bytes": 552279
+      "gzip_bytes": 531518
     }
   ],
   "taxa": {
@@ -755,8 +733,10 @@
         "Pagyris",
         "Paititia",
         "Patricia",
+        "Placidula",
         "Pseudoscada",
         "Pteronymia",
+        "Roswellia",
         "Sais",
         "Scada",
         "Thyridia",
@@ -877,6 +857,7 @@
       ],
       "genus": [
         "Argynnis",
+        "Brenthis",
         "Dione",
         "Dryadula",
         "Dryas",
@@ -886,6 +867,7 @@
         "Issoria",
         "Philaethria",
         "Podotricha",
+        "Speyeria",
         "Unknown",
         "Yramea"
       ]
@@ -937,5 +919,5 @@
     }
   },
   "image_supplement": "map_points_images.json",
-  "generated_at": "2026-12-24T01:49:16Z"
+  "generated_at": "2026-12-24T02:16:27Z"
 }

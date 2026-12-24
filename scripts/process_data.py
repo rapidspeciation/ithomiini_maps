@@ -21,6 +21,7 @@ Output:
 
 import argparse
 import hashlib
+import time
 import pandas as pd
 import requests
 import re
@@ -41,8 +42,10 @@ from scripts.spatial_qc import (
     GBIF_SOURCES,
     MAX_UNCERTAINTY_M,
     SANGER_SOURCE,
+    compute_gbif_ids_sha256,
     compute_gbif_quality_flags,
     compute_spatial_qc,
+    sha256_file,
 )
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -54,11 +57,11 @@ DORE_MIMICRY_SHEET = "Ithomiini Subspecies Taxonomy"
 EXPECTED_DORE_RECORDS = 19271
 DORE_SPATIAL_CHECK = "Not checked (0.25° grid centroid)"
 DORE_CURATION_DECISIONS_PATH = Path(__file__).with_name("dore_curation_decisions.json")
-OUTPUT_DIR = "public/data"
+OUTPUT_DIR = str(_REPO_ROOT / "public" / "data")
 
 # GBIF Configuration
 USE_GBIF_BULK_DOWNLOAD = True
-GBIF_BULK_FILE = "public/data/gbif_occurrences.json"
+GBIF_BULK_FILE = str(_REPO_ROOT / "public" / "data" / "gbif_occurrences.json")
 
 # ══════════════════════════════════════════════════════════════════════════════
 # MIMICRY RING LOOKUP TABLE
@@ -1630,6 +1633,28 @@ def validate_required_sources(df_sanger, df_gbif, require_nonempty=None):
         )
 
 
+def match_download_audit(existing_audit, gbif_input_ids_sha256, gbif_input_count, raw_dwca_sha256=None):
+    """Return existing download audit only when digest-bound to the current GBIF input."""
+    if not isinstance(existing_audit, dict):
+        return {}
+    ik = existing_audit.get("input_key")
+    if not isinstance(ik, dict):
+        return {}
+    expected_ids_sha = ik.get("gbif_ids_sha256")
+    if (
+        not isinstance(expected_ids_sha, str)
+        or not expected_ids_sha.strip()
+        or expected_ids_sha != gbif_input_ids_sha256
+    ):
+        return {}
+    if ik.get("gbif_after_verified_dedup") != gbif_input_count:
+        return {}
+    expected_raw_sha = ik.get("raw_dwca_sha256")
+    if expected_raw_sha and raw_dwca_sha256 and expected_raw_sha != raw_dwca_sha256:
+        return {}
+    return dict(existing_audit)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Ithomiini Maps data processing pipeline")
     parser.add_argument(
@@ -1648,6 +1673,18 @@ def main(argv=None):
         type=Path,
         default=None,
         help="Override output path for --build-dore-layer (default: public/data/map_points_dore.json)",
+    )
+    parser.add_argument(
+        "--sanger-json",
+        type=Path,
+        default=None,
+        help="Optional local map_points_sanger.json snapshot to reuse offline instead of Google Sheets",
+    )
+    parser.add_argument(
+        "--gbif-spatial-parity-dir",
+        type=Path,
+        default=None,
+        help="Optional baseline occurrences directory providing GSHHS +5 km ocean-mask ID parity when GSHHS shapefile is absent locally",
     )
     args = parser.parse_args(argv)
 
@@ -1674,7 +1711,13 @@ def main(argv=None):
     # ═══════════════════════════════════════════════════════════════════════
     # STEP 2: Load other sources (uses mimicry lookup)
     # ═══════════════════════════════════════════════════════════════════════
-    df_sanger = load_sanger_data()
+    if args.sanger_json:
+        print(f">> Loading Sanger snapshot from local JSON: {args.sanger_json}")
+        sanger_raw = json.loads(Path(args.sanger_json).read_text(encoding="utf-8"))
+        df_sanger = pd.DataFrame(sanger_raw)
+        print(f"   Loaded {len(df_sanger):,} Sanger records from snapshot")
+    else:
+        df_sanger = load_sanger_data()
 
     # ═══════════════════════════════════════════════════════════════════════
     # STEP 3: GBIF Data (uses mimicry lookup)
@@ -1766,7 +1809,26 @@ def main(argv=None):
     bad_locality = quality['no_specific_locality']
     out_of_bbox = spatial['outside_bbox']
     in_ocean = spatial['in_ocean']
-    df_merged['spatial_check'] = spatial['spatial_check']
+    ocean_mask_label = spatial['ocean_mask_label']
+
+    if args.gbif_spatial_parity_dir and ocean_mask_label == 'no mask':
+        parity_ids = set()
+        for parity_path in sorted(Path(args.gbif_spatial_parity_dir).glob("*.json")):
+            for parity_row in json.loads(parity_path.read_bytes()):
+                parity_ids.add(str(parity_row["id"]))
+        gbif_rows_mask = df_merged['source'].isin(GBIF_SOURCES)
+        parity_excluded = gbif_rows_mask & (~df_merged['id'].astype(str).isin(parity_ids))
+        in_ocean = (in_ocean | parity_excluded).astype(bool)
+        ocean_mask_label = "2c7c07b GSHHS +5km buffer ID parity"
+        spatial['ocean_mask_label'] = ocean_mask_label
+        # Preserve Sanger's own spatial_check when reused from snapshot
+        if not args.sanger_json or 'spatial_check' not in df_merged.columns:
+            df_merged['spatial_check'] = spatial['spatial_check']
+        else:
+            non_sanger = df_merged['source'] != SANGER_SOURCE
+            df_merged.loc[non_sanger, 'spatial_check'] = spatial['spatial_check'].loc[non_sanger]
+    else:
+        df_merged['spatial_check'] = spatial['spatial_check']
     # Doré 5777452 rows are 0.25-deg (~28 km) grid centroids, not point localities;
     # mark consistently so update and deploy builds never diverge on ocean QC.
     df_merged.loc[df_merged['source'] == DORE_SOURCE, 'spatial_check'] = DORE_SPATIAL_CHECK
@@ -1786,29 +1848,43 @@ def main(argv=None):
     print(f"   Sanger records flagged, not removed: {(sanger_mask & (out_of_bbox | in_ocean)).sum():,}")
     print(f"   Dore records preserved regardless of spatial flags")
 
+    gbif_input_ids_sha256 = compute_gbif_ids_sha256(df_merged.loc[gbif_mask, 'id'].tolist())
+    gbif_bulk_path = Path(GBIF_BULK_FILE)
+    raw_dwca_sha256 = sha256_file(gbif_bulk_path) if gbif_bulk_path.exists() else None
+
     df_merged = df_merged[~gbif_flagged].copy()
     removed = initial_count - len(df_merged)
     print(f">> Coordinate quality result: {initial_count:,} → {len(df_merged):,} ({removed:,} removed)")
 
-    # Persist input-keyed GBIF spatial QC counts so taxonomic_curation.py reproduces
+    # Persist digest-bound GBIF spatial QC counts so taxonomic_curation.py reproduces
     # exact QC & deduplication metadata on every normal pipeline run without stale leaks.
     gbif_input_count = int(gbif_mask.sum())
     gbif_removed_spatial = int((gbif_mask & (bad_locality | out_of_bbox | in_ocean)).sum())
     gbif_after_spatial = gbif_input_count - gbif_removed_spatial
     gbif_removed_over_10km = int((gbif_mask & (~(bad_locality | out_of_bbox | in_ocean)) & high_uncert).sum())
-    gbif_retained_final = int(df_merged['source'].isin(GBIF_SOURCES).sum())
+    gbif_final_mask = df_merged['source'].isin(GBIF_SOURCES)
+    gbif_retained_final = int(gbif_final_mask.sum())
+    final_gbif_ids_sha256 = compute_gbif_ids_sha256(df_merged.loc[gbif_final_mask, 'id'].tolist())
 
     audit_path = Path(OUTPUT_DIR) / "gbif_qc_audit.json"
     audit_payload = {}
     if audit_path.exists():
         try:
             existing_audit = json.loads(audit_path.read_text(encoding='utf-8'))
-            if existing_audit.get("input_key", {}).get("gbif_after_verified_dedup") == gbif_input_count:
-                audit_payload = existing_audit
+            audit_payload = match_download_audit(
+                existing_audit,
+                gbif_input_ids_sha256=gbif_input_ids_sha256,
+                gbif_input_count=gbif_input_count,
+                raw_dwca_sha256=raw_dwca_sha256,
+            )
         except Exception:
             audit_payload = {}
 
-    spatial_qc_meta = dict(audit_payload.get("spatial_qc") or {})
+    spatial_qc_meta = {}
+    for inherited_key in ("gbif_raw_dwca_records", "gbif_after_verified_dedup"):
+        val = (audit_payload.get("spatial_qc") or {}).get(inherited_key)
+        if val is not None:
+            spatial_qc_meta[inherited_key] = val
     spatial_qc_meta.update({
         "max_uncertainty_m": MAX_UNCERTAINTY_M,
         "missing_uncertainty_retained": True,
@@ -1819,6 +1895,10 @@ def main(argv=None):
         "gbif_removed_over_10km": gbif_removed_over_10km,
         "gbif_retained_final": gbif_retained_final,
     })
+    audit_payload["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+    if raw_dwca_sha256 is not None:
+        audit_payload["raw_dwca_sha256"] = raw_dwca_sha256
+    audit_payload["gbif_ids_sha256"] = final_gbif_ids_sha256
     audit_payload["spatial_qc"] = spatial_qc_meta
     audit_payload["map_points_gbif_count"] = gbif_retained_final
     audit_path.parent.mkdir(parents=True, exist_ok=True)

@@ -752,3 +752,56 @@ def test_load_sanger_data_uses_local_collection_csv_and_require_nonempty_sources
         assert df_gbif.empty
         with pytest.raises(RuntimeError, match="load_gbif_bulk_download"):
             pipeline.validate_required_sources(nonempty, df_gbif)
+
+
+def test_digest_bound_gbif_audit_rejects_equal_count_different_ids(tmp_path):
+    """Equal row count with different GBIF record IDs must never inherit stale audit metadata."""
+    from scripts.spatial_qc import compute_gbif_ids_sha256
+    from scripts.taxonomic_curation import load_matching_gbif_audit
+
+    original_records = [
+        {"id": f"gbif_{i}", "source": "iNaturalist" if i % 2 == 0 else "GBIF (Museums & other)"}
+        for i in range(50)
+    ]
+    replacement_records = [
+        {"id": f"other_{i}", "source": "iNaturalist" if i % 2 == 0 else "GBIF (Museums & other)"}
+        for i in range(50)
+    ]
+    assert len(original_records) == len(replacement_records) == 50
+
+    orig_sha = compute_gbif_ids_sha256(original_records)
+    repl_sha = compute_gbif_ids_sha256(replacement_records)
+    assert orig_sha != repl_sha
+
+    audit_payload = {
+        "gbif_ids_sha256": orig_sha,
+        "raw_dwca_sha256": "deadbeef" * 8,
+        "map_points_gbif_count": 50,
+        "input_key": {
+            "gbif_ids_sha256": orig_sha,
+            "raw_dwca_sha256": "deadbeef" * 8,
+            "gbif_after_verified_dedup": 50,
+        },
+        "gbif_replay_path": "Path A (pinned DOI 10.15468/dl.kmaz7q)",
+        "spatial_qc": {"gbif_retained_final": 50},
+        "duplicate_audit_c082": {"verified_inat_duplicates_dropped_count": 8},
+    }
+    audit_path = tmp_path / "gbif_qc_audit.json"
+    audit_path.write_text(json.dumps(audit_payload), encoding="utf-8")
+
+    # 1. taxonomic_curation.load_matching_gbif_audit: accepts exact digest, rejects equal-count different IDs
+    matched = load_matching_gbif_audit(original_records, audit_path=audit_path)
+    assert matched is not None
+    assert matched["gbif_ids_sha256"] == orig_sha
+    assert load_matching_gbif_audit(replacement_records, audit_path=audit_path) is None
+
+    # Audit lacking gbif_ids_sha256 (count-only legacy file) must also be rejected
+    count_only_path = tmp_path / "count_only_audit.json"
+    count_only_payload = {k: v for k, v in audit_payload.items() if k != "gbif_ids_sha256"}
+    count_only_path.write_text(json.dumps(count_only_payload), encoding="utf-8")
+    assert load_matching_gbif_audit(original_records, audit_path=count_only_path) is None
+
+    # 2. process_data.match_download_audit: accepts exact digest, rejects equal-count different IDs or raw file digest
+    assert pipeline.match_download_audit(audit_payload, orig_sha, 50, raw_dwca_sha256="deadbeef" * 8)
+    assert pipeline.match_download_audit(audit_payload, repl_sha, 50, raw_dwca_sha256="deadbeef" * 8) == {}
+    assert pipeline.match_download_audit(audit_payload, orig_sha, 50, raw_dwca_sha256="cafebabe" * 8) == {}

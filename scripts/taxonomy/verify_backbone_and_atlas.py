@@ -459,18 +459,49 @@ def verify_wave2(
         errors.append(f"map_points_images.json has uncurated rows: {img_leaks}")
     checks["map_points_images_uncurated"] = len(img_leaks)
 
-    # 5. Uncertainty <= 10 km, 0 synonym input leaks on disk, Sequenced count == 308, mimicry baseline
+    # 5. Uncertainty <= 10 km, 0 synonym input leaks on disk, Sequenced count == 308, mimicry baseline,
+    #    plus permanent GBIF schema & genus-preservation parity guards
     over_10km = 0
     disk_syn_leaks = 0
     sequenced_count = 0
     ilplaeury1_sequenced = False
     single_ring_ithomiini = 0
+    gbif_total = 0
+    gbif_obs_date_non_null = 0
+    gbif_seq_status_non_null = 0
+    gbif_invalid_sex = 0
+    gbif_empty_str_uncertainty = 0
+    gbif_raw_downloader_keys = 0
+    heliconiini_male = 0
+    heliconiini_female = 0
+    heliconiini_heliconius_count = 0
+    raw_downloader_key_set = {"collection_date", "basis_of_record", "state_province", "dataset_name"}
     resolver = TaxonomyResolver(taxonomy_dir)
     for src_label, rec in _iter_atlas_records(data_dir):
+        is_gbif_row = "Meier" not in src_label and "Dore" not in src_label
         unc = rec.get("coordinate_uncertainty")
+        if is_gbif_row:
+            gbif_total += 1
+            if rec.get("observation_date") not in (None, ""):
+                gbif_obs_date_non_null += 1
+            if rec.get("sequencing_status") not in (None, ""):
+                gbif_seq_status_non_null += 1
+            if rec.get("sex") not in (None, "male", "female"):
+                gbif_invalid_sex += 1
+            if unc == "":
+                gbif_empty_str_uncertainty += 1
+            if raw_downloader_key_set.intersection(rec.keys()):
+                gbif_raw_downloader_keys += 1
+        if rec.get("tribe") == "Heliconiini":
+            if rec.get("sex") == "male":
+                heliconiini_male += 1
+            elif rec.get("sex") == "female":
+                heliconiini_female += 1
+            if rec.get("genus") == "Heliconius":
+                heliconiini_heliconius_count += 1
         if unc is not None and unc != "":
             try:
-                if float(unc) > 10_000.0 and "Meier" not in src_label and "Dore" not in src_label:
+                if float(unc) > 10_000.0 and is_gbif_row:
                     over_10km += 1
             except (TypeError, ValueError):
                 pass
@@ -496,12 +527,43 @@ def verify_wave2(
         errors.append("ilPlaEury1 is not marked Sequenced in map_points_sanger.json")
     if single_ring_ithomiini < 70372:
         errors.append(f"Single-ring Ithomiini count {single_ring_ithomiini} < baseline 70,372")
+    if gbif_obs_date_non_null < 240_000:
+        errors.append(f"GBIF observation_date non-null regressed: {gbif_obs_date_non_null} < 240,000")
+    if gbif_seq_status_non_null != gbif_total or gbif_total == 0:
+        errors.append(f"GBIF sequencing_status non-null mismatch: {gbif_seq_status_non_null} != {gbif_total}")
+    if gbif_invalid_sex > 0:
+        errors.append(f"Found {gbif_invalid_sex} GBIF records with invalid sex outside {{None, 'male', 'female'}}")
+    if heliconiini_male <= 9_000 or heliconiini_female <= 4_000:
+        errors.append(
+            f"Heliconiini sex counts regressed: male={heliconiini_male} (need >9,000), "
+            f"female={heliconiini_female} (need >4,000)"
+        )
+    if gbif_empty_str_uncertainty > 0:
+        errors.append(f"Found {gbif_empty_str_uncertainty} GBIF records with empty-string coordinate_uncertainty")
+    if gbif_raw_downloader_keys > 0:
+        errors.append(f"Found {gbif_raw_downloader_keys} GBIF records containing raw downloader keys")
+    if heliconiini_heliconius_count < 70_000:
+        errors.append(
+            f"Heliconiini genus 'Heliconius' count regressed: {heliconiini_heliconius_count} < 70,000 "
+            f"(possible 'Genus sp.' genus erasure)"
+        )
 
     checks["gbif_over_10km"] = over_10km
     checks["disk_synonym_leaks"] = disk_syn_leaks
     checks["sequenced_meier_group"] = sequenced_count
     checks["ilPlaEury1_sequenced"] = ilplaeury1_sequenced
     checks["single_ring_ithomiini"] = single_ring_ithomiini
+    checks["gbif_schema_parity"] = {
+        "gbif_total": gbif_total,
+        "gbif_observation_date_non_null": gbif_obs_date_non_null,
+        "gbif_sequencing_status_non_null": gbif_seq_status_non_null,
+        "gbif_invalid_sex": gbif_invalid_sex,
+        "heliconiini_male": heliconiini_male,
+        "heliconiini_female": heliconiini_female,
+        "gbif_empty_str_uncertainty": gbif_empty_str_uncertainty,
+        "gbif_raw_downloader_keys": gbif_raw_downloader_keys,
+        "heliconiini_heliconius_count": heliconiini_heliconius_count,
+    }
 
     # 5b. True per-record mimicry non-regression check against baseline data_dir when provided
     def _norm_src_group(src_label: str) -> str:
@@ -554,6 +616,10 @@ def verify_wave2(
         if lost:
             errors.append(
                 f"Per-record mimicry regression: {len(lost)} retained Ithomiini records lost a single mimicry ring (sample: {lost[:5]})"
+            )
+        if changed:
+            errors.append(
+                f"Per-record mimicry regression: {len(changed)} retained Ithomiini records changed single mimicry ring (sample: {changed[:5]})"
             )
         checks["per_record_mimicry_non_regression"] = {
             "baseline_data_dir": str(baseline_data_dir),

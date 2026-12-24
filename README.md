@@ -226,7 +226,7 @@ The pipeline reads `scripts/sequencing_evidence.json` offline. To refresh it, ru
 
 ## Taxonomic Curation
 
-All occurrence records pass through a deterministic, 100% offline prep-time taxonomic curation pipeline (`scripts/taxonomy/` and `scripts/curation/`) backed by the self-contained versioned taxonomy tables in `data/taxonomy/` (`backbone_taxa.csv`, `synonym_map.csv`, `provisional_taxa.csv`, `retained_color_forms.csv`, built from Butterflies of America `9-III-2024` plus cited specialist taxonomic revisions; zero live GBIF Backbone API fallback calls and zero load-time frontend mutations).
+All occurrence records pass through a deterministic, 100% offline prep-time taxonomic curation pipeline (`scripts/taxonomy/` and `scripts/curation/`) backed by the self-contained versioned taxonomy tables in `data/taxonomy/` (`backbone_taxa.csv`, `synonym_map.csv`, `provisional_taxa.csv`, `retained_color_forms.csv`, built from Butterflies of America `9-III-2024` plus cited specialist taxonomic revisions; zero live GBIF Backbone API fallback calls, and zero taxonomic name-correction rules run at browser load time).
 
 Each curated record carries citation-backed provenance fields:
 

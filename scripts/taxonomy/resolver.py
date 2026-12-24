@@ -23,10 +23,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 NO_SSP_RE = re.compile(r"^\(?\s*no subspecies described\s*\)?$", re.IGNORECASE)
+GENUS_SP_RE = re.compile(r"^([A-Z][a-z]+)\s+spp?\.?$", re.IGNORECASE)
+HIGHER_RANK_LABEL_RE = re.compile(
+    r"(\((family|tribe|subfamily|genus)\)$|^Unknown(\s+species)?$|^NA$)", re.IGNORECASE
+)
 HIGHER_RANK_RE = re.compile(
-    r"(\bsp\.$|\((family|tribe|subfamily|genus)\)$|^Unknown species$)", re.IGNORECASE
+    r"(\bspp?\.?$|\((family|tribe|subfamily|genus)\)$|^Unknown(\s+species)?$|^NA$)", re.IGNORECASE
 )
 HIGHER_RANK_SUFFIX_RE = re.compile(r"(ini|idae|inae|oidea)$", re.IGNORECASE)
+PLACEHOLDER_GENERA_LOWER = frozenset({"unknown", "na", "missing", "none"})
 COUNT_SUFFIX_RE = re.compile(r"\s*\(\d+\)\s*$")
 
 
@@ -299,13 +304,31 @@ class TaxonomyResolver:
 
         # Fallback: Higher-rank / unidentified vs unresolved
         genus, sp_ep = _split_binomial(in_sp)
+        genus_sp_match = GENUS_SP_RE.match(in_sp)
+        is_higher_rank_label = bool(HIGHER_RANK_LABEL_RE.search(in_sp))
         is_higher_rank = bool(HIGHER_RANK_RE.search(in_sp)) or (
             len(in_sp.split()) == 1 and bool(HIGHER_RANK_SUFFIX_RE.search(in_sp))
         )
         if not in_sp or len(in_sp.split()) == 1 or is_higher_rank:
+            resolved_genus = ""
+            if genus_sp_match:
+                cand_genus = genus_sp_match.group(1)
+                if (
+                    cand_genus.lower() not in PLACEHOLDER_GENERA_LOWER
+                    and not HIGHER_RANK_SUFFIX_RE.search(cand_genus)
+                ):
+                    resolved_genus = cand_genus
+            elif (
+                len(in_sp.split()) == 1
+                and genus
+                and not is_higher_rank_label
+                and genus.lower() not in PLACEHOLDER_GENERA_LOWER
+                and not HIGHER_RANK_SUFFIX_RE.search(genus)
+            ):
+                resolved_genus = genus
             return ResolutionResult(
                 scientific_name=in_sp,
-                genus="" if is_higher_rank else genus,
+                genus=resolved_genus,
                 species="",
                 subspecies=in_ssp,
                 scientific_name_original="",

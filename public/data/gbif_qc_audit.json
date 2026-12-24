@@ -1,21 +1,27 @@
 {
-  "updated_at": "2026-12-24 01:48:41 UTC",
+  "updated_at": "2026-12-24 02:16:01 UTC",
+  "raw_dwca_sha256": "2c738284e1883fab7bc07b7c9562b256a6dfeca5745440627f87623d235a38fc",
+  "gbif_ids_sha256": "2e30245c8e01eb210e1e7f9e1f2d6990aff2a6bf4f5b0d5fd2f8097f20633f0b",
   "input_key": {
     "download_key": "0007348-261214114630708",
     "doi": "10.15468/dl.kmaz7q",
     "dwca_zip": "0007348-261214114630708.zip",
     "dwca_sha256": "3cf5308b73222855452b94f79ac04f87940206ac5d380ee5607527d7b30b01ce",
+    "raw_dwca_sha256": "2c738284e1883fab7bc07b7c9562b256a6dfeca5745440627f87623d235a38fc",
+    "gbif_ids_sha256": "80cda08c16dd65d00ae6d104f9ff5c7eea89a281cf2c37931c2e49b0acab9c01",
     "gbif_raw_dwca_records": 270779,
     "gbif_after_verified_dedup": 270771
   },
-  "gbif_replay_path": "Path A (immutable DWCA 0007348-261214114630708.zip, DOI 10.15468/dl.kmaz7q, SHA-256 3cf5308b73222855452b94f79ac04f87940206ac5d380ee5607527d7b30b01ce) + exact 2c7c07b GSHHS 5km-offshore ID parity + <=10km uncertainty filter",
+  "gbif_replay_path": "Path A (immutable DWCA 0007348-261214114630708.zip, DOI 10.15468/dl.kmaz7q, SHA-256 3cf5308b73222855452b94f79ac04f87940206ac5d380ee5607527d7b30b01ce)",
   "spatial_qc": {
     "gbif_raw_dwca_records": 270779,
     "gbif_after_verified_dedup": 270771,
     "max_uncertainty_m": 10000,
     "missing_uncertainty_retained": true,
     "ocean_mask_label": "2c7c07b GSHHS +5km buffer ID parity",
-    "gbif_after_gshhs_parity": 267053,
+    "gbif_input_records": 270771,
+    "gbif_removed_ocean_or_bbox": 3718,
+    "gbif_after_spatial_filter": 267053,
     "gbif_removed_over_10km": 8438,
     "gbif_retained_final": 258615
   },

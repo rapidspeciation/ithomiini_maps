@@ -74,6 +74,19 @@ describe('title and records', () => {
     expect(exportRecords([shifted])).toEqual([{ source: 'Meier Group', id: 'CAM1', sex: 'female', country: 'Ecuador',
       year: 2022, date: '18-Jul-22', subspecies: 'hermias', lng: -77.60475, lat: -1.02569444 }])
   })
+  it('emits null subspecies when the loader sentinel equals scientific_name (e.g. CAM070560)', () => {
+    const cam070560 = feature('CAM070560', -77.6, -1.0, {
+      scientific_name: 'Godyris dircenna',
+      subspecies: 'Godyris dircenna',
+    })
+    const realSsp = feature('CAM000001', -77.6, -1.0, {
+      scientific_name: 'Mechanitis polymnia',
+      subspecies: 'casabranca',
+    })
+    const exported = exportRecords([cam070560, realSsp])
+    expect(exported[0].subspecies).toBeNull()
+    expect(exported[1].subspecies).toBe('casabranca')
+  })
 })
 
 describe('legend rows', () => {

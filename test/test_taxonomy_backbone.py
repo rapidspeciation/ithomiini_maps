@@ -281,6 +281,12 @@ def test_higher_rank_names_never_populate_genus(resolver: TaxonomyResolver):
         "Lycaenidae",
         "Danainae",
         "Papilionoidea",
+        "Haeterini (tribe)",
+        "Riodinidae (family)",
+        "Ithomiini sp.",
+        "Unknown species",
+        "Unknown",
+        "NA",
     ]
     for name in higher_ranks:
         res = resolver.resolve(name)
@@ -291,12 +297,36 @@ def test_higher_rank_names_never_populate_genus(resolver: TaxonomyResolver):
     real_genus = resolver.resolve("Ithomia")
     assert real_genus.genus == "Ithomia"
     assert real_genus.species == ""
+    assert real_genus.taxon_status == "higher_rank_or_unidentified"
 
-    # End-to-end curate_records_backbone writes "Unknown" even if input had tribe in genus
-    recs = [{"id": "1", "scientific_name": "Ithomiini", "genus": "Ithomiini", "species": "sp.", "subspecies": None}]
+    # Valid "Genus sp." / "Genus spp." / "Genus sp" records preserve their valid genus
+    for label, expected_genus in [
+        ("Heliconius sp.", "Heliconius"),
+        ("Heliconius spp.", "Heliconius"),
+        ("Heliconius sp", "Heliconius"),
+        ("Mechanitis sp.", "Mechanitis"),
+        ("Dircenna sp.", "Dircenna"),
+        ("Pteronymia sp.", "Pteronymia"),
+        ("Greta sp.", "Greta"),
+    ]:
+        res = resolver.resolve(label)
+        assert res.genus == expected_genus, f"{label} lost genus: got {res.genus!r}"
+        assert res.species == ""
+        assert res.taxon_status == "higher_rank_or_unidentified"
+
+    # End-to-end curate_records_backbone writes "Unknown" for tribes/families and keeps genus for "Genus sp."
+    recs = [
+        {"id": "1", "scientific_name": "Ithomiini", "genus": "Ithomiini", "species": "sp.", "subspecies": None},
+        {"id": "2", "scientific_name": "Riodinidae", "genus": "Riodinidae", "species": "sp.", "subspecies": None},
+        {"id": "3", "scientific_name": "Heliconius sp.", "genus": "Unknown", "species": "sp.", "subspecies": None},
+    ]
     curated, _, _ = curate_records_backbone(recs, taxonomy_dir=TAXONOMY_DIR, write_outputs=False)
     assert curated[0]["genus"] == "Unknown"
     assert curated[0]["species"] == "sp."
+    assert curated[1]["genus"] == "Unknown"
+    assert curated[2]["genus"] == "Heliconius"
+    assert curated[2]["species"] == "sp."
+    assert curated[2]["taxon_status"] == "higher_rank_or_unidentified"
 
 
 def test_manifest_has_zero_higher_rank_genera():
@@ -395,6 +425,7 @@ def test_fix4_recorded_as_preserves_unchanged_epithet_and_never_invents(resolver
 
 
 def test_fix5_backbone_report_color_form_counts_and_keyed_gbif_audit(resolver: TaxonomyResolver, tmp_path: Path):
+    from scripts.spatial_qc import compute_gbif_ids_sha256
     from scripts.taxonomic_curation import build_backbone_report, load_matching_gbif_audit
 
     report = build_backbone_report({"issues": {}}, [], resolver)
@@ -402,24 +433,33 @@ def test_fix5_backbone_report_color_form_counts_and_keyed_gbif_audit(resolver: T
     assert report["metadata"]["retained_color_forms_lookup_keys"] == 45
     assert "retained_color_forms_count" not in report["metadata"]
 
+    recs_match = [
+        {"id": "1001", "source": "iNaturalist"},
+        {"id": "2002", "source": "GBIF (Museums & other)"},
+        {"id": "CAM1", "source": "Sanger Institute"},
+    ]
     audit_file = tmp_path / "gbif_qc_audit.json"
     audit_file.write_text(json.dumps({
+        "gbif_ids_sha256": compute_gbif_ids_sha256(recs_match),
         "map_points_gbif_count": 2,
         "gbif_replay_path": "Path A test",
         "spatial_qc": {"gbif_retained_final": 2},
         "duplicate_audit_c082": {"verified_inat_duplicates_dropped_count": 8},
     }), encoding="utf-8")
 
-    # Matching GBIF record count loads audit
-    recs_match = [
-        {"source": "iNaturalist"},
-        {"source": "GBIF (Museums & other)"},
-        {"source": "Sanger Institute"},
-    ]
+    # Matching GBIF ID digest + count loads audit
     loaded = load_matching_gbif_audit(recs_match, audit_path=audit_file)
     assert loaded is not None
     assert loaded["gbif_replay_path"] == "Path A test"
 
+    # Exact same GBIF row count (2) with different IDs MUST be rejected!
+    recs_same_count_diff_ids = [
+        {"id": "9001", "source": "iNaturalist"},
+        {"id": "9002", "source": "GBIF (Museums & other)"},
+        {"id": "CAM1", "source": "Sanger Institute"},
+    ]
+    assert load_matching_gbif_audit(recs_same_count_diff_ids, audit_path=audit_file) is None
+
     # Mismatched GBIF record count refuses stale audit
-    recs_stale = [{"source": "iNaturalist"}]
+    recs_stale = [{"id": "1001", "source": "iNaturalist"}]
     assert load_matching_gbif_audit(recs_stale, audit_path=audit_file) is None

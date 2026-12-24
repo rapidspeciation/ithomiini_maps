@@ -57,6 +57,19 @@ export function buildExportedManifestMetadata({ filters, sourceManifest = null, 
 }
 
 /** Resolve shapeFor / strokeFor callbacks for exported site markers using rank-aware single-species selection. */
+export function sanitizeExportedRecords(features) {
+  return (features || []).map(feature => ({
+    ...feature,
+    properties: {
+      ...feature.properties,
+      source: displaySourceLabel(feature.properties?.source),
+      subspecies: feature.properties?.subspecies === feature.properties?.scientific_name
+        ? null
+        : (feature.properties?.subspecies ?? null),
+    },
+  }))
+}
+
 export function resolveExportSiteStyling({
   shapesEnabled = false,
   getGroupShape = () => 'circle',
@@ -375,16 +388,7 @@ async function exportForRLocked(map) {
   }
   const dataText = JSON.stringify(dataGeoJSON, null, 2)
   // Every filtered occurrence, independent of how the map groups them.
-  const exportedRecords = geo.features.map(feature => ({
-    ...feature,
-    properties: {
-      ...feature.properties,
-      source: displaySourceLabel(feature.properties?.source),
-      subspecies: feature.properties?.subspecies === feature.properties?.scientific_name
-        ? null
-        : (feature.properties?.subspecies ?? null),
-    },
-  }))
+  const exportedRecords = sanitizeExportedRecords(geo.features)
   const recordsText = JSON.stringify({ type: 'FeatureCollection', features: exportedRecords }, null, 2)
   const dataSha256 = await sha256(new TextEncoder().encode(dataText))
   const {

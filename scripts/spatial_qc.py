@@ -1,5 +1,6 @@
 """Shared occurrence quality checks for map data and SDM inputs."""
 
+import hashlib
 from pathlib import Path
 import re
 
@@ -30,6 +31,28 @@ NO_LOCALITY_PATTERN = re.compile(r"no specific locality", re.IGNORECASE)
 
 def source_is_gbif(source):
     return source in GBIF_SOURCES
+
+
+def sha256_file(path) -> str:
+    """Return SHA-256 hex digest of a file on disk."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def compute_gbif_ids_sha256(records_or_ids) -> str:
+    """Return SHA-256 hex digest of newline-joined sorted GBIF record ID strings."""
+    ids = []
+    for item in records_or_ids:
+        if isinstance(item, dict):
+            if item.get("source") in GBIF_SOURCES:
+                ids.append(str(item.get("id", "")))
+        else:
+            ids.append(str(item))
+    ids.sort()
+    return hashlib.sha256("\n".join(ids).encode("utf-8")).hexdigest()
 
 
 def compute_gbif_quality_flags(df):

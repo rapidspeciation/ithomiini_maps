@@ -277,3 +277,14 @@ it('maps exported tribe filters and sourceManifest keys to consistent display la
   expect(rawManifest.sources['Sanger Institute']).toBeDefined()
   expect(rawFilters.tribe).toEqual(['Other Sanger taxa', 'Heliconiini', 'Ithomiini'])
 })
+
+it('sanitizes null-subspecies loader sentinels (e.g. CAM070560) and source labels in R record exports', async () => {
+  const { sanitizeExportedRecords } = await import('../rExport')
+  const out = sanitizeExportedRecords([
+    feature({ id: 'CAM070560', source: 'Sanger Institute', scientific_name: 'Godyris dircenna', subspecies: 'Godyris dircenna' }),
+    feature({ id: 'CAM000001', source: 'Sanger Institute', scientific_name: 'Mechanitis polymnia', subspecies: 'casabranca' }),
+  ])
+  expect(out[0].properties.source).toBe('Meier Group')
+  expect(out[0].properties.subspecies).toBeNull()
+  expect(out[1].properties.subspecies).toBe('casabranca')
+})

@@ -134,7 +134,7 @@ export function exportRecords(features, geometry = null) {
       country: record.country ?? null,
       year: recordYear(record),
       date: record.observation_date ?? null,
-      subspecies: record.subspecies ?? null,
+      subspecies: record.subspecies && record.subspecies !== record.scientific_name ? record.subspecies : null,
       lng, lat,
     }
     if (geometry) {

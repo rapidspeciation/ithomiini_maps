@@ -19,7 +19,12 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 from scripts.country_utils import standardize_country
+from scripts.spatial_qc import compute_gbif_ids_sha256, sha256_file
 from scripts.verbatim_subspecies import parse_verbatim_subspecies
 
 # ═══════════════════════════════════════════════════════════════════
@@ -1086,17 +1091,12 @@ def save_citation(download_info, source_counts, total_records):
     print(f"  Citation: {citation['citation_text']}")
 
 
-def _sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as fh:
-        for chunk in iter(lambda: fh.read(65536), b''):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def save_gbif_qc_audit(download_info, raw_count, dedup_records, dropped_dups, dwca_zip=None):
-    """Persist input-keyed GBIF download & deduplication audit for downstream curation reports."""
-    dwca_sha256 = _sha256_file(dwca_zip) if dwca_zip and Path(dwca_zip).exists() else None
+def save_gbif_qc_audit(download_info, raw_count, dedup_records, dropped_dups, dwca_zip=None, output_file=None):
+    """Persist digest-bound GBIF download & deduplication audit for downstream curation reports."""
+    dwca_sha256 = sha256_file(dwca_zip) if dwca_zip and Path(dwca_zip).exists() else None
+    out_path = Path(output_file) if output_file else OUTPUT_FILE
+    raw_dwca_sha256 = sha256_file(out_path) if out_path.exists() else None
+    gbif_ids_sha256 = compute_gbif_ids_sha256(dedup_records)
     dl_key = (download_info or {}).get('key')
     doi = (download_info or {}).get('doi')
     if dwca_zip:
@@ -1109,11 +1109,15 @@ def save_gbif_qc_audit(download_info, raw_count, dedup_records, dropped_dups, dw
 
     payload = {
         "updated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "raw_dwca_sha256": raw_dwca_sha256,
+        "gbif_ids_sha256": gbif_ids_sha256,
         "input_key": {
             "download_key": dl_key,
             "doi": doi,
             "dwca_zip": Path(dwca_zip).name if dwca_zip else None,
             "dwca_sha256": dwca_sha256,
+            "raw_dwca_sha256": raw_dwca_sha256,
+            "gbif_ids_sha256": gbif_ids_sha256,
             "gbif_raw_dwca_records": raw_count,
             "gbif_after_verified_dedup": len(dedup_records),
         },
@@ -1249,13 +1253,14 @@ def main():
     if download_info:
         save_citation(download_info, source_counts, len(raw_records))
 
-    # Persist input-keyed download & deduplication audit for process_data.py and taxonomic_curation.py
+    # Persist digest-bound download & deduplication audit for process_data.py and taxonomic_curation.py
     save_gbif_qc_audit(
         download_info,
         raw_count=len(raw_records),
         dedup_records=records,
         dropped_dups=dropped_dups,
         dwca_zip=args.dwca_zip.resolve() if args.dwca_zip else None,
+        output_file=OUTPUT_FILE,
     )
 
     # Statistics
