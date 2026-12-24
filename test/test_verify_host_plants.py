@@ -253,8 +253,8 @@ def test_row_from_outside_the_neotropics_does_not_cover(build, region):
 
 def test_nearctic_butterfly_never_counts(build):
     before = v.verify(build.rows, build.manifest, build.ctx)["clades"]["Argynnini"]["covered"]
-    build.add("assoc_0002", "assoc_9002", butterfly_taxon="Speyeria aphrodite", butterfly_tribe="Heliconiini",
-              butterfly_name_verbatim="Speyeria aphrodite", host_plant_family="Violaceae")
+    build.add("assoc_0002", "assoc_9002", butterfly_taxon="Argynnis aphrodite", butterfly_tribe="Heliconiini",
+              butterfly_name_verbatim="Argynnis aphrodite", host_plant_family="Violaceae")
     receipt = v.verify(build.rows, build.manifest, build.ctx)
     assert receipt["guardrails"]["extralimital_covering_count"] == 1
     assert receipt["clades"]["Argynnini"]["covered"] == before
@@ -392,7 +392,7 @@ def test_score_weights_the_four_groups_equally(real):
     names = {clade: next(s["name"] for s in ctx.inventory if s["clade"] == clade and s["eligible_neotropical"])
              for clade in v.DENOMINATORS}
     result = v.coverage([row(name) for name in names.values()], ctx)
-    assert result["score"] == round(0.25 * (1 / 503 + 1 / 79 + 1 / 14 + 1 / 33), 6)
+    assert result["score"] == round(0.25 * (1 / 367 + 1 / 74 + 1 / 14 + 1 / 27), 6)
     ignored = [row(names["Haeterini"], evidence_level="needs_check"), row(names["Ithomiini"], host_taxon_rank="family")]
     assert v.coverage(ignored, ctx)["score"] == 0
     assert v.coverage([row(names["Haeterini"], host_taxon_rank="genus")], ctx)["clades"]["Haeterini"]["genus_only_covered"] == 1

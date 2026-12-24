@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Freeze the butterfly species list used as the host-plant coverage denominator.
 
-Replays the app's own renaming rules (src/utils/nameCorrections.js) over every map record and keeps
-the species the app displays under a plain "Genus epithet" name in Ithomiini, Heliconiini (including
-Argynnini) and Haeterini. The result is committed; re-run only to check that it still reproduces:
+Reads prep-time curated canonical species directly from the atlas occurrence chunks
+plus the Meier Group and Doré map files, keeping valid described species under a
+plain "Genus epithet" name in Ithomiini, Heliconiini (including Argynnini) and
+Haeterini. The result is committed; re-run only to check that it still reproduces:
 
     python3 scripts/host_plants/build_frozen_inventory.py --check
 """
@@ -19,43 +20,44 @@ from collections import Counter
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.taxonomy.resolver import TaxonomyResolver
+
 DATA = PROJECT_ROOT / "public" / "data"
+TAXONOMY_DIR = PROJECT_ROOT / "data" / "taxonomy"
 OUTPUT = PROJECT_ROOT / "scripts" / "host_plants" / "inventory_633_frozen.json"
 TRIBES = ("Ithomiini", "Heliconiini", "Haeterini")
 ARGYNNINI_GENERA = {"Argynnis", "Euptoieta", "Issoria", "Speyeria", "Yramea"}
 BINOMIAL = re.compile(r"^[A-Z][a-z]+ [a-z]+(?:-[a-z]+)?$")
+EXCLUDED_TAXON_STATUSES = frozenset(
+    {
+        "provisional",
+        "undescribed_morphospecies",
+        "unresolved_genus_placeholder",
+        "hybrid",
+        "geographic_outlier",
+        "higher_rank_or_unidentified",
+    }
+)
 EXTRALIMITAL = {
-    "Argynnis paphia": "Palearctic species; one misplaced map record.",
-    "Issoria hanningtoni": "Afrotropical species; one misplaced map record.",
-    "Speyeria aphrodite": "Nearctic species; one 1950s museum record.",
-    "Speyeria egleis": "Nearctic species; one 1950s museum record.",
+    "Argynnis aphrodite": "Nearctic species; one 1950s museum record.",
+    "Argynnis egleis": "Nearctic species; one 1950s museum record.",
 }
-EXPECTED = {"Ithomiini": 503, "Heliconiini_ss": 79, "Argynnini": 18, "Haeterini": 33}
-EXPECTED_SDM = {"Ithomiini": 237, "Heliconiini_ss": 64, "Argynnini": 7, "Haeterini": 24}
+EXPECTED = {"Ithomiini": 367, "Heliconiini_ss": 74, "Argynnini": 16, "Haeterini": 27}
+EXPECTED_SDM = {"Ithomiini": 227, "Heliconiini_ss": 62, "Argynnini": 7, "Haeterini": 24}
 
 
 def normalize_name(name) -> str:
     return " ".join(str(name or "").split())
 
 
-def correction_index(corrections: list[dict]) -> dict[str, str]:
-    index = {}
-    for entry in corrections:
-        old, new = normalize_name(entry.get("old_name")), normalize_name(entry.get("current_name"))
-        if old and new and old != new:
-            index[old] = new
-    return index
-
-
-def displayed_name(record: dict, index: dict[str, str]) -> str:
-    """Python twin of recordedName + applyNameCorrection in nameCorrections.js."""
-    name = normalize_name(record.get("scientific_name"))
-    if not name:
+def displayed_name(record: dict) -> str:
+    """Return the prep-time curated canonical binomial directly from a map record."""
+    if (record.get("taxon_status") or "").strip() in EXCLUDED_TAXON_STATUSES:
         return ""
-    subspecies = normalize_name(record.get("subspecies"))
-    recorded = f"{name} {subspecies}" if subspecies and subspecies not in {"Unknown", "NA", name} else name
-    current = index.get(recorded)
-    return " ".join(current.split()[:2]) if current else name
+    return normalize_name(record.get("scientific_name"))
 
 
 def clade_of(name: str, tribe: str) -> str:
@@ -70,21 +72,23 @@ def species_sha256(species: list[dict]) -> str:
 
 
 def build() -> dict:
-    index = correction_index(json.loads((DATA / "taxonomy_name_corrections.json").read_text())["corrections"])
-    manifest = json.loads((DATA / "data_manifest.json").read_text())
+    resolver = TaxonomyResolver(TAXONOMY_DIR)
+    manifest = json.loads((DATA / "data_manifest.json").read_text(encoding="utf-8"))
     paths = [chunk["path"] for chunk in manifest["chunks"]] + ["map_points_sanger.json", "map_points_dore.json"]
     counts: Counter = Counter()
     for path in paths:
-        for record in json.loads((DATA / path).read_text()):
+        for record in json.loads((DATA / path).read_text(encoding="utf-8")):
             if record.get("tribe") in TRIBES:
-                name = displayed_name(record, index)
+                name = displayed_name(record)
                 # "nsp" marks an undescribed species, not an epithet.
                 if BINOMIAL.match(name) and name.split()[1] != "nsp":
                     counts[(name, record["tribe"])] += 1
-    sdm = {
-        " ".join(index.get(entry["species"], entry["species"]).split()[:2])
-        for entry in json.loads((DATA / "sdm" / "sdm_metadata.json").read_text())["species"]
-    }
+
+    sdm = set()
+    for entry in json.loads((DATA / "sdm" / "sdm_metadata.json").read_text(encoding="utf-8"))["species"]:
+        res = resolver.resolve(entry["species"])
+        sdm.add(res.scientific_name if res.changed else normalize_name(entry["species"]))
+
     species = [
         {
             "name": name,
@@ -104,10 +108,10 @@ def build() -> dict:
         raise SystemExit(f"Inventory changed: {dict(by_clade)} / SDM {dict(sdm_by_clade)}")
     return {
         "metadata": {
-            "description": "Frozen list of the 633 butterfly species the app displays under a plain binomial name.",
+            "description": "Frozen list of the 484 valid described butterfly species in Ithomiini, Heliconiini (incl. Argynnini), and Haeterini.",
             "frozen_on": "2026-12-23",
-            "method": "App renaming rules replayed over 19 occurrence chunks plus the Sanger and Dore map files; "
-                      "undescribed 'nsp' names, 'sp.' placeholders and geographic splits removed.",
+            "method": "Prep-time curated canonical species read directly from occurrence chunks plus the Meier Group and Dore map files; "
+                      "provisional/undescribed morphospecies, genus placeholders, hybrids, and Old World geographic outliers excluded.",
             "counts_by_clade": EXPECTED,
             "eligible_by_clade": dict(Counter(s["clade"] for s in species if s["eligible_neotropical"])),
             "sdm_by_clade": EXPECTED_SDM,
@@ -123,7 +127,7 @@ def main() -> int:
     args = parser.parse_args()
     document = build()
     if args.check:
-        same = json.loads(OUTPUT.read_text()) == document
+        same = json.loads(OUTPUT.read_text(encoding="utf-8")) == document
         print("Inventory reproduces." if same else "Inventory no longer matches the map data.")
         return 0 if same else 1
     OUTPUT.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
