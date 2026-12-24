@@ -42,7 +42,7 @@ export const DYNAMIC_COLORS = [
   '#6699CC', '#999933', '#CC6677', '#855C75', '#DC3220'
 ]
 
-// Display labels for internal source and tribe keys (preserve raw keys in data/URLs)
+// Display labels for internal source, status, and tribe keys (preserve raw keys in data/URLs)
 export const SOURCE_DISPLAY_LABELS = {
   'Sanger Institute': 'Meier Group',
   'Dore et al. (2022)': 'Doré et al. (2022)',
@@ -50,7 +50,20 @@ export const SOURCE_DISPLAY_LABELS = {
   'GBIF (Museums & other)': 'GBIF (Museums & other)',
 }
 
+export const STATUS_DISPLAY_LABELS = {
+  'Unverified': 'No tube tissue logged',
+}
+
+export const STATUS_TOOLTIPS = {
+  'Tissue only': 'Tissue recorded in tube fields or as wet-preserved material, with no sequencing submission recorded.',
+  'Unverified': 'No tissue is logged in the tube fields. Includes released and unpreserved butterflies, dry vouchers, and specimens whose tissue status is unclear.',
+}
+
 export const displaySourceLabel = (source) => SOURCE_DISPLAY_LABELS[source] || source || 'Unknown'
+
+export const displayStatusLabel = (status) => STATUS_DISPLAY_LABELS[status] || status || 'Unknown'
+
+export const getStatusTooltip = (status) => STATUS_TOOLTIPS[status]
 
 export const displayTribeLabel = (tribe) => {
   if (tribe === 'Other Sanger taxa') return 'Other Meier Group taxa'

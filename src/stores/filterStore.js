@@ -7,6 +7,7 @@ import { useDatasetStore } from './datasetStore'
 import { log } from '../utils/logger'
 import { isSyntheticId } from '../utils/recordId'
 import { canonicalizeSpeciesQuery, nameCorrectionSearchEntries } from '../utils/nameCorrections'
+import { chromosomeOverlapsRange } from '../utils/goatHelpers'
 
 /**
  * Subspecies narrow only the species they belong to. With M. polymnia and
@@ -287,7 +288,11 @@ export const useFilterStore = defineStore('filters', () => {
       )]
       showMimicryFilter.value = true
     }
-    if (params.get('status')) filters.value.status = params.get('status').split(',')
+    if (params.get('status')) {
+      filters.value.status = [...new Set(
+        params.get('status').split(',').map(v => v === 'No tube tissue logged' ? 'Unverified' : v)
+      )]
+    }
     if (params.get('source')) filters.value.source = parseSourceParam(params.get('source'), Object.keys(datasetStore.sourceConfig))
     const country = parseListParam(params.get('country'))
     if (country) filters.value.country = country
@@ -668,10 +673,7 @@ export const useFilterStore = defineStore('filters', () => {
 
         if (f.goatChromosomeMin != null || f.goatChromosomeMax != null) {
           const chrData = datasetStore.getChromosomeNumber(item.scientific_name)
-          if (!chrData) return false
-          const chrVal = chrData.value
-          if (f.goatChromosomeMin != null && chrVal < f.goatChromosomeMin) return false
-          if (f.goatChromosomeMax != null && chrVal > f.goatChromosomeMax) return false
+          if (!chromosomeOverlapsRange(chrData, f.goatChromosomeMin, f.goatChromosomeMax)) return false
         }
       }
 

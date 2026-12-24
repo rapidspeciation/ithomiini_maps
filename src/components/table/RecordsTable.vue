@@ -2,8 +2,8 @@
 import WingPhoto from '../WingPhoto.vue'
 import { useDataStore } from '../../stores/data'
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
-import { getStatusColor, displaySourceLabel } from '../../utils/constants'
-import { getCorrectionInfo, getGoatUrl } from '../../utils/goatHelpers'
+import { getStatusColor, getStatusTooltip, displaySourceLabel, displayStatusLabel } from '../../utils/constants'
+import { formatChromosomeCount, getCorrectionInfo, getGoatUrl } from '../../utils/goatHelpers'
 import { mimicryLabel } from '../../utils/mimicry'
 import { displayRecordId, recordIdTitle } from '../../utils/recordId'
 import {
@@ -167,7 +167,7 @@ function picturedSpecimen(row) {
             @change="setFilter(col.key, $event.target.value)"
           >
             <option value="">All</option>
-            <option v-for="val in uniqueValues(col.key)" :key="val" :value="val">{{ col.key === 'source' ? displaySourceLabel(val) : val }}</option>
+            <option v-for="val in uniqueValues(col.key)" :key="val" :value="val">{{ col.key === 'source' ? displaySourceLabel(val) : col.key === 'sequencing_status' ? displayStatusLabel(val) : val }}</option>
           </select>
 
           <input
@@ -236,7 +236,7 @@ function picturedSpecimen(row) {
         <td v-if="visibleColumns.goat_chromosome" class="cell-chr">
           <template v-if="store.getChromosomeNumber(row.scientific_name)">
             <span class="chr-value" :title="chrTooltip(row.scientific_name)">
-              {{ store.getChromosomeNumber(row.scientific_name).value }}
+              {{ formatChromosomeCount(store.getChromosomeNumber(row.scientific_name)) }}
               <span v-if="store.getChromosomeNumber(row.scientific_name).source !== 'direct'" class="chr-est">(est.)</span>
             </span>
           </template>
@@ -281,8 +281,9 @@ function picturedSpecimen(row) {
           <span
             class="status-badge"
             :style="{ '--status-color': getStatusColor(row.sequencing_status) }"
+            :title="getStatusTooltip(row.sequencing_status)"
           >
-            {{ row.sequencing_status }}
+            {{ displayStatusLabel(row.sequencing_status) }}
           </span>
         </td>
         <td v-if="visibleColumns.source" class="cell-source">

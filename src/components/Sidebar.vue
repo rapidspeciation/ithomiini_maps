@@ -13,7 +13,7 @@ import TimeSlider from './TimeSlider.vue'
 import SidebarMapSettings from './SidebarMapSettings.vue'
 import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
-import { displayTribeLabel } from '../utils/constants'
+import { displayStatusLabel, displayTribeLabel, getStatusTooltip } from '../utils/constants'
 import { SUITABILITY_RAMPS, colorbarGradient } from '../utils/suitabilityRamp'
 import { statusFilters, statusFilterFor, selectedStatuses, replaceStatuses } from '../utils/statusFilters'
 import config from '../config'
@@ -860,6 +860,8 @@ hostPlantStore.loadMetadata().catch(() => {})
               :options="filter.options"
               :placeholder="filter.placeholder"
               :title="filter.hint"
+              :label-formatter="filter.key === 'sequencing' ? displayStatusLabel : null"
+              :option-title="filter.key === 'sequencing' ? getStatusTooltip : null"
               :multiple="true"
             />
           </div>

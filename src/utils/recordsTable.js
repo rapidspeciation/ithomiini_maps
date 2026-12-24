@@ -1,8 +1,13 @@
 import { isSpeciesLevelRecord } from './taxonRank'
-import { displaySourceLabel } from './constants'
+import { displaySourceLabel, displayStatusLabel } from './constants'
 import { mimicryLabel } from './mimicry'
 import { dateOverlaps, parseDate, startOfYear } from './dateHelpers'
-import { getCorrectionInfo } from './goatHelpers'
+import {
+  chromosomeOverlapsRange,
+  formatChromosomeCount,
+  getChromosomeBounds,
+  getCorrectionInfo,
+} from './goatHelpers'
 import { compareValues } from '../composables/useTableSort'
 import { matchesColumn } from './tableFilters'
 
@@ -113,12 +118,13 @@ export function filterRecordRows(data, activeFilters, columnFilters, store) {
       if (col === 'goat_chromosome') {
         const chr = store.getChromosomeNumber(row.scientific_name)
         if (!chr) return false
-        const chrVal = chr.value
         if (val.includes('-')) {
-          const [min, max] = val.split('-').map(Number)
-          return chrVal >= min && chrVal <= max
+          const [minRaw, maxRaw] = val.split('-')
+          const min = minRaw !== '' ? Number(minRaw) : null
+          const max = maxRaw !== '' ? Number(maxRaw) : null
+          return chromosomeOverlapsRange(chr, min, max)
         }
-        return String(chrVal).includes(val)
+        return formatChromosomeCount(chr).includes(val) || String(chr.value).includes(val)
       }
 
       if (col === 'goat_genome') {
@@ -183,8 +189,8 @@ export function compareRecordRows(a, b, column, direction, store) {
   } else if (column === 'goat_chromosome') {
     const chrA = store.getChromosomeNumber(a.scientific_name)
     const chrB = store.getChromosomeNumber(b.scientific_name)
-    valA = chrA ? chrA.value : -1
-    valB = chrB ? chrB.value : -1
+    valA = getChromosomeBounds(chrA)?.min ?? -1
+    valB = getChromosomeBounds(chrB)?.min ?? -1
   } else if (column === 'goat_genome') {
     valA = store.hasDirectGoatData(a.scientific_name) ? 2 : store.hasGoatData(a.scientific_name) ? 1 : 0
     valB = store.hasDirectGoatData(b.scientific_name) ? 2 : store.hasGoatData(b.scientific_name) ? 1 : 0
@@ -212,6 +218,8 @@ export function buildSpeciesRows(rawData, store) {
 
     const goat = store.getGoatForSpecies(name)
     const chr = store.getChromosomeNumber(name)
+    const chrBounds = getChromosomeBounds(chr)
+    const haploidRecord = chr?.source === 'direct' ? chr : goat?.haploid_number ?? null
     const hasDirect = store.hasDirectGoatData(name)
     const hasData = store.hasGoatData(name)
 
@@ -219,11 +227,16 @@ export function buildSpeciesRows(rawData, store) {
       scientific_name: name,
       records: 1,
       chromosome_number: chr?.value ?? null,
+      chromosome_min: chrBounds?.min ?? null,
+      chromosome_max: chrBounds?.max ?? null,
+      chromosome_display: chr ? formatChromosomeCount(chr) : null,
       chr_source: chr?.source ?? null,
       genome_size: goat?.genome_size?.value ?? null,
       genome_size_source: goat?.genome_size?.source ?? null,
-      haploid_number: goat?.haploid_number?.value ?? null,
+      haploid_number: haploidRecord ? formatChromosomeCount(haploidRecord) : null,
+      haploid_source: haploidRecord?.source ?? null,
       assembly_level: goat?.assembly_level?.value ?? null,
+      assembly_chromosomes: goat?.assembly_chromosomes ?? null,
       bioproject: goat?.bioproject?.value ?? null,
       goat_status: hasDirect ? 'Measured' : hasData ? 'Estimated' : 'No data',
       taxon_id: goat?.taxon_id ?? null,
@@ -248,11 +261,20 @@ export function filterSpeciesRows(data, activeFilters) {
       }
       if (col === 'chromosome_number' || col === 'goat_chromosome') {
         if (sp.chromosome_number == null) return false
-        if (val.includes('-')) {
-          const [min, max] = val.split('-').map(Number)
-          return sp.chromosome_number >= min && sp.chromosome_number <= max
+        const chrObj = {
+          value: sp.chromosome_number,
+          min: sp.chromosome_min ?? sp.chromosome_number,
+          max: sp.chromosome_max ?? sp.chromosome_number,
+          source: sp.chr_source || 'direct',
         }
-        return String(sp.chromosome_number).includes(val)
+        if (val.includes('-')) {
+          const [minRaw, maxRaw] = val.split('-')
+          const min = minRaw !== '' ? Number(minRaw) : null
+          const max = maxRaw !== '' ? Number(maxRaw) : null
+          return chromosomeOverlapsRange(chrObj, min, max)
+        }
+        return (sp.chromosome_display || String(sp.chromosome_number)).includes(val)
+          || String(sp.chromosome_number).includes(val)
       }
       if (col === 'genome_size') {
         if (val === 'has') return sp.genome_size != null
@@ -277,8 +299,8 @@ export function compareSpeciesRows(a, b, col, direction) {
   let valA, valB
 
   if (col === 'goat_chromosome' || col === 'chromosome_number') {
-    valA = a.chromosome_number ?? -1
-    valB = b.chromosome_number ?? -1
+    valA = a.chromosome_min ?? a.chromosome_number ?? -1
+    valB = b.chromosome_min ?? b.chromosome_number ?? -1
   } else if (col === 'genome_size') {
     valA = a.genome_size ?? -1
     valB = b.genome_size ?? -1
@@ -307,13 +329,14 @@ export function buildGenusDirectRanges(datasetSpecies, store) {
       if (!sp.startsWith(genus + ' ')) continue
       const cn = store.getChromosomeNumber(sp)
       if (cn?.source === 'direct' && cn.value != null) {
-        if (cn.value < min) min = cn.value
-        if (cn.value > max) max = cn.value
+        const bounds = getChromosomeBounds(cn)
+        if (bounds.min < min) min = bounds.min
+        if (bounds.max > max) max = bounds.max
         directSpp.push(sp)
       }
     }
 
-    ranges[genus] = directSpp.length >= 2 && min !== max
+    ranges[genus] = directSpp.length >= 1 && min !== max
       ? { min, max, count: directSpp.length, species: directSpp }
       : null
   }
@@ -324,6 +347,11 @@ export function getChrTooltip(scientificName, store, genusDirectRanges) {
   const chr = store.getChromosomeNumber(scientificName)
   if (!chr) return ''
   if (chr.source === 'direct') {
+    const isRange = chr.min != null && chr.max != null && chr.min !== chr.max
+    if (isRange) {
+      const rangeText = `Direct literature haploid (n) range: ${chr.min}–${chr.max}`
+      return chr.count > 1 ? `${rangeText} (${chr.count} sources)` : rangeText
+    }
     return chr.count > 1 ? `Direct measurement (${chr.count} sources)` : 'Direct measurement'
   }
   const genus = scientificName.split(' ')[0]
@@ -346,9 +374,9 @@ export function getGenomeSummary(scientificName, store, genusDirectRanges) {
     }
     parts.push(gs)
   }
-  if (goat.chromosome_number) {
-    const cn = goat.chromosome_number
-    let chr = `Chr ${cn.value}`
+  const cn = store.getChromosomeNumber(scientificName)
+  if (cn) {
+    let chr = `Chr ${formatChromosomeCount(cn)}`
     if (cn.source === 'direct') {
       if (cn.count) chr += ` (${cn.count} source${cn.count > 1 ? 's' : ''})`
     } else {
@@ -375,9 +403,16 @@ export function getGenomeSummary(scientificName, store, genusDirectRanges) {
 export function recordCsvValue(row, key, store, genusDirectRanges) {
   switch (key) {
     case 'subspecies': return displaySubspecies(row)
-    case 'goat_chromosome': return store.getChromosomeNumber(row.scientific_name)?.value ?? ''
+    case 'goat_chromosome': {
+      const chr = store.getChromosomeNumber(row.scientific_name)
+      if (!chr) return ''
+      return chr.source === 'direct' && chr.min != null && chr.max != null && chr.min !== chr.max
+        ? formatChromosomeCount(chr)
+        : (chr.value ?? '')
+    }
     case 'goat_genome': return getGenomeSummary(row.scientific_name, store, genusDirectRanges)?.label ?? ''
     case 'mimicry_ring': return mimicryLabel(row)
+    case 'sequencing_status': return row.sequencing_status ? displayStatusLabel(row.sequencing_status) : ''
     case 'source': return displaySourceLabel(row.source)
     case 'spatial_check': return getSpatialCheck(row)
     case 'curated': return getCorrectionInfo(row)?.type ?? ''
@@ -389,5 +424,10 @@ export function recordCsvValue(row, key, store, genusDirectRanges) {
 
 export function speciesCsvValue(sp, key, store) {
   if (key === 'genome_size') return sp.genome_size != null ? store.formatGenomeSize(sp.genome_size) : ''
+  if (key === 'chromosome_number') return sp.chromosome_display ?? sp.chromosome_number ?? ''
+  if (key === 'haploid_number') {
+    if (sp.haploid_number == null) return ''
+    return sp.haploid_source === 'ancestor' ? `${sp.haploid_number} (est.)` : sp.haploid_number
+  }
   return sp[key] ?? ''
 }

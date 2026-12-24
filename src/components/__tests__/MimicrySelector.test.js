@@ -112,6 +112,20 @@ describe('Mimicry ring catalog', () => {
     dataset.addPhotosFromData([{ ...sanger, mimicry_ring: 'Other' }])
     expect(dataset.mimicryPhotoLookup.Other.representatives).toHaveLength(1)
   })
+
+  it('displays the clarifying subtitle on the Sex-dependent card only', async () => {
+    await loadData(catalog)
+    app = createApp(MimicrySelector).use(pinia)
+    app.mount(host)
+    const cards = [...host.querySelectorAll('.ring-card')]
+    const sexDep = cards.find(card => card.querySelector('.ring-name').textContent === 'Sex-dependent')
+    expect(sexDep).toBeTruthy()
+    expect(sexDep.querySelector('.ring-subtitle')?.textContent.trim()).toBe(
+      'Ring depends on sex; sex not recorded'
+    )
+    const agnosia = cards.find(card => card.querySelector('.ring-name').textContent === 'Agnosia')
+    expect(agnosia.querySelector('.ring-subtitle')).toBeNull()
+  })
 })
 
 describe('Ring card photography', () => {

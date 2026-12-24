@@ -72,6 +72,56 @@ class SequencingEvidenceTests(unittest.TestCase):
         row['Tube_2_manifest'] = 'MEIER_000071'
         self.assertEqual(pipeline.determine_sequencing_status(row), 'Manifest only')
 
+    def test_wet_preservation_medium_recovers_tissue_only_without_promoting_dry_or_released(self):
+        for medium in (
+            'Flash frozen',
+            'Ethanol',
+            'DMSO buffer',
+            'DMSO',
+            'RNAlater',
+            'Methanol',
+            'AllProtect & RNAlater',
+            'Ethanol & Flash frozen',
+            'DMSO buffer & Flash frozen',
+        ):
+            row = {
+                'ToLID': 'Not in STS',
+                'Tube_1_tissue': 'NOT_COLLECTED',
+                'Preservation_medium': f' {medium} ',
+                'Release_Collect': 'Collected_Preserved',
+            }
+            self.assertEqual(pipeline.determine_sequencing_status(row), 'Tissue only', medium)
+
+        # Field-released butterflies stay Unverified even if Preservation_medium is filled
+        for rc in ('Mark_Released', 'Released_Unmarked'):
+            self.assertEqual(
+                pipeline.determine_sequencing_status({
+                    'Tube_1_tissue': '',
+                    'Preservation_medium': 'Ethanol',
+                    'Release_Collect': rc,
+                }),
+                'Unverified',
+            )
+
+        # Dry vouchers and unpreserved Ikiam-legs insectary specimens stay Unverified
+        self.assertEqual(
+            pipeline.determine_sequencing_status({
+                'Tube_1_tissue': '',
+                'Preservation_medium': 'Dry',
+                'Release_Collect': 'Collected_Preserved',
+            }),
+            'Unverified',
+        )
+        self.assertEqual(
+            pipeline.determine_sequencing_status({
+                'Tube_1_tissue': 'NOT_COLLECTED',
+                'Preservation_medium': 'NOT_PRESERVED',
+                'Release_Collect': 'Collected_Sent2Insectary',
+                'Location_Legs': 'Ikiam',
+            }),
+            'Unverified',
+        )
+
     def test_frozen_layer_requires_same_specimen_and_holds_ambiguous_joins(self):
         sheet = io.StringIO(
             'CAM_ID,DECIMAL_LATITUDE,DECIMAL_LONGITUDE,Collection_date,SPECIES,ToLID\n'

@@ -637,7 +637,13 @@ def build_snapshot(review, collection, cache):
     keys = json.loads((review / 'keycheck.json').read_text())
     manifest = set(keys['manifest'])
     with (review / 'manifest-review.csv').open() as f:
-        unmatched = {row['ToLID'] for row in csv.DictReader(f)}
+        review_rows = list(csv.DictReader(f))
+    unmatched = {row['ToLID'] for row in review_rows}
+    unmatched_taxa = {
+        (row.get('Manifest names') or '').strip()
+        for row in review_rows
+        if (row.get('Manifest names') or '').strip()
+    }
     # This CSV is the manifest's unmatched subset, not a list of sequenced IDs.
     if manifest - set(keys['collection']) != unmatched:
         raise ValueError('Manifest review and keycheck belong to different snapshots')
@@ -669,7 +675,9 @@ def build_snapshot(review, collection, cache):
                 positive[label] = [row['Species'], row['Source']]
 
     # Prefer a species report over the platform-wide table when both show yield.
-    names = set(specimens.values()) | {v[0] for v in positive.values()}
+    # Include manifest-review taxa (matching build_sequencing_coverage.py) so synonym/re-ID
+    # ToLQC reports such as Neruda_aoede are always probed for conflicts.
+    names = set(specimens.values()) | {v[0] for v in positive.values()} | unmatched_taxa
     stats = fetch_reports(names, cache)
     found = missing = 0
     for name in sorted(names):

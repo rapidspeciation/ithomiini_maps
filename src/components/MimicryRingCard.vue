@@ -26,6 +26,8 @@ const props = defineProps({
   subspeciesCount: { type: Number, default: 0 },
   /** Number of occurrence records for this ring */
   recordCount: { type: Number, default: 0 },
+  /** Optional 1-line clarifying subtitle shown below the ring name */
+  subtitle: { type: String, default: '' },
 })
 
 const emit = defineEmits([
@@ -191,6 +193,7 @@ const photoType = computed(() => {
     <!-- Ring Info -->
     <div class="ring-info">
       <span class="ring-name">{{ ring }}</span>
+      <span v-if="subtitle" class="ring-subtitle">{{ subtitle }}</span>
       <span v-if="!recordCount" class="ring-count">{{ currentRep ? 'Photos only' : 'No records' }}</span>
       <span v-else-if="unavailable" class="ring-count unavailable-text">Not in filter</span>
       <span v-else class="ring-count">{{ recordCount.toLocaleString() }} {{ recordCount === 1 ? 'record' : 'records' }}</span>
@@ -458,6 +461,14 @@ const photoType = computed(() => {
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.ring-subtitle {
+  display: block;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--color-text-secondary);
   margin-bottom: 4px;
 }
 

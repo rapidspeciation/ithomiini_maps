@@ -1,5 +1,5 @@
 <script setup>
-import { getStatusColor } from '../utils/constants'
+import { displayStatusLabel, getStatusColor, getStatusTooltip } from '../utils/constants'
 
 defineProps({ record: Object })
 </script>
@@ -8,10 +8,10 @@ defineProps({ record: Object })
   <span class="detail-value">
     <span
       class="status-badge"
-      :title="record?.sequencing_status === 'Unverified' ? 'No ToLQC yield, manifest, or tissue record matched' : undefined"
+      :title="getStatusTooltip(record?.sequencing_status)"
     >
       <span class="status-dot" :style="{ background: getStatusColor(record?.sequencing_status) }"></span>
-      {{ record?.sequencing_status || 'Unknown' }}
+      {{ displayStatusLabel(record?.sequencing_status) }}
     </span>
     <a
       v-if="record?.sequencing_status === 'Sequenced' && record.sequencing_url && record.sequencing_tolid"
@@ -27,10 +27,18 @@ defineProps({ record: Object })
 </template>
 
 <style scoped>
-.status-badge {
+.detail-value {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.status-badge {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .status-dot {
@@ -44,5 +52,6 @@ a {
   color: var(--color-accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
+  white-space: nowrap;
 }
 </style>

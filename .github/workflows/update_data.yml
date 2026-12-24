@@ -198,9 +198,17 @@ jobs:
           PY
 
       - name: Fetch GoaT genomic data
+        id: fetch_goat
+        timeout-minutes: 10
+        continue-on-error: true
         run: |
           echo "🧬 Fetching GoaT (Genomes on a Tree) data..."
           python scripts/fetch_goat_data.py
+
+      - name: Warn if GoaT genomic data refresh failed or timed out
+        if: steps.fetch_goat.outcome == 'failure'
+        run: |
+          echo "::warning::GoaT genomic data refresh failed or timed out; continuing with existing public/data/goat_lepidoptera.json."
 
       - name: Set up Node.js
         continue-on-error: true

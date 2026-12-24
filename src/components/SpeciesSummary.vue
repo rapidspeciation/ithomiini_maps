@@ -2,6 +2,11 @@
 import { computed, inject } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useSDMStore } from '../stores/sdm'
+import {
+  formatAssemblyAutosomes,
+  formatAssemblyAutosomesTooltip,
+  formatChromosomeCount,
+} from '../utils/goatHelpers'
 import WingPhoto from './WingPhoto.vue'
 
 const openGallery = inject('openImageGallery', null)
@@ -26,6 +31,7 @@ const stats = computed(() => {
   }
 })
 const goat = computed(() => store.getGoatForSpecies(name.value))
+const normalizedChr = computed(() => store.getChromosomeNumber(name.value))
 
 function showSpecimen() {
   const row = stats.value.specimen
@@ -56,8 +62,15 @@ function toggleModel() {
       <strong><i>{{ name }}</i></strong>
       <p>{{ stats.tribe || 'Unassigned' }} · {{ stats.records.toLocaleString() }} records</p>
       <p v-if="stats.sanger">{{ stats.sanger }} Meier Group · {{ stats.sequenced }} sequenced</p>
-      <p v-if="goat?.chromosome_number?.source === 'direct'">
-        GoaT · {{ goat.chromosome_number.value }} chromosomes
+      <p v-if="normalizedChr?.source === 'direct'">
+        GoaT · {{ formatChromosomeCount(normalizedChr) }} chromosomes
+      </p>
+      <p
+        v-if="goat?.assembly_chromosomes"
+        class="species-assembly-autosomes"
+        :title="formatAssemblyAutosomesTooltip(goat.assembly_chromosomes)"
+      >
+        {{ formatAssemblyAutosomes(goat.assembly_chromosomes) }}
       </p>
       <p v-if="goat?.assembly_level?.source === 'direct'">{{ goat.assembly_level.value }} assembly</p>
       <p v-if="stats.rings">{{ stats.rings }} Doré mimicry {{ stats.rings === 1 ? 'ring' : 'rings' }}</p>

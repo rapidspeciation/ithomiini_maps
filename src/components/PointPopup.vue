@@ -14,7 +14,13 @@ import { dateDisplayParts } from '../utils/dateHelpers'
 import SpecimenStatus from './SpecimenStatus.vue'
 import { SANGER } from '../utils/sequencing'
 import { displaySourceLabel } from '../utils/constants'
-import { getGoatUrl, parseBioprojectIds } from '../utils/goatHelpers'
+import {
+  formatAssemblyAutosomes,
+  formatAssemblyAutosomesTooltip,
+  formatChromosomeCount,
+  getGoatUrl,
+  parseBioprojectIds,
+} from '../utils/goatHelpers'
 import { usePopupSelection } from '../composables/usePopupSelection'
 import { computeClusterStats, countUniqueIndividuals } from '../utils/clusterStats'
 import { siteGridLabelFor } from '../utils/sites'
@@ -269,6 +275,11 @@ const goatInfo = computed(() => {
   return store.getGoatForSpecies(selectedSpecies.value)
 })
 
+const normalizedChr = computed(() => {
+  if (!selectedSpecies.value) return null
+  return store.getChromosomeNumber(selectedSpecies.value)
+})
+
 const isEstimated = (field) => field?.source === 'ancestor'
 
 const goatSourceLabel = (field) => {
@@ -329,9 +340,10 @@ const genomeFacts = computed(() => {
   const info = goatInfo.value
   if (!info) return []
   const mark = field => (isEstimated(field) ? '≈' : '')
+  const chr = normalizedChr.value
   return [
     info.genome_size && `${mark(info.genome_size)}${store.formatGenomeSize(info.genome_size.value)}`,
-    info.chromosome_number && `Chr ${mark(info.chromosome_number)}${info.chromosome_number.value}`,
+    chr && `Chr ${mark(chr)}${formatChromosomeCount(chr)}`,
     info.assembly_level && `${mark(info.assembly_level)}${String(info.assembly_level.value).toLowerCase()}`,
   ].filter(Boolean)
 })
@@ -589,7 +601,7 @@ const bioprojects = computed(() => {
           </div>
 
           <!-- Sequencing / Record type -->
-          <div class="detail-row">
+          <div class="detail-row detail-row-wrap">
             <span class="detail-label">{{ currentIndividual?.source === SANGER ? 'Sequencing:' : 'Record type:' }}</span>
             <SpecimenStatus :record="currentIndividual" />
           </div>
@@ -788,18 +800,18 @@ const bioprojects = computed(() => {
           </span>
         </div>
 
-        <div v-if="goatInfo.chromosome_number" class="goat-field">
+        <div v-if="normalizedChr" class="goat-field">
           <span class="goat-label">Chromosomes</span>
-          <span class="goat-value" :class="{ estimated: isEstimated(goatInfo.chromosome_number) }">
-            {{ goatInfo.chromosome_number.value }}
-            <span v-if="isEstimated(goatInfo.chromosome_number)" class="est-badge" :title="goatSourceLabel(goatInfo.chromosome_number)">(est.)</span>
+          <span class="goat-value" :class="{ estimated: isEstimated(normalizedChr) }">
+            {{ formatChromosomeCount(normalizedChr) }}
+            <span v-if="isEstimated(normalizedChr)" class="est-badge" :title="goatSourceLabel(normalizedChr)">(est.)</span>
           </span>
         </div>
 
-        <div v-if="goatInfo.haploid_number" class="goat-field">
+        <div v-if="goatInfo.haploid_number && normalizedChr?.source !== 'direct'" class="goat-field">
           <span class="goat-label">n</span>
           <span class="goat-value" :class="{ estimated: isEstimated(goatInfo.haploid_number) }">
-            {{ goatInfo.haploid_number.value }}
+            {{ formatChromosomeCount(goatInfo.haploid_number) }}
             <span v-if="isEstimated(goatInfo.haploid_number)" class="est-badge" :title="goatSourceLabel(goatInfo.haploid_number)">(est.)</span>
           </span>
         </div>
@@ -826,6 +838,25 @@ const bioprojects = computed(() => {
             {{ goatInfo.assembly_level.value }}
             <span v-if="isEstimated(goatInfo.assembly_level)" class="est-badge" :title="goatSourceLabel(goatInfo.assembly_level)">(est.)</span>
           </span>
+        </div>
+
+        <div v-if="goatInfo.assembly_chromosomes" class="goat-field goat-field-wide goat-assembly-autosomes">
+          <span class="goat-label">Assembly karyotype (NCBI)</span>
+          <span
+            class="goat-value goat-autosome-summary"
+            :title="formatAssemblyAutosomesTooltip(goatInfo.assembly_chromosomes)"
+          >
+            {{ formatAssemblyAutosomes(goatInfo.assembly_chromosomes) }}
+          </span>
+          <details class="assembly-sex-details">
+            <summary>Per-assembly sex chromosomes</summary>
+            <ul class="assembly-sex-list">
+              <li v-for="asm in goatInfo.assembly_chromosomes.assemblies" :key="asm.accession">
+                <code>{{ asm.accession }}</code><template v-if="asm.haplotype"> ({{ asm.haplotype }})</template>:
+                {{ asm.autosomes }} autosomes · sex: {{ asm.sex_chromosomes?.length ? asm.sex_chromosomes.join(', ') : 'none in this assembly' }}<template v-if="asm.subspecies"> · <em>{{ asm.subspecies }}</em></template>
+              </li>
+            </ul>
+          </details>
         </div>
 
         <div v-if="bioprojects.length" class="goat-field goat-field-wide">
@@ -1208,6 +1239,11 @@ const bioprojects = computed(() => {
   font-size: 0.75rem;
 }
 
+.detail-row-wrap {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
 .ring-options { flex-direction: column; gap: 2px; }
 
 .detail-label {
@@ -1576,6 +1612,37 @@ const bioprojects = computed(() => {
 .goat-bioproject-link:hover {
   color: var(--color-info-text);
   text-decoration: underline;
+}
+
+.goat-autosome-summary {
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: help;
+}
+
+.assembly-sex-details {
+  margin-top: 2px;
+  font-size: 0.68rem;
+  color: var(--color-text-secondary);
+}
+
+.assembly-sex-details summary {
+  cursor: pointer;
+  color: var(--color-info-text);
+  user-select: none;
+}
+
+.assembly-sex-list {
+  margin: 4px 0 0;
+  padding-left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.assembly-sex-list code {
+  font-size: 0.65rem;
 }
 
 .goat-citation {

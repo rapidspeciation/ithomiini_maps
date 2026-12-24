@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { ChevronRight, Dna, ExternalLink, ListFilter, MapPin, Search } from 'lucide-vue-next'
 import { useDataStore } from '../stores/data'
 import { displayRecordId, isSyntheticId } from '../utils/recordId'
-import { getStatusColor } from '../utils/constants'
+import { displayStatusLabel, getStatusColor, getStatusTooltip } from '../utils/constants'
 import { SANGER, NO_GENUS, mapTaxa, sourceTaxa, summarize, referenceSelection } from '../utils/sequencing'
 import { evidenceTypes } from '../utils/statusFilters'
 import reference from '../data/sequencingCoverage.json'
@@ -41,20 +41,33 @@ const taxa = computed(() => props.reports ? referenceTaxa.value : mapped.value)
 const genera = computed(() => [...new Set(taxa.value.map(item => item.genus))].sort())
 const headings = computed(() => props.reports
   ? ['On manifest', 'Unmatched manifest', 'With ToLQC yield', 'Unmatched yield']
-  : evidenceTypes)
+  : evidenceTypes.map(displayStatusLabel))
+const stageKeys = computed(() => props.reports ? headings.value : evidenceTypes)
 const columns = computed(() => [
   { key: 'label', label: genus.value ? 'Genus' : 'Species' },
-  ...headings.value.map((label, key) => ({ key, label })),
+  ...headings.value.map((label, key) => ({
+    key,
+    label,
+    title: !props.reports ? getStatusTooltip(evidenceTypes[key]) : undefined,
+  })),
 ])
 const summary = computed(() => {
   const items = genusScope.value ? taxa.value.filter(item => item.genus === genusScope.value) : taxa.value
-  const index = stage.value === 'Conflicts' ? 'conflicts' : headings.value.indexOf(stage.value)
+  const index = stage.value === 'Conflicts'
+    ? 'conflicts'
+    : stageKeys.value.indexOf(stage.value)
   return summarize(items, query.value, genus.value, index === -1 ? null : index)
 })
 const evidenceLabel = i => props.reports
   ? ['on the manifest', 'with unmatched manifest IDs', 'with ToLQC yield', 'with unmatched yield IDs'][i]
-  : ['with sequenced specimens', 'with manifest-only specimens', 'with tissue-only specimens', 'with unverified specimens'][i]
+  : ['with sequenced specimens', 'with manifest-only specimens', 'with tissue-only specimens', 'with no tube tissue logged'][i]
 const filterLabel = i => 'Show ' + (genus.value ? 'genera ' : 'taxa ') + evidenceLabel(i)
+const filterTitle = i => {
+  const base = filterLabel(i)
+  if (props.reports) return base
+  const detail = getStatusTooltip(evidenceTypes[i])
+  return detail ? `${base} — ${detail}` : base
+}
 const cellValue = (row, key) => key === 'label' ? row.label : row.counts[key]
 const { sortKey, sortDirection, sortedData, toggleSort } = useTableSort(computed(() => summary.value.groups), {
   defaultSortKey: 0,
@@ -90,10 +103,11 @@ watch(expanded, resetSpecimenLimits)
 const selectedTaxon = computed(() => expanded.value && mapped.value.find(item => item.name === expanded.value))
 const specimens = computed(() => {
   const records = selectedTaxon.value?.records ?? []
-  return evidenceTypes.map(label => ({
-    label,
-    records: records.filter(record => record.sequencing_status === label),
-    limit: specimenLimit(label),
+  return evidenceTypes.map(key => ({
+    key,
+    label: displayStatusLabel(key),
+    records: records.filter(record => record.sequencing_status === key),
+    limit: specimenLimit(key),
   })).filter(group => group.records.length)
 })
 const showMappedTaxon = async name => {
@@ -157,7 +171,7 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
         <div class="scope" aria-live="polite">
           <strong v-if="reports">{{ taxonCount }} {{ selection ? 'in map selection' : 'in reports' }}</strong>
           <template v-else-if="stage">
-            <strong>{{ taxonCount }} {{ evidenceLabel(headings.indexOf(stage)) }}</strong>
+            <strong>{{ taxonCount }} {{ evidenceLabel(stageKeys.indexOf(stage)) }}</strong>
             <span>{{ format(total) }} {{ total === 1 ? 'specimen' : 'specimens' }} in total</span>
           </template>
           <template v-else>
@@ -171,10 +185,10 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
           </button>
         </div>
         <div class="figures" :class="{ pairs: reports }">
-          <button v-for="(n, i) in summary.totals" :key="headings[i]" class="figure"
-            :aria-pressed="stage === headings[i]" :class="{ subset: reports && i % 2 }"
-            :title="filterLabel(i)" :aria-label="filterLabel(i) + ' · ' + format(n)"
-            @click="toggleStage(headings[i])">
+          <button v-for="(n, i) in summary.totals" :key="stageKeys[i]" class="figure"
+            :aria-pressed="stage === stageKeys[i]" :class="{ subset: reports && i % 2 }"
+            :title="filterTitle(i)" :aria-label="filterLabel(i) + ' · ' + format(n)"
+            @click="toggleStage(stageKeys[i])">
             <span class="figure-label">
               <i v-if="!reports" :style="{ '--stage': getStatusColor(evidenceTypes[i]) }"></i>
               {{ reports && i % 2 ? 'Unmatched' : headings[i] }}
@@ -210,7 +224,7 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
         </select>
         <select v-model="stage" :aria-label="reports ? 'Filter reports' : 'Filter stage'">
           <option value="">{{ reports ? 'All reports' : 'All stages' }}</option>
-          <option v-for="label in headings" :key="label" :value="label">{{ label }}</option>
+          <option v-for="(label, i) in headings" :key="stageKeys[i]" :value="stageKeys[i]">{{ label }}</option>
           <option v-if="reports" value="Conflicts">Name conflicts</option>
         </select>
         <div class="switch" role="group" aria-label="Group by">
@@ -231,7 +245,7 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
         <thead>
           <tr class="grid columns" :class="{ stages: !reports }">
             <SortableHeaderCell v-for="col in columns" :key="col.key" :column="col"
-              :style="!reports && col.key !== 'label' ? { '--stage': getStatusColor(col.label) } : null"
+              :style="!reports && col.key !== 'label' ? { '--stage': getStatusColor(evidenceTypes[col.key]) } : null"
               :sort-key="sortKey" :direction="sortDirection" @sort="sortRows" />
           </tr>
         </thead>
@@ -279,8 +293,8 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
                   <button v-if="canFilterMap" class="filter-map" @click="filterMap(group.label)">
                     <MapPin aria-hidden="true" /> Filter map to {{ group.label }}
                   </button>
-                  <section v-for="batch in specimens" :key="batch.label" class="batch">
-                    <h2><i :style="{ '--stage': getStatusColor(batch.label) }"></i>{{ batch.label }} · {{ format(batch.records.length) }}</h2>
+                  <section v-for="batch in specimens" :key="batch.key" class="batch">
+                    <h2 :title="getStatusTooltip(batch.key)"><i :style="{ '--stage': getStatusColor(batch.key) }"></i>{{ batch.label }} · {{ format(batch.records.length) }}</h2>
                     <div class="specimens">
                       <div v-for="record in batch.records.slice(0, batch.limit)" :key="record.id" class="specimen">
                         <button @click="showSpecimen(record)" title="Show specimen on map">
@@ -297,7 +311,7 @@ watch([features, genus, genusScope, query, stage, () => props.reports], () => {
                       mode="incremental"
                       :remaining="batch.records.length - batch.limit"
                       item-label="specimens"
-                      @show-more="showMoreSpecimens(batch.label)"
+                      @show-more="showMoreSpecimens(batch.key)"
                     />
                   </section>
                 </template>

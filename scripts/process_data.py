@@ -473,6 +473,20 @@ if os.environ.get('SANGER_KEYCHECK'):
     _MANIFEST_IDS.update(set(_keys['manifest']).intersection(_keys['collection']))
 
 
+WET_PRESERVATION_MEDIA = frozenset({
+    'flash frozen',
+    'ethanol',
+    'dmso buffer',
+    'dmso',
+    'rnalater',
+    'methanol',
+    'allprotect & rnalater',
+    'ethanol & flash frozen',
+    'dmso buffer & flash frozen',
+})
+RELEASED_COLLECT_VALUES = frozenset({'mark_released', 'released_unmarked'})
+
+
 def determine_sequencing_status(row):
     """Return the strongest evidence available. Absent yield is not a negative result."""
     tolid = str(row.get('ToLID', '')).strip()
@@ -490,6 +504,10 @@ def determine_sequencing_status(row):
         if tissue not in {'', 'NA', 'N/A', 'NAN', 'NONE', 'NULL', '<NA>', 'UNKNOWN',
                           'NOT_COLLECTED', 'NOT_PROVIDED', 'NOT_APPLICABLE'}:
             return 'Tissue only'
+    medium = str(row.get('Preservation_medium', '')).strip().lower()
+    release_collect = str(row.get('Release_Collect', '')).strip().lower()
+    if medium in WET_PRESERVATION_MEDIA and release_collect not in RELEASED_COLLECT_VALUES:
+        return 'Tissue only'
     return 'Unverified'
 
 

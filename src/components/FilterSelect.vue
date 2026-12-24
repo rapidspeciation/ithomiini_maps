@@ -16,7 +16,9 @@ const props = defineProps({
   filterOptions: { type: Function, default: null },
   // Options shaped as [{ [groupLabel]: 'Header', [groupValues]: [...] }].
   groupValues: { type: String, default: undefined },
-  groupLabel: { type: String, default: undefined }
+  groupLabel: { type: String, default: undefined },
+  labelFormatter: { type: Function, default: null },
+  optionTitle: { type: Function, default: null }
 })
 
 const flatOptions = computed(() => props.groupValues
@@ -51,14 +53,18 @@ const updateSearch = (search) => {
 }
 
 const customLabel = (option) => {
-  if (typeof option === 'object') {
+  if (typeof option === 'object' && option !== null) {
     return option.label || option.name || option.value
   }
-  return option
+  return props.labelFormatter ? props.labelFormatter(option) : option
 }
 
 const getOptionColor = (option) => {
-  if (typeof option === 'object' && option.color) return option.color
+  if (typeof option === 'object' && option !== null && option.color) return option.color
+  const rawKey = typeof option === 'object' && option !== null ? (option.value ?? option.label) : option
+  if (store.coloredLabels.has(rawKey)) {
+    return store.activeColorMap?.[rawKey] || null
+  }
   const label = customLabel(option)
   if (!store.coloredLabels.has(label)) return null
   return store.activeColorMap?.[label] || null
@@ -135,6 +141,7 @@ const segmentStyle = (segment) => ({
             typeof option === 'object' && !option.segments?.length ? confidenceClass(option.confidence) : ''
           ]"
           :style="getOptionTagStyle(option)"
+          :title="optionTitle ? optionTitle(option) : undefined"
         >
           <span v-if="typeof option === 'object' && option.segments?.length" class="tag-segments" aria-hidden="true">
             <span
@@ -157,7 +164,7 @@ const segmentStyle = (segment) => ({
       </template>
       <template #option="{ option }">
         <span v-if="option?.$isLabel" class="option-group-label">{{ option.$groupLabel }}</span>
-        <span v-else class="option-with-dot">
+        <span v-else class="option-with-dot" :title="optionTitle ? optionTitle(option) : undefined">
           <span
             v-if="getOptionAccentStyle(option)"
             class="color-dot"

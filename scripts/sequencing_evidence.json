@@ -254,6 +254,7 @@
     "ilNapSylp7",
     "ilNapTolo6",
     "ilNapZuri1",
+    "ilNerAoed3",
     "ilOleAmal1",
     "ilOleAqua1",
     "ilOleAssi1",
@@ -1350,6 +1351,10 @@
     "ilNapZuri1": [
       "Napeogenes zurippa",
       "https://tolqc.cog.sanger.ac.uk/meier/insects/Napeogenes_zurippa/"
+    ],
+    "ilNerAoed3": [
+      "Neruda aoede",
+      "https://tolqc.cog.sanger.ac.uk/meier/insects/Neruda_aoede/"
     ],
     "ilOleAmal1": [
       "Oleria amalda",

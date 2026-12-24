@@ -1,6 +1,7 @@
 <script setup>
 import { useDataStore } from '../../stores/data'
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
+import { formatAssemblyAutosomes, formatAssemblyAutosomesTooltip } from '../../utils/goatHelpers'
 import SortableHeaderCell from '../SortableHeaderCell.vue'
 
 defineProps({
@@ -143,7 +144,7 @@ const onChromosomeInput = (key, value) => {
         </td>
         <td class="cell-chr">
           <span v-if="sp.chromosome_number != null" class="chr-value">
-            {{ sp.chromosome_number }}
+            {{ sp.chromosome_display ?? sp.chromosome_number }}
             <span v-if="sp.chr_source === 'ancestor'" class="chr-est">(est.)</span>
           </span>
           <span v-else class="text-muted">—</span>
@@ -151,6 +152,7 @@ const onChromosomeInput = (key, value) => {
         <td>
           <span v-if="sp.haploid_number != null">
             {{ sp.haploid_number }}
+            <span v-if="sp.haploid_source === 'ancestor'" class="chr-est">(est.)</span>
           </span>
           <span v-else class="text-muted">—</span>
         </td>
@@ -161,7 +163,16 @@ const onChromosomeInput = (key, value) => {
           </span>
           <span v-else class="text-muted">—</span>
         </td>
-        <td>{{ sp.assembly_level || '—' }}</td>
+        <td>
+          <div>{{ sp.assembly_level || '—' }}</div>
+          <div
+            v-if="sp.assembly_chromosomes"
+            class="asm-autosomes-note"
+            :title="formatAssemblyAutosomesTooltip(sp.assembly_chromosomes)"
+          >
+            {{ formatAssemblyAutosomes(sp.assembly_chromosomes) }}
+          </div>
+        </td>
         <td>
           <a v-if="sp.bioproject" :href="`https://www.ncbi.nlm.nih.gov/bioproject/${sp.bioproject}`" target="_blank" rel="noopener noreferrer" class="bioproject-link">
             {{ sp.bioproject }}
@@ -195,5 +206,13 @@ const onChromosomeInput = (key, value) => {
 .bioproject-link:hover {
   text-decoration: underline;
   color: var(--color-info-text);
+}
+
+.asm-autosomes-note {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  line-height: 1.3;
+  cursor: help;
 }
 </style>
