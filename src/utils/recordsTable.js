@@ -1,4 +1,5 @@
 import { isSpeciesLevelRecord } from './taxonRank'
+import { displaySourceLabel } from './constants'
 import { mimicryLabel } from './mimicry'
 import { dateOverlaps, parseDate, startOfYear } from './dateHelpers'
 import { getCorrectionInfo } from './goatHelpers'
@@ -81,6 +82,10 @@ const RECORD_FILTER_PLACEHOLDERS = {
 
 export const getRecordFilterPlaceholder = (key) => RECORD_FILTER_PLACEHOLDERS[key] || 'Filter...'
 
+export const displaySubspecies = (row) => (
+  row?.subspecies && row.subspecies !== row.scientific_name ? row.subspecies : ''
+)
+
 export const getSpatialCheck = (row) => row.spatial_check || 'OK'
 
 export const getSpatialCheckTooltip = (row) => {
@@ -146,6 +151,10 @@ export function filterRecordRows(data, activeFilters, columnFilters, store) {
         return matchesColumn(getSpatialCheck(row), val, true)
       }
 
+      if (col === 'subspecies') {
+        return matchesColumn(displaySubspecies(row), val)
+      }
+
       return matchesColumn(row[col], val)
     })
   )
@@ -179,6 +188,9 @@ export function compareRecordRows(a, b, column, direction, store) {
   } else if (column === 'goat_genome') {
     valA = store.hasDirectGoatData(a.scientific_name) ? 2 : store.hasGoatData(a.scientific_name) ? 1 : 0
     valB = store.hasDirectGoatData(b.scientific_name) ? 2 : store.hasGoatData(b.scientific_name) ? 1 : 0
+  } else if (column === 'subspecies') {
+    valA = displaySubspecies(a).toLowerCase()
+    valB = displaySubspecies(b).toLowerCase()
   } else {
     valA = String(valA).toLowerCase()
     valB = String(valB).toLowerCase()
@@ -362,9 +374,11 @@ export function getGenomeSummary(scientificName, store, genusDirectRanges) {
 
 export function recordCsvValue(row, key, store, genusDirectRanges) {
   switch (key) {
+    case 'subspecies': return displaySubspecies(row)
     case 'goat_chromosome': return store.getChromosomeNumber(row.scientific_name)?.value ?? ''
     case 'goat_genome': return getGenomeSummary(row.scientific_name, store, genusDirectRanges)?.label ?? ''
     case 'mimicry_ring': return mimicryLabel(row)
+    case 'source': return displaySourceLabel(row.source)
     case 'spatial_check': return getSpatialCheck(row)
     case 'curated': return getCorrectionInfo(row)?.type ?? ''
     case 'lat': return row.lat ?? ''

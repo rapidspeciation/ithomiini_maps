@@ -11,13 +11,14 @@ from pathlib import Path
 from collections import Counter
 
 from .config import (
-    DATA_FILE, PROJECT_ROOT, COLUMN_PRESETS,
+    DATA_FILE, PROJECT_ROOT, COLUMN_PRESETS, TAXONOMY_DIR,
 )
 from .classify import classify_subspecies
 from .corrections import detect_subspecies_typos
 from .output import (
     sanitize_for_json, write_app_outputs, write_external_output,
 )
+from scripts.taxonomy.resolver import TaxonomyResolver
 
 log = logging.getLogger(__name__)
 
@@ -114,17 +115,140 @@ def load_data(input_file=None):
     return records, preset, path
 
 
-# ── Apply corrections ────────────────────────────────────────────────────────
+# ── Backbone-first single-pass curation ──────────────────────────────────────
 
-def apply_corrections(records, results, correction_tables, sanger_species,
+def curate_records_backbone(
+    records,
+    taxonomy_dir=None,
+    input_path=None,
+    output_file=None,
+    preset=None,
+    write_outputs=True,
+):
+    """Run deterministic single-pass curation against data/taxonomy/ via TaxonomyResolver.
+
+    Populates scientific_name, genus, species, subspecies, scientific_name_original,
+    subspecies_original, curated_name, curation_status, curation_basis, taxon_status,
+    and name_correction ({recorded_as, reference}) directly on disk so the frontend
+    performs zero load-time record mutations.
+    """
+    tdir = Path(taxonomy_dir) if taxonomy_dir else TAXONOMY_DIR
+    resolver = TaxonomyResolver(tdir)
+    if not resolver.backbone or not resolver.synonyms:
+        raise RuntimeError(f"Taxonomy backbone in {tdir} is empty or incomplete")
+
+    is_app_data = (
+        input_path is None
+        or Path(input_path).resolve() == DATA_FILE.resolve()
+    )
+    log.info(
+        f"Running backbone-first curation on {len(records):,} records "
+        f"({len(resolver.backbone):,} backbone taxa, {len(resolver.synonyms):,} synonym rules)..."
+    )
+
+    curated_records = []
+    corrections_log = []
+    stats = Counter()
+
+    for rec in records:
+        curated = dict(rec)
+        raw_sci = rec.get("scientific_name") or ""
+        raw_ssp = rec.get("subspecies")
+        prior_ssp_orig = rec.get("subspecies_original")
+
+        res = resolver.resolve(raw_sci, raw_ssp)
+
+        curated["scientific_name"] = res.scientific_name
+        if res.genus:
+            curated["genus"] = res.genus
+        elif res.taxon_status == "higher_rank_or_unidentified" or not curated.get("genus"):
+            curated["genus"] = "Unknown"
+        if res.species:
+            curated["species"] = res.species
+        elif res.taxon_status == "higher_rank_or_unidentified" or not curated.get("species"):
+            curated["species"] = "sp."
+        curated["subspecies"] = res.subspecies or None
+        curated["curated_name"] = res.curated_name or curated["scientific_name"]
+        curated["curation_status"] = res.curation_status
+        curated["curation_basis"] = res.curation_basis
+        curated["taxon_status"] = res.taxon_status
+        curated.pop("literature_action", None)
+
+        if res.changed:
+            if res.scientific_name_original:
+                curated["scientific_name_original"] = res.scientific_name_original
+            else:
+                curated.pop("scientific_name_original", None)
+            if res.subspecies_original:
+                curated["subspecies_original"] = res.subspecies_original
+            elif prior_ssp_orig and curated["subspecies"] == (raw_ssp or None):
+                curated["subspecies_original"] = prior_ssp_orig
+            else:
+                curated.pop("subspecies_original", None)
+            payload = res.name_correction_payload()
+            if payload:
+                curated["name_correction"] = payload
+            else:
+                curated.pop("name_correction", None)
+
+            corrections_log.append({
+                "type": res.mapping_type or res.curation_status,
+                "original": res.scientific_name_original or raw_sci,
+                "original_subspecies": res.subspecies_original or (raw_ssp or ""),
+                "corrected": res.scientific_name,
+                "corrected_subspecies": res.subspecies,
+                "curated_name": res.curated_name,
+                "source": res.reference or res.curation_basis,
+            })
+            stats["corrected"] += 1
+        else:
+            curated.pop("scientific_name_original", None)
+            curated.pop("name_correction", None)
+            if res.subspecies_original:
+                curated["subspecies_original"] = res.subspecies_original
+            elif prior_ssp_orig and curated["subspecies"] == (raw_ssp or None):
+                curated["subspecies_original"] = prior_ssp_orig
+            else:
+                curated.pop("subspecies_original", None)
+            stats[res.curation_status] += 1
+
+        curated_records.append(curated)
+
+    if write_outputs:
+        if is_app_data:
+            write_app_outputs(
+                curated_records,
+                corrections_log,
+                records,
+                stats,
+                correction_tables={},
+                taxonomy_dir=tdir,
+            )
+        else:
+            write_external_output(
+                curated_records,
+                corrections_log,
+                records,
+                stats,
+                input_path,
+                output_file,
+                preset,
+                correction_tables={},
+                backbone_count=len(resolver.backbone),
+            )
+
+    return curated_records, corrections_log, stats
+
+
+# ── Legacy GBIF-cache apply helper (retained for unit-test compatibility) ────
+
+def apply_corrections(records, results, correction_tables, reference_species=None,
                       input_path=None, output_file=None, preset=None,
-                      accepted_subspecies=None):
+                      accepted_subspecies=None, taxonomy_dir=None):
     """
-    Apply all curation corrections to the dataset and write output.
-
-    Uses result['original_scientific_name'] to map results back to records
-    (no fragile note-parsing needed).
+    Apply curation results to a dataset and write output.
     """
+    reference_species = reference_species or set()
     is_app_data = (input_path is None or
                    Path(input_path).resolve() == DATA_FILE.resolve())
     log.info("Applying corrections to dataset...")
@@ -214,12 +338,12 @@ def apply_corrections(records, results, correction_tables, sanger_species,
             acc_name = accepted.get("canonicalName", "")
             acc_rank = accepted.get("rank", "")
             if acc_name and acc_name != lookup_name:
-                if lookup_name.lower() in sanger_species:
+                if lookup_name.lower() in reference_species:
                     curated["curation_basis"] = "Ref. Taxonomy"
                     corrections_log.append({
-                        "type": "sanger_taxonomy_override",
+                        "type": "reference_taxonomy_override",
                         "original": lookup_name, "gbif_wanted": acc_name,
-                        "kept": lookup_name, "source": "reference taxonomy (BoA / nymphalidae.net)",
+                        "kept": lookup_name, "source": "reference taxonomy",
                     })
                 else:
                     parts = acc_name.split()
@@ -311,8 +435,10 @@ def apply_corrections(records, results, correction_tables, sanger_species,
     # Write output
     if is_app_data:
         write_app_outputs(curated_records, corrections_log, records, stats,
-                          correction_tables, sanger_species, merged_ssp_typos)
+                          correction_tables, taxonomy_dir=taxonomy_dir,
+                          merged_ssp_typos=merged_ssp_typos)
     else:
         write_external_output(curated_records, corrections_log, records,
                               stats, input_path, output_file, preset,
-                              correction_tables, sanger_species, merged_ssp_typos)
+                              correction_tables, backbone_count=len(reference_species),
+                              merged_ssp_typos=merged_ssp_typos)

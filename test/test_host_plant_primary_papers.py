@@ -202,7 +202,8 @@ def test_the_plant_the_caterpillars_refused_is_not_a_host_record():
 
 def test_the_united_states_record_is_kept_but_never_published():
     [record] = [record for record in LEDGER.values() if record["source_id"] == "dunford_2009"]
-    assert record["butterfly_taxon"] == "Speyeria nokomis"
+    assert record["butterfly_taxon"] == "Argynnis nokomis"
+    assert record["butterfly_name_verbatim"] == "Speyeria nokomis"
     assert record["evidence_level"] == "exclude" and record["exclusion_reason"]
 
 

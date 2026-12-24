@@ -1,6 +1,7 @@
 // Export mode (?export=1) and window.ithomiiniMapsExport(): pure helpers that
 // describe what the exported picture shows. See docs/field-sites.md.
 import { recordedCoordinates, siteKeyForFeature } from './collectionSites'
+import { displaySourceLabel } from './constants'
 import { HEATMAP_METRICS, HEATMAP_PALETTES, HEATMAP_STYLES } from './heatmap'
 import { parseSiteGridParam } from './siteGrid'
 
@@ -113,7 +114,7 @@ export function recordYear(record, today = new Date()) {
   return yy <= today.getUTCFullYear() % 100 ? 2000 + yy : 1900 + yy
 }
 
-export const recordKey = record => `${record?.source ?? ''}|${record?.id ?? ''}`
+export const recordKey = record => `${record?.source ? displaySourceLabel(record.source) : ''}|${record?.id ?? ''}`
 
 /**
  * One row per record drawn, with the fields as the map has them (no workbook values).
@@ -127,13 +128,13 @@ export function exportRecords(features, geometry = null) {
     const record = feature.properties ?? feature
     const [lng, lat] = recordedCoordinates(feature) ?? [null, null]
     const row = {
-      source: record.source ?? null,
+      source: record.source ? displaySourceLabel(record.source) : null,
       id: record.id == null ? null : String(record.id),
       sex: record.sex ?? null,
       country: record.country ?? null,
       year: recordYear(record),
       date: record.observation_date ?? null,
-      subspecies: record.subspecies ?? null,
+      subspecies: record.subspecies && record.subspecies !== record.scientific_name ? record.subspecies : null,
       lng, lat,
     }
     if (geometry) {

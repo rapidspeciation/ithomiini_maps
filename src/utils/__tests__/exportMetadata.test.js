@@ -71,8 +71,21 @@ describe('title and records', () => {
   })
   it('reports the recorded coordinate, not a display offset, with map-native fields', () => {
     const shifted = feature('CAM1', -77.6001, -1.0201, { _originalLng: -77.60475, _originalLat: -1.02569444 })
-    expect(exportRecords([shifted])).toEqual([{ source: 'Sanger Institute', id: 'CAM1', sex: 'female', country: 'Ecuador',
+    expect(exportRecords([shifted])).toEqual([{ source: 'Meier Group', id: 'CAM1', sex: 'female', country: 'Ecuador',
       year: 2022, date: '18-Jul-22', subspecies: 'hermias', lng: -77.60475, lat: -1.02569444 }])
+  })
+  it('emits null subspecies when the loader sentinel equals scientific_name (e.g. CAM070560)', () => {
+    const cam070560 = feature('CAM070560', -77.6, -1.0, {
+      scientific_name: 'Godyris dircenna',
+      subspecies: 'Godyris dircenna',
+    })
+    const realSsp = feature('CAM000001', -77.6, -1.0, {
+      scientific_name: 'Mechanitis polymnia',
+      subspecies: 'casabranca',
+    })
+    const exported = exportRecords([cam070560, realSsp])
+    expect(exported[0].subspecies).toBeNull()
+    expect(exported[1].subspecies).toBe('casabranca')
   })
 })
 
@@ -97,7 +110,7 @@ describe('drawn sites', () => {
   const a1 = feature('A1', -77.6, -1.0, { collection_location: 'Ikiam' })
   const a2 = feature('A2', -77.6, -1.0, { collection_location: 'Ikiam' })
   const b1 = feature('B1', -77.61, -1.01, { collection_location: 'Mariposario Ikiam' })
-  const c1 = feature('C1', -76.1, -0.5, { collection_location: 'Loreto - Comunidad Pano', source: 'GBIF (Other Institutions)' })
+  const c1 = feature('C1', -76.1, -0.5, { collection_location: 'Loreto - Comunidad Pano', source: 'GBIF (Museums & other)' })
   const markers = [
     { kind: 'merged', id: 7, lng: -77.605, lat: -1.005, records: [a1, a2, b1] },
     { kind: 'site', id: '-0.5000,-76.1000', lng: -76.1, lat: -0.5, records: [c1] },
@@ -113,11 +126,11 @@ describe('drawn sites', () => {
     expect(unmatchedLabels).toBe(1)
     expect(sites[0]).toMatchObject({ marker: 'merged', label: 'Ikiam +1 site', merged_sites: 2, records: 3, center_in_view: true })
     expect(sites[0].members).toEqual([
-      { key: siteKeyForFeature(a1), locality: 'Ikiam', record_ids: ['Sanger Institute|A1', 'Sanger Institute|A2'] },
-      { key: siteKeyForFeature(b1), locality: 'Mariposario Ikiam', record_ids: ['Sanger Institute|B1'] },
+      { key: siteKeyForFeature(a1), locality: 'Ikiam', record_ids: ['Meier Group|A1', 'Meier Group|A2'] },
+      { key: siteKeyForFeature(b1), locality: 'Mariposario Ikiam', record_ids: ['Meier Group|B1'] },
     ])
     expect(sites[1]).toMatchObject({ marker: 'site', label: 'Loreto - Comunidad Pano', merged_sites: 1, center_in_view: false })
-    expect(sites[1].members[0].record_ids).toEqual(['GBIF (Other Institutions)|C1'])
+    expect(sites[1].members[0].record_ids).toEqual(['GBIF (Museums & other)|C1'])
   })
 
   it('does not invent labels: a marker without a drawn label has label null', () => {

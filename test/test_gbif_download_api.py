@@ -318,5 +318,51 @@ class OccurrenceImportTests(unittest.TestCase):
         self.assertEqual(by_id['9005']['country'], 'Brazil')
 
 
+    def test_two_layer_gbif_split_and_verified_inat_deduplication(self):
+        self.assertEqual(
+            gbif_download_api.get_source({'datasetKey': gbif_download_api.INATURALIST_DATASET_KEY}),
+            'iNaturalist',
+        )
+        self.assertEqual(
+            gbif_download_api.get_source({'institutionCode': 'MZFC-FC-UNAM'}),
+            'GBIF (Museums & other)',
+        )
+        self.assertEqual(
+            gbif_download_api.get_source({'institutionCode': 'USNM'}),
+            'GBIF (Museums & other)',
+        )
+
+        records = [
+            {
+                'id': '100',
+                'source': 'iNaturalist',
+                'observation_url': 'https://www.inaturalist.org/observations/9082373',
+                'scientific_name': 'Dione vanillae',
+            },
+            {
+                'id': '2621934341',
+                'source': 'GBIF (Museums & other)',
+                'institution_code': 'BioDiversity4All',
+                'dataset_name': 'BioDiversity4All Research-grade Observations',
+                'observation_url': 'https://www.biodiversity4all.org/observations/9082373',
+                'image_url': 'https://static.inaturalist.org/photos/12264264/medium.jpg',
+                'scientific_name': 'Dione vanillae',
+            },
+            {
+                'id': '5098766390',
+                'source': 'GBIF (Museums & other)',
+                'institution_code': 'FGA',
+                'dataset_name': 'Red de Monitoreo',
+                'observation_url': 'https://www.inaturalist.org/projects/red-de-monitoreo-participativo-de-biodiversidad-cartama-suroeste',
+                'image_url': None,
+                'scientific_name': 'Heliconius erato',
+            },
+        ]
+        kept, dropped = gbif_download_api.drop_verified_inat_duplicates(records)
+        self.assertEqual([r['id'] for r in kept], ['100', '5098766390'])
+        self.assertEqual([d['gbif_id'] for d in dropped], ['2621934341'])
+        self.assertEqual(dropped[0]['matched_inat_observation_id'], '9082373')
+
+
 if __name__ == "__main__":
     unittest.main()

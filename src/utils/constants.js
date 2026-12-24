@@ -28,7 +28,9 @@ export const SOURCE_COLORS = {
   'Dore et al. (2022)': '#E69F00',
   'iNaturalist': '#009E73',
   'GBIF': '#999999',
-  'GBIF (UNAM)': '#CC79A7',
+  'GBIF (Museums & other)': '#999999',
+  // Legacy keys kept for backward-compatible styling of saved configs
+  'GBIF (UNAM)': '#999999',
   'GBIF (Other Institutions)': '#999999',
 }
 
@@ -43,12 +45,18 @@ export const DYNAMIC_COLORS = [
 // Display labels for internal source and tribe keys (preserve raw keys in data/URLs)
 export const SOURCE_DISPLAY_LABELS = {
   'Sanger Institute': 'Meier Group',
+  'Dore et al. (2022)': 'Doré et al. (2022)',
+  'iNaturalist': 'iNaturalist',
+  'GBIF (Museums & other)': 'GBIF (Museums & other)',
 }
 
 export const displaySourceLabel = (source) => SOURCE_DISPLAY_LABELS[source] || source || 'Unknown'
 
-export const displayTribeLabel = (tribe) =>
-  tribe === 'Other Sanger taxa' ? 'Other Meier Group taxa' : tribe
+export const displayTribeLabel = (tribe) => {
+  if (tribe === 'Other Sanger taxa') return 'Other Meier Group taxa'
+  if (tribe === 'Heliconiini') return 'Heliconiini (s.l., incl. Argynnini)'
+  return tribe
+}
 
 // Get status color with fallback
 export const getStatusColor = (status) => STATUS_COLORS[status] || '#6b7280'

@@ -1,16 +1,34 @@
 import { ref, computed } from 'vue'
 import { log } from '../utils/logger'
+import { buildAliasesBySpecies } from '../utils/nameCorrections'
 
 /**
  * GoaT (Genomes on a Tree) data composable.
  * Loads species-keyed genomic data eagerly on app start.
- * Provides lookup functions and filter helpers for the data store.
+ * Provides lookup functions and filter helpers for the data store,
+ * with a read-only synonym fallback via taxonomy_search_aliases.json
+ * when a canonical species is indexed in GoaT under an older binomial.
  */
-export function useGoatData() {
+export function useGoatData(searchAliasesRef = null) {
   const goatSpecies = ref({})
   const goatLoaded = ref(false)
   const goatLoading = ref(false)
   const goatMeta = ref(null)
+
+  const aliasesBySpecies = computed(() => buildAliasesBySpecies(searchAliasesRef?.value || []))
+
+  const resolveGoatRecord = (scientificName) => {
+    if (!scientificName) return null
+    const direct = goatSpecies.value[scientificName]
+    if (direct) return direct
+    const aliases = aliasesBySpecies.value.get(scientificName)
+    if (aliases) {
+      for (const alias of aliases) {
+        if (goatSpecies.value[alias]) return goatSpecies.value[alias]
+      }
+    }
+    return null
+  }
 
   const loadGoatData = async () => {
     if (goatLoaded.value || goatLoading.value) return
@@ -44,15 +62,15 @@ export function useGoatData() {
 
   const getGoatForSpecies = (scientificName) => {
     if (!scientificName || !goatLoaded.value) return null
-    return goatSpecies.value[scientificName] || null
+    return resolveGoatRecord(scientificName)
   }
 
   const hasGoatData = (scientificName) => {
-    return !!goatSpecies.value[scientificName]
+    return !!resolveGoatRecord(scientificName)
   }
 
   const hasDirectGoatData = (scientificName) => {
-    const data = goatSpecies.value[scientificName]
+    const data = resolveGoatRecord(scientificName)
     if (!data) return false
     for (const key of Object.keys(data)) {
       if (key === 'taxon_id') continue
@@ -62,7 +80,7 @@ export function useGoatData() {
   }
 
   const getChromosomeNumber = (scientificName) => {
-    const data = goatSpecies.value[scientificName]
+    const data = resolveGoatRecord(scientificName)
     if (!data?.chromosome_number) return null
     return data.chromosome_number
   }

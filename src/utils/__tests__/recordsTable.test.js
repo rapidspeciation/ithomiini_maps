@@ -29,4 +29,20 @@ describe('GoaT chromosome counts', () => {
       'Estimated (genus). Genus Mechanitis has 18–20 chromosomes from 2 species with direct counts'
     )
   })
+
+  it('exports display source labels in Records CSV (Meier Group, never Sanger Institute)', () => {
+    expect(recordCsvValue({ source: 'Sanger Institute' }, 'source', {}, {})).toBe('Meier Group')
+    expect(recordCsvValue({ source: 'Dore et al. (2022)' }, 'source', {}, {})).toBe('Doré et al. (2022)')
+    expect(recordCsvValue({ source: 'GBIF (Museums & other)' }, 'source', {}, {})).toBe('GBIF (Museums & other)')
+    expect(recordCsvValue({ source: 'iNaturalist' }, 'source', {}, {})).toBe('iNaturalist')
+  })
+
+  it('exports blank subspecies in Records CSV when loader sentinel equals scientific_name', () => {
+    expect(
+      recordCsvValue({ id: 'CAM070560', scientific_name: 'Godyris dircenna', subspecies: 'Godyris dircenna' }, 'subspecies', {}, {})
+    ).toBe('')
+    expect(
+      recordCsvValue({ id: 'CAM000001', scientific_name: 'Mechanitis polymnia', subspecies: 'casabranca' }, 'subspecies', {}, {})
+    ).toBe('casabranca')
+  })
 })

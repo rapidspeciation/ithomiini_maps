@@ -5,17 +5,15 @@ import { normalizeCountryName } from '../utils/clusterStats'
 import { usePhotoLookup } from './dataPhotoLookup'
 import { useGoatData } from './goatData'
 import { log } from '../utils/logger'
-import { applyNameCorrection, buildNameCorrectionIndex } from '../utils/nameCorrections'
 
 export const useDatasetStore = defineStore('dataset', () => {
   // shallowRef prevents Vue from deep-proxying 155k+ records (saves ~200MB RAM)
   const allFeatures = shallowRef([])
   const imageSupplement = shallowRef([])
   const taxonomySynonyms = shallowRef([])
-  // Old butterfly names -> current names, applied to every record as it loads.
-  const taxonomyNameCorrections = shallowRef([])
-  let nameCorrectionIndex = new Map()
-  let nameCorrectionsLoad = null
+  // Read-only old-name -> canonical-species aliases for search autocomplete, URL canonicalization, and GoaT fallback.
+  const taxonomySearchAliases = shallowRef([])
+  let searchAliasesLoad = null
   const loadedSources = reactive(new Set())
   const sourceLoading = reactive(new Set())
   const sourceProgress = reactive({})
@@ -24,17 +22,16 @@ export const useDatasetStore = defineStore('dataset', () => {
 
   const FALLBACK_SOURCES = {
     'Sanger Institute': { file: 'map_points_sanger.json', default: true },
-    'GBIF (UNAM)': { file: 'map_points_gbif_unam.json', default: false },
-    'GBIF (Other Institutions)': { file: 'map_points_gbif_other.json', default: false },
     'Dore et al. (2022)': { file: 'map_points_dore.json', default: false },
     'iNaturalist': { file: 'map_points_inaturalist.json', default: false },
+    'GBIF (Museums & other)': { file: 'map_points_gbif_other.json', default: false },
   }
 
   const sourceConfig = computed(() => {
     const raw = manifest.value?.sources ?? FALLBACK_SOURCES
-    if (raw.GBIF && !raw['GBIF (Other Institutions)']) {
+    if (raw.GBIF && !raw['GBIF (Museums & other)']) {
       const migrated = { ...raw }
-      migrated['GBIF (Other Institutions)'] = { ...migrated.GBIF, file: migrated.GBIF.file }
+      migrated['GBIF (Museums & other)'] = { ...migrated.GBIF, file: migrated.GBIF.file }
       delete migrated.GBIF
       return migrated
     }
@@ -67,35 +64,33 @@ export const useDatasetStore = defineStore('dataset', () => {
     getChromosomeNumber,
     formatGenomeSize,
     chromosomeRange,
-  } = useGoatData()
+  } = useGoatData(taxonomySearchAliases)
 
   let pendingBatchFeatures = []
   let activeBatchLoads = 0
 
-  const setNameCorrections = (corrections) => {
-    taxonomyNameCorrections.value = Array.isArray(corrections) ? corrections : []
-    nameCorrectionIndex = buildNameCorrectionIndex(taxonomyNameCorrections.value)
-    triggerRef(taxonomyNameCorrections)
+  const setSearchAliases = (aliases) => {
+    taxonomySearchAliases.value = Array.isArray(aliases) ? aliases : []
+    triggerRef(taxonomySearchAliases)
   }
 
-  /** Loads the name corrections once; every data load waits for it so no record keeps an old name. */
-  const ensureNameCorrections = () => {
-    if (!nameCorrectionsLoad) {
+  /** Lazily loads read-only search aliases without blocking record loading or mutating records. */
+  const loadSearchAliases = () => {
+    if (!searchAliasesLoad) {
       const basePath = import.meta.env.BASE_URL || '/'
-      nameCorrectionsLoad = fetch(`${basePath}data/taxonomy_name_corrections.json`)
-        .then(res => (res?.ok ? res.json() : { corrections: [] }))
-        .then(data => setNameCorrections(data?.corrections))
+      searchAliasesLoad = fetch(`${basePath}data/taxonomy_search_aliases.json`)
+        .then(res => (res?.ok ? res.json() : { aliases: [] }))
+        .then(data => setSearchAliases(data?.aliases))
         .catch((e) => {
-          log.data.warn('Name corrections not loaded:', e)
-          setNameCorrections([])
-          nameCorrectionsLoad = null // let the next source load try again
+          log.data.warn('Taxonomy search aliases not loaded:', e)
+          setSearchAliases([])
+          searchAliasesLoad = null
         })
     }
-    return nameCorrectionsLoad
+    return searchAliasesLoad
   }
 
   const normalizeLoadedItem = (item, sourceName) => {
-    applyNameCorrection(item, nameCorrectionIndex)
     if (item.country) item.country = normalizeCountryName(item.country)
     if (item.source !== sourceName) item.source = sourceName
     if (!item.subspecies || item.subspecies === 'Unknown' || item.subspecies === 'NA') {
@@ -141,6 +136,9 @@ export const useDatasetStore = defineStore('dataset', () => {
     try {
       const basePath = import.meta.env.BASE_URL || '/'
 
+      // Fire non-blocking read-only alias load early for search & URL canonicalization.
+      void loadSearchAliases()
+
       try {
         const manifestRes = await fetch(`${basePath}data/data_manifest.json`)
         if (manifestRes.ok) {
@@ -159,7 +157,6 @@ export const useDatasetStore = defineStore('dataset', () => {
         fetch(`${basePath}data/${defaultFile}`),
         fetch(`${basePath}data/${imageSupplementFile.value}`),
         fetch(`${basePath}data/taxonomy_synonyms.json`).catch(() => null),
-        ensureNameCorrections(),
         loadMimicryRepresentatives(),
       ])
 
@@ -178,7 +175,6 @@ export const useDatasetStore = defineStore('dataset', () => {
       triggerRef(allFeatures)
 
       for (const item of imgData) {
-        applyNameCorrection(item, nameCorrectionIndex)
         markRaw(item)
       }
       imageSupplement.value = imgData
@@ -237,7 +233,6 @@ export const useDatasetStore = defineStore('dataset', () => {
         text = await response.text()
       }
       const data = JSON.parse(text)
-      await ensureNameCorrections()
       for (const item of data) normalizeLoadedItem(item, sourceName)
 
       loadedSources.add(sourceName)
@@ -278,8 +273,9 @@ export const useDatasetStore = defineStore('dataset', () => {
     allFeatures,
     imageSupplement,
     taxonomySynonyms,
-    taxonomyNameCorrections,
-    setNameCorrections,
+    taxonomySearchAliases,
+    setSearchAliases,
+    loadSearchAliases,
     loadedSources,
     sourceLoading,
     sourceProgress,

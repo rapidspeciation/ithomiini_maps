@@ -21,6 +21,7 @@ Output:
 
 import argparse
 import hashlib
+import time
 import pandas as pd
 import requests
 import re
@@ -28,10 +29,24 @@ import os
 import json
 import sys
 from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 from scripts.curation.config import DORE_GENUS2_SUBSPECIES
 from scripts.fetch_dore_public_zenodo import ensure_dore_public_data
 from scripts.sheet_config import GOOGLE_SHEET_ID, SHEET_GIDS, get_google_export_url
-from scripts.spatial_qc import DORE_SOURCE, GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
+from scripts.spatial_qc import (
+    DORE_SOURCE,
+    GBIF_SOURCES,
+    MAX_UNCERTAINTY_M,
+    SANGER_SOURCE,
+    compute_gbif_ids_sha256,
+    compute_gbif_quality_flags,
+    compute_spatial_qc,
+    sha256_file,
+)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # CONFIGURATION
@@ -42,11 +57,11 @@ DORE_MIMICRY_SHEET = "Ithomiini Subspecies Taxonomy"
 EXPECTED_DORE_RECORDS = 19271
 DORE_SPATIAL_CHECK = "Not checked (0.25° grid centroid)"
 DORE_CURATION_DECISIONS_PATH = Path(__file__).with_name("dore_curation_decisions.json")
-OUTPUT_DIR = "public/data"
+OUTPUT_DIR = str(_REPO_ROOT / "public" / "data")
 
 # GBIF Configuration
 USE_GBIF_BULK_DOWNLOAD = True
-GBIF_BULK_FILE = "public/data/gbif_occurrences.json"
+GBIF_BULK_FILE = str(_REPO_ROOT / "public" / "data" / "gbif_occurrences.json")
 
 # ══════════════════════════════════════════════════════════════════════════════
 # MIMICRY RING LOOKUP TABLE
@@ -184,7 +199,7 @@ def load_mimicry_classification_df(cache_dir=None):
 
 
 def add_dore_aliases():
-    """Index reviewed trinomials only. Never create a species-wide crosswalk."""
+    """Index reviewed trinomials and explicit genus-transfer crosswalks."""
     for species, epithets in DORE_GENUS2_SUBSPECIES.items():
         for epithet in sorted(epithets):
             target = (species, epithet)
@@ -196,6 +211,19 @@ def add_dore_aliases():
             MIMICRY_PROVENANCE[target] = {
                 **MIMICRY_PROVENANCE[source],
                 'assignment_level': 'exact_subspecies_crosswalk',
+            }
+
+    # Explicit genus-transfer crosswalk: Doré (2021) indexes Placidina euryanassa,
+    # whereas Butterflies of America 9-III-2024 places the species in Pagyris.
+    for (src_sci, src_ssp), rings in list(MIMICRY_LOOKUP.items()):
+        if src_sci == 'placidina euryanassa':
+            target = ('pagyris euryanassa', src_ssp)
+            if target in MIMICRY_LOOKUP:
+                continue
+            MIMICRY_LOOKUP[target] = rings
+            MIMICRY_PROVENANCE[target] = {
+                **MIMICRY_PROVENANCE[(src_sci, src_ssp)],
+                'assignment_level': 'species_synonym_crosswalk',
             }
 
 
@@ -507,7 +535,10 @@ def apply_snapshot(records, collection_csv):
         record.pop('sequencing_url', None)
         fields = by_specimen.get(key, {'sequencing_status': 'Unverified'})
         tolid = fields.get('sequencing_tolid')
-        if tolid and record.get('scientific_name') != _POSITIVE_YIELD[tolid][0]:
+        if tolid and _POSITIVE_YIELD[tolid][0] not in {
+            record.get('scientific_name'),
+            record.get('scientific_name_original'),
+        }:
             fields = {'sequencing_status': 'Unverified'}
         record.update(fields)
 
@@ -697,12 +728,62 @@ def reconcile_map_record(row):
     return True
 
 
+def assign_post_curation_mimicry(rec):
+    """Assign mimicry ring after prep-time backbone curation, with pre-rename fallback.
+
+    Runs only on non-Doré Ithomiini species-level records:
+      1. Look up the post-curation canonical `(scientific_name, subspecies, sex)`.
+      2. If Unknown and the record was renamed, fall back to the pre-rename
+         `(scientific_name_original, subspecies_original or subspecies, sex)` so
+         no valid ring is lost when Doré's 2021 table indexes an older name.
+    Returns True if a non-Unknown ring was assigned/updated, False otherwise.
+    """
+    if rec.get("tribe") != "Ithomiini" or rec.get("source") == DORE_SOURCE or not is_species_level_row(rec):
+        return False
+
+    cur_sci = " ".join(str(rec.get("scientific_name") or "").split())
+    cur_ssp = clean_str(rec.get("subspecies"))
+    sex = rec.get("sex")
+
+    assign = lookup_mimicry_assignment(cur_sci, cur_ssp, sex)
+    if assign["mimicry_ring"] == "Unknown":
+        orig_sci = clean_str(rec.get("scientific_name_original"))
+        orig_ssp = clean_str(rec.get("subspecies_original"))
+        if orig_sci or orig_ssp:
+            fb_sci = orig_sci or cur_sci
+            fb_ssp = orig_ssp if orig_ssp is not None else cur_ssp
+            fb_assign = lookup_mimicry_assignment(fb_sci, fb_ssp, sex)
+            if fb_assign["mimicry_ring"] == "Unknown" and orig_sci and orig_ssp and cur_ssp and orig_ssp != cur_ssp:
+                fb_assign = lookup_mimicry_assignment(orig_sci, cur_ssp, sex)
+            if fb_assign["mimicry_ring"] != "Unknown":
+                assign = fb_assign
+
+    if assign["mimicry_ring"] == "Unknown":
+        return False
+
+    rec.update(
+        mimicry_ring=assign["mimicry_ring"],
+        mimicry_assignment_level=assign["assignment_level"],
+        mimicry_assignment_confidence=assign["confidence"],
+        mimicry_source_taxon=assign["source_taxon"],
+    )
+    if "mimicry_ring_male" in assign:
+        rec["mimicry_ring_male"] = assign["mimicry_ring_male"]
+        rec["mimicry_ring_female"] = assign["mimicry_ring_female"]
+    else:
+        rec.pop("mimicry_ring_male", None)
+        rec.pop("mimicry_ring_female", None)
+    return True
+
+
 def load_display_name_rules(name_corr_path=None):
-    """Load the 143 display-name rules (old_name -> current_name) from taxonomy_name_corrections.json."""
-    path = Path(name_corr_path) if name_corr_path else (Path(__file__).resolve().parents[1] / OUTPUT_DIR / "taxonomy_name_corrections.json")
+    """Load old_name -> current_name rules from taxonomy_search_aliases.json (or a custom alias JSON)."""
+    path = Path(name_corr_path) if name_corr_path else (Path(__file__).resolve().parents[1] / OUTPUT_DIR / "taxonomy_search_aliases.json")
     display_rules = {}
     if path.exists():
-        for entry in json.loads(path.read_text(encoding="utf-8")).get("corrections", []):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        entries = payload.get("aliases") if "aliases" in payload else payload.get("corrections", [])
+        for entry in entries:
             old_n = " ".join(str(entry.get("old_name") or "").split())
             cur_n = " ".join(str(entry.get("current_name") or "").split())
             if old_n and cur_n and old_n != cur_n:
@@ -880,9 +961,15 @@ def load_local_data(cache_dir=None, expected_rows=EXPECTED_DORE_RECORDS):
 
 VALID_DORE_CURATION_STATUSES = {
     "verified",
+    "verified_nominotypical",
     "verified_literature",
     "synonym_resolved",
+    "spelling_corrected",
+    "dore_crosswalk_resolved",
     "corrected_literature",
+    "provisional",
+    "retained_color_form",
+    "subspecies_unresolved",
     "higher_rank_only",
     "not_curated",
     "not_found",
@@ -955,6 +1042,21 @@ def load_dore_curation_decisions(decisions_path=None):
         if sci_orig is not None:
             _require_nonempty_str(sci_orig, "scientific_name_original", orig_sci)
 
+        ssp_orig = entry.get("subspecies_original")
+        if ssp_orig is not None:
+            _require_nonempty_str(ssp_orig, "subspecies_original", orig_sci)
+
+        taxon_status = entry.get("taxon_status")
+        if taxon_status is not None:
+            _require_nonempty_str(taxon_status, "taxon_status", orig_sci)
+
+        name_corr = entry.get("name_correction")
+        if name_corr is not None:
+            if not isinstance(name_corr, dict):
+                raise ValueError(f"Invalid Doré curation decision for {orig_sci!r}: 'name_correction' must be an object")
+            _require_nonempty_str(name_corr.get("recorded_as"), "name_correction.recorded_as", orig_sci)
+            _require_nonempty_str(name_corr.get("reference"), "name_correction.reference", orig_sci)
+
         lit_action = entry.get("literature_action")
         if lit_action is not None:
             _require_nonempty_str(lit_action, "literature_action", orig_sci)
@@ -1011,11 +1113,17 @@ def build_dore_public_layer(output_path=None, cache_dir=None, decisions_path=Non
         rec["subspecies"] = entry.get("subspecies")
         if entry.get("scientific_name_original"):
             rec["scientific_name_original"] = entry["scientific_name_original"]
+        if entry.get("subspecies_original"):
+            rec["subspecies_original"] = entry["subspecies_original"]
         rec["curation_status"] = entry["curation_status"]
         if "curated_name" in entry:
             rec["curated_name"] = entry["curated_name"]
         if "curation_basis" in entry:
             rec["curation_basis"] = entry["curation_basis"]
+        if "taxon_status" in entry:
+            rec["taxon_status"] = entry["taxon_status"]
+        if "name_correction" in entry:
+            rec["name_correction"] = entry["name_correction"]
         if "literature_action" in entry:
             rec["literature_action"] = entry["literature_action"]
 
@@ -1429,29 +1537,6 @@ def load_gbif_bulk_download():
 # MAIN PIPELINE
 # ══════════════════════════════════════════════════════════════════════════════
 
-def download_sanger_taxonomy():
-    """Download the Sanger taxonomy reference sheet for use by the curation pipeline.
-
-    Fails closed if the download fails or returns zero species so taxonomic
-    curation never silently overwrites Ref. Taxonomy decisions with GBIF fallbacks.
-    """
-    print("\n>> Downloading Sanger taxonomy reference sheet...")
-    taxonomy_output = Path(__file__).resolve().parents[1] / OUTPUT_DIR / "sanger_taxonomy.csv"
-    taxonomy_output.parent.mkdir(parents=True, exist_ok=True)
-    url = get_google_export_url(SHEET_GIDS["Taxonomy_v18Jun25"])
-    df = pd.read_csv(url, dtype=str)
-    if df.empty or 'taxon_rank' not in df.columns:
-        raise RuntimeError(
-            "Reference taxonomy sheet download returned an empty or malformed table"
-        )
-    species_count = int((df['taxon_rank'] == 'species').sum())
-    if species_count == 0:
-        raise RuntimeError(
-            "Reference taxonomy sheet download returned 0 species-rank rows"
-        )
-    df.to_csv(taxonomy_output, index=False)
-    print(f"   Saved {len(df)} rows ({species_count} species) to {taxonomy_output}")
-
 
 def finalize_merged_dataframe(df_merged, standardize_country_fn=None):
     """Normalize merged records across sources before QC and JSON export.
@@ -1548,6 +1633,28 @@ def validate_required_sources(df_sanger, df_gbif, require_nonempty=None):
         )
 
 
+def match_download_audit(existing_audit, gbif_input_ids_sha256, gbif_input_count, raw_dwca_sha256=None):
+    """Return existing download audit only when digest-bound to the current GBIF input."""
+    if not isinstance(existing_audit, dict):
+        return {}
+    ik = existing_audit.get("input_key")
+    if not isinstance(ik, dict):
+        return {}
+    expected_ids_sha = ik.get("gbif_ids_sha256")
+    if (
+        not isinstance(expected_ids_sha, str)
+        or not expected_ids_sha.strip()
+        or expected_ids_sha != gbif_input_ids_sha256
+    ):
+        return {}
+    if ik.get("gbif_after_verified_dedup") != gbif_input_count:
+        return {}
+    expected_raw_sha = ik.get("raw_dwca_sha256")
+    if expected_raw_sha and raw_dwca_sha256 and expected_raw_sha != raw_dwca_sha256:
+        return {}
+    return dict(existing_audit)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Ithomiini Maps data processing pipeline")
     parser.add_argument(
@@ -1566,6 +1673,18 @@ def main(argv=None):
         type=Path,
         default=None,
         help="Override output path for --build-dore-layer (default: public/data/map_points_dore.json)",
+    )
+    parser.add_argument(
+        "--sanger-json",
+        type=Path,
+        default=None,
+        help="Optional local map_points_sanger.json snapshot to reuse offline instead of Google Sheets",
+    )
+    parser.add_argument(
+        "--gbif-spatial-parity-dir",
+        type=Path,
+        default=None,
+        help="Optional baseline occurrences directory providing GSHHS +5 km ocean-mask ID parity when GSHHS shapefile is absent locally",
     )
     args = parser.parse_args(argv)
 
@@ -1592,10 +1711,13 @@ def main(argv=None):
     # ═══════════════════════════════════════════════════════════════════════
     # STEP 2: Load other sources (uses mimicry lookup)
     # ═══════════════════════════════════════════════════════════════════════
-    df_sanger = load_sanger_data()
-
-    # Download Sanger taxonomy reference sheet
-    download_sanger_taxonomy()
+    if args.sanger_json:
+        print(f">> Loading Sanger snapshot from local JSON: {args.sanger_json}")
+        sanger_raw = json.loads(Path(args.sanger_json).read_text(encoding="utf-8"))
+        df_sanger = pd.DataFrame(sanger_raw)
+        print(f"   Loaded {len(df_sanger):,} Sanger records from snapshot")
+    else:
+        df_sanger = load_sanger_data()
 
     # ═══════════════════════════════════════════════════════════════════════
     # STEP 3: GBIF Data (uses mimicry lookup)
@@ -1687,7 +1809,26 @@ def main(argv=None):
     bad_locality = quality['no_specific_locality']
     out_of_bbox = spatial['outside_bbox']
     in_ocean = spatial['in_ocean']
-    df_merged['spatial_check'] = spatial['spatial_check']
+    ocean_mask_label = spatial['ocean_mask_label']
+
+    if args.gbif_spatial_parity_dir and ocean_mask_label == 'no mask':
+        parity_ids = set()
+        for parity_path in sorted(Path(args.gbif_spatial_parity_dir).glob("*.json")):
+            for parity_row in json.loads(parity_path.read_bytes()):
+                parity_ids.add(str(parity_row["id"]))
+        gbif_rows_mask = df_merged['source'].isin(GBIF_SOURCES)
+        parity_excluded = gbif_rows_mask & (~df_merged['id'].astype(str).isin(parity_ids))
+        in_ocean = (in_ocean | parity_excluded).astype(bool)
+        ocean_mask_label = "2c7c07b GSHHS +5km buffer ID parity"
+        spatial['ocean_mask_label'] = ocean_mask_label
+        # Preserve Sanger's own spatial_check when reused from snapshot
+        if not args.sanger_json or 'spatial_check' not in df_merged.columns:
+            df_merged['spatial_check'] = spatial['spatial_check']
+        else:
+            non_sanger = df_merged['source'] != SANGER_SOURCE
+            df_merged.loc[non_sanger, 'spatial_check'] = spatial['spatial_check'].loc[non_sanger]
+    else:
+        df_merged['spatial_check'] = spatial['spatial_check']
     # Doré 5777452 rows are 0.25-deg (~28 km) grid centroids, not point localities;
     # mark consistently so update and deploy builds never diverge on ocean QC.
     df_merged.loc[df_merged['source'] == DORE_SOURCE, 'spatial_check'] = DORE_SPATIAL_CHECK
@@ -1699,7 +1840,7 @@ def main(argv=None):
     print(f"\n>> Source-specific coordinate quality checks ({spatial['ocean_mask_label']})")
     print(f"   Total records before QC: {initial_count:,}")
     print(f"   GBIF-family records checked for removal: {gbif_mask.sum():,}")
-    print(f"     High uncertainty (>100km): {(gbif_mask & high_uncert).sum():,}")
+    print(f"     High uncertainty (>10km): {(gbif_mask & high_uncert).sum():,}")
     print(f"     No-specific-locality placeholders: {(gbif_mask & bad_locality).sum():,}")
     print(f"     Outside Neotropical bbox: {(gbif_mask & out_of_bbox).sum():,}")
     print(f"     Ocean points: {(gbif_mask & in_ocean).sum():,}")
@@ -1707,9 +1848,61 @@ def main(argv=None):
     print(f"   Sanger records flagged, not removed: {(sanger_mask & (out_of_bbox | in_ocean)).sum():,}")
     print(f"   Dore records preserved regardless of spatial flags")
 
+    gbif_input_ids_sha256 = compute_gbif_ids_sha256(df_merged.loc[gbif_mask, 'id'].tolist())
+    gbif_bulk_path = Path(GBIF_BULK_FILE)
+    raw_dwca_sha256 = sha256_file(gbif_bulk_path) if gbif_bulk_path.exists() else None
+
     df_merged = df_merged[~gbif_flagged].copy()
     removed = initial_count - len(df_merged)
     print(f">> Coordinate quality result: {initial_count:,} → {len(df_merged):,} ({removed:,} removed)")
+
+    # Persist digest-bound GBIF spatial QC counts so taxonomic_curation.py reproduces
+    # exact QC & deduplication metadata on every normal pipeline run without stale leaks.
+    gbif_input_count = int(gbif_mask.sum())
+    gbif_removed_spatial = int((gbif_mask & (bad_locality | out_of_bbox | in_ocean)).sum())
+    gbif_after_spatial = gbif_input_count - gbif_removed_spatial
+    gbif_removed_over_10km = int((gbif_mask & (~(bad_locality | out_of_bbox | in_ocean)) & high_uncert).sum())
+    gbif_final_mask = df_merged['source'].isin(GBIF_SOURCES)
+    gbif_retained_final = int(gbif_final_mask.sum())
+    final_gbif_ids_sha256 = compute_gbif_ids_sha256(df_merged.loc[gbif_final_mask, 'id'].tolist())
+
+    audit_path = Path(OUTPUT_DIR) / "gbif_qc_audit.json"
+    audit_payload = {}
+    if audit_path.exists():
+        try:
+            existing_audit = json.loads(audit_path.read_text(encoding='utf-8'))
+            audit_payload = match_download_audit(
+                existing_audit,
+                gbif_input_ids_sha256=gbif_input_ids_sha256,
+                gbif_input_count=gbif_input_count,
+                raw_dwca_sha256=raw_dwca_sha256,
+            )
+        except Exception:
+            audit_payload = {}
+
+    spatial_qc_meta = {}
+    for inherited_key in ("gbif_raw_dwca_records", "gbif_after_verified_dedup"):
+        val = (audit_payload.get("spatial_qc") or {}).get(inherited_key)
+        if val is not None:
+            spatial_qc_meta[inherited_key] = val
+    spatial_qc_meta.update({
+        "max_uncertainty_m": MAX_UNCERTAINTY_M,
+        "missing_uncertainty_retained": True,
+        "ocean_mask_label": spatial["ocean_mask_label"],
+        "gbif_input_records": gbif_input_count,
+        "gbif_removed_ocean_or_bbox": gbif_removed_spatial,
+        "gbif_after_spatial_filter": gbif_after_spatial,
+        "gbif_removed_over_10km": gbif_removed_over_10km,
+        "gbif_retained_final": gbif_retained_final,
+    })
+    audit_payload["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+    if raw_dwca_sha256 is not None:
+        audit_payload["raw_dwca_sha256"] = raw_dwca_sha256
+    audit_payload["gbif_ids_sha256"] = final_gbif_ids_sha256
+    audit_payload["spatial_qc"] = spatial_qc_meta
+    audit_payload["map_points_gbif_count"] = gbif_retained_final
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
+    audit_path.write_text(json.dumps(audit_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     # ═══════════════════════════════════════════════════════════════════════
     # SAVE OUTPUT

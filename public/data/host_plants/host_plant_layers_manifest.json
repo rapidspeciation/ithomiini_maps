@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-24T00:16:55+00:00",
+    "generated_at": "2026-12-24T01:17:46+00:00",
     "source_ledger": "scripts/host_plants/host_plant_ledger.json",
     "source_registry": "scripts/host_plants/source_registry.json",
     "tombstones": "scripts/host_plants/tombstones.json",
@@ -16,8 +16,6 @@
       "default_occurrence_downloads": "Every named species is mapped. A genus has no map of its own when species of it are named."
     },
     "scientific_caveat": "Host-plant GBIF layers are optional context overlays. They are not SDM predictors and do not demonstrate local host use.",
-    "map_metadata_generated_at": "2026-12-24T00:16:54+00:00",
-    "gbif_method": "download-api",
     "gbif_download_key": "0015367-261214114630708",
     "gbif_download_doi": "10.15468/dl.vjs4np",
     "gbif_download_doi_url": "https://doi.org/10.15468/dl.vjs4np",
@@ -35,6 +33,7 @@
     },
     "occurrence_limit_per_taxon": 2000,
     "gallery_limit_per_taxon": 120,
+    "gbif_method": "download-api",
     "occurrence_store_version": 2,
     "occurrence_chunk_size": 5000,
     "occurrence_chunks": {
@@ -196,6 +195,27 @@
       },
       "occurrence_chunks/chunk_053.json": {
         "records": 1761
+      }
+    },
+    "unique_occurrence_count": 231408,
+    "gallery_page_size": 40,
+    "gallery_initial_limit": 10,
+    "gallery_preview_dataset": "host_plant_gallery_preview.json",
+    "gallery_preview_per_category": 3,
+    "gallery_photo_context_order": [
+      "field",
+      "ambiguous",
+      "preserved"
+    ],
+    "gallery_photo_contexts": {
+      "field": {
+        "label": "Field observation"
+      },
+      "ambiguous": {
+        "label": "Ambiguous"
+      },
+      "preserved": {
+        "label": "Preserved specimen"
       }
     },
     "occurrence_refs_by_taxon": {
@@ -706,27 +726,6 @@
       "species_witheringia_solanacea": "taxon_occurrence_refs/species_witheringia_solanacea.json"
     },
     "occurrence_ref_count": 505,
-    "unique_occurrence_count": 231408,
-    "gallery_page_size": 40,
-    "gallery_initial_limit": 10,
-    "gallery_preview_dataset": "host_plant_gallery_preview.json",
-    "gallery_preview_per_category": 3,
-    "gallery_photo_context_order": [
-      "field",
-      "ambiguous",
-      "preserved"
-    ],
-    "gallery_photo_contexts": {
-      "field": {
-        "label": "Field observation"
-      },
-      "ambiguous": {
-        "label": "Ambiguous"
-      },
-      "preserved": {
-        "label": "Preserved specimen"
-      }
-    },
     "gallery_indexes_by_taxon": {
       "genus_acnistus": "gallery_taxa/genus_acnistus/index.json",
       "genus_brunfelsia": "gallery_taxa/genus_brunfelsia/index.json",
@@ -1231,7 +1230,9 @@
       "species_witheringia_morii": "gallery_taxa/species_witheringia_morii/index.json",
       "species_witheringia_solanacea": "gallery_taxa/species_witheringia_solanacea/index.json"
     },
-    "gallery_index_count": 502
+    "gallery_index_count": 502,
+    "map_metadata_generated_at": "2026-12-24T00:16:54+00:00",
+    "removed_map_layers": []
   },
   "taxa": [
     {
@@ -1376,13 +1377,13 @@
         "Dircenna klugii",
         "Episcada clausina",
         "Episcada hymenaea",
+        "Episcada sylvo",
         "Epityches eupompe",
         "Eutresis hypereia",
         "Heterosais edessa",
         "Heterosais giulia",
         "Hyalyris excelsa",
         "Hypoleria lavinia",
-        "Hypoleria rhene",
         "Hypothyris ninonia",
         "Ithomia drymo",
         "Ithomia xenos",
@@ -1394,7 +1395,6 @@
         "Pseudoscada pusio",
         "Pseudoscada timna",
         "Pteronymia euritea",
-        "Pteronymia sylvo",
         "Sais rosalia"
       ],
       "confidence_counts": {
@@ -2947,7 +2947,7 @@
         "Episcada clausina",
         "Ithomia celemia",
         "Ithomia heraldica",
-        "Pteronymia notilla"
+        "Pteronymia picta"
       ],
       "confidence_counts": {
         "medium": 3,
@@ -4378,10 +4378,10 @@
         "Dircenna klugii",
         "Dircenna loreta",
         "Dircenna olyras",
-        "Episcada carcinia",
         "Episcada clausina",
         "Episcada hymenaea",
         "Episcada salvinia",
+        "Episcada sylvo",
         "Epityches eupompe",
         "Forbestra olivencia",
         "Godyris kedema",
@@ -4395,8 +4395,8 @@
         "Hypothyris ninonia",
         "Hypothyris semifulva",
         "Ithomia amarilla",
+        "Ithomia diasia",
         "Ithomia heraldica",
-        "Ithomia hippocrenis",
         "Mechanitis lysimnia",
         "Mechanitis mazaeus",
         "Mechanitis menapis",
@@ -4413,7 +4413,7 @@
         "Pteronymia artena",
         "Pteronymia euritea",
         "Pteronymia latilla",
-        "Pteronymia notilla",
+        "Pteronymia picta",
         "Pteronymia simplex",
         "Pteronymia vestilla",
         "Scada karschina",
@@ -5555,9 +5555,9 @@
       "butterfly_taxa": [
         "Dircenna dero",
         "Episcada hymenaea",
+        "Episcada sylvo",
         "Epityches eupompe",
-        "Methona themisto",
-        "Pteronymia sylvo"
+        "Methona themisto"
       ],
       "confidence_counts": {
         "low": 4,
@@ -6812,7 +6812,7 @@
       "butterfly_taxa": [
         "Greta andromica",
         "Greta annette",
-        "Greta oto",
+        "Greta morgane",
         "Hypomenitis polissena"
       ],
       "confidence_counts": {
@@ -6865,8 +6865,7 @@
       "butterfly_taxa": [
         "Greta annette",
         "Greta morgane",
-        "Greta oto",
-        "Hypoleria rhene",
+        "Hypoleria lavinia",
         "Pseudoscada pusio"
       ],
       "confidence_counts": {
@@ -6918,12 +6917,12 @@
       "association_count": 7,
       "butterfly_taxa": [
         "Episcada hymenaea",
+        "Episcada sylvo",
         "Godyris zavaleta",
         "Heterosais edessa",
         "Mcclungia cymo",
         "Pseudoscada erruca",
-        "Pseudoscada timna",
-        "Pteronymia sylvo"
+        "Pseudoscada timna"
       ],
       "confidence_counts": {
         "medium": 7
@@ -6971,7 +6970,7 @@
       "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
-        "Greta oto"
+        "Greta morgane"
       ],
       "confidence_counts": {
         "low": 1
@@ -7071,11 +7070,10 @@
       "association_count": 8,
       "butterfly_taxa": [
         "Greta annette",
-        "Greta oto",
+        "Greta morgane",
         "Hypoleria lavinia",
-        "Hypoleria rhene",
         "Hypomenitis polissena",
-        "Pteronymia notilla"
+        "Pteronymia picta"
       ],
       "confidence_counts": {
         "medium": 6,
@@ -7226,12 +7224,12 @@
       "association_count": 11,
       "butterfly_taxa": [
         "Episcada hymenaea",
+        "Episcada sylvo",
         "Epityches eupompe",
         "Godyris zavaleta",
         "Greta morgane",
         "Hypomenitis polissena",
-        "Ithomia drymo",
-        "Pteronymia sylvo"
+        "Ithomia drymo"
       ],
       "confidence_counts": {
         "medium": 10,
@@ -7282,11 +7280,11 @@
       "association_count": 9,
       "butterfly_taxa": [
         "Episcada hymenaea",
+        "Episcada sylvo",
         "Epityches eupompe",
         "Greta morgane",
         "Ithomia drymo",
-        "Pseudoscada erruca",
-        "Pteronymia sylvo"
+        "Pseudoscada erruca"
       ],
       "confidence_counts": {
         "medium": 8,
@@ -7334,27 +7332,26 @@
       "slug": "species_cestrum_racemosum",
       "resolvable_to_gbif": true,
       "use_for_default_download": true,
-      "association_count": 10,
+      "association_count": 9,
       "butterfly_taxa": [
         "Ceratinia tutia",
         "Godyris nero",
         "Greta annette",
-        "Greta oto",
-        "Greta umbrana",
-        "Hypoleria rhene",
-        "Pteronymia fulvescens",
+        "Greta morgane",
+        "Hypoleria lavinia",
+        "Hypomenitis polissena",
         "Pteronymia latilla",
-        "Pteronymia notilla"
+        "Pteronymia picta"
       ],
       "confidence_counts": {
-        "high": 8,
+        "high": 7,
         "medium": 2
       },
       "host_id_level_counts": {
-        "species": 10
+        "species": 9
       },
       "evidence_counts": {
-        "direct": 8,
+        "direct": 7,
         "literature": 2
       },
       "occurrence_file": null,
@@ -7441,33 +7438,31 @@
       "slug": "species_cestrum_schlechtendalii",
       "resolvable_to_gbif": true,
       "use_for_default_download": true,
-      "association_count": 14,
+      "association_count": 12,
       "butterfly_taxa": [
         "Episcada hymenaea",
         "Greta andromica",
         "Greta annette",
-        "Greta oto",
-        "Greta umbrana",
+        "Greta morgane",
         "Heterosais edessa",
-        "Hypoleria cassotis",
         "Hypoleria lavinia",
-        "Hypoleria rhene",
+        "Hypomenitis polissena",
         "Mcclungia cymo",
         "Pseudoscada erruca",
         "Pseudoscada pusio",
-        "Pteronymia notilla",
-        "Pteronymia parva"
+        "Pteronymia parva",
+        "Pteronymia picta"
       ],
       "confidence_counts": {
         "medium": 4,
-        "high": 10
+        "high": 8
       },
       "host_id_level_counts": {
-        "species": 14
+        "species": 12
       },
       "evidence_counts": {
         "literature": 4,
-        "direct": 10
+        "direct": 8
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -7507,8 +7502,7 @@
       "association_count": 3,
       "butterfly_taxa": [
         "Episcada hymenaea",
-        "Mcclungia cymo",
-        "Mcclungia salonina"
+        "Mcclungia cymo"
       ],
       "confidence_counts": {
         "medium": 3
@@ -7560,7 +7554,7 @@
       "association_count": 2,
       "butterfly_taxa": [
         "Greta annette",
-        "Greta oto"
+        "Greta morgane"
       ],
       "confidence_counts": {
         "high": 1,
@@ -10639,7 +10633,7 @@
       "use_for_default_download": true,
       "association_count": 10,
       "butterfly_taxa": [
-        "Greta oto",
+        "Greta morgane",
         "Ithomia patilla",
         "Napeogenes tolosa",
         "Oleria paula",
@@ -10985,7 +10979,7 @@
       "use_for_default_download": true,
       "association_count": 1,
       "butterfly_taxa": [
-        "Tithorea helicaon"
+        "Tithorea harmonia"
       ],
       "confidence_counts": {
         "high": 1
@@ -11182,9 +11176,9 @@
       "use_for_default_download": true,
       "association_count": 3,
       "butterfly_taxa": [
+        "Episcada sylvo",
         "Melinaea ethra",
-        "Melinaea ludovica",
-        "Pteronymia sylvo"
+        "Melinaea ludovica"
       ],
       "confidence_counts": {
         "medium": 3
@@ -11333,19 +11327,18 @@
       "association_count": 3,
       "butterfly_taxa": [
         "Tithorea harmonia",
-        "Tithorea helicaon",
-        "Tithorea pinthias"
+        "Tithorea tarricina"
       ],
       "confidence_counts": {
-        "medium": 1,
-        "high": 2
+        "high": 2,
+        "medium": 1
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "literature": 1,
-        "direct": 2
+        "direct": 2,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -11528,7 +11521,7 @@
       "use_for_default_download": true,
       "association_count": 1,
       "butterfly_taxa": [
-        "Tithorea pinthias"
+        "Tithorea tarricina"
       ],
       "confidence_counts": {
         "high": 1
@@ -12387,7 +12380,6 @@
         "Heliconius cydno",
         "Heliconius demeter",
         "Heliconius erato",
-        "Heliconius fulgius",
         "Heliconius hecale",
         "Heliconius himera",
         "Heliconius leucadia",
@@ -12512,10 +12504,10 @@
         "Eueides isabella",
         "Heliconius charithonia",
         "Heliconius erato",
-        "Heliconius fulgius",
         "Heliconius hecale",
         "Heliconius hortense",
-        "Heliconius ismenius"
+        "Heliconius ismenius",
+        "Heliconius sara"
       ],
       "confidence_counts": {
         "low": 7,
@@ -12573,7 +12565,7 @@
         "Dryas iulia",
         "Eueides aliphera",
         "Eueides isabella",
-        "Eueides olympia",
+        "Eueides lybia",
         "Heliconius charithonia",
         "Heliconius clysonymus",
         "Heliconius cydno",
@@ -16775,10 +16767,10 @@
         "Heliconius besckei",
         "Heliconius charithonia",
         "Heliconius cydno",
-        "Heliconius fulgius",
         "Heliconius hecale",
         "Heliconius melpomene",
         "Heliconius pachinus",
+        "Heliconius sara",
         "Heliconius xanthocles",
         "Philaethria dido"
       ],
@@ -18219,7 +18211,6 @@
         "Heliconius charithonia",
         "Heliconius cydno",
         "Heliconius erato",
-        "Heliconius fulgius",
         "Heliconius hecale",
         "Heliconius hewitsoni",
         "Heliconius pachinus",
@@ -21277,7 +21268,6 @@
         "Eueides aliphera",
         "Eueides isabella",
         "Eueides lybia",
-        "Eueides olympia",
         "Heliconius burneyi",
         "Heliconius cydno",
         "Heliconius elevatus",
@@ -22332,7 +22322,6 @@
       "butterfly_taxa": [
         "Aeria eurimedia",
         "Tithorea harmonia",
-        "Tithorea pinthias",
         "Tithorea tarricina"
       ],
       "confidence_counts": {
@@ -23717,9 +23706,9 @@
       "use_for_default_download": true,
       "association_count": 8,
       "butterfly_taxa": [
-        "Pteronymia fulvescens",
-        "Pteronymia notilla",
+        "Pteronymia latilla",
         "Pteronymia parva",
+        "Pteronymia picta",
         "Pteronymia simplex",
         "Scada zibia"
       ],
@@ -23771,8 +23760,8 @@
       "use_for_default_download": true,
       "association_count": 2,
       "butterfly_taxa": [
-        "Hypothyris ninonia",
-        "Pteronymia sylvo"
+        "Episcada sylvo",
+        "Hypothyris ninonia"
       ],
       "confidence_counts": {
         "medium": 2
@@ -23975,7 +23964,7 @@
         "Dircenna jemina",
         "Dircenna klugii",
         "Hyalyris excelsa",
-        "Hypoleria rhene",
+        "Hypoleria lavinia",
         "Mechanitis lysimnia",
         "Mechanitis menapis",
         "Mechanitis polymnia",
@@ -24179,7 +24168,7 @@
         "Godyris zavaleta",
         "Pteronymia aletta",
         "Pteronymia latilla",
-        "Pteronymia notilla",
+        "Pteronymia picta",
         "Pteronymia simplex"
       ],
       "confidence_counts": {
@@ -24283,10 +24272,10 @@
       "use_for_default_download": true,
       "association_count": 4,
       "butterfly_taxa": [
-        "Ceratiscada canaria",
         "Episcada clausina",
         "Episcada hymenaea",
-        "Pteronymia sylvo"
+        "Episcada sylvo",
+        "Episcada zajciwi"
       ],
       "confidence_counts": {
         "medium": 4
@@ -24334,8 +24323,8 @@
       "use_for_default_download": true,
       "association_count": 4,
       "butterfly_taxa": [
-        "Episcada carcinia",
         "Episcada hymenaea",
+        "Episcada sylvo",
         "Mcclungia cymo",
         "Pteronymia euritea"
       ],
@@ -24385,7 +24374,7 @@
       "use_for_default_download": true,
       "association_count": 2,
       "butterfly_taxa": [
-        "Dircenna relata",
+        "Dircenna olyras",
         "Mechanitis polymnia"
       ],
       "confidence_counts": {
@@ -25902,16 +25891,15 @@
       "use_for_default_download": true,
       "association_count": 11,
       "butterfly_taxa": [
-        "Dircenna euchytma",
+        "Dircenna dero",
         "Dircenna klugii",
-        "Dircenna relata",
+        "Dircenna olyras",
         "Greta morgane",
-        "Greta oto",
         "Mechanitis lysimnia",
         "Mechanitis menapis",
         "Mechanitis polymnia",
         "Oleria paula",
-        "Pteronymia notilla"
+        "Pteronymia picta"
       ],
       "confidence_counts": {
         "high": 9,
@@ -25961,10 +25949,10 @@
       "use_for_default_download": true,
       "association_count": 6,
       "butterfly_taxa": [
-        "Dircenna euchytma",
+        "Dircenna dero",
         "Dircenna jemina",
         "Dircenna klugii",
-        "Dircenna relata",
+        "Dircenna olyras",
         "Mechanitis polymnia"
       ],
       "confidence_counts": {
@@ -26371,8 +26359,8 @@
       "use_for_default_download": true,
       "association_count": 6,
       "butterfly_taxa": [
-        "Dircenna euchytma",
-        "Dircenna relata",
+        "Dircenna dero",
+        "Dircenna olyras",
         "Hyalyris excelsa",
         "Mechanitis lysimnia",
         "Mechanitis menapis",
@@ -26583,7 +26571,7 @@
       "association_count": 7,
       "butterfly_taxa": [
         "Dircenna klugii",
-        "Dircenna relata",
+        "Dircenna olyras",
         "Mechanitis polymnia",
         "Oleria paula"
       ],
@@ -26684,7 +26672,7 @@
       "association_count": 8,
       "butterfly_taxa": [
         "Dircenna klugii",
-        "Dircenna relata",
+        "Dircenna olyras",
         "Hyalyris excelsa",
         "Hypothyris euclea",
         "Ithomia heraldica",
@@ -27365,12 +27353,12 @@
       "butterfly_taxa": [
         "Dircenna dero",
         "Episcada hymenaea",
+        "Episcada sylvo",
         "Hypothyris euclea",
         "Hypothyris ninonia",
         "Mechanitis lysimnia",
         "Mechanitis polymnia",
-        "Pteronymia carlia",
-        "Pteronymia sylvo"
+        "Pteronymia carlia"
       ],
       "confidence_counts": {
         "medium": 10,
@@ -27519,7 +27507,7 @@
       "use_for_default_download": true,
       "association_count": 2,
       "butterfly_taxa": [
-        "Greta oto",
+        "Greta morgane",
         "Pseudoscada pusio"
       ],
       "confidence_counts": {
@@ -28483,7 +28471,7 @@
       "association_count": 2,
       "butterfly_taxa": [
         "Episcada hymenaea",
-        "Pteronymia sylvo"
+        "Episcada sylvo"
       ],
       "confidence_counts": {
         "medium": 2
@@ -28580,8 +28568,8 @@
       "association_count": 4,
       "butterfly_taxa": [
         "Episcada clausina",
+        "Episcada sylvo",
         "Pteronymia euritea",
-        "Pteronymia sylvo",
         "Scada karschina"
       ],
       "confidence_counts": {
@@ -28740,8 +28728,8 @@
       "association_count": 4,
       "butterfly_taxa": [
         "Ithomia heraldica",
-        "Pteronymia notilla",
         "Pteronymia parva",
+        "Pteronymia picta",
         "Pteronymia simplex"
       ],
       "confidence_counts": {
@@ -28840,7 +28828,7 @@
       "use_for_default_download": true,
       "association_count": 2,
       "butterfly_taxa": [
-        "Pteronymia notilla"
+        "Pteronymia picta"
       ],
       "confidence_counts": {
         "medium": 2
@@ -28940,18 +28928,17 @@
       "association_count": 15,
       "butterfly_taxa": [
         "Godyris zavaleta",
-        "Greta oto",
-        "Hypoleria rhene",
+        "Greta morgane",
+        "Hypoleria lavinia",
         "Hypothyris lycaste",
         "Mechanitis polymnia",
         "Oleria paula",
         "Oleria rubescens",
         "Pseudoscada pusio",
         "Pteronymia aletta",
-        "Pteronymia fulvescens",
         "Pteronymia latilla",
-        "Pteronymia notilla",
         "Pteronymia parva",
+        "Pteronymia picta",
         "Pteronymia simplex"
       ],
       "confidence_counts": {
@@ -29006,7 +28993,6 @@
         "Dircenna dero",
         "Dircenna klugii",
         "Dircenna olyras",
-        "Dircenna relata",
         "Hypothyris lycaste",
         "Mechanitis menapis",
         "Mechanitis polymnia"
@@ -29064,7 +29050,7 @@
         "Dircenna klugii",
         "Dircenna loreta",
         "Dircenna olyras",
-        "Hypoleria rhene",
+        "Hypoleria lavinia",
         "Hypothyris euclea",
         "Hypothyris lycaste",
         "Mechanitis lysimnia",
@@ -29381,10 +29367,10 @@
       "butterfly_taxa": [
         "Dircenna dero",
         "Episcada hymenaea",
+        "Episcada sylvo",
         "Epityches eupompe",
         "Mechanitis lysimnia",
-        "Mechanitis polymnia",
-        "Pteronymia sylvo"
+        "Mechanitis polymnia"
       ],
       "confidence_counts": {
         "medium": 8,
@@ -29636,9 +29622,9 @@
       "use_for_default_download": true,
       "association_count": 4,
       "butterfly_taxa": [
+        "Episcada sylvo",
         "Hypothyris ninonia",
-        "Oleria aquata",
-        "Pteronymia sylvo"
+        "Oleria aquata"
       ],
       "confidence_counts": {
         "medium": 4
@@ -29737,7 +29723,6 @@
         "Dircenna dero",
         "Dircenna klugii",
         "Dircenna olyras",
-        "Dircenna relata",
         "Hypothyris lycaste",
         "Hypothyris ninonia",
         "Mechanitis lysimnia",
@@ -29942,7 +29927,7 @@
       "association_count": 3,
       "butterfly_taxa": [
         "Pteronymia latilla",
-        "Pteronymia notilla",
+        "Pteronymia picta",
         "Pteronymia simplex"
       ],
       "confidence_counts": {
@@ -31419,19 +31404,18 @@
       "association_count": 4,
       "butterfly_taxa": [
         "Ithomia diasia",
-        "Ithomia hippocrenis",
         "Oleria paula"
       ],
       "confidence_counts": {
-        "medium": 2,
-        "high": 2
+        "high": 2,
+        "medium": 2
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
-        "literature": 2,
-        "direct": 2
+        "direct": 2,
+        "literature": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -31521,9 +31505,8 @@
       "use_for_default_download": true,
       "association_count": 5,
       "butterfly_taxa": [
-        "Hypoleria rhene",
+        "Hypoleria lavinia",
         "Ithomia diasia",
-        "Ithomia hippocrenis",
         "Ithomia patilla"
       ],
       "confidence_counts": {
@@ -31627,7 +31610,6 @@
       "association_count": 9,
       "butterfly_taxa": [
         "Ithomia diasia",
-        "Ithomia hippocrenis",
         "Ithomia iphianassa",
         "Ithomia patilla",
         "Ithomia salapia",
@@ -31635,15 +31617,15 @@
         "Oleria rubescens"
       ],
       "confidence_counts": {
-        "medium": 6,
-        "high": 3
+        "high": 3,
+        "medium": 6
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 6,
-        "direct": 3
+        "direct": 3,
+        "literature": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {

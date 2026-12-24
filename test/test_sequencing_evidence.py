@@ -87,6 +87,21 @@ class SequencingEvidenceTests(unittest.TestCase):
                          ['Sequenced', 'Unverified', 'Unverified'])
         self.assertNotIn('sequencing_url', records[2])
 
+    def test_apply_snapshot_preserves_ilplaeury1_after_genus_transfer(self):
+        sheet = io.StringIO(
+            'CAM_ID,DECIMAL_LATITUDE,DECIMAL_LONGITUDE,Collection_date,SPECIES,ToLID\n'
+            'CAM_PLA,1,2,,Placidina euryanassa,ilPlaEury1\n'
+        )
+        rec = {
+            'id': 'CAM_PLA', 'lat': 1, 'lng': 2, 'source': 'Sanger Institute',
+            'scientific_name': 'Pagyris euryanassa',
+            'scientific_name_original': 'Placidina euryanassa',
+            'sequencing_status': 'Unverified',
+        }
+        pipeline.apply_snapshot([rec], sheet)
+        self.assertEqual(rec['sequencing_status'], 'Sequenced')
+        self.assertEqual(rec['sequencing_tolid'], 'ilPlaEury1')
+
     def test_public_manifest_identifiers_are_limited_to_public_positive_reports(self):
         self.assertTrue(pipeline._SEQUENCING['manifest'])
         self.assertTrue(set(pipeline._SEQUENCING['manifest']) <= pipeline._POSITIVE_YIELD.keys())

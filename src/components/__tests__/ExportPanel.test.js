@@ -5,11 +5,13 @@ import { createPinia } from 'pinia'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import ExportPanel from '../ExportPanel.vue'
+import { useDatasetStore } from '../../stores/datasetStore'
 
 const { metadata } = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/host_plants/host_plant_layers_manifest.json'), 'utf8'))
 const host = document.createElement('div')
 let app
+let pinia
 
 function mount(initialTab, manifestMetadata = metadata) {
   const fetch = vi.fn(async url => ({
@@ -19,7 +21,8 @@ function mount(initialTab, manifestMetadata = metadata) {
       : { associations: [{ id: 'one' }] }),
   }))
   vi.stubGlobal('fetch', fetch)
-  app = createApp(ExportPanel, { initialTab }).use(createPinia())
+  pinia = createPinia()
+  app = createApp(ExportPanel, { initialTab }).use(pinia)
   app.mount(host)
   return fetch
 }
@@ -27,6 +30,7 @@ const section = () => host.querySelector('.host-plant-citation-section')
 
 afterEach(() => {
   app.unmount()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -54,4 +58,104 @@ it('shows no host plant citation when the maps have no download DOI', async () =
   await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
   await nextTick()
   expect(section()).toBeNull()
+})
+
+it('uses Meier Group in BibTeX, CSV, and GeoJSON exports (zero Sanger Institute leaks)', async () => {
+  mount('citation')
+  await nextTick()
+  expect(host.textContent).toContain('{Meier Group}')
+  expect(host.textContent).not.toContain('{Sanger Institute}')
+
+  const dataset = useDatasetStore(pinia)
+  dataset.loading = false
+  dataset.allFeatures = [{
+    id: 'CAM001',
+    scientific_name: 'Mechanitis polymnia',
+    genus: 'Mechanitis',
+    species: 'polymnia',
+    subspecies: 'polymnia',
+    family: 'Nymphalidae',
+    tribe: 'Ithomiini',
+    source: 'Sanger Institute',
+    country: 'Ecuador',
+    lat: -1.0,
+    lng: -77.6,
+  }]
+
+  const exportTab = [...host.querySelectorAll('.panel-tabs button')].find(b => b.textContent.trim() === 'Export Data')
+  exportTab.click()
+  await nextTick()
+
+  const blobs = []
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    blobs.push(blob)
+    return 'blob:test'
+  })
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+  const csvBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('CSV'))
+  const geoBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('GeoJSON'))
+  csvBtn.click()
+  geoBtn.click()
+  await nextTick()
+
+  expect(blobs.length).toBe(2)
+  const csvText = await blobs[0].text()
+  expect(csvText).toContain('Meier Group')
+  expect(csvText).not.toContain('Sanger Institute')
+
+  const geoObj = JSON.parse(await blobs[1].text())
+  expect(geoObj.features[0].properties.source).toBe('Meier Group')
+})
+
+it('exports blank/null subspecies for species-only rows like CAM070560 after loader normalization', async () => {
+  mount('export')
+  await nextTick()
+
+  const dataset = useDatasetStore(pinia)
+  dataset.loading = false
+  // Simulate a real species-only row on disk (CAM070560: subspecies=null) after datasetStore UI sentinel
+  const diskRow = {
+    id: 'CAM070560',
+    scientific_name: 'Godyris dircenna',
+    genus: 'Godyris',
+    species: 'dircenna',
+    subspecies: null,
+    subspecies_original: 'dircenna',
+    family: 'Nymphalidae',
+    tribe: 'Ithomiini',
+    source: 'Sanger Institute',
+    country: 'Ecuador',
+    lat: -1.0,
+    lng: -77.6,
+  }
+  // datasetStore loader sentinel sets subspecies = scientific_name for UI grouping
+  diskRow.subspecies = diskRow.scientific_name
+  dataset.allFeatures = [diskRow]
+  await nextTick()
+
+  const blobs = []
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    blobs.push(blob)
+    return 'blob:test'
+  })
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+  const csvBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('CSV'))
+  const geoBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('GeoJSON'))
+  csvBtn.click()
+  geoBtn.click()
+  await nextTick()
+
+  expect(blobs.length).toBe(2)
+  const csvLines = (await blobs[0].text()).trim().split('\n')
+  const headers = csvLines[0].split(',')
+  const values = csvLines[1].split(',')
+  const sspIdx = headers.indexOf('subspecies')
+  expect(values[sspIdx]).toBe('')
+
+  const geoObj = JSON.parse(await blobs[1].text())
+  expect(geoObj.features[0].properties.subspecies).toBeNull()
 })

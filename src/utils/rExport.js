@@ -14,10 +14,62 @@ import { readClusterLeaves } from './clusterLeaves'
 import { BORDER_SCALE_STOPS, iconBorderWidth, markerZoom, POINT_CIRCLE_SCALE_STOPS, SITE_ICON_RADIUS } from '../composables/useDataLayer'
 import { withMapExport } from './mapExportQueue'
 import { generateSpeciesBorderColors } from './colors'
+import { displaySourceLabel, displayTribeLabel } from './constants'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { useSDMStore } from '../stores/sdm'
 
+/**
+ * Build display-labeled copies of filters, loadedSources, and sourceManifest for R export
+ * view_config.json without mutating live Pinia store state or URL keys.
+ */
+export function buildExportedManifestMetadata({ filters, sourceManifest = null, loadedSources = [] } = {}) {
+  const exportedFilters = filters ? JSON.parse(JSON.stringify(filters)) : {}
+  if (Array.isArray(exportedFilters.source)) {
+    exportedFilters.source = exportedFilters.source.map(displaySourceLabel)
+  }
+  if (Array.isArray(exportedFilters.tribe)) {
+    exportedFilters.tribe = exportedFilters.tribe.map(displayTribeLabel)
+  }
+
+  let exportedSourceManifest = null
+  if (sourceManifest) {
+    exportedSourceManifest = { ...sourceManifest }
+    if (sourceManifest.sources && typeof sourceManifest.sources === 'object') {
+      const remappedSources = {}
+      for (const [key, val] of Object.entries(sourceManifest.sources)) {
+        remappedSources[displaySourceLabel(key)] = val
+      }
+      exportedSourceManifest.sources = remappedSources
+    }
+    if (Array.isArray(sourceManifest.chunks)) {
+      exportedSourceManifest.chunks = sourceManifest.chunks.map(chunk => ({
+        ...chunk,
+        ...(chunk?.source ? { source: displaySourceLabel(chunk.source) } : {}),
+      }))
+    }
+  }
+
+  return {
+    filters: exportedFilters,
+    sourceManifest: exportedSourceManifest,
+    loadedSources: Array.from(loadedSources || []).map(displaySourceLabel),
+  }
+}
+
 /** Resolve shapeFor / strokeFor callbacks for exported site markers using rank-aware single-species selection. */
+export function sanitizeExportedRecords(features) {
+  return (features || []).map(feature => ({
+    ...feature,
+    properties: {
+      ...feature.properties,
+      source: displaySourceLabel(feature.properties?.source),
+      subspecies: feature.properties?.subspecies === feature.properties?.scientific_name
+        ? null
+        : (feature.properties?.subspecies ?? null),
+    },
+  }))
+}
+
 export function resolveExportSiteStyling({
   shapesEnabled = false,
   getGroupShape = () => 'circle',
@@ -308,7 +360,14 @@ async function exportForRLocked(map) {
         palette: store.activeColorMap,
         hiddenItems: legendStore.hiddenItems,
         project
-      }).map(feature => ({ ...feature, properties: { ...feature.properties, display_shape: 'circle' } }))
+      }).map(feature => ({
+        ...feature,
+        properties: {
+          ...feature.properties,
+          ...(feature.properties?.source ? { source: displaySourceLabel(feature.properties.source) } : {}),
+          display_shape: 'circle',
+        },
+      }))
     : resolveSiteFeatures(siteMarkers, {
         project,
         shapeFor,
@@ -329,17 +388,27 @@ async function exportForRLocked(map) {
   }
   const dataText = JSON.stringify(dataGeoJSON, null, 2)
   // Every filtered occurrence, independent of how the map groups them.
-  const recordsText = JSON.stringify({ type: 'FeatureCollection', features: geo.features }, null, 2)
+  const exportedRecords = sanitizeExportedRecords(geo.features)
+  const recordsText = JSON.stringify({ type: 'FeatureCollection', features: exportedRecords }, null, 2)
   const dataSha256 = await sha256(new TextEncoder().encode(dataText))
+  const {
+    filters: exportedFilters,
+    sourceManifest: exportedSourceManifest,
+    loadedSources: exportedLoadedSources,
+  } = buildExportedManifestMetadata({
+    filters: store.filters,
+    sourceManifest: store.manifest || null,
+    loadedSources: store.loadedSources || [],
+  })
   const manifest = {
     version: 2,
     generatedAt: new Date().toISOString(),
     appCommit: commitHash,
     pageUrl: window.location.href,
     source: 'https://rapidspeciation.github.io/ithomiini_maps/',
-    sourceManifest: store.manifest || null,
-    loadedSources: Array.from(store.loadedSources || []),
-    filters: JSON.parse(JSON.stringify(store.filters)),
+    sourceManifest: exportedSourceManifest,
+    loadedSources: exportedLoadedSources,
+    filters: exportedFilters,
     dataSha256,
     filteredRecordCount: geo.features.length,
     displayedRecordCount: visibleRecords.length,

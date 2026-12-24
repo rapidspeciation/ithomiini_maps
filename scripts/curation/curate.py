@@ -42,16 +42,16 @@ def _make_species_match(entry, source="cache", synonym=False, **extra):
 
 # ── Shared checks ────────────────────────────────────────────────────────────
 
-def _check_sanger_verified(sci_name, sanger_species, result, context=""):
-    """If sci_name is in the Sanger taxonomy, mark the result and return True."""
-    if sci_name.lower() not in sanger_species:
+def _check_reference_verified(sci_name, reference_species, result, context=""):
+    """If sci_name is in the committed reference taxonomy, mark the result and return True."""
+    if sci_name.lower() not in reference_species:
         return False
     result["status"] = "verified_literature"
-    result["flags"].append("SANGER_TAXONOMY_VERIFIED")
+    result["flags"].append("BACKBONE_VERIFIED")
     result["notes"].append(
-        f"'{sci_name}' verified in reference taxonomy (BoA / nymphalidae.net). {context}"
+        f"'{sci_name}' verified in self-contained reference taxonomy backbone. {context}"
     )
-    result["literature_action"] = f"sanger_taxonomy_verified:{sci_name}"
+    result["literature_action"] = f"backbone_verified:{sci_name}"
     result["curated_name"] = sci_name
     result["curation_basis"] = "Ref. Taxonomy"
     return True
@@ -59,15 +59,15 @@ def _check_sanger_verified(sci_name, sanger_species, result, context=""):
 
 # ── Main pipeline ────────────────────────────────────────────────────────────
 
-def curate_name(name_entry, cache, correction_tables, sanger_species, ctx):
+def curate_name(name_entry, cache, correction_tables, reference_species, ctx):
     """
-    Curate a single taxonomic name against the GBIF backbone.
+    Curate a single taxonomic name against the GBIF backbone (legacy helper).
 
     Args:
         name_entry: dict from extract_unique_names()
         cache: GBIF taxonomy cache
         correction_tables: dict from load_corrections()
-        sanger_species: set of lowered valid species names
+        reference_species: set of lowered valid species names
         ctx: mutable context dict with 'api_call_count'
 
     Returns: curation result dict.
@@ -94,7 +94,7 @@ def curate_name(name_entry, cache, correction_tables, sanger_species, ctx):
 
     # Phase 1+2: Resolve species (cache -> synonym -> API fallback)
     _resolve_species(sci_name, cache, result, correction_tables,
-                     sanger_species, ctx)
+                     reference_species, ctx)
 
     # Phase 3: Validate subspecies
     _validate_subspecies_field(name_entry, sci_name, cache, result, ctx)
@@ -151,7 +151,7 @@ def _apply_literature_pre_corrections(name_entry, result, tables):
 
 # ── Phase 1+2: Species resolution ───────────────────────────────────────────
 
-def _resolve_species(sci_name, cache, result, tables, sanger_species, ctx):
+def _resolve_species(sci_name, cache, result, tables, reference_species, ctx):
     """Look up the species binomial: cache -> synonym -> API fallback."""
     binomial_lower = sci_name.lower()
 
@@ -166,7 +166,7 @@ def _resolve_species(sci_name, cache, result, tables, sanger_species, ctx):
         return
 
     # Not in cache — API fallback
-    _resolve_via_api(sci_name, cache, result, tables, sanger_species, ctx)
+    _resolve_via_api(sci_name, cache, result, tables, reference_species, ctx)
 
 
 def _resolve_accepted_species(species_entry, cache, result):
@@ -328,7 +328,7 @@ def _try_synonym_epithet_as_subspecies(sci_name, accepted, cache, result, ctx):
         )
 
 
-def _resolve_via_api(sci_name, cache, result, tables, sanger_species, ctx):
+def _resolve_via_api(sci_name, cache, result, tables, reference_species, ctx):
     """Fallback: match via GBIF species/match API (memoized per run; never caches None)."""
     species_cache = ctx.setdefault("species_api_cache", {})
     sp_key = sci_name.lower()
@@ -357,7 +357,7 @@ def _resolve_via_api(sci_name, cache, result, tables, sanger_species, ctx):
     )
 
     if match_type == "NONE":
-        if _check_sanger_verified(sci_name, sanger_species, result):
+        if _check_reference_verified(sci_name, reference_species, result):
             return
         result["status"] = "not_found"
         result["flags"].append("SPECIES_NOT_IN_BACKBONE")
@@ -377,8 +377,8 @@ def _resolve_via_api(sci_name, cache, result, tables, sanger_species, ctx):
             result["curated_name"] = sci_name
             result["curation_basis"] = "Literature"
             return
-        if _check_sanger_verified(sci_name, sanger_species, result,
-                                   f"(matched {api_result.get('rank', '?')} only)"):
+        if _check_reference_verified(sci_name, reference_species, result,
+                                     f"(matched {api_result.get('rank', '?')} only)"):
             return
         result["status"] = "higher_rank_only"
         result["flags"].append("MATCHED_HIGHER_RANK")
@@ -389,12 +389,12 @@ def _resolve_via_api(sci_name, cache, result, tables, sanger_species, ctx):
 
     if match_type == "FUZZY":
         matched_name = api_result.get("canonicalName", "")
-        if _check_sanger_verified(sci_name, sanger_species, result):
+        if _check_reference_verified(sci_name, reference_species, result):
             result["notes"][-1] = (
                 f"GBIF suggested fuzzy match '{matched_name}' REJECTED. "
-                f"Dataset name '{sci_name}' is correct per Sanger taxonomy."
+                f"Dataset name '{sci_name}' is correct per reference taxonomy."
             )
-            result["species_match"]["matchType"] = "SANGER_VERIFIED"
+            result["species_match"]["matchType"] = "BACKBONE_VERIFIED"
             result["species_match"]["gbif_suggestion_rejected"] = matched_name
         elif tables["overrides"].get(sci_name.lower()):
             _, reason = tables["overrides"][sci_name.lower()]
@@ -628,7 +628,7 @@ def _determine_status(result):
         result["status"] = "corrected_literature"
     elif "SPELLING_CORRECTED" in flags:
         result["status"] = "corrected_literature"
-    elif "SANGER_TAXONOMY_VERIFIED" in flags:
+    elif "BACKBONE_VERIFIED" in flags or "SANGER_TAXONOMY_VERIFIED" in flags:
         result["status"] = "verified_literature"
     elif "GBIF_FUZZY_OVERRIDDEN" in flags:
         result["status"] = "verified_literature"

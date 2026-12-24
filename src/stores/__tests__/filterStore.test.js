@@ -104,7 +104,7 @@ describe('useFilterStore', () => {
     filterStore.filters.subspecies = ['nevadensis']
     filterStore.filters.mimicry = ['Tiger']
     filterStore.filters.status = ['Sequenced']
-    filterStore.filters.source = ['GBIF (UNAM)']
+    filterStore.filters.source = ['GBIF (Museums & other)']
     filterStore.filters.sex = 'female'
     filterStore.filters.country = ['Ecuador']
     filterStore.filters.collectionLocation = ['Suchipakari']
@@ -171,16 +171,16 @@ describe('useFilterStore', () => {
       makeFeature({ id: 'S2', collection_location: 'Suchipakari' }),
       makeFeature({ id: 'S3', collection_location: '  ' }),
       makeFeature({ id: 'S4', collection_location: 'Unknown' }),
-      makeFeature({ id: 'G1', source: 'GBIF (UNAM)', collection_location: 'Yasuní' }),
+      makeFeature({ id: 'G1', source: 'GBIF (Museums & other)', collection_location: 'Yasuní' }),
     ]
 
     expect(filterStore.uniqueCollectionLocations).toEqual(['Mindo, Ecuador', 'Suchipakari'])
 
     filterStore.filters.collectionLocation = ['Mindo, Ecuador']
-    filterStore.filters.source = ['GBIF (UNAM)']
+    filterStore.filters.source = ['GBIF (Museums & other)']
     expect(filterStore.uniqueCollectionLocations).toEqual(['Mindo, Ecuador', 'Yasuní'])
 
-    filterStore.filters.source = ['Sanger Institute', 'GBIF (UNAM)']
+    filterStore.filters.source = ['Sanger Institute', 'GBIF (Museums & other)']
     expect(filterStore.uniqueCollectionLocations).toEqual(['Mindo, Ecuador', 'Suchipakari', 'Yasuní'])
   })
 
@@ -192,7 +192,7 @@ describe('useFilterStore', () => {
       makeFeature({ id: 'S2', scientific_name: 'Mechanitis polymnia', collection_location: 'Ikiam' }),
       makeFeature({ id: 'S3', scientific_name: 'Mechanitis polymnia', collection_location: 'Mindo' }),
       makeFeature({ id: 'S4', scientific_name: 'Ithomia salapia', collection_location: 'Suchipakari' }),
-      makeFeature({ id: 'G1', scientific_name: 'Mechanitis polymnia', source: 'GBIF (UNAM)', collection_location: 'Suchipakari' }),
+      makeFeature({ id: 'G1', scientific_name: 'Mechanitis polymnia', source: 'GBIF (Museums & other)', collection_location: 'Suchipakari' }),
     ]
     filterStore.filters.species = ['Mechanitis polymnia']
     filterStore.filters.collectionLocation = ['Suchipakari', 'Ikiam']
@@ -497,5 +497,47 @@ describe('useFilterStore', () => {
     expect(filterStore.filteredGeoJSON.features.map(f => f.properties.id)).toEqual([
       'SP1', 'SP_LEGACY', 'GEN1', 'LEG_HR',
     ])
+  })
+
+  it('migrates matching legacy genus alongside renamed species on both immediate and delayed alias load', async () => {
+    const datasetStore = useDatasetStore()
+    const filterStore = useFilterStore()
+    const aliases = [
+      { old_name: 'Speyeria nokomis', current_name: 'Argynnis nokomis', canonical_species: 'Argynnis nokomis' },
+      { old_name: 'Agraulis vanillae', current_name: 'Dione vanillae', canonical_species: 'Dione vanillae' },
+    ]
+    datasetStore.allFeatures = [
+      makeFeature({ id: 'AN1', scientific_name: 'Argynnis nokomis', genus: 'Argynnis', species: 'nokomis', tribe: 'Heliconiini', source: 'GBIF (Museums & other)' }),
+      makeFeature({ id: 'MP1', scientific_name: 'Mechanitis polymnia', genus: 'Mechanitis', species: 'polymnia', tribe: 'Ithomiini', source: 'Sanger Institute' }),
+    ]
+
+    // 1. Immediate alias load (aliases already populated before restoreFiltersFromURL)
+    datasetStore.taxonomySearchAliases = aliases
+    window.history.replaceState({}, '', '?source=all&genus=Speyeria&sp=Speyeria+nokomis')
+    filterStore.restoreFiltersFromURL()
+    expect(filterStore.filters.species).toEqual(['Argynnis nokomis'])
+    expect(filterStore.filters.genus).toEqual(['Argynnis'])
+    expect(filterStore.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['AN1'])
+
+    // 2. Preserves unrelated genera and explicit OR semantics
+    window.history.replaceState({}, '', '?source=all&genus=Speyeria,Mechanitis&sp=Speyeria+nokomis&tax_combo=AAOA')
+    filterStore.restoreFiltersFromURL()
+    expect(filterStore.filters.species).toEqual(['Argynnis nokomis'])
+    expect(filterStore.filters.genus).toEqual(['Argynnis', 'Mechanitis'])
+    expect(filterStore.filters.taxonomyCombinators.species).toBe('OR')
+
+    // 3. Delayed alias load (restoreFiltersFromURL runs before aliases finish fetching)
+    filterStore.resetAllFilters()
+    datasetStore.taxonomySearchAliases = []
+    window.history.replaceState({}, '', '?source=all&genus=Speyeria&sp=Speyeria+nokomis')
+    filterStore.restoreFiltersFromURL()
+    expect(filterStore.filters.genus).toEqual(['Speyeria'])
+    expect(filterStore.filters.species).toEqual(['Speyeria nokomis'])
+
+    datasetStore.taxonomySearchAliases = aliases
+    await Promise.resolve()
+    expect(filterStore.filters.species).toEqual(['Argynnis nokomis'])
+    expect(filterStore.filters.genus).toEqual(['Argynnis'])
+    expect(filterStore.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['AN1'])
   })
 })

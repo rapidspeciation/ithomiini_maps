@@ -226,6 +226,8 @@ jobs:
             public/data/data_manifest.json \
             public/data/gbif_taxon_key_validation.json \
             public/data/gbif_citation.json \
+            public/data/gbif_qc_audit.json \
+            public/data/taxonomy_search_aliases.json \
             public/data/taxonomic_corrections_applied.json \
             public/data/taxonomic_curation_report.json \
             public/data/goat_lepidoptera.json \

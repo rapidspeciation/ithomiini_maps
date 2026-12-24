@@ -1,14 +1,22 @@
 """Shared occurrence quality checks for map data and SDM inputs."""
 
+import hashlib
 from pathlib import Path
 import re
 
 import pandas as pd
 
 
-GBIF_SOURCES = {"iNaturalist", "GBIF (UNAM)", "GBIF (Other Institutions)", "GBIF"}
+GBIF_SOURCES = {
+    "iNaturalist",
+    "GBIF (Museums & other)",
+    "GBIF (UNAM)",
+    "GBIF (Other Institutions)",
+    "GBIF",
+}
 SANGER_SOURCE = "Sanger Institute"
 DORE_SOURCE = "Dore et al. (2022)"
+MAX_UNCERTAINTY_M = 10_000
 
 STUDY_AREA = {
     "west": -120.0,
@@ -25,11 +33,33 @@ def source_is_gbif(source):
     return source in GBIF_SOURCES
 
 
+def sha256_file(path) -> str:
+    """Return SHA-256 hex digest of a file on disk."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def compute_gbif_ids_sha256(records_or_ids) -> str:
+    """Return SHA-256 hex digest of newline-joined sorted GBIF record ID strings."""
+    ids = []
+    for item in records_or_ids:
+        if isinstance(item, dict):
+            if item.get("source") in GBIF_SOURCES:
+                ids.append(str(item.get("id", "")))
+        else:
+            ids.append(str(item))
+    ids.sort()
+    return hashlib.sha256("\n".join(ids).encode("utf-8")).hexdigest()
+
+
 def compute_gbif_quality_flags(df):
     """Return GBIF-only non-spatial quality flags indexed like df."""
     if "coordinate_uncertainty" in df.columns:
         uncertainty = pd.to_numeric(df["coordinate_uncertainty"], errors="coerce")
-        high_uncertainty = uncertainty.fillna(0) > 100_000
+        high_uncertainty = uncertainty.fillna(0) > MAX_UNCERTAINTY_M
     else:
         high_uncertainty = pd.Series(False, index=df.index)
 

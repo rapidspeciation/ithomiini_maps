@@ -2,22 +2,26 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
 import {
-  applyNameCorrection,
-  buildNameCorrectionIndex,
+  buildAliasesBySpecies,
+  canonicalizeSpeciesQuery,
+  getAliasesForSpecies,
   nameCorrectionSearchEntries,
-  recordedName,
 } from '../nameCorrections'
 import { getCorrectionInfo } from '../goatHelpers'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useFilterStore } from '../../stores/filterStore'
 
-// The shipped table, so the tests check the real old -> current pairs.
+// The shipped read-only search alias table and GoaT genomic lookup.
 const shipped = JSON.parse(readFileSync(
-  resolve(import.meta.dirname, '../../../public/data/taxonomy_name_corrections.json'),
+  resolve(import.meta.dirname, '../../../public/data/taxonomy_search_aliases.json'),
   'utf8',
 ))
-const index = buildNameCorrectionIndex(shipped.corrections)
+const goatJson = JSON.parse(readFileSync(
+  resolve(import.meta.dirname, '../../../public/data/goat_lepidoptera.json'),
+  'utf8',
+))
 
 const record = (scientificName, subspecies, extra = {}) => ({
   id: 'R1',
@@ -28,123 +32,77 @@ const record = (scientificName, subspecies, extra = {}) => ({
   ...extra,
 })
 
-describe('taxonomy_name_corrections.json', () => {
-  it('has 143 old names, no chains and no proceriformis, eurydice or dorissides change', () => {
-    expect(shipped.corrections).toHaveLength(143)
-    const oldNames = new Set(shipped.corrections.map(entry => entry.old_name))
-    expect(oldNames.size).toBe(143)
-    for (const entry of shipped.corrections) {
+describe('taxonomy_search_aliases.json (read-only helpers)', () => {
+  it('contains non-cyclic aliases with citations and maps key legacy names to canonical species', () => {
+    expect(shipped.aliases.length).toBeGreaterThanOrEqual(300)
+    const oldNames = new Set(shipped.aliases.map(entry => entry.old_name))
+    expect(oldNames.size).toBe(shipped.aliases.length)
+    for (const entry of shipped.aliases) {
       expect(oldNames.has(entry.current_name)).toBe(false)
+      expect(entry.canonical_species).toBeTruthy()
       expect(entry.reference).not.toBe('')
     }
-    const text = JSON.stringify(shipped)
-    expect(text).not.toMatch(/proceriformis|eurydice|dorissides/)
+
+    expect(canonicalizeSpeciesQuery('Agraulis vanillae', shipped.aliases)).toBe('Dione vanillae')
+    expect(canonicalizeSpeciesQuery('Greta oto', shipped.aliases)).toBe('Greta morgane')
+    expect(canonicalizeSpeciesQuery('Speyeria nokomis', shipped.aliases)).toBe('Argynnis nokomis')
+    expect(canonicalizeSpeciesQuery('Placidina euryanassa', shipped.aliases)).toBe('Pagyris euryanassa')
+    expect(canonicalizeSpeciesQuery('Heteroscada reckia', shipped.aliases)).toBe('Scada reckia')
+    expect(canonicalizeSpeciesQuery('Mechanitis polymnia', shipped.aliases)).toBe('Mechanitis polymnia')
   })
 
-  it.each([
-    ['Mechanitis messenoides', 'holmgreni', 'Mechanitis messenoides', 'deceptus'],
-    ['Mechanitis mazaeus', 'holmgreni', 'Mechanitis messenoides', 'deceptus'],
-    ['Hypothyris ninonia', 'mamercus', 'Hypothyris mamercus', 'mamercus'],
-    ['Hypothyris noinonia', 'apollonis', 'Hypothyris ninonia', 'apollonis'],
-    ['Hypothyris noinonia', 'diphes', 'Hypothyris ninonia', 'diphes'],
-    ['Melinaea ethra', 'imitata', 'Melinaea lilis', 'imitata'],
-    ['Napeogenes peridia', 'hemimelanea', 'Napeogenes peridia', 'hemimelaena'],
-    ['Godyris dircenna', 'dircenna', 'Godyris dircenna', null],
-    ['Melinaea lilis', 'scylax', 'Melinaea scylax', null],
-    ['Greta ochretis', null, 'Hypomenitis ochretis', null],
-    ['Greta dercetis', 'dercetis', 'Hypomenitis dercetis', 'dercetis'],
-    ['Greta nero', 'nero', 'Godyris nero', null],
-    ['Miraleria cymothoe', 'sylvella', 'Pagyris cymothoe', 'sylvella'],
-    ['Placidula euryanassa', null, 'Pagyris euryanassa', null],
-    ['Placidina euryanassa', '(No subspecies described)', 'Pagyris euryanassa', null],
-    ['Prittwitzia hymenaea', null, 'Episcada hymenaea', null],
-    ['Agraulis vanillae', null, 'Dione vanillae', null],
-    ['Dione lucina', null, 'Dione vanillae', 'lucina'],
-    ['Dione galapagensis', null, 'Dione vanillae', 'galapagensis'],
-    ['Dione huascuma', null, 'Dione juno', 'huascuma'],
-    ['Laparus doris', 'doris', 'Heliconius doris', 'doris'],
-    ['Neruda metis', null, 'Heliconius metis', null],
-    ['Heliconius aliphera', null, 'Eueides aliphera', null],
-    ['Heliconius numatus', 'silvana', 'Heliconius numata', 'silvana'],
-    ['Heliconius aristiona', null, 'Heliconius numata', 'aristiona'],
-    ['Heliconius clytia', null, 'Heliconius wallacei', null],
-    ['Dryas julia', null, 'Dryas iulia', null],
-    ['Pierella incanescens', null, 'Pierella helvina', 'incanescens'],
-    ['Pierella rhea', null, 'Pierella lamia', null],
-    ['Pierella chalybaea', null, 'Pierella lamia', 'chalybaea'],
-  ])('%s %s -> %s %s', (oldSpecies, oldSubspecies, newSpecies, newSubspecies) => {
-    const item = record(oldSpecies, oldSubspecies)
-    expect(applyNameCorrection(item, index)).toBe(true)
-    expect(item.scientific_name).toBe(newSpecies)
-    expect(item.genus).toBe(newSpecies.split(' ')[0])
-    expect(item.species).toBe(newSpecies.split(' ')[1])
-    expect(item.subspecies).toBe(newSubspecies)
-    const expectedRecorded = oldSubspecies ? `${oldSpecies} ${oldSubspecies}` : oldSpecies
-    expect(item.name_correction.recorded_as).toBe(expectedRecorded)
-    expect(item.scientific_name_original ?? oldSpecies).toBe(oldSpecies)
+  it('produces search entries and per-species binomial aliases', () => {
+    const entries = nameCorrectionSearchEntries(shipped.aliases)
+    expect(entries).toContainEqual(expect.objectContaining({
+      oldName: 'Mechanitis messenoides holmgreni',
+      currentName: 'Mechanitis messenoides deceptus',
+      accepted: 'Mechanitis messenoides',
+    }))
+    expect(getAliasesForSpecies('Pagyris euryanassa', shipped.aliases)).toEqual(
+      expect.arrayContaining(['Placidina euryanassa', 'Placidula euryanassa']),
+    )
+    expect(buildAliasesBySpecies(shipped.aliases).get('Epityches ferra')).toContain('Aremfoxia ferra')
   })
 
-  it('leaves current names, kept forms and species-only records alone', () => {
-    for (const [species, subspecies] of [
-      ['Mechanitis messenoides', 'deceptus'],
-      ['Mechanitis polymnia', 'proceriformis'],
-      ['Mechanitis polymnia', 'eurydice'],
-      ['Melinaea ethra', null],
-      ['Hypothyris ninonia', 'daeta'],
-    ]) {
-      const item = record(species, subspecies)
-      const before = { ...item }
-      expect(applyNameCorrection(item, index)).toBe(false)
-      expect(item).toEqual(before)
-    }
-  })
+  it('renders prep-time name_correction provenance via getCorrectionInfo without runtime mutation', () => {
+    const untouched = record('Mechanitis polymnia', 'proceriformis')
+    expect(getCorrectionInfo(untouched)).toBeNull()
 
-  it('keeps an earlier original name and marks the record as renamed', () => {
-    const item = record('Hypothyris ninonia', 'mamercus', { scientific_name_original: 'Hypothyris ninonia' })
-    applyNameCorrection(item, index)
-    expect(item.scientific_name_original).toBe('Hypothyris ninonia')
-    const info = getCorrectionInfo(record('Melinaea ethra', 'imitata'))
-    expect(info).toBeNull()
-    const renamed = record('Melinaea ethra', 'imitata')
-    applyNameCorrection(renamed, index)
-    expect(getCorrectionInfo(renamed)).toMatchObject({
+    const prepCurated = record('Melinaea lilis', 'imitata', {
+      scientific_name_original: 'Melinaea ethra',
+      curation_status: 'synonym_resolved',
+      name_correction: {
+        recorded_as: 'Melinaea ethra imitata',
+        reference: 'van der Heijden et al. 2025',
+      },
+    })
+    expect(getCorrectionInfo(prepCurated)).toMatchObject({
       type: 'Renamed',
       originalName: 'Melinaea ethra',
       recordedAs: 'Melinaea ethra imitata',
       reference: 'van der Heijden et al. 2025',
     })
   })
-
-  it('reads the recorded name from the species and a real subspecies only', () => {
-    expect(recordedName(record('Godyris duillia', 'duillia'))).toBe('Godyris duillia duillia')
-    expect(recordedName(record('Godyris duillia', 'Unknown'))).toBe('Godyris duillia')
-    expect(recordedName(record('Godyris duillia', 'Godyris duillia'))).toBe('Godyris duillia')
-    expect(nameCorrectionSearchEntries(shipped.corrections)).toContainEqual({
-      oldName: 'Mechanitis messenoides holmgreni',
-      currentName: 'Mechanitis messenoides deceptus',
-      accepted: 'Mechanitis messenoides',
-    })
-  })
 })
 
-describe('name corrections in the stores', () => {
+describe('read-only aliases in stores & GoaT synonym fallback', () => {
   beforeEach(() => {
     localStorage.clear()
     setActivePinia(createPinia())
+    window.history.replaceState({}, '', '/')
   })
 
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    window.history.replaceState({}, '', '/')
+  })
 
-  it('renames records when a source loads, so filters only see the current name', async () => {
+  it('does NOT mutate record names at load time (zero load-time mutations)', async () => {
     const rows = [
-      record('Mechanitis messenoides', 'holmgreni', { id: 'D1', source: 'Dore et al. (2022)' }),
-      record('Hypothyris ninonia', 'mamercus', { id: 'D2', source: 'Dore et al. (2022)' }),
-      record('Mechanitis polymnia', 'proceriformis', { id: 'D3', source: 'Dore et al. (2022)' }),
+      record('Agraulis vanillae', null, { id: 'D1', source: 'Dore et al. (2022)' }),
+      record('Mechanitis polymnia', 'proceriformis', { id: 'D2', source: 'Dore et al. (2022)' }),
     ]
     vi.stubGlobal('fetch', vi.fn(async (url) => {
-      if (String(url).endsWith('taxonomy_name_corrections.json')) {
-        return { ok: true, json: async () => shipped }
-      }
       if (String(url).endsWith('map_points_dore.json')) {
         return { ok: true, headers: { get: () => null }, body: null, text: async () => JSON.stringify(rows) }
       }
@@ -152,25 +110,27 @@ describe('name corrections in the stores', () => {
     }))
 
     const dataset = useDatasetStore()
+    dataset.setSearchAliases(shipped.aliases)
     await dataset.loadSource('Dore et al. (2022)')
-    const names = dataset.allFeatures.map(item => `${item.scientific_name} ${item.subspecies}`)
-    expect(names).toEqual([
-      'Mechanitis messenoides deceptus',
-      'Hypothyris mamercus mamercus',
-      'Mechanitis polymnia proceriformis',
+    // Records keep their exact prep-time scientific_name; no runtime rename happens on load.
+    expect(dataset.allFeatures.map(item => item.scientific_name)).toEqual([
+      'Agraulis vanillae',
+      'Mechanitis polymnia',
     ])
+    expect(dataset.allFeatures[0].name_correction).toBeUndefined()
   })
 
-  it('finds the current species when an old name is typed in the species search', () => {
+  it('finds canonical species when old synonyms are searched in species autocomplete', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }))
     const dataset = useDatasetStore()
     const filters = useFilterStore()
-    dataset.setNameCorrections(shipped.corrections)
+    dataset.setSearchAliases(shipped.aliases)
     dataset.allFeatures = [
       record('Mechanitis messenoides', 'deceptus', { family: 'Nymphalidae', tribe: 'Ithomiini', source: 'Sanger Institute' }),
-      record('Hypothyris mamercus', 'mamercus', { family: 'Nymphalidae', tribe: 'Ithomiini', source: 'Sanger Institute' }),
-      record('Hypothyris ninonia', 'daeta', { family: 'Nymphalidae', tribe: 'Ithomiini', source: 'Sanger Institute' }),
-      record('Melinaea lilis', 'imitata', { family: 'Nymphalidae', tribe: 'Ithomiini', source: 'Sanger Institute' }),
+      record('Dione vanillae', 'vanillae', { family: 'Nymphalidae', tribe: 'Heliconiini', source: 'Sanger Institute' }),
+      record('Greta morgane', 'oto', { family: 'Nymphalidae', tribe: 'Ithomiini', source: 'Sanger Institute' }),
+      record('Pagyris euryanassa', null, { family: 'Nymphalidae', tribe: 'Ithomiini', source: 'Sanger Institute' }),
+      record('Scada reckia', 'reckia', { family: 'Nymphalidae', tribe: 'Ithomiini', source: 'Sanger Institute' }),
     ]
     const search = query => filters.filterSpeciesOptions(filters.speciesFilterOptions, query)
 
@@ -180,11 +140,60 @@ describe('name corrections in the stores', () => {
         synonymMeta: 'old name: Mechanitis mazaeus holmgreni, now Mechanitis messenoides deceptus (+1 more)',
       }),
     ])
-    expect(search('Melinaea ethra imitata')).toEqual([
-      expect.objectContaining({ value: 'Melinaea lilis', synonym: 'Melinaea ethra imitata' }),
+    expect(search('Agraulis vanillae')).toEqual([
+      expect.objectContaining({ value: 'Dione vanillae', synonym: 'Agraulis vanillae' }),
     ])
-    expect(search('noinonia').map(option => option.value)).toEqual(['Hypothyris ninonia'])
-    // The direct match comes first; the old name Hypothyris ninonia mamercus points to H. mamercus.
-    expect(search('ninonia').map(option => option.value)).toEqual(['Hypothyris ninonia', 'Hypothyris mamercus'])
+    expect(search('Greta oto')).toEqual([
+      expect.objectContaining({ value: 'Greta morgane', synonym: 'Greta oto' }),
+    ])
+    expect(search('Placidina euryanassa')).toEqual([
+      expect.objectContaining({ value: 'Pagyris euryanassa', synonym: 'Placidina euryanassa' }),
+    ])
+    expect(search('Heteroscada reckia')).toEqual([
+      expect.objectContaining({ value: 'Scada reckia', synonym: 'Heteroscada reckia' }),
+    ])
+  })
+
+  it('canonicalizes legacy ?sp= URL params both eagerly and when aliases load asynchronously', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }))
+    const dataset = useDatasetStore()
+    const filters = useFilterStore()
+
+    // Case 1: restoreFiltersFromURL() runs BEFORE aliases arrive, then aliases load
+    window.history.replaceState({}, '', '/?sp=Agraulis+vanillae,Greta+oto,Speyeria+nokomis')
+    filters.restoreFiltersFromURL()
+    expect(filters.filters.species).toEqual(['Agraulis vanillae', 'Greta oto', 'Speyeria nokomis'])
+
+    dataset.setSearchAliases(shipped.aliases)
+    await nextTick()
+    expect(filters.filters.species).toEqual(['Dione vanillae', 'Greta morgane', 'Argynnis nokomis'])
+
+    // Case 2: aliases already loaded before restoreFiltersFromURL()
+    window.history.replaceState({}, '', '/?sp=Agraulis+vanillae,Dione+vanillae')
+    filters.restoreFiltersFromURL()
+    expect(filters.filters.species).toEqual(['Dione vanillae'])
+  })
+
+  it('falls back to known binomial synonyms in GoaT for the 4 old-name-only species', () => {
+    const dataset = useDatasetStore()
+    dataset.setSearchAliases(shipped.aliases)
+    dataset.goatSpecies = goatJson.species
+    dataset.goatLoaded = true
+
+    for (const [canonical, oldBinomial] of [
+      ['Epityches ferra', 'Aremfoxia ferra'],
+      ['Hyalenna perasippa', 'Hyalenna perasippe'],
+      ['Ollantaya olerioides', 'Oleria olerioides'],
+      ['Pagyris euryanassa', 'Placidina euryanassa'],
+    ]) {
+      expect(goatJson.species[canonical]).toBeUndefined()
+      expect(goatJson.species[oldBinomial]).toBeDefined()
+      expect(dataset.hasGoatData(canonical)).toBe(true)
+      expect(dataset.getGoatForSpecies(canonical)).toEqual(goatJson.species[oldBinomial])
+      expect(dataset.getChromosomeNumber(canonical)).toEqual(goatJson.species[oldBinomial].chromosome_number ?? null)
+    }
+
+    // Direct match always wins over any synonym fallback
+    expect(dataset.getGoatForSpecies('Mechanitis polymnia')).toEqual(goatJson.species['Mechanitis polymnia'])
   })
 })

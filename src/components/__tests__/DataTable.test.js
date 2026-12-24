@@ -346,3 +346,71 @@ it('falls back sequentially from R2 -> wsrv -> lh3 in RecordsTable without skipp
     app.unmount()
   }
 })
+
+it('renders em-dash and exports blank subspecies for species-only rows like CAM070560 after loader sentinel', async () => {
+  const host = document.createElement('div')
+  const pinia = createPinia()
+  const app = createApp(DataTable).use(pinia).provide('openImageGallery', () => {})
+  const dataset = useDatasetStore(pinia)
+  dataset.loading = false
+  // CAM070560 has subspecies: null on disk; datasetStore loader sets UI sentinel subspecies = scientific_name
+  dataset.allFeatures = [
+    {
+      id: 'CAM070560',
+      source: 'Sanger Institute',
+      lat: -1.0,
+      lng: -77.6,
+      genus: 'Godyris',
+      scientific_name: 'Godyris dircenna',
+      subspecies: 'Godyris dircenna',
+      subspecies_original: 'dircenna',
+      taxon_rank: 'SPECIES',
+    },
+    {
+      id: 'CAM000001',
+      source: 'Sanger Institute',
+      lat: -1.0,
+      lng: -77.6,
+      genus: 'Mechanitis',
+      scientific_name: 'Mechanitis polymnia',
+      subspecies: 'casabranca',
+      taxon_rank: 'SUBSPECIES',
+    },
+  ]
+  const blob = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv')
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  app.mount(host)
+  try {
+    await nextTick()
+    const rows = [...host.querySelectorAll('tbody tr')]
+    const camRow = rows.find(tr => tr.textContent.includes('CAM070560'))
+    const sspCell = camRow.querySelector('td.cell-subspecies')
+    expect(sspCell.textContent).toContain('—')
+    expect(sspCell.textContent).not.toContain('Godyris dircenna')
+
+    // Filtering Subspecies column by "Godyris" must NOT match the sentinel row
+    host.querySelector('[title="Toggle column filters"]').click()
+    await nextTick()
+    const sspInput = host.querySelector('input[aria-label="Filter Subspecies"]')
+    sspInput.value = 'Godyris'
+    sspInput.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(host.querySelector('.record-count strong').textContent).toBe('0')
+
+    sspInput.value = ''
+    sspInput.dispatchEvent(new Event('input'))
+    await nextTick()
+
+    // Records CSV export emits empty string for CAM070560 subspecies
+    host.querySelector('.table-toolbar__export').click()
+    await nextTick()
+    const csvLines = (await blob.mock.calls[0][0].text()).split('\r\n')
+    const headers = csvLines[0].split(',')
+    const sspIdx = headers.indexOf('Subspecies')
+    const camLine = csvLines.find(line => line.includes('CAM070560'))
+    expect(camLine.split(',')[sspIdx]).toBe('')
+  } finally {
+    app.unmount()
+  }
+})

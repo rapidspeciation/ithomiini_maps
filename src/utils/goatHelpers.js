@@ -34,7 +34,7 @@ export function getCorrectionInfo(item) {
     type = 'Reclassified'
   }
 
-  // Renamed in the app from taxonomy_name_corrections.json (an old name -> its current name).
+  // Renamed during prep-time backbone curation (name_correction provenance attached on disk).
   if (item.name_correction) {
     type = 'Renamed'
   }

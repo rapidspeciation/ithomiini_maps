@@ -232,3 +232,59 @@ it('draws marker rings and border edges as vectors in R, and drops the suitabili
   expect(script).toContain('list(borders$casing, borders)')
   expect(script).toMatch(/group\$id == "suitability-scale" && !SETTINGS\$show_sdm/)
 })
+
+it('maps exported tribe filters and sourceManifest keys to consistent display labels without mutating store objects', async () => {
+  const { buildExportedManifestMetadata } = await import('../rExport')
+  const rawManifest = {
+    version: 2,
+    sources: {
+      'Sanger Institute': { records: 8736, default: true },
+      'Dore et al. (2022)': { records: 19271, default: false },
+      'GBIF (Museums & other)': { records: 128921, default: false },
+    },
+    chunks: [
+      { id: 'ithomiini_gbif_other_001', source: 'GBIF (Museums & other)', count: 10 },
+    ],
+  }
+  const rawFilters = {
+    source: ['Sanger Institute', 'Dore et al. (2022)'],
+    tribe: ['Other Sanger taxa', 'Heliconiini', 'Ithomiini'],
+  }
+
+  const out = buildExportedManifestMetadata({
+    filters: rawFilters,
+    sourceManifest: rawManifest,
+    loadedSources: new Set(['Sanger Institute', 'Dore et al. (2022)']),
+  })
+
+  expect(out.filters.source).toEqual(['Meier Group', 'Doré et al. (2022)'])
+  expect(out.filters.tribe).toEqual([
+    'Other Meier Group taxa',
+    'Heliconiini (s.l., incl. Argynnini)',
+    'Ithomiini',
+  ])
+  expect(out.loadedSources).toEqual(['Meier Group', 'Doré et al. (2022)'])
+  expect(Object.keys(out.sourceManifest.sources)).toEqual([
+    'Meier Group',
+    'Doré et al. (2022)',
+    'GBIF (Museums & other)',
+  ])
+  // Every loadedSource label indexes directly into sourceManifest.sources
+  for (const label of out.loadedSources) {
+    expect(out.sourceManifest.sources[label]).toBeDefined()
+  }
+  // Original store manifest & filters are not mutated
+  expect(rawManifest.sources['Sanger Institute']).toBeDefined()
+  expect(rawFilters.tribe).toEqual(['Other Sanger taxa', 'Heliconiini', 'Ithomiini'])
+})
+
+it('sanitizes null-subspecies loader sentinels (e.g. CAM070560) and source labels in R record exports', async () => {
+  const { sanitizeExportedRecords } = await import('../rExport')
+  const out = sanitizeExportedRecords([
+    feature({ id: 'CAM070560', source: 'Sanger Institute', scientific_name: 'Godyris dircenna', subspecies: 'Godyris dircenna' }),
+    feature({ id: 'CAM000001', source: 'Sanger Institute', scientific_name: 'Mechanitis polymnia', subspecies: 'casabranca' }),
+  ])
+  expect(out[0].properties.source).toBe('Meier Group')
+  expect(out[0].properties.subspecies).toBeNull()
+  expect(out[1].properties.subspecies).toBe('casabranca')
+})

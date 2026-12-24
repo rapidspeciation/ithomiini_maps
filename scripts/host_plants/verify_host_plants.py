@@ -29,8 +29,8 @@ HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parents[1]
 LIVE_ASSOCIATIONS = PROJECT_ROOT / "public" / "data" / "host_plants" / "host_plant_associations.json"
 
-DENOMINATORS = {"Ithomiini": 503, "Heliconiini_ss": 79, "Argynnini": 14, "Haeterini": 33}
-SDM_DENOMINATOR = 332
+DENOMINATORS = {"Ithomiini": 368, "Heliconiini_ss": 74, "Argynnini": 14, "Haeterini": 27}
+SDM_DENOMINATOR = 320
 RAW_SHA256 = {
     "ithomiini_hostplant_evidence_seed.json": "b25ed4d15f5c7da81296885b037033bbbeca8a6663db01e07376823c7a0adf98",
     "host_plant_literature_supplement.json": "29778752cf350e59d79b547bc9975f48700a7983d14ff9a0443dd975c0e58319",

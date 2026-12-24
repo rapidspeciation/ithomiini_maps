@@ -7,6 +7,7 @@ import { getCorrectionInfo, getGoatUrl } from '../../utils/goatHelpers'
 import { mimicryLabel } from '../../utils/mimicry'
 import { displayRecordId, recordIdTitle } from '../../utils/recordId'
 import {
+  displaySubspecies,
   getChrTooltip,
   getGenomeSummary,
   getRecordFilterPlaceholder,
@@ -223,7 +224,7 @@ function picturedSpecimen(row) {
           class="cell-subspecies"
           :class="{ 'cell-corrected': getCorrectionInfo(row)?.originalSubspecies }"
         >
-          {{ row.subspecies || '—' }}
+          {{ displaySubspecies(row) || '—' }}
           <span
             v-if="getCorrectionInfo(row)?.originalSubspecies"
             class="original-value"

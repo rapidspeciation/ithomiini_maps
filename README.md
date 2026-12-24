@@ -1,6 +1,6 @@
 # Wings Atlas
 
-Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapped Sanger/Ikiam collection. Sanger loads first. Select tribes before enabling iNaturalist, UNAM or Other GBIF to limit downloads. Doré records and mimicry rings cover Ithomiini; 332 fitted distribution models cover Ithomiini, Heliconiini *s.l.* and Haeterini across the Neotropical grid up to 25° N.
+Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeterini alongside the full mapped Meier Group collection (Wellcome Sanger Institute / Ikiam). Meier Group loads first. Select tribes before enabling iNaturalist or GBIF (Museums & other) to limit downloads. Doré records and mimicry rings cover Ithomiini; 332 fitted distribution models cover Ithomiini, Heliconiini *s.l.* and Haeterini across the Neotropical grid up to 25° N.
 
 ## 🔗 [Live Application](https://rapidspeciation.github.io/ithomiini_maps/)
 
@@ -30,13 +30,13 @@ Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapp
 ### 🔬 Filter System
 - **Taxonomic Cascade**: Family → Tribe → Genus → Species → Subspecies
 - **Multi-Select Filters**: Select multiple species/subspecies at once (fuzzy search)
-- **Sequencing Status**: Filter Sanger specimens by Sequenced, Manifest only, Tissue only or Unverified. Other sources retain their record types.
-- **Mimicry Rings**: 44 unique mimicry patterns from Dore et al. (2022)
-- **Mimicry Ring Propagation**: Automatically applied to Sanger and GBIF records based on species/subspecies matching
+- **Sequencing Status**: Filter Meier Group specimens by Sequenced, Manifest only, Tissue only or Unverified. Other sources retain their record types.
+- **Mimicry Rings**: 44 unique mimicry patterns from Doré et al. (2022)
+- **Mimicry Ring Propagation**: Automatically applied to Meier Group and GBIF records based on species/subspecies matching
 - **Date Range Filter**: Filter by collection/preservation date
 - **CAMID Search**: Instant lookup by specimen ID
 - **Records without a CAM ID**: specimens the collection sheet lists as "NOT GIVEN" or blank get a synthetic, unique key `NOID-SANGER-<hash>` (from the row's own sheet values, see `scripts/process_data.py`). The app shows them as "No ID"; the key stays in exports and tooltips. Real CAM IDs are never changed; a CAM ID on more than one sheet row is kept on each row and listed as a warning when the data is built.
-- **Data Source**: Filter by Dore, Sanger Institute, or GBIF
+- **Data Source**: Filter by Meier Group, Doré et al. (2022), iNaturalist, or GBIF (Museums & other)
 
 ### 📊 Data Table with Photos
 - **Sortable Columns**: Click headers to sort by any field
@@ -56,8 +56,8 @@ Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapp
 
 ### 📊 Data Sources
 1. **Doré et al. (2022) / Willmott et al. (2021)**: 19,271 published species-level 0.25° grid-cell occurrence records ([doi:10.5281/zenodo.5777452](https://doi.org/10.5281/zenodo.5777452)) and subspecies mimicry classification ([doi:10.5281/zenodo.5777463](https://doi.org/10.5281/zenodo.5777463)), licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Fetched on demand at build time (excluded from git); modified from the original Zenodo archives (standardized country names, taxonomic curation, `TICIDAM` → `Ticida-M` normalization, and JSON schema conversion).
-2. **Meier Group collection (Sanger Institute / Ikiam)**: Collection records and photos, with sequencing evidence from a Wellcome Sanger ToLQC snapshot.
-3. **GBIF**: External occurrence enrichment (includes iNaturalist and UNAM data; subject to record-level GBIF licenses: CC0 1.0, CC BY 4.0, CC BY-NC 4.0).
+2. **Meier Group collection (Wellcome Sanger Institute / Universidad Regional Amazónica Ikiam)**: Collection records and photos, with sequencing evidence from a Wellcome Sanger ToLQC snapshot.
+3. **GBIF (2 layers)**: External occurrence enrichment split into **iNaturalist** (research-grade observations) and **GBIF (Museums & other)** (museum specimens and non-iNaturalist records, including UNAM CNIN; subject to record-level GBIF licenses: CC0 1.0, CC BY 4.0, CC BY-NC 4.0).
 
 ### 🌍 Species Distribution Models
 - The atlas provides frozen v4 Balanced Random Forest distribution models for 332 species across Ithomiini (237), Heliconiini *s.l.* (71: 64 Heliconiini *s.s.* + 7 Argynnini), and Haeterini (24), evaluated on the Neotropical grid up to 25° N (temperate-extending species reflect their Neotropical range only).
@@ -132,7 +132,7 @@ python scripts/check_release.py dist
 
 The [GBIF Download API](https://techdocs.gbif.org/en/data-use/api-downloads) supports Catalogue of Life keys on both the predicate and output. Use `--keys-only` to inspect the exact query. The default reuses the pinned download when its query matches. Use `--force` only to submit a new request with GBIF credentials. The scheduled workflow restores the pinned records from cache or downloads the existing archive by key.
 
-Manifest version 2 lists sources and external chunks. The single Sanger and Doré files retain their original names. Each GBIF chunk holds one tribe and source, with at most 20 million UTF-8 bytes. Unknown external classifications stop the release. Unranked barcode clusters with only a known tribe stay at tribe level. The build excludes intermediate caches, including the combined map file.
+Manifest version 2 lists sources and external chunks. The single Meier Group (`map_points_sanger.json`) and Doré (`map_points_dore.json`) files retain their original filenames for backward compatibility. Each GBIF chunk holds one tribe and source (`iNaturalist` or `GBIF (Museums & other)`), with at most 20 million UTF-8 bytes. Unknown external classifications stop the release. Unranked barcode clusters with only a known tribe stay at tribe level. The build excludes intermediate caches, including the combined map file.
 
 ## Deployment
 
@@ -206,15 +206,17 @@ Each record in `map_points.json` contains:
 }
 ```
 
+*(Note: for backward compatibility with existing manifests and shared URLs, the internal JSON source key for the Wellcome Sanger Institute / Meier Group collection file `map_points_sanger.json` remains `"Sanger Institute"` and is displayed/exported as `"Meier Group"`.)*
+
 ### Mimicry evidence
 
 When the male and female patterns differ and the sex is unknown, select **Sex-dependent** to see these observations separately. Neither individual ring filter includes them. The record shows both possibilities. An unknown alternative means that the reference did not establish a single ring for that sex. Doré grid records retain their own patterns. For other sources, conflicting assignments for the same taxon and sex are left unknown.
 
 Seven named *Greta* subspecies have exact matches under Doré’s *Genus2*. The original reference label remains in `mimicry_source_taxon`. The pipeline also checks reviewed names after spelling and synonym corrections. See `scripts/curation/config.py` and `scripts/process_data.py` for the accepted names and source checks.
 
-### Sanger sequencing evidence
+### Meier Group sequencing evidence
 
-Use **Other filters → Status** in the sidebar or phone menu to choose one or more statuses. Status combines with the existing source, taxon, location and pattern filters. Include Sanger Institute in the selected sources to see sequencing evidence. Other sources retain their own record types.
+Use **Other filters → Status** in the sidebar or phone menu to choose one or more statuses. Status combines with the existing source, taxon, location and pattern filters. Include Meier Group in the selected sources to see sequencing evidence. Other sources retain their own record types.
 
 **Sequenced** means a Sanger ToLQC run reports positive yield for the collection row’s exact ToLID and species. The specimen links to the species or platform report via `sequencing_url`. Look up `sequencing_tolid` in that report. Positive yield does not establish that a run passed quality control or that a genome was assembled.
 
@@ -224,36 +226,32 @@ The pipeline reads `scripts/sequencing_evidence.json` offline. To refresh it, ru
 
 ## Taxonomic Curation
 
-All occurrence records pass through an automated taxonomic curation pipeline (`scripts/curation/`) that validates and corrects scientific names. Each curated record includes a `curation_basis` field indicating how the name was resolved:
+All occurrence records pass through a deterministic, 100% offline prep-time taxonomic curation pipeline (`scripts/taxonomy/` and `scripts/curation/`) backed by the self-contained versioned taxonomy tables in `data/taxonomy/` (`backbone_taxa.csv`, `synonym_map.csv`, `provisional_taxa.csv`, `retained_color_forms.csv`, built from Butterflies of America `9-III-2024` plus cited specialist taxonomic revisions; zero live GBIF Backbone API fallback calls, and zero taxonomic name-correction rules run at browser load time).
 
-| `curation_basis` | Meaning |
+Each curated record carries citation-backed provenance fields:
+
+| Field | Meaning |
 |---|---|
-| **GBIF** | Exact match in the GBIF backbone taxonomy (cached) |
-| **GBIF Synonym** | Name recognized as a synonym and resolved to its accepted name via GBIF |
-| **GBIF API** | Resolved via a live query to the GBIF species match API (when not in cache) |
-| **Ref. Taxonomy** | Verified against a compiled reference taxonomy (Butterflies of America / nymphalidae.net) |
-| **Literature** | Corrected or verified based on specialist literature review |
-| **Typo Detection** | Subspecies spelling auto-corrected (edit-distance detection confirmed by known subspecies list) |
-| *(empty)* | Name could not be resolved (not found, API error, or higher-rank match only) |
-
-Additional output fields:
-
-- `curation_status` — outcome of the curation process (e.g. `verified`, `synonym_resolved`, `not_found`)
-- `curated_name` — the final recommended scientific name after all corrections
-- `scientific_name_original` — preserved when the name was changed by synonym resolution
+| `curation_basis` | Primary taxonomic authority citation (e.g. `BoA 9-III-2024 (https://...)`, specialist revision such as `van der Heijden et al. 2025`, `Penz et al. 2014`, `Penz 2021`, `Kozak et al. 2015`, `Lamas 2004`, or `higher_rank_or_unidentified`) |
+| `curation_status` | Deterministic resolution outcome (`verified`, `verified_nominotypical`, `synonym_resolved`, `spelling_corrected`, `dore_crosswalk_resolved`, `retained_color_form`, `subspecies_unresolved`, `provisional`, `not_curated`, or `not_found`) |
+| `taxon_status` | Canonical taxon classification (`accepted`, `accepted_species_subspecies_unresolved`, `retained_color_form`, `undescribed_morphospecies`, `unresolved_genus_placeholder`, `hybrid`, `geographic_outlier`, `higher_rank_or_unidentified`, or `unresolved`) |
+| `curated_name` | Final canonical scientific name (trinomial when a subspecies or retained color form is present, else binomial) |
+| `scientific_name_original` | Original species binomial preserved when renamed by synonymy or spelling correction |
+| `subspecies_original` | Original subspecies epithet preserved when corrected, dropped (monotypic nominotypical), or normalized |
+| `name_correction` | Prep-time provenance object (`{ "recorded_as": "...", "reference": "..." }`) surfaced directly in UI tooltips without mutating loaded records |
 
 ## Credits
 
 - **Project Lead**: Dr. Joana Meier (Wellcome Sanger Institute)
 - **Development**: Franz Chandi
 - **Data Sources**: 
-  - Dore et al. (2022) - Published occurrence data
-  - Sanger Institute - Sequencing data
-  - GBIF - Global biodiversity data
+  - Doré et al. (2022) - Published occurrence data
+  - Meier Group (Wellcome Sanger Institute) - Collection and sequencing data
+  - GBIF - Global biodiversity data (iNaturalist and Museums & other, including UNAM CNIN)
 
 ## License
 
 Code in this repository is licensed under the MIT License (see `LICENSE`). Third-party datasets fetched or displayed by the application retain their own licenses and are excluded from the MIT code license:
 - **Doré et al. (2021, 2022) / Willmott et al. (2021)** ([doi:10.5281/zenodo.5777452](https://doi.org/10.5281/zenodo.5777452), [doi:10.5281/zenodo.5777463](https://doi.org/10.5281/zenodo.5777463)): [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (modified: standardized country names, taxonomic curation, `TICIDAM` → `Ticida-M` normalization, and schema conversion).
-- **GBIF occurrence downloads** (including iNaturalist and UNAM): record-level CC0 1.0, CC BY 4.0, and CC BY-NC 4.0 licenses per the GBIF download DOI (`public/data/gbif_citation.json`).
+- **GBIF occurrence downloads** (iNaturalist and Museums & other, including UNAM CNIN): record-level CC0 1.0, CC BY 4.0, and CC BY-NC 4.0 licenses per the GBIF download DOI (`public/data/gbif_citation.json`).
 - **GoaT** (Genomes on a Tree) and **Wellcome Sanger ToLQC** metadata: subject to their respective open-data terms.

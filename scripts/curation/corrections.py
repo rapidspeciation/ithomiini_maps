@@ -12,7 +12,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from .config import (
-    CORRECTIONS_FILE, SANGER_TAXONOMY_FILE, PLACEHOLDER_GENERA, DORE_GENUS2_SUBSPECIES,
+    CORRECTIONS_FILE, PLACEHOLDER_GENERA, DORE_GENUS2_SUBSPECIES,
     PLACEHOLDER_SPECIES, SSP_MAX_RARE_COUNT, SSP_MIN_RATIO,
     SSP_MIN_SIMILARITY, SSP_MAX_EDIT_DISTANCE,
 )
@@ -78,25 +78,6 @@ def load_corrections(corrections_file=None):
         "valid_not_in_gbif": valid_not_in_gbif,
         "ssp_typos": ssp_typos,
     }
-
-
-def load_sanger_taxonomy(taxonomy_file=None):
-    """Load the authoritative Sanger taxonomy reference (set of valid species names)."""
-    path = Path(taxonomy_file) if taxonomy_file else SANGER_TAXONOMY_FILE
-    if not path.exists():
-        log.info(f"Sanger taxonomy file not found: {path}")
-        return set()
-
-    valid = set()
-    with open(path, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if row.get("taxon_rank") == "species":
-                name = row.get("species", "").strip()
-                if name:
-                    valid.add(name.lower())
-    log.info(f"Sanger taxonomy loaded: {len(valid)} valid species")
-    return valid
 
 
 # ── Author-stripping fallback ────────────────────────────────────────────────

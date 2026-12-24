@@ -135,7 +135,7 @@ const goatChromosomeMaxInput = ref('')
 const showExactDates = ref(false)
 
 // ── Source tiles: immediate toggle, flattened GBIF children ───────────────
-const GBIF_CHILDREN = ['iNaturalist', 'GBIF (UNAM)', 'GBIF (Other Institutions)']
+const GBIF_CHILDREN = ['iNaturalist', 'GBIF (Museums & other)']
 
 // Compact tile labels + concise hover descriptions
 const SOURCE_META = {
@@ -144,20 +144,16 @@ const SOURCE_META = {
     tooltip: 'Meier Group collection — sequencing project specimens with live photos',
   },
   'Dore et al. (2022)': {
-    label: 'Doré 2022',
+    label: 'Doré et al. (2022)',
     tooltip: 'Doré et al. (2022) — 19,271 species-level 0.25° grid-cell records (CC-BY-4.0, modified; doi:10.5281/zenodo.5777452 & 10.5281/zenodo.5777463)',
   },
   'iNaturalist': {
     label: 'iNaturalist',
     tooltip: 'iNaturalist (via GBIF) — citizen-science research-grade observations',
   },
-  'GBIF (UNAM)': {
-    label: 'UNAM',
-    tooltip: 'UNAM (via GBIF) — Universidad Nacional Autónoma de México museum collection',
-  },
-  'GBIF (Other Institutions)': {
-    label: 'Other GBIF',
-    tooltip: 'GBIF observations and specimens outside iNaturalist and UNAM',
+  'GBIF (Museums & other)': {
+    label: 'GBIF (Museums & other)',
+    tooltip: 'GBIF museum specimens and non-iNaturalist observations (including UNAM CNIN and other institutions)',
   },
 }
 const SOURCE_SHORT_LABELS = Object.fromEntries(
@@ -167,7 +163,8 @@ const sourceTooltip = (source) => SOURCE_META[source]?.tooltip || source
 
 const SOURCE_TILE_ORDER = computed(() => {
   const configured = Object.keys(store.sourceConfig || {})
-  const known = configured.filter(s => SOURCE_SHORT_LABELS[s])
+  const configuredSet = new Set(configured)
+  const known = Object.keys(SOURCE_META).filter(s => configuredSet.has(s))
   const rest = configured.filter(s => !SOURCE_SHORT_LABELS[s])
   return [...known, ...rest]
 })

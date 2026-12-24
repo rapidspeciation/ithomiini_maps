@@ -43,12 +43,22 @@ TRIBE_FILE_PREFIX = {
     "Haeterini": "haeterini",
 }
 
+UNAM_INSTITUTION_CODES = frozenset({"MZFC-FC-UNAM", "IBUNAM", "FC-UNAM", "FESZ-UNAM"})
+
 SOURCE_FILES = [
     ("sanger", "map_points_sanger.json", 0),
     ("inaturalist", "ithomiini_inaturalist_*.json", 1),
-    ("gbif_unam", "ithomiini_gbif_unam_*.json", 2),
     ("gbif_other", "ithomiini_gbif_other_*.json", 3),
 ]
+
+
+def effective_source_priority(
+    src_key: str, default_priority: int, institution_code: Any
+) -> tuple[str, int]:
+    """Preserve UNAM museum thinning tie-break priority (2 vs Other 3) inside merged GBIF shards."""
+    if src_key == "gbif_other" and str(institution_code or "").strip() in UNAM_INSTITUTION_CODES:
+        return "gbif_unam", 2
+    return src_key, default_priority
 
 
 def source_files_for_tribes(tribes: list[str] | tuple[str, ...]) -> list[tuple[str, str, int]]:
@@ -61,7 +71,6 @@ def source_files_for_tribes(tribes: list[str] | tuple[str, ...]) -> list[tuple[s
         files.extend(
             [
                 ("inaturalist", f"{prefix}_inaturalist_*.json", 1),
-                ("gbif_unam", f"{prefix}_gbif_unam_*.json", 2),
                 ("gbif_other", f"{prefix}_gbif_other_*.json", 3),
             ]
         )

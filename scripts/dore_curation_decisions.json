@@ -10,8 +10,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Aeria elara",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Aeria_elara_a.htm)",
+      "taxon_status": "accepted"
     },
     "Aeria eurimedia": {
       "scientific_name": "Aeria eurimedia",
@@ -20,8 +20,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Aeria eurimedia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Aeria_eurimedia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Aeria olena": {
       "scientific_name": "Aeria olena",
@@ -30,18 +30,23 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Aeria olena",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Aeria_olena_a.htm)",
+      "taxon_status": "accepted"
     },
     "Aremfoxia ferra": {
-      "scientific_name": "Aremfoxia ferra",
-      "genus": "Aremfoxia",
+      "scientific_name": "Epityches ferra",
+      "genus": "Epityches",
       "species": "ferra",
       "subspecies": null,
-      "curation_status": "verified",
-      "curated_name": "Aremfoxia ferra",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_status": "synonym_resolved",
+      "scientific_name_original": "Aremfoxia ferra",
+      "curated_name": "Epityches ferra",
+      "curation_basis": "BoA 9-III-2024; Grishin (Aremfoxia synonymized into Epityches; duplicates Epityches ferra in dataset)",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Aremfoxia ferra",
+        "reference": "BoA 9-III-2024; Grishin (Aremfoxia synonymized into Epityches; duplicates Epityches ferra in dataset)"
+      }
     },
     "Athesis acrisione": {
       "scientific_name": "Athesis acrisione",
@@ -50,8 +55,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Athesis acrisione",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Athesis_acrisione_a.htm)",
+      "taxon_status": "accepted"
     },
     "Athesis clearista": {
       "scientific_name": "Athesis clearista",
@@ -60,8 +65,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Athesis clearista",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Athesis_clearista_a.htm)",
+      "taxon_status": "accepted"
     },
     "Athesis vitrala": {
       "scientific_name": "Athesis vitrala",
@@ -70,8 +75,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Athesis vitrala",
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Athesis_vitrala_a.htm)",
+      "taxon_status": "accepted"
     },
     "Athyrtis mechanitis": {
       "scientific_name": "Athyrtis mechanitis",
@@ -80,8 +85,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Athyrtis mechanitis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Athyrtis_mechanitis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Brevioleria aelia": {
       "scientific_name": "Brevioleria aelia",
@@ -90,8 +95,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Brevioleria aelia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Brevioleria_aelia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Brevioleria arzalia": {
       "scientific_name": "Brevioleria arzalia",
@@ -100,8 +105,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Brevioleria arzalia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Brevioleria_arzalia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Brevioleria coenina": {
       "scientific_name": "Brevioleria coenina",
@@ -110,28 +115,33 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Brevioleria coenina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Brevioleria_coenina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Brevioleria nsp1": {
       "scientific_name": "Brevioleria nsp1",
       "genus": "Brevioleria",
       "species": "nsp1",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Brevioleria nsp1",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Brevioleria plisthenes": {
-      "scientific_name": "Brevioleria plisthenes",
+      "scientific_name": "Brevioleria aelia",
       "genus": "Brevioleria",
-      "species": "plisthenes",
-      "subspecies": null,
-      "curation_status": "verified_literature",
-      "curated_name": "Brevioleria plisthenes",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Brevioleria plisthenes"
+      "species": "aelia",
+      "subspecies": "plisthenes",
+      "curation_status": "synonym_resolved",
+      "scientific_name_original": "Brevioleria plisthenes",
+      "curated_name": "Brevioleria aelia plisthenes",
+      "curation_basis": "BoA 9-III-2024 treats as Brevioleria aelia plisthenes; Doré 2021/2022 & KW_Jun2018 treat as species",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Brevioleria plisthenes",
+        "reference": "BoA 9-III-2024 treats as Brevioleria aelia plisthenes; Doré 2021/2022 & KW_Jun2018 treat as species"
+      }
     },
     "Brevioleria seba": {
       "scientific_name": "Brevioleria seba",
@@ -140,8 +150,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Brevioleria seba",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Brevioleria_seba_a.htm)",
+      "taxon_status": "accepted"
     },
     "Callithomia alexirrhoe": {
       "scientific_name": "Callithomia alexirrhoe",
@@ -150,8 +160,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Callithomia alexirrhoe",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_alexirrhoe_a.htm)",
+      "taxon_status": "accepted"
     },
     "Callithomia hezia": {
       "scientific_name": "Callithomia hezia",
@@ -160,8 +170,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Callithomia hezia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_hezia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Callithomia hydra": {
       "scientific_name": "Callithomia hydra",
@@ -170,8 +180,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Callithomia hydra",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_hydra_a.htm)",
+      "taxon_status": "accepted"
     },
     "Callithomia lenea": {
       "scientific_name": "Callithomia lenea",
@@ -180,8 +190,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Callithomia lenea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_lenea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ceratinia cayana": {
       "scientific_name": "Ceratinia cayana",
@@ -190,8 +200,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ceratinia cayana",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ceratinia_cayana_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ceratinia iolaia": {
       "scientific_name": "Ceratinia iolaia",
@@ -200,8 +210,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ceratinia iolaia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ceratinia_iolaia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ceratinia neso": {
       "scientific_name": "Ceratinia neso",
@@ -210,8 +220,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ceratinia neso",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ceratinia_neso_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ceratinia poecila": {
       "scientific_name": "Ceratinia poecila",
@@ -220,8 +230,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ceratinia poecila",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ceratinia_poecila_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ceratinia tutia": {
       "scientific_name": "Ceratinia tutia",
@@ -230,8 +240,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ceratinia tutia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ceratinia_tutia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Dircenna adina": {
       "scientific_name": "Dircenna adina",
@@ -240,8 +250,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Dircenna adina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Dircenna_adina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Dircenna dero": {
       "scientific_name": "Dircenna dero",
@@ -250,8 +260,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Dircenna dero",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Dircenna_dero_a.htm)",
+      "taxon_status": "accepted"
     },
     "Dircenna jemina": {
       "scientific_name": "Dircenna jemina",
@@ -260,8 +270,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Dircenna jemina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Dircenna_jemina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Dircenna klugii": {
       "scientific_name": "Dircenna klugii",
@@ -270,8 +280,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Dircenna klugii",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Dircenna_klugii_a.htm)",
+      "taxon_status": "accepted"
     },
     "Dircenna loreta": {
       "scientific_name": "Dircenna loreta",
@@ -280,8 +290,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Dircenna loreta",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Dircenna_loreta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Dircenna olyras": {
       "scientific_name": "Dircenna olyras",
@@ -290,18 +300,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Dircenna olyras",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Dircenna_olyras_a.htm)",
+      "taxon_status": "accepted"
     },
     "Elzunia humboldt": {
       "scientific_name": "Elzunia humboldt",
       "genus": "Elzunia",
       "species": "humboldt",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Elzunia humboldt",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Elzunia humboldt"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Elzunia_humboldt_a.htm)",
+      "taxon_status": "accepted"
     },
     "Elzunia pavonii": {
       "scientific_name": "Elzunia pavonii",
@@ -310,8 +320,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Elzunia pavonii",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Elzunia_pavonii_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada apuleia": {
       "scientific_name": "Episcada apuleia",
@@ -320,8 +330,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada apuleia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_apuleia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada clausina": {
       "scientific_name": "Episcada clausina",
@@ -330,18 +340,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada clausina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_clausina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada doto": {
       "scientific_name": "Episcada doto",
       "genus": "Episcada",
       "species": "doto",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Episcada doto",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Episcada doto"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_doto_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada hemixanthe": {
       "scientific_name": "Episcada hemixanthe",
@@ -350,18 +360,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada hemixanthe",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada hymen": {
       "scientific_name": "Episcada hymen",
       "genus": "Episcada",
       "species": "hymen",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Episcada hymen",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Episcada hymen"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_hymen_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada hymenaea": {
       "scientific_name": "Episcada hymenaea",
@@ -370,8 +380,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada hymenaea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_hymenaea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada mira": {
       "scientific_name": "Episcada mira",
@@ -380,28 +390,28 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada mira",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_mira_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada nsp": {
       "scientific_name": "Episcada nsp",
       "genus": "Episcada",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Episcada nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Episcada nsp1": {
       "scientific_name": "Episcada nsp1",
       "genus": "Episcada",
       "species": "nsp1",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Episcada nsp1",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Episcada philoclea": {
       "scientific_name": "Episcada philoclea",
@@ -410,8 +420,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada philoclea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_philoclea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada pichita": {
       "scientific_name": "Episcada pichita",
@@ -420,8 +430,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada pichita",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada polita": {
       "scientific_name": "Episcada polita",
@@ -430,8 +440,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada polita",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_polita_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada salvinia": {
       "scientific_name": "Episcada salvinia",
@@ -440,18 +450,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada salvinia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_salvinia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada striposis": {
       "scientific_name": "Episcada striposis",
       "genus": "Episcada",
       "species": "striposis",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Episcada striposis",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_striposis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada sulphurea": {
       "scientific_name": "Episcada sulphurea",
@@ -460,8 +470,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada sulphurea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_sulphurea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada sylpha": {
       "scientific_name": "Episcada sylpha",
@@ -470,8 +480,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada sylpha",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_sylpha_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada sylvo": {
       "scientific_name": "Episcada sylvo",
@@ -480,8 +490,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada sylvo",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_sylvo_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada ticidella": {
       "scientific_name": "Episcada ticidella",
@@ -490,8 +500,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada ticidella",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_ticidella_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada trapezula": {
       "scientific_name": "Episcada trapezula",
@@ -500,8 +510,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada trapezula",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_trapezula_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada vitrea": {
       "scientific_name": "Episcada vitrea",
@@ -510,8 +520,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada vitrea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_vitrea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Episcada zajciwi": {
       "scientific_name": "Episcada zajciwi",
@@ -520,8 +530,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Episcada zajciwi",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_zajciwi_a.htm)",
+      "taxon_status": "accepted"
     },
     "Epityches eupompe": {
       "scientific_name": "Epityches eupompe",
@@ -530,8 +540,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Epityches eupompe",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Epityches_eupompe_a.htm)",
+      "taxon_status": "accepted"
     },
     "Eutresis dilucida": {
       "scientific_name": "Eutresis dilucida",
@@ -540,8 +550,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Eutresis dilucida",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eutresis_dilucida_a.htm)",
+      "taxon_status": "accepted"
     },
     "Eutresis hypereia": {
       "scientific_name": "Eutresis hypereia",
@@ -550,8 +560,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Eutresis hypereia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eutresis_hypereia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Forbestra equicola": {
       "scientific_name": "Forbestra equicola",
@@ -560,8 +570,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Forbestra equicola",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Forbestra_equicola_a.htm)",
+      "taxon_status": "accepted"
     },
     "Forbestra olivencia": {
       "scientific_name": "Forbestra olivencia",
@@ -570,8 +580,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Forbestra olivencia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Forbestra_olivencia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Forbestra proceris": {
       "scientific_name": "Forbestra proceris",
@@ -580,29 +590,48 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Forbestra proceris",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Forbestra_proceris_a.htm)",
+      "taxon_status": "accepted"
     },
     "Genus1 nsp1": {
       "scientific_name": "Genus1 nsp1",
       "genus": "Genus1",
       "species": "nsp1",
       "subspecies": null,
-      "curation_status": "not_curated"
+      "curation_status": "provisional",
+      "curated_name": "Genus1 nsp1",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Genus2 andromica": {
-      "scientific_name": "Genus2 andromica",
-      "genus": "Genus2",
+      "scientific_name": "Greta andromica",
+      "genus": "Greta",
       "species": "andromica",
       "subspecies": null,
-      "curation_status": "not_curated"
+      "curation_status": "dore_crosswalk_resolved",
+      "scientific_name_original": "Genus2 andromica",
+      "curated_name": "Greta andromica",
+      "curation_basis": "Doré et al. 2021 Zenodo 5777463 Genus2 correspondence; Chazot et al. 2016; BoA 9-III-2024",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Genus2 andromica",
+        "reference": "Doré et al. 2021 Zenodo 5777463 Genus2 correspondence; Chazot et al. 2016; BoA 9-III-2024"
+      }
     },
     "Genus2 annette": {
-      "scientific_name": "Genus2 annette",
-      "genus": "Genus2",
+      "scientific_name": "Greta annette",
+      "genus": "Greta",
       "species": "annette",
       "subspecies": null,
-      "curation_status": "not_curated"
+      "curation_status": "dore_crosswalk_resolved",
+      "scientific_name_original": "Genus2 annette",
+      "curated_name": "Greta annette",
+      "curation_basis": "Doré et al. 2021 Zenodo 5777463 Genus2 correspondence; Chazot et al. 2016; BoA 9-III-2024",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Genus2 annette",
+        "reference": "Doré et al. 2021 Zenodo 5777463 Genus2 correspondence; Chazot et al. 2016; BoA 9-III-2024"
+      }
     },
     "Godyris crinippa": {
       "scientific_name": "Godyris crinippa",
@@ -611,8 +640,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris crinippa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_crinippa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris dircenna": {
       "scientific_name": "Godyris dircenna",
@@ -621,8 +650,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris dircenna",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_dircenna_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris duillia": {
       "scientific_name": "Godyris duillia",
@@ -631,8 +660,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris duillia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_duillia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris hewitsoni": {
       "scientific_name": "Godyris hewitsoni",
@@ -641,8 +670,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris hewitsoni",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_hewitsoni_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris kedema": {
       "scientific_name": "Godyris kedema",
@@ -651,18 +680,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris kedema",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_kedema_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris lauta": {
       "scientific_name": "Godyris lauta",
       "genus": "Godyris",
       "species": "lauta",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Godyris lauta",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Godyris lauta"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_lauta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris nepos": {
       "scientific_name": "Godyris nepos",
@@ -671,8 +700,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris nepos",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_nepos_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris nero": {
       "scientific_name": "Godyris nero",
@@ -681,8 +710,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris nero",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_nero_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris panthyale": {
       "scientific_name": "Godyris panthyale",
@@ -691,18 +720,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris panthyale",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_panthyale_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris sappho": {
       "scientific_name": "Godyris sappho",
       "genus": "Godyris",
       "species": "sappho",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Godyris sappho",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Godyris sappho"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_sappho_a.htm)",
+      "taxon_status": "accepted"
     },
     "Godyris zavaleta": {
       "scientific_name": "Godyris zavaleta",
@@ -711,18 +740,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Godyris zavaleta",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Godyris_zavaleta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Greta clavijoi": {
       "scientific_name": "Greta clavijoi",
       "genus": "Greta",
       "species": "clavijoi",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Greta clavijoi",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Greta clavijoi"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Greta_clavijoi_a.htm)",
+      "taxon_status": "accepted"
     },
     "Greta cubana": {
       "scientific_name": "Greta cubana",
@@ -731,8 +760,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Greta cubana",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Greta_cubana_a.htm)",
+      "taxon_status": "accepted"
     },
     "Greta diaphanus": {
       "scientific_name": "Greta diaphanus",
@@ -741,8 +770,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Greta diaphanus",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Greta_diaphanus_a.htm)",
+      "taxon_status": "accepted"
     },
     "Greta morgane": {
       "scientific_name": "Greta morgane",
@@ -751,8 +780,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Greta morgane",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Greta_morgane_a.htm)",
+      "taxon_status": "accepted"
     },
     "Haenschia derama": {
       "scientific_name": "Haenschia derama",
@@ -761,8 +790,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Haenschia derama",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Haenschia_derama_a.htm)",
+      "taxon_status": "accepted"
     },
     "Haenschia sidonia": {
       "scientific_name": "Haenschia sidonia",
@@ -771,8 +800,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Haenschia sidonia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Haenschia_sidonia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Heterosais edessa": {
       "scientific_name": "Heterosais edessa",
@@ -781,8 +810,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Heterosais edessa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heterosais_edessa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Heterosais giulia": {
       "scientific_name": "Heterosais giulia",
@@ -791,8 +820,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Heterosais giulia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heterosais_giulia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Heterosais nephele": {
       "scientific_name": "Heterosais nephele",
@@ -801,8 +830,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Heterosais nephele",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heterosais_nephele_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalenna alidella": {
       "scientific_name": "Hyalenna alidella",
@@ -811,8 +840,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalenna alidella",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalenna_alidella_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalenna buckleyi": {
       "scientific_name": "Hyalenna buckleyi",
@@ -821,8 +850,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalenna buckleyi",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalenna_buckleyi_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalenna paradoxa": {
       "scientific_name": "Hyalenna paradoxa",
@@ -831,8 +860,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalenna paradoxa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalenna_paradoxa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalenna pascua": {
       "scientific_name": "Hyalenna pascua",
@@ -841,18 +870,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalenna pascua",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalenna_pascua_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalenna perasippa": {
       "scientific_name": "Hyalenna perasippa",
       "genus": "Hyalenna",
       "species": "perasippa",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hyalenna perasippa",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hyalenna perasippa"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalenna_perasippa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalenna sulmona": {
       "scientific_name": "Hyalenna sulmona",
@@ -861,8 +890,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalenna sulmona",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalenna_sulmona_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris antea": {
       "scientific_name": "Hyalyris antea",
@@ -871,8 +900,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris antea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_antea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris coeno": {
       "scientific_name": "Hyalyris coeno",
@@ -881,8 +910,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris coeno",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_coeno_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris excelsa": {
       "scientific_name": "Hyalyris excelsa",
@@ -891,8 +920,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris excelsa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_excelsa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris fiammetta": {
       "scientific_name": "Hyalyris fiammetta",
@@ -901,8 +930,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris fiammetta",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_fiammetta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris juninensis": {
       "scientific_name": "Hyalyris juninensis",
@@ -911,8 +940,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris juninensis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_juninensis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris lactea": {
       "scientific_name": "Hyalyris lactea",
@@ -921,8 +950,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris lactea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris latilimbata": {
       "scientific_name": "Hyalyris latilimbata",
@@ -931,8 +960,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris latilimbata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_latilimbata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris leptalina": {
       "scientific_name": "Hyalyris leptalina",
@@ -941,28 +970,28 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris leptalina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_leptalina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris mestra": {
       "scientific_name": "Hyalyris mestra",
       "genus": "Hyalyris",
       "species": "mestra",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hyalyris mestra",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hyalyris mestra"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_mestra_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris ocna": {
       "scientific_name": "Hyalyris ocna",
       "genus": "Hyalyris",
       "species": "ocna",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hyalyris ocna",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hyalyris ocna"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_ocna_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris oulita": {
       "scientific_name": "Hyalyris oulita",
@@ -971,8 +1000,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris oulita",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_oulita_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris praxilla": {
       "scientific_name": "Hyalyris praxilla",
@@ -981,18 +1010,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris praxilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_praxilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris schlingeri": {
       "scientific_name": "Hyalyris schlingeri",
       "genus": "Hyalyris",
       "species": "schlingeri",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hyalyris schlingeri",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hyalyris schlingeri"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyalyris_schlingeri_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyalyris yasunina": {
       "scientific_name": "Hyalyris yasunina",
@@ -1001,8 +1030,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyalyris yasunina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria adasa": {
       "scientific_name": "Hypoleria adasa",
@@ -1011,8 +1040,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypoleria adasa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_adasa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria alema": {
       "scientific_name": "Hypoleria alema",
@@ -1021,18 +1050,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypoleria alema",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_alema_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria asellia": {
       "scientific_name": "Hypoleria asellia",
       "genus": "Hypoleria",
       "species": "asellia",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypoleria asellia",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypoleria asellia"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_asellia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria aureliana": {
       "scientific_name": "Hypoleria aureliana",
@@ -1041,8 +1070,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypoleria aureliana",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_aureliana_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria lavinia": {
       "scientific_name": "Hypoleria lavinia",
@@ -1051,8 +1080,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypoleria lavinia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_lavinia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria mulviana": {
       "scientific_name": "Hypoleria mulviana",
@@ -1061,8 +1090,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypoleria mulviana",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria ocalea": {
       "scientific_name": "Hypoleria ocalea",
@@ -1071,8 +1100,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypoleria ocalea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_ocalea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria sarepta": {
       "scientific_name": "Hypoleria sarepta",
@@ -1081,8 +1110,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypoleria sarepta",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_sarepta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypoleria xenophis": {
       "scientific_name": "Hypoleria xenophis",
@@ -1091,18 +1120,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypoleria xenophis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_xenophis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis alphesiboea": {
       "scientific_name": "Hypomenitis alphesiboea",
       "genus": "Hypomenitis",
       "species": "alphesiboea",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis alphesiboea",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis alphesiboea"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_alphesiboea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis candida": {
       "scientific_name": "Hypomenitis candida",
@@ -1111,78 +1140,78 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypomenitis candida",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis depauperata": {
       "scientific_name": "Hypomenitis depauperata",
       "genus": "Hypomenitis",
       "species": "depauperata",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis depauperata",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis depauperata"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_depauperata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis dercetis": {
       "scientific_name": "Hypomenitis dercetis",
       "genus": "Hypomenitis",
       "species": "dercetis",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis dercetis",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis dercetis"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_dercetis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis enigma": {
       "scientific_name": "Hypomenitis enigma",
       "genus": "Hypomenitis",
       "species": "enigma",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis enigma",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis enigma"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_enigma_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis esula": {
       "scientific_name": "Hypomenitis esula",
       "genus": "Hypomenitis",
       "species": "esula",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis esula",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis esula"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_esula_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis gabiglooris": {
       "scientific_name": "Hypomenitis gabiglooris",
       "genus": "Hypomenitis",
       "species": "gabiglooris",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis gabiglooris",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis gabiglooris"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_gabiglooris_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis gardneri": {
       "scientific_name": "Hypomenitis gardneri",
       "genus": "Hypomenitis",
       "species": "gardneri",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis gardneri",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis gardneri"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_gardneri_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis hermana": {
       "scientific_name": "Hypomenitis hermana",
       "genus": "Hypomenitis",
       "species": "hermana",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis hermana",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis hermana"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_hermana_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis jamesiana": {
       "scientific_name": "Hypomenitis jamesiana",
@@ -1191,118 +1220,118 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypomenitis jamesiana",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis libethris": {
       "scientific_name": "Hypomenitis libethris",
       "genus": "Hypomenitis",
       "species": "libethris",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis libethris",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis libethris"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_libethris_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis lojana": {
       "scientific_name": "Hypomenitis lojana",
       "genus": "Hypomenitis",
       "species": "lojana",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis lojana",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis lojana"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_lojana_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis lydia": {
       "scientific_name": "Hypomenitis lydia",
       "genus": "Hypomenitis",
       "species": "lydia",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis lydia",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis lydia"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_lydia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis nsp": {
       "scientific_name": "Hypomenitis nsp",
       "genus": "Hypomenitis",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Hypomenitis nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Hypomenitis nspC": {
       "scientific_name": "Hypomenitis nspC",
       "genus": "Hypomenitis",
       "species": "nspC",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Hypomenitis nspC",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Hypomenitis nspD": {
       "scientific_name": "Hypomenitis nspD",
       "genus": "Hypomenitis",
       "species": "nspD",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Hypomenitis nspD",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Hypomenitis nspE": {
       "scientific_name": "Hypomenitis nspE",
       "genus": "Hypomenitis",
       "species": "nspE",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Hypomenitis nspE",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Hypomenitis ochretis": {
       "scientific_name": "Hypomenitis ochretis",
       "genus": "Hypomenitis",
       "species": "ochretis",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis ochretis",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis ochretis"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_ochretis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis oneidodes": {
       "scientific_name": "Hypomenitis oneidodes",
       "genus": "Hypomenitis",
       "species": "oneidodes",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis oneidodes",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis oneidodes"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_oneidodes_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis ortygia": {
       "scientific_name": "Hypomenitis ortygia",
       "genus": "Hypomenitis",
       "species": "ortygia",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis ortygia",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis ortygia"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_ortygia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis polissena": {
       "scientific_name": "Hypomenitis polissena",
       "genus": "Hypomenitis",
       "species": "polissena",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypomenitis polissena",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypomenitis polissena"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_polissena_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypomenitis theudelinda": {
       "scientific_name": "Hypomenitis theudelinda",
@@ -1311,8 +1340,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypomenitis theudelinda",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypomenitis_theudelinda_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada anchiala": {
       "scientific_name": "Hyposcada anchiala",
@@ -1321,8 +1350,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyposcada anchiala",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_anchiala_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada attilodes": {
       "scientific_name": "Hyposcada attilodes",
@@ -1331,28 +1360,33 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyposcada attilodes",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_attilodes_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada dujardini": {
       "scientific_name": "Hyposcada dujardini",
       "genus": "Hyposcada",
       "species": "dujardini",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hyposcada dujardini",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hyposcada dujardini"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_dujardini_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada gallardi": {
-      "scientific_name": "Hyposcada gallardi",
+      "scientific_name": "Hyposcada anchiala",
       "genus": "Hyposcada",
-      "species": "gallardi",
-      "subspecies": null,
-      "curation_status": "verified_literature",
-      "curated_name": "Hyposcada gallardi",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hyposcada gallardi"
+      "species": "anchiala",
+      "subspecies": "gallardi",
+      "curation_status": "synonym_resolved",
+      "scientific_name_original": "Hyposcada gallardi",
+      "curated_name": "Hyposcada anchiala gallardi",
+      "curation_basis": "BoA 9-III-2024 treats as Hyposcada anchiala gallardi; Doré 2021/2022 & KW_Jun2018 treat as species",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Hyposcada gallardi",
+        "reference": "BoA 9-III-2024 treats as Hyposcada anchiala gallardi; Doré 2021/2022 & KW_Jun2018 treat as species"
+      }
     },
     "Hyposcada illinissa": {
       "scientific_name": "Hyposcada illinissa",
@@ -1361,8 +1395,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyposcada illinissa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_illinissa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada kena": {
       "scientific_name": "Hyposcada kena",
@@ -1371,18 +1405,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyposcada kena",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_kena_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada nsp": {
       "scientific_name": "Hyposcada nsp",
       "genus": "Hyposcada",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Hyposcada nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Hyposcada schausi": {
       "scientific_name": "Hyposcada schausi",
@@ -1391,8 +1425,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyposcada schausi",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_schausi_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada taliata": {
       "scientific_name": "Hyposcada taliata",
@@ -1401,8 +1435,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyposcada taliata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_taliata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada virginiana": {
       "scientific_name": "Hyposcada virginiana",
@@ -1411,18 +1445,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hyposcada virginiana",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_virginiana_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hyposcada zarepha": {
       "scientific_name": "Hyposcada zarepha",
       "genus": "Hyposcada",
       "species": "zarepha",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Hyposcada zarepha",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hyposcada_zarepha_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris anastasia": {
       "scientific_name": "Hypothyris anastasia",
@@ -1431,18 +1465,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris anastasia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_anastasia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris cantobrica": {
       "scientific_name": "Hypothyris cantobrica",
       "genus": "Hypothyris",
       "species": "cantobrica",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypothyris cantobrica",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypothyris cantobrica"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_cantobrica_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris daphnis": {
       "scientific_name": "Hypothyris daphnis",
@@ -1451,8 +1485,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris daphnis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_daphnis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris euclea": {
       "scientific_name": "Hypothyris euclea",
@@ -1461,8 +1495,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris euclea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_euclea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris fluonia": {
       "scientific_name": "Hypothyris fluonia",
@@ -1471,28 +1505,28 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris fluonia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_fluonia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris gemella": {
       "scientific_name": "Hypothyris gemella",
       "genus": "Hypothyris",
       "species": "gemella",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypothyris gemella",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypothyris gemella"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_gemella_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris leprieuri": {
       "scientific_name": "Hypothyris leprieuri",
       "genus": "Hypothyris",
       "species": "leprieuri",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypothyris leprieuri",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypothyris leprieuri"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_leprieuri_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris lycaste": {
       "scientific_name": "Hypothyris lycaste",
@@ -1501,18 +1535,23 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris lycaste",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_lycaste_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris maenas": {
-      "scientific_name": "Hypothyris maenas",
+      "scientific_name": "Hypothyris mamercus",
       "genus": "Hypothyris",
-      "species": "maenas",
-      "subspecies": null,
-      "curation_status": "verified_literature",
-      "curated_name": "Hypothyris maenas",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypothyris maenas"
+      "species": "mamercus",
+      "subspecies": "maenas",
+      "curation_status": "synonym_resolved",
+      "scientific_name_original": "Hypothyris maenas",
+      "curated_name": "Hypothyris mamercus maenas",
+      "curation_basis": "BoA 9-III-2024 treats as Hypothyris mamercus maenas; Doré 2021/2022 & KW_Jun2018 treat as species",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Hypothyris maenas",
+        "reference": "BoA 9-III-2024 treats as Hypothyris mamercus maenas; Doré 2021/2022 & KW_Jun2018 treat as species"
+      }
     },
     "Hypothyris mamercus": {
       "scientific_name": "Hypothyris mamercus",
@@ -1521,8 +1560,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris mamercus",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_mamercus_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris mansuetus": {
       "scientific_name": "Hypothyris mansuetus",
@@ -1531,8 +1570,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris mansuetus",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_mansuetus_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris moebiusi": {
       "scientific_name": "Hypothyris moebiusi",
@@ -1541,8 +1580,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris moebiusi",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_moebiusi_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris ninonia": {
       "scientific_name": "Hypothyris ninonia",
@@ -1551,18 +1590,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris ninonia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_ninonia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris nsp": {
       "scientific_name": "Hypothyris nsp",
       "genus": "Hypothyris",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Hypothyris nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Hypothyris semifulva": {
       "scientific_name": "Hypothyris semifulva",
@@ -1571,8 +1610,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris semifulva",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_semifulva_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris thea": {
       "scientific_name": "Hypothyris thea",
@@ -1581,8 +1620,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris thea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_thea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris vallonia": {
       "scientific_name": "Hypothyris vallonia",
@@ -1591,28 +1630,33 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Hypothyris vallonia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_vallonia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Hypothyris xanthostola": {
       "scientific_name": "Hypothyris xanthostola",
       "genus": "Hypothyris",
       "species": "xanthostola",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Hypothyris xanthostola",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Hypothyris xanthostola"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_xanthostola_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia adelinda": {
-      "scientific_name": "Ithomia adelinda",
+      "scientific_name": "Ithomia lagusa",
       "genus": "Ithomia",
-      "species": "adelinda",
-      "subspecies": null,
+      "species": "lagusa",
+      "subspecies": "adelinda",
       "curation_status": "synonym_resolved",
-      "curated_name": "Ithomia adelinda",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "scientific_name_original": "Ithomia adelinda",
+      "curated_name": "Ithomia lagusa adelinda",
+      "curation_basis": "BoA 9-III-2024 treats as Ithomia lagusa adelinda; Doré 2021/2022 & KW_Jun2018 treat as species",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Ithomia adelinda",
+        "reference": "BoA 9-III-2024 treats as Ithomia lagusa adelinda; Doré 2021/2022 & KW_Jun2018 treat as species"
+      }
     },
     "Ithomia agnosia": {
       "scientific_name": "Ithomia agnosia",
@@ -1621,8 +1665,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia agnosia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_agnosia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia amarilla": {
       "scientific_name": "Ithomia amarilla",
@@ -1631,8 +1675,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia amarilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_amarilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia arduinna": {
       "scientific_name": "Ithomia arduinna",
@@ -1641,8 +1685,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia arduinna",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_arduinna_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia avella": {
       "scientific_name": "Ithomia avella",
@@ -1651,8 +1695,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia avella",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_avella_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia celemia": {
       "scientific_name": "Ithomia celemia",
@@ -1661,18 +1705,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia celemia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_celemia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia cleora": {
       "scientific_name": "Ithomia cleora",
       "genus": "Ithomia",
       "species": "cleora",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Ithomia cleora",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Ithomia cleora"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_cleora_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia diasia": {
       "scientific_name": "Ithomia diasia",
@@ -1681,8 +1725,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia diasia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_diasia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia drymo": {
       "scientific_name": "Ithomia drymo",
@@ -1691,18 +1735,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia drymo",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_drymo_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia eleonora": {
       "scientific_name": "Ithomia eleonora",
       "genus": "Ithomia",
       "species": "eleonora",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Ithomia eleonora",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Ithomia eleonora"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_eleonora_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia ellara": {
       "scientific_name": "Ithomia ellara",
@@ -1711,8 +1755,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia ellara",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_ellara_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia heraldica": {
       "scientific_name": "Ithomia heraldica",
@@ -1721,8 +1765,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia heraldica",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_heraldica_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia hyala": {
       "scientific_name": "Ithomia hyala",
@@ -1731,18 +1775,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia hyala",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_hyala_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia hymettia": {
       "scientific_name": "Ithomia hymettia",
       "genus": "Ithomia",
       "species": "hymettia",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Ithomia hymettia",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_hymettia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia iphianassa": {
       "scientific_name": "Ithomia iphianassa",
@@ -1751,18 +1795,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia iphianassa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_iphianassa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia jucunda": {
       "scientific_name": "Ithomia jucunda",
       "genus": "Ithomia",
       "species": "jucunda",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Ithomia jucunda",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Ithomia jucunda"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_jucunda_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia lagusa": {
       "scientific_name": "Ithomia lagusa",
@@ -1771,18 +1815,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia lagusa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_lagusa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia leila": {
       "scientific_name": "Ithomia leila",
       "genus": "Ithomia",
       "species": "leila",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Ithomia leila",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Ithomia leila"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_leila_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia lichyi": {
       "scientific_name": "Ithomia lichyi",
@@ -1791,8 +1835,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia lichyi",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_lichyi_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia patilla": {
       "scientific_name": "Ithomia patilla",
@@ -1801,18 +1845,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia patilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_patilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia praeithomia": {
       "scientific_name": "Ithomia praeithomia",
       "genus": "Ithomia",
       "species": "praeithomia",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Ithomia praeithomia",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Ithomia praeithomia"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia pseudoagalla": {
       "scientific_name": "Ithomia pseudoagalla",
@@ -1821,8 +1865,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia pseudoagalla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_pseudoagalla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia salapia": {
       "scientific_name": "Ithomia salapia",
@@ -1831,8 +1875,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia salapia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_salapia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia terra": {
       "scientific_name": "Ithomia terra",
@@ -1841,18 +1885,23 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia terra",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_terra_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ithomia terraEAST": {
-      "scientific_name": "Ithomia terraEAST",
+      "scientific_name": "Ithomia terra",
       "genus": "Ithomia",
-      "species": "terraEAST",
+      "species": "terra",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "dore_crosswalk_resolved",
+      "scientific_name_original": "Ithomia terraEAST",
+      "curated_name": "Ithomia terra",
+      "curation_basis": "Doré et al. 2021/2022 geographic lineage split of I. terra; BoA 9-III-2024",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Ithomia terraEAST",
+        "reference": "Doré et al. 2021/2022 geographic lineage split of I. terra; BoA 9-III-2024"
+      }
     },
     "Ithomia xenos": {
       "scientific_name": "Ithomia xenos",
@@ -1861,8 +1910,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Ithomia xenos",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_xenos_a.htm)",
+      "taxon_status": "accepted"
     },
     "Mcclungia cymo": {
       "scientific_name": "Mcclungia cymo",
@@ -1871,8 +1920,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Mcclungia cymo",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mcclungia_cymo_a.htm)",
+      "taxon_status": "accepted"
     },
     "Mechanitis lysimnia": {
       "scientific_name": "Mechanitis lysimnia",
@@ -1881,8 +1930,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Mechanitis lysimnia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_lysimnia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Mechanitis macrinus": {
       "scientific_name": "Mechanitis lysimnia",
@@ -1892,8 +1941,12 @@
       "curation_status": "synonym_resolved",
       "scientific_name_original": "Mechanitis macrinus",
       "curated_name": "Mechanitis lysimnia macrinus",
-      "curation_basis": "GBIF Synonym",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_lysimnia_macrinus_a.htm); Lamas 2004",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Mechanitis macrinus",
+        "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_lysimnia_macrinus_a.htm); Lamas 2004"
+      }
     },
     "Mechanitis mazaeus": {
       "scientific_name": "Mechanitis mazaeus",
@@ -1902,8 +1955,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Mechanitis mazaeus",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_mazaeus_a.htm)",
+      "taxon_status": "accepted"
     },
     "Mechanitis menapis": {
       "scientific_name": "Mechanitis menapis",
@@ -1912,18 +1965,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Mechanitis menapis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_menapis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Mechanitis messenoides": {
       "scientific_name": "Mechanitis messenoides",
       "genus": "Mechanitis",
       "species": "messenoides",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Mechanitis messenoides",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_messenoides_a.htm)",
+      "taxon_status": "accepted"
     },
     "Mechanitis polymnia": {
       "scientific_name": "Mechanitis polymnia",
@@ -1932,8 +1985,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Mechanitis polymnia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_polymnia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Megoleria orestilla": {
       "scientific_name": "Megoleria orestilla",
@@ -1942,8 +1995,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Megoleria orestilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Megoleria_orestilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Megoleria susiana": {
       "scientific_name": "Megoleria susiana",
@@ -1952,8 +2005,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Megoleria susiana",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Megoleria_susiana_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea ethra": {
       "scientific_name": "Melinaea ethra",
@@ -1962,8 +2015,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea ethra",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_ethra_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea idae": {
       "scientific_name": "Melinaea idae",
@@ -1972,18 +2025,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea idae",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_idae_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea isocomma": {
       "scientific_name": "Melinaea isocomma",
       "genus": "Melinaea",
       "species": "isocomma",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Melinaea isocomma",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_isocomma_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea lilis": {
       "scientific_name": "Melinaea lilis",
@@ -1992,8 +2045,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea lilis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_lilis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea ludovica": {
       "scientific_name": "Melinaea ludovica",
@@ -2002,8 +2055,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea ludovica",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_ludovica_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea marsaeus": {
       "scientific_name": "Melinaea marsaeus",
@@ -2012,8 +2065,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea marsaeus",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_marsaeus_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea menophilus": {
       "scientific_name": "Melinaea menophilus",
@@ -2022,8 +2075,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea menophilus",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_menophilus_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea mnasias": {
       "scientific_name": "Melinaea mnasias",
@@ -2032,8 +2085,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea mnasias",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_mnasias_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea mneme": {
       "scientific_name": "Melinaea mneme",
@@ -2042,28 +2095,28 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea mneme",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_mneme_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea mnemopsis": {
       "scientific_name": "Melinaea mnemopsis",
       "genus": "Melinaea",
       "species": "mnemopsis",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Melinaea mnemopsis",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Melinaea mnemopsis"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_mnemopsis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea mothone": {
       "scientific_name": "Melinaea mothone",
       "genus": "Melinaea",
       "species": "mothone",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Melinaea mothone",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Melinaea mothone"
+      "curation_basis": "van der Heijden et al. 2025 (PNAS); Doré et al. 2022; Fox 1960",
+      "taxon_status": "accepted"
     },
     "Melinaea satevis": {
       "scientific_name": "Melinaea satevis",
@@ -2072,18 +2125,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Melinaea satevis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_satevis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Melinaea scylax": {
       "scientific_name": "Melinaea scylax",
       "genus": "Melinaea",
       "species": "scylax",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Melinaea scylax",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Melinaea scylax"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_scylax_a.htm)",
+      "taxon_status": "accepted"
     },
     "Methona confusa": {
       "scientific_name": "Methona confusa",
@@ -2092,18 +2145,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Methona confusa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Methona_confusa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Methona curvifascia": {
       "scientific_name": "Methona curvifascia",
       "genus": "Methona",
       "species": "curvifascia",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Methona curvifascia",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Methona_curvifascia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Methona grandior": {
       "scientific_name": "Methona grandior",
@@ -2112,8 +2165,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Methona grandior",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Methona_grandior_a.htm)",
+      "taxon_status": "accepted"
     },
     "Methona maxima": {
       "scientific_name": "Methona maxima",
@@ -2122,8 +2175,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Methona maxima",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Methona_maxima_a.htm)",
+      "taxon_status": "accepted"
     },
     "Methona megisto": {
       "scientific_name": "Methona megisto",
@@ -2132,8 +2185,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Methona megisto",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Methona_megisto_a.htm)",
+      "taxon_status": "accepted"
     },
     "Methona singularis": {
       "scientific_name": "Methona singularis",
@@ -2142,8 +2195,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Methona singularis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Methona_singularis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Methona themisto": {
       "scientific_name": "Methona themisto",
@@ -2152,8 +2205,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Methona themisto",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Methona_themisto_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes aethra": {
       "scientific_name": "Napeogenes aethra",
@@ -2162,8 +2215,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes aethra",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_aethra_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes apulia": {
       "scientific_name": "Napeogenes apulia",
@@ -2172,18 +2225,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes apulia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_apulia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes benigna": {
       "scientific_name": "Napeogenes benigna",
       "genus": "Napeogenes",
       "species": "benigna",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Napeogenes benigna",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_benigna_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes cranto": {
       "scientific_name": "Napeogenes cranto",
@@ -2192,8 +2245,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes cranto",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_cranto_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes duessa": {
       "scientific_name": "Napeogenes duessa",
@@ -2202,8 +2255,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes duessa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_duessa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes flossina": {
       "scientific_name": "Napeogenes flossina",
@@ -2212,8 +2265,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes flossina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_flossina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes garwoodae": {
       "scientific_name": "Napeogenes garwoodae",
@@ -2222,8 +2275,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes garwoodae",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes glycera": {
       "scientific_name": "Napeogenes glycera",
@@ -2232,18 +2285,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes glycera",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_glycera_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes gracilis": {
       "scientific_name": "Napeogenes gracilis",
       "genus": "Napeogenes",
       "species": "gracilis",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Napeogenes gracilis",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_gracilis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes harbona": {
       "scientific_name": "Napeogenes harbona",
@@ -2252,8 +2305,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes harbona",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_harbona_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes inachia": {
       "scientific_name": "Napeogenes inachia",
@@ -2262,8 +2315,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes inachia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_inachia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes larilla": {
       "scientific_name": "Napeogenes larilla",
@@ -2272,8 +2325,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes larilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_larilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes larina": {
       "scientific_name": "Napeogenes larina",
@@ -2282,8 +2335,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes larina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_larina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes lycora": {
       "scientific_name": "Napeogenes lycora",
@@ -2292,28 +2345,28 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes lycora",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_lycora_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes nsp1": {
       "scientific_name": "Napeogenes nsp1",
       "genus": "Napeogenes",
       "species": "nsp1",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Napeogenes nsp1",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Napeogenes nsp2": {
       "scientific_name": "Napeogenes nsp2",
       "genus": "Napeogenes",
       "species": "nsp2",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Napeogenes nsp2",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Napeogenes peridia": {
       "scientific_name": "Napeogenes peridia",
@@ -2322,8 +2375,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes peridia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_peridia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes pharo": {
       "scientific_name": "Napeogenes pharo",
@@ -2332,8 +2385,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes pharo",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_pharo_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes rhezia": {
       "scientific_name": "Napeogenes rhezia",
@@ -2342,18 +2395,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes rhezia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_rhezia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes sodalis": {
       "scientific_name": "Napeogenes sodalis",
       "genus": "Napeogenes",
       "species": "sodalis",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Napeogenes sodalis",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_sodalis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes stella": {
       "scientific_name": "Napeogenes stella",
@@ -2362,18 +2415,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes stella",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_stella_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes sulphureophila": {
       "scientific_name": "Napeogenes sulphureophila",
       "genus": "Napeogenes",
       "species": "sulphureophila",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Napeogenes sulphureophila",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_sulphureophila_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes sylphis": {
       "scientific_name": "Napeogenes sylphis",
@@ -2382,8 +2435,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes sylphis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_sylphis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes tolosa": {
       "scientific_name": "Napeogenes tolosa",
@@ -2392,8 +2445,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes tolosa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_tolosa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes verticilla": {
       "scientific_name": "Napeogenes verticilla",
@@ -2402,18 +2455,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Napeogenes verticilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_verticilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Napeogenes zurippa": {
       "scientific_name": "Napeogenes zurippa",
       "genus": "Napeogenes",
       "species": "zurippa",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Napeogenes zurippa",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Napeogenes zurippa"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Napeogenes_zurippa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria aegle": {
       "scientific_name": "Oleria aegle",
@@ -2422,8 +2475,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria aegle",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_aegle_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria agarista": {
       "scientific_name": "Oleria agarista",
@@ -2432,8 +2485,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria agarista",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_agarista_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria alexina": {
       "scientific_name": "Oleria alexina",
@@ -2442,8 +2495,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria alexina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_alexina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria amalda": {
       "scientific_name": "Oleria amalda",
@@ -2452,8 +2505,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria amalda",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_amalda_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria antaxis": {
       "scientific_name": "Oleria antaxis",
@@ -2462,8 +2515,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria antaxis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_antaxis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria aquata": {
       "scientific_name": "Oleria aquata",
@@ -2472,8 +2525,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria aquata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_aquata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria assimilis": {
       "scientific_name": "Oleria assimilis",
@@ -2482,8 +2535,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria assimilis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_assimilis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria astrea": {
       "scientific_name": "Oleria astrea",
@@ -2492,8 +2545,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria astrea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_astrea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria athalina": {
       "scientific_name": "Oleria athalina",
@@ -2502,8 +2555,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria athalina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_athalina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria attalia": {
       "scientific_name": "Oleria attalia",
@@ -2512,8 +2565,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria attalia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_attalia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria baizana": {
       "scientific_name": "Oleria baizana",
@@ -2522,8 +2575,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria baizana",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_baizana_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria bifurcata": {
       "scientific_name": "Oleria bifurcata",
@@ -2532,8 +2585,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria bifurcata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria bioculata": {
       "scientific_name": "Oleria bioculata",
@@ -2542,18 +2595,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria bioculata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_bioculata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria boyeri": {
       "scientific_name": "Oleria boyeri",
       "genus": "Oleria",
       "species": "boyeri",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Oleria boyeri",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Oleria boyeri"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria cyrene": {
       "scientific_name": "Oleria cyrene",
@@ -2562,8 +2615,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria cyrene",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_cyrene_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria deronda": {
       "scientific_name": "Oleria deronda",
@@ -2572,8 +2625,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria deronda",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_deronda_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria derondina": {
       "scientific_name": "Oleria derondina",
@@ -2582,8 +2635,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria derondina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_derondina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria didymaea": {
       "scientific_name": "Oleria didymaea",
@@ -2592,8 +2645,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria didymaea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_didymaea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria enania": {
       "scientific_name": "Oleria enania",
@@ -2602,8 +2655,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria enania",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_enania_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria estella": {
       "scientific_name": "Oleria estella",
@@ -2612,8 +2665,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria estella",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_estella_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria fasciata": {
       "scientific_name": "Oleria fasciata",
@@ -2622,8 +2675,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria fasciata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_fasciata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria flora": {
       "scientific_name": "Oleria flora",
@@ -2632,8 +2685,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria flora",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_flora_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria fumata": {
       "scientific_name": "Oleria fumata",
@@ -2642,8 +2695,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria fumata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_fumata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria gunilla": {
       "scientific_name": "Oleria gunilla",
@@ -2652,8 +2705,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria gunilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_gunilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria ilerdina": {
       "scientific_name": "Oleria ilerdina",
@@ -2662,8 +2715,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria ilerdina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_ilerdina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria makrena": {
       "scientific_name": "Oleria makrena",
@@ -2672,28 +2725,28 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria makrena",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_makrena_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria nsp": {
       "scientific_name": "Oleria nsp",
       "genus": "Oleria",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Oleria nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Oleria nsp1": {
       "scientific_name": "Oleria nsp1",
       "genus": "Oleria",
       "species": "nsp1",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Oleria nsp1",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Oleria onega": {
       "scientific_name": "Oleria onega",
@@ -2702,8 +2755,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria onega",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_onega_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria padilla": {
       "scientific_name": "Oleria padilla",
@@ -2712,8 +2765,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria padilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_padilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria paula": {
       "scientific_name": "Oleria paula",
@@ -2722,8 +2775,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria paula",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_paula_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria phenomoe": {
       "scientific_name": "Oleria phenomoe",
@@ -2732,8 +2785,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria phenomoe",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_phenomoe_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria quadrata": {
       "scientific_name": "Oleria quadrata",
@@ -2742,8 +2795,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria quadrata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_quadrata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria quintina": {
       "scientific_name": "Oleria quintina",
@@ -2752,8 +2805,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria quintina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_quintina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria radina": {
       "scientific_name": "Oleria radina",
@@ -2762,8 +2815,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria radina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria rubescens": {
       "scientific_name": "Oleria rubescens",
@@ -2772,8 +2825,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria rubescens",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_rubescens_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria santineza": {
       "scientific_name": "Oleria santineza",
@@ -2782,8 +2835,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria santineza",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_santineza_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria sexmaculata": {
       "scientific_name": "Oleria sexmaculata",
@@ -2792,8 +2845,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria sexmaculata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria similigena": {
       "scientific_name": "Oleria similigena",
@@ -2802,8 +2855,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria similigena",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_similigena_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria synnova": {
       "scientific_name": "Oleria synnova",
@@ -2812,8 +2865,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria synnova",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_synnova_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria thiemei": {
       "scientific_name": "Oleria thiemei",
@@ -2822,8 +2875,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria thiemei",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_thiemei_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria tigilla": {
       "scientific_name": "Oleria tigilla",
@@ -2832,8 +2885,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria tigilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_tigilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria tremona": {
       "scientific_name": "Oleria tremona",
@@ -2842,8 +2895,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria tremona",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_tremona_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria vicina": {
       "scientific_name": "Oleria vicina",
@@ -2852,8 +2905,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria vicina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_vicina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria victorine": {
       "scientific_name": "Oleria victorine",
@@ -2862,8 +2915,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria victorine",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_victorine_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria zea": {
       "scientific_name": "Oleria zea",
@@ -2872,8 +2925,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria zea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_zea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Oleria zelica": {
       "scientific_name": "Oleria zelica",
@@ -2882,48 +2935,48 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Oleria zelica",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_zelica_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ollantaya aegineta": {
       "scientific_name": "Ollantaya aegineta",
       "genus": "Ollantaya",
       "species": "aegineta",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Ollantaya aegineta",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Ollantaya aegineta"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ollantaya_aegineta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ollantaya canilla": {
       "scientific_name": "Ollantaya canilla",
       "genus": "Ollantaya",
       "species": "canilla",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Ollantaya canilla",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Ollantaya canilla"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ollantaya_canilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Ollantaya nsp": {
       "scientific_name": "Ollantaya nsp",
       "genus": "Ollantaya",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Ollantaya nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Ollantaya olerioides": {
       "scientific_name": "Ollantaya olerioides",
       "genus": "Ollantaya",
       "species": "olerioides",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Ollantaya olerioides",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Ollantaya olerioides"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ollantaya_olerioides_a.htm)",
+      "taxon_status": "accepted"
     },
     "Olyras crathis": {
       "scientific_name": "Olyras crathis",
@@ -2932,8 +2985,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Olyras crathis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Olyras_crathis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Olyras insignis": {
       "scientific_name": "Olyras insignis",
@@ -2942,58 +2995,58 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Olyras insignis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Olyras_insignis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Olyras theon": {
       "scientific_name": "Olyras theon",
       "genus": "Olyras",
       "species": "theon",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Olyras theon",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Olyras theon"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Olyras_theon_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pachacutia baroni": {
       "scientific_name": "Pachacutia baroni",
       "genus": "Pachacutia",
       "species": "baroni",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pachacutia baroni",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pachacutia baroni"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pachacutia_baroni_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pachacutia cleomella": {
       "scientific_name": "Pachacutia cleomella",
       "genus": "Pachacutia",
       "species": "cleomella",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pachacutia cleomella",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pachacutia cleomella"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pachacutia_cleomella_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pachacutia germaini": {
       "scientific_name": "Pachacutia germaini",
       "genus": "Pachacutia",
       "species": "germaini",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pachacutia germaini",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pachacutia germaini"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pachacutia_germaini_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pachacutia mantura": {
       "scientific_name": "Pachacutia mantura",
       "genus": "Pachacutia",
       "species": "mantura",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pachacutia mantura",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pachacutia mantura"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pachacutia_mantura_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pagyris cymothoe": {
       "scientific_name": "Pagyris cymothoe",
@@ -3002,18 +3055,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pagyris cymothoe",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pagyris_cymothoe_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pagyris priscilla": {
       "scientific_name": "Pagyris priscilla",
       "genus": "Pagyris",
       "species": "priscilla",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pagyris priscilla",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pagyris priscilla"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pagyris_priscilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pagyris ulla": {
       "scientific_name": "Pagyris ulla",
@@ -3022,8 +3075,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pagyris ulla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pagyris_ulla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Paititia neglecta": {
       "scientific_name": "Paititia neglecta",
@@ -3032,18 +3085,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Paititia neglecta",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Paititia_neglecta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Patricia demylus": {
       "scientific_name": "Patricia demylus",
       "genus": "Patricia",
       "species": "demylus",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Patricia demylus",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Patricia_demylus_a.htm)",
+      "taxon_status": "accepted"
     },
     "Patricia dercyllidas": {
       "scientific_name": "Patricia dercyllidas",
@@ -3052,8 +3105,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Patricia dercyllidas",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Patricia_dercyllidas_a.htm)",
+      "taxon_status": "accepted"
     },
     "Patricia hewitsonii": {
       "scientific_name": "Patricia hewitsonii",
@@ -3062,28 +3115,33 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Patricia hewitsonii",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Patricia_hewitsonii_a.htm)",
+      "taxon_status": "accepted"
     },
     "Patricia oligyrtis": {
       "scientific_name": "Patricia oligyrtis",
       "genus": "Patricia",
       "species": "oligyrtis",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Patricia oligyrtis",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Patricia oligyrtis"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Patricia_oligyrtis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Placidina euryanassa": {
-      "scientific_name": "Placidina euryanassa",
-      "genus": "Placidina",
+      "scientific_name": "Pagyris euryanassa",
+      "genus": "Pagyris",
       "species": "euryanassa",
       "subspecies": null,
-      "curation_status": "verified",
-      "curated_name": "Placidina euryanassa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_status": "synonym_resolved",
+      "scientific_name_original": "Placidina euryanassa",
+      "curated_name": "Pagyris euryanassa",
+      "curation_basis": "BoA 9-III-2024",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Placidina euryanassa",
+        "reference": "BoA 9-III-2024"
+      }
     },
     "Pseudoscada acilla": {
       "scientific_name": "Pseudoscada acilla",
@@ -3092,8 +3150,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pseudoscada acilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pseudoscada_acilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pseudoscada erruca": {
       "scientific_name": "Pseudoscada erruca",
@@ -3102,8 +3160,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pseudoscada erruca",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pseudoscada_erruca_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pseudoscada florula": {
       "scientific_name": "Pseudoscada florula",
@@ -3112,38 +3170,53 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pseudoscada florula",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pseudoscada_florula_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pseudoscada timnaCOSTARICA": {
-      "scientific_name": "Pseudoscada timnaCOSTARICA",
+      "scientific_name": "Pseudoscada pusio",
       "genus": "Pseudoscada",
-      "species": "timnaCOSTARICA",
+      "species": "pusio",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "dore_crosswalk_resolved",
+      "scientific_name_original": "Pseudoscada timnaCOSTARICA",
+      "curated_name": "Pseudoscada pusio",
+      "curation_basis": "Doré et al. 2021/2022 (Zenodo 5777463 Ithomiini_mimicry_classification.xlsx row 1265 & Zenodo 5777452 Ithomiini_grid_cell_records.xlsx: 18 rows strictly in Nicaragua, Costa Rica, and Panama; P. pusio absent from Doré species list); BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pseudoscada_pusio_a.htm: Pseudoscada pusio, Timna Clearwing, Nicaragua to Panama); CoL XR 5KQXF (Pseudoscada utilla pusio)",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Pseudoscada timnaCOSTARICA",
+        "reference": "Doré et al. 2021/2022 (Zenodo 5777463 Ithomiini_mimicry_classification.xlsx row 1265 & Zenodo 5777452 Ithomiini_grid_cell_records.xlsx: 18 rows strictly in Nicaragua, Costa Rica, and Panama; P. pusio absent from Doré species list); BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pseudoscada_pusio_a.htm: Pseudoscada pusio, Timna Clearwing, Nicaragua to Panama); CoL XR 5KQXF (Pseudoscada utilla pusio)"
+      }
     },
     "Pseudoscada timnaEASTERN": {
-      "scientific_name": "Pseudoscada timnaEASTERN",
+      "scientific_name": "Pseudoscada timna",
       "genus": "Pseudoscada",
-      "species": "timnaEASTERN",
+      "species": "timna",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "dore_crosswalk_resolved",
+      "scientific_name_original": "Pseudoscada timnaEASTERN",
+      "curated_name": "Pseudoscada timna",
+      "curation_basis": "Doré et al. 2021/2022 geographic lineage split of P. timna; BoA 9-III-2024",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Pseudoscada timnaEASTERN",
+        "reference": "Doré et al. 2021/2022 geographic lineage split of P. timna; BoA 9-III-2024"
+      }
     },
     "Pseudoscada timnaWESTERN": {
-      "scientific_name": "Pseudoscada timnaWESTERN",
+      "scientific_name": "Pseudoscada timna",
       "genus": "Pseudoscada",
-      "species": "timnaWESTERN",
+      "species": "timna",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "dore_crosswalk_resolved",
+      "scientific_name_original": "Pseudoscada timnaWESTERN",
+      "curated_name": "Pseudoscada timna",
+      "curation_basis": "Doré et al. 2021/2022 geographic lineage split of P. timna; BoA 9-III-2024",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Pseudoscada timnaWESTERN",
+        "reference": "Doré et al. 2021/2022 geographic lineage split of P. timna; BoA 9-III-2024"
+      }
     },
     "Pteronymia alcmena": {
       "scientific_name": "Pteronymia alcmena",
@@ -3152,8 +3225,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia alcmena",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_alcmena_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia aletta": {
       "scientific_name": "Pteronymia aletta",
@@ -3162,18 +3235,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia aletta",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_aletta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia alicia": {
       "scientific_name": "Pteronymia alicia",
       "genus": "Pteronymia",
       "species": "alicia",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pteronymia alicia",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pteronymia alicia"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_alicia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia alida": {
       "scientific_name": "Pteronymia alida",
@@ -3182,18 +3255,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia alida",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_alida_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia alina": {
       "scientific_name": "Pteronymia alina",
       "genus": "Pteronymia",
       "species": "alina",
       "subspecies": null,
-      "curation_status": "synonym_resolved",
+      "curation_status": "verified",
       "curated_name": "Pteronymia alina",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_alina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia alissa": {
       "scientific_name": "Pteronymia alissa",
@@ -3202,8 +3275,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia alissa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_alissa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia andreas": {
       "scientific_name": "Pteronymia andreas",
@@ -3212,8 +3285,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia andreas",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_andreas_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia artena": {
       "scientific_name": "Pteronymia artena",
@@ -3222,8 +3295,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia artena",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_artena_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia asopo": {
       "scientific_name": "Pteronymia asopo",
@@ -3232,8 +3305,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia asopo",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_asopo_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia calgiria": {
       "scientific_name": "Pteronymia calgiria",
@@ -3242,8 +3315,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia calgiria",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_calgiria_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia carlia": {
       "scientific_name": "Pteronymia carlia",
@@ -3252,8 +3325,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia carlia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_carlia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia cotytto": {
       "scientific_name": "Pteronymia cotytto",
@@ -3262,8 +3335,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia cotytto",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_cotytto_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia cuneata": {
       "scientific_name": "Pteronymia cuneata",
@@ -3272,8 +3345,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia cuneata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia dispar": {
       "scientific_name": "Pteronymia dispar",
@@ -3282,8 +3355,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia dispar",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_dispar_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia donella": {
       "scientific_name": "Pteronymia donella",
@@ -3292,18 +3365,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia donella",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_donella_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia dorothyae": {
       "scientific_name": "Pteronymia dorothyae",
       "genus": "Pteronymia",
       "species": "dorothyae",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pteronymia dorothyae",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pteronymia dorothyae"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia euritea": {
       "scientific_name": "Pteronymia euritea",
@@ -3312,18 +3385,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia euritea",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_euritea_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia forsteri": {
       "scientific_name": "Pteronymia forsteri",
       "genus": "Pteronymia",
       "species": "forsteri",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pteronymia forsteri",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pteronymia forsteri"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_forsteri_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia fulvimargo": {
       "scientific_name": "Pteronymia fulvimargo",
@@ -3332,8 +3405,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia fulvimargo",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_fulvimargo_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia fumida": {
       "scientific_name": "Pteronymia fumida",
@@ -3342,8 +3415,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia fumida",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_fumida_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia gertschi": {
       "scientific_name": "Pteronymia gertschi",
@@ -3352,8 +3425,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia gertschi",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_gertschi_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia glauca": {
       "scientific_name": "Pteronymia glauca",
@@ -3362,8 +3435,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia glauca",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_glauca_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia granica": {
       "scientific_name": "Pteronymia granica",
@@ -3372,8 +3445,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia granica",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_granica_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia hara": {
       "scientific_name": "Pteronymia hara",
@@ -3382,8 +3455,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia hara",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_hara_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia inania": {
       "scientific_name": "Pteronymia inania",
@@ -3392,8 +3465,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia inania",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_inania_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia latilla": {
       "scientific_name": "Pteronymia latilla",
@@ -3402,8 +3475,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia latilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_latilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia laura": {
       "scientific_name": "Pteronymia laura",
@@ -3412,8 +3485,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia laura",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_laura_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia lonera": {
       "scientific_name": "Pteronymia lonera",
@@ -3422,8 +3495,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia lonera",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_lonera_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia luisa": {
       "scientific_name": "Pteronymia luisa",
@@ -3432,8 +3505,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia luisa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia mariannae": {
       "scientific_name": "Pteronymia mariannae",
@@ -3442,8 +3515,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia mariannae",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia medellina": {
       "scientific_name": "Pteronymia medellina",
@@ -3452,28 +3525,28 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia medellina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_medellina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia nsp": {
       "scientific_name": "Pteronymia nsp",
       "genus": "Pteronymia",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Pteronymia nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Pteronymia nsp1": {
       "scientific_name": "Pteronymia nsp1",
       "genus": "Pteronymia",
       "species": "nsp1",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Pteronymia nsp1",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "undescribed_morphospecies"
     },
     "Pteronymia obscuratus": {
       "scientific_name": "Pteronymia obscuratus",
@@ -3482,8 +3555,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia obscuratus",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_obscuratus_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia olimba": {
       "scientific_name": "Pteronymia olimba",
@@ -3492,8 +3565,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia olimba",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_olimba_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia oneida": {
       "scientific_name": "Pteronymia oneida",
@@ -3502,8 +3575,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia oneida",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_oneida_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia ozia": {
       "scientific_name": "Pteronymia ozia",
@@ -3512,8 +3585,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia ozia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_ozia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia parva": {
       "scientific_name": "Pteronymia parva",
@@ -3522,18 +3595,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia parva",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_parva_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia peteri": {
       "scientific_name": "Pteronymia peteri",
       "genus": "Pteronymia",
       "species": "peteri",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Pteronymia peteri",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Pteronymia peteri"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia picta": {
       "scientific_name": "Pteronymia picta",
@@ -3542,8 +3615,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia picta",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_picta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia primula": {
       "scientific_name": "Pteronymia primula",
@@ -3552,8 +3625,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia primula",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_primula_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia rufocincta": {
       "scientific_name": "Pteronymia rufocincta",
@@ -3562,8 +3635,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia rufocincta",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_rufocincta_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia sao": {
       "scientific_name": "Pteronymia sao",
@@ -3572,8 +3645,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia sao",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_sao_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia serrata": {
       "scientific_name": "Pteronymia serrata",
@@ -3582,8 +3655,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia serrata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_serrata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia sexpunctata": {
       "scientific_name": "Pteronymia sexpunctata",
@@ -3592,8 +3665,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia sexpunctata",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_sexpunctata_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia simplex": {
       "scientific_name": "Pteronymia simplex",
@@ -3602,8 +3675,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia simplex",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_simplex_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia tamina": {
       "scientific_name": "Pteronymia tamina",
@@ -3612,8 +3685,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia tamina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_tamina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia teresita": {
       "scientific_name": "Pteronymia teresita",
@@ -3622,8 +3695,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia teresita",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_teresita_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia thabena": {
       "scientific_name": "Pteronymia thabena",
@@ -3632,8 +3705,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia thabena",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_thabena_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia ticida": {
       "scientific_name": "Pteronymia ticida",
@@ -3642,8 +3715,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia ticida",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_ticida_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia tucuna": {
       "scientific_name": "Pteronymia tucuna",
@@ -3652,18 +3725,23 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia tucuna",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_tucuna_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia veiaEAST": {
-      "scientific_name": "Pteronymia veiaEAST",
+      "scientific_name": "Pteronymia veia",
       "genus": "Pteronymia",
-      "species": "veiaEAST",
+      "species": "veia",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "dore_crosswalk_resolved",
+      "scientific_name_original": "Pteronymia veiaEAST",
+      "curated_name": "Pteronymia veia",
+      "curation_basis": "Doré et al. 2021/2022 geographic lineage split of P. veia; BoA 9-III-2024",
+      "taxon_status": "accepted",
+      "name_correction": {
+        "recorded_as": "Pteronymia veiaEAST",
+        "reference": "Doré et al. 2021/2022 geographic lineage split of P. veia; BoA 9-III-2024"
+      }
     },
     "Pteronymia vestilla": {
       "scientific_name": "Pteronymia vestilla",
@@ -3672,8 +3750,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia vestilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_vestilla_a.htm)",
+      "taxon_status": "accepted"
     },
     "Pteronymia zerlina": {
       "scientific_name": "Pteronymia zerlina",
@@ -3682,8 +3760,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Pteronymia zerlina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_zerlina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Sais rosalia": {
       "scientific_name": "Sais rosalia",
@@ -3692,8 +3770,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Sais rosalia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Sais_rosalia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Scada karschina": {
       "scientific_name": "Scada karschina",
@@ -3702,8 +3780,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Scada karschina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Scada_karschina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Scada kusa": {
       "scientific_name": "Scada kusa",
@@ -3712,8 +3790,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Scada kusa",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Scada_kusa_a.htm)",
+      "taxon_status": "accepted"
     },
     "Scada reckia": {
       "scientific_name": "Scada reckia",
@@ -3722,18 +3800,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Scada reckia",
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Scada_reckia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Scada zemira": {
       "scientific_name": "Scada zemira",
       "genus": "Scada",
       "species": "zemira",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Scada zemira",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Scada zemira"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Scada_zemira_a.htm)",
+      "taxon_status": "accepted"
     },
     "Scada zibia": {
       "scientific_name": "Scada zibia",
@@ -3742,8 +3820,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Scada zibia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Scada_zibia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Thyridia psidii": {
       "scientific_name": "Thyridia psidii",
@@ -3752,8 +3830,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Thyridia psidii",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Thyridia_psidii_a.htm)",
+      "taxon_status": "accepted"
     },
     "Tithorea harmonia": {
       "scientific_name": "Tithorea harmonia",
@@ -3762,18 +3840,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Tithorea harmonia",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Tithorea_harmonia_a.htm)",
+      "taxon_status": "accepted"
     },
     "Tithorea pacifica": {
       "scientific_name": "Tithorea pacifica",
       "genus": "Tithorea",
       "species": "pacifica",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Tithorea pacifica",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Tithorea pacifica"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Tithorea_pacifica_a.htm)",
+      "taxon_status": "accepted"
     },
     "Tithorea tarricina": {
       "scientific_name": "Tithorea tarricina",
@@ -3782,38 +3860,38 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Tithorea tarricina",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Tithorea_tarricina_a.htm)",
+      "taxon_status": "accepted"
     },
     "Veladyris cytharista": {
       "scientific_name": "Veladyris cytharista",
       "genus": "Veladyris",
       "species": "cytharista",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Veladyris cytharista",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Veladyris cytharista"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Veladyris_cytharista_a.htm)",
+      "taxon_status": "accepted"
     },
     "Veladyris electrea": {
       "scientific_name": "Veladyris electrea",
       "genus": "Veladyris",
       "species": "electrea",
       "subspecies": null,
-      "curation_status": "verified_literature",
+      "curation_status": "verified",
       "curated_name": "Veladyris electrea",
-      "curation_basis": "Ref. Taxonomy",
-      "literature_action": "sanger_taxonomy_verified:Veladyris electrea"
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Veladyris nsp": {
       "scientific_name": "Veladyris nsp",
       "genus": "Veladyris",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Veladyris nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Veladyris pardalis": {
       "scientific_name": "Veladyris pardalis",
@@ -3822,8 +3900,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Veladyris pardalis",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Veladyris_pardalis_a.htm)",
+      "taxon_status": "accepted"
     },
     "Velamysta desmondi": {
       "scientific_name": "Velamysta desmondi",
@@ -3832,18 +3910,18 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Velamysta desmondi",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted"
     },
     "Velamysta nsp": {
       "scientific_name": "Velamysta nsp",
       "genus": "Velamysta",
       "species": "nsp",
       "subspecies": null,
-      "curation_status": "higher_rank_only",
-      "curated_name": null,
-      "curation_basis": "GBIF API",
-      "literature_action": null
+      "curation_status": "provisional",
+      "curated_name": "Velamysta nsp",
+      "curation_basis": "Doré et al. 2022 (Zenodo 5777452, Ithomiini_grid_cell_records.xlsx)",
+      "taxon_status": "unresolved_genus_placeholder"
     },
     "Velamysta peninna": {
       "scientific_name": "Velamysta peninna",
@@ -3852,8 +3930,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Velamysta peninna",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Velamysta_peninna_a.htm)",
+      "taxon_status": "accepted"
     },
     "Velamysta phengites": {
       "scientific_name": "Velamysta phengites",
@@ -3862,8 +3940,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Velamysta phengites",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Velamysta_phengites_a.htm)",
+      "taxon_status": "accepted"
     },
     "Velamysta pupilla": {
       "scientific_name": "Velamysta pupilla",
@@ -3872,8 +3950,8 @@
       "subspecies": null,
       "curation_status": "verified",
       "curated_name": "Velamysta pupilla",
-      "curation_basis": "GBIF",
-      "literature_action": null
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Velamysta_pupilla_a.htm)",
+      "taxon_status": "accepted"
     }
   }
 }

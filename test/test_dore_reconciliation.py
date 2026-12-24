@@ -117,10 +117,10 @@ def test_legacy_genus_author_is_not_an_epithet():
 
 def test_c1_display_rule_mimicry_recovers_unknown_and_fixes_pre_rename_fallback():
     pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
-    rules = pipeline.load_display_name_rules(ROOT / "public" / "data" / "taxonomy_name_corrections.json")
+    rules = pipeline.load_display_name_rules(ROOT / "public" / "data" / "taxonomy_search_aliases.json")
 
     rec_fix = {
-        "tribe": "Ithomiini", "source": "GBIF (Other Institutions)",
+        "tribe": "Ithomiini", "source": "GBIF (Museums & other)",
         "scientific_name": "Ithomia lagusa", "genus": "Ithomia", "species": "lagusa",
         "subspecies": "hymettia", "taxon_rank": "SUBSPECIES", "sex": None,
         "mimicry_ring": "Dilucida", "mimicry_assignment_level": "species_unambiguous_subspecies",
@@ -182,8 +182,7 @@ def test_unlisted_subspecies_congener_conflict_returns_unknown_and_nonconflict_i
 
 def test_c1_retains_prior_synonym_ring_when_display_target_absent():
     pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
-    rules = pipeline.load_display_name_rules(ROOT / "public" / "data" / "taxonomy_name_corrections.json")
-    assert rules.get("Placidina euryanassa") == "Pagyris euryanassa"
+    rules = {"Placidina euryanassa": "Nonexistentus absentus"}
 
     rec = {
         "tribe": "Ithomiini", "source": "iNaturalist",
@@ -372,7 +371,7 @@ def test_real_curation_apply_to_deploy_parity_with_synonym_to_subspecies(tmp_pat
         "valid_not_in_gbif": set(), "ssp_typos": {},
     }
 
-    # Run the REAL write_app_outputs() writer in an isolated temporary output tree
+    # Run the REAL curate_records_backbone() -> write_app_outputs() writer in an isolated tree
     out_dir = tmp_path / "public_data"
     out_dir.mkdir()
     decisions_file = tmp_path / "dore_curation_decisions.json"
@@ -383,7 +382,7 @@ def test_real_curation_apply_to_deploy_parity_with_synonym_to_subspecies(tmp_pat
     monkeypatch.setattr(pipeline, "DORE_CURATION_DECISIONS_PATH", decisions_file)
     monkeypatch.setattr(pipeline, "EXPECTED_DORE_RECORDS", len(raw_df))
 
-    cur_apply.apply_corrections(raw_records, results, empty_tables, sanger_species={"aeria elara"})
+    cur_apply.curate_records_backbone(raw_records, taxonomy_dir=ROOT / "data" / "taxonomy", write_outputs=True)
     curated = json.loads((out_dir / "map_points_dore.json").read_text(encoding="utf-8"))
 
     monkeypatch.setattr(pipeline, "load_local_data", lambda cache_dir=None, expected_rows=None: raw_df.copy())
@@ -398,6 +397,9 @@ def test_real_curation_apply_to_deploy_parity_with_synonym_to_subspecies(tmp_pat
     assert rebuilt[0]["subspecies"] == "macrinus"
     assert rebuilt[0]["scientific_name_original"] == "Mechanitis macrinus"
     assert rebuilt[0]["curated_name"] == "Mechanitis lysimnia macrinus"
+    assert rebuilt[0]["name_correction"]["recorded_as"] == "Mechanitis macrinus"
+    assert rebuilt[2]["scientific_name"] == "Greta andromica"
+    assert rebuilt[2]["scientific_name_original"] == "Genus2 andromica"
     # Full-record equality: every key, key presence, and value must match
     assert rebuilt == curated
     for c_row, r_row in zip(curated, rebuilt):
@@ -412,12 +414,24 @@ def test_real_curation_apply_to_deploy_parity_with_synonym_to_subspecies(tmp_pat
     assert mutated_missing_key != curated
 
 
-def test_taxonomy_sheet_and_app_output_fail_closed_when_empty(monkeypatch):
+def test_pagyris_euryanassa_crosswalk_and_post_curation_mimicry():
+    pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
+    res = pipeline.lookup_mimicry_assignment("Pagyris euryanassa", None)
+    assert res["mimicry_ring"] == "Lysimnia"
+    assert res["assignment_level"] == "species_synonym_crosswalk"
+
+    rec = {
+        "tribe": "Ithomiini", "source": "iNaturalist",
+        "scientific_name": "Pagyris euryanassa", "genus": "Pagyris", "species": "euryanassa",
+        "subspecies": None, "scientific_name_original": "Placidula euryanassa",
+        "taxon_rank": "SPECIES", "sex": None, "mimicry_ring": "Unknown",
+    }
+    assert pipeline.assign_post_curation_mimicry(rec) is True
+    assert rec["mimicry_ring"] == "Lysimnia"
+
+
+def test_app_output_fails_closed_when_taxonomy_backbone_missing(tmp_path):
     from scripts.curation import output as cur_out
 
-    monkeypatch.setattr(pipeline.pd, "read_csv", lambda *args, **kwargs: pd.DataFrame())
-    with pytest.raises(RuntimeError, match="empty or malformed"):
-        pipeline.download_sanger_taxonomy()
-
-    with pytest.raises(RuntimeError, match="Sanger reference taxonomy sheet"):
-        cur_out.write_app_outputs([], [], [], {}, {}, sanger_species=set())
+    with pytest.raises(RuntimeError, match="taxonomy backbone"):
+        cur_out.write_app_outputs([], [], [], {}, {}, taxonomy_dir=tmp_path)
