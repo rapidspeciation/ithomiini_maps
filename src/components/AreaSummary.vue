@@ -4,8 +4,8 @@ import { Check, Crosshair, Download, Image as ImageIcon, Leaf, RotateCw, X } fro
 import { useAreaSummaryStore } from '../stores/areaSummary'
 import { useFilterStore } from '../stores/filterStore'
 import { useHostPlantStore } from '../stores/hostPlants'
-import { ANY_BUTTERFLY, AREA_CSV_COLUMNS, AREA_RADII, BUTTERFLIES_HERE, activeFilterLabels, areaTable, parseCoordinates } from '../utils/areaSummary'
-import { getStatusColor } from '../utils/constants'
+import { ANY_BUTTERFLY, AREA_CSV_COLUMNS, AREA_RADII, BUTTERFLIES_HERE, activeFilterLabels, areaTable, butterfliesByEvidence, filterDescription, nameShortener, parseCoordinates } from '../utils/areaSummary'
+import { displayStatusLabel, getStatusColor } from '../utils/constants'
 import { gbifOccurrenceUrl } from '../utils/hostPlantGallery'
 import { getTableThumbnailUrl } from '../utils/imageProxy'
 import { elementPng } from '../utils/mapImageExport'
@@ -19,7 +19,6 @@ const hostPlants = useHostPlantStore()
 
 const num = value => value.toLocaleString()
 const plural = (count, one, many) => `${num(count)} ${count === 1 ? one : many}`
-const shortName = name => name.replace(/^(\p{L})\p{L}+ /u, '$1. ')
 const coordinates = computed(() => `${area.centre.lat.toFixed(4)}, ${area.centre.lng.toFixed(4)}`)
 const title = computed(() => area.place || 'Selected place')
 
@@ -45,13 +44,26 @@ const mostSpecimens = computed(() => area.specimens.species[0]?.count || 1)
 const plantRows = computed(() => allPlants.value ? area.plants.plants : area.plants.plants.slice(0, TOP))
 
 const evidenceLabel = key => hostPlants.evidenceLevels.find(level => level.key === key)?.label
-const hostOf = ({ butterflies }) => butterflies.length > 2 ? `${num(butterflies.length)} butterflies` : butterflies.map(shortName).join(', ')
+// A lone butterfly has room for its whole name; genera that share an initial in this list are never cut to it.
+const shortName = computed(() => nameShortener(area.plants.plants.flatMap(({ butterflies }) => butterflies.map(({ name }) => name))))
+const hostOf = plant => butterfliesByEvidence(plant).map(({ evidence, names }) => ({
+  evidence, names, counted: names.length > 2,
+  text: names.length > 2 ? `${num(names.length)} butterflies` : names.map(plant.butterflies.length === 1 ? String : shortName.value).join(', '),
+}))
 const download = computed(() => hostPlants.manifest?.metadata?.gbif_download_doi)
 const failedPhotos = ref(new Set())
 
 const fileName = computed(() => `area_summary_${coordinates.value.replace(', ', '_')}_${area.radius}km`)
 function exportCsv() {
-  const rows = areaTable({ centre: area.centre, radius: area.radius, place: area.place }, area.specimens, area.plants, evidenceLabel)
+  const settings = {
+    map_filters: filterDescription(filterStore.filters, filterStore.boundingBox),
+    plants_shown_for: hostsOfText.value,
+    evidence_levels: evidenceNames.value,
+    location_uncertainty: area.hideUncertain
+      ? `records less certain than ${area.radius} km left out (${num(area.plants.hidden)})` : 'all records kept',
+    gbif_download_doi: download.value,
+  }
+  const rows = areaTable({ centre: area.centre, radius: area.radius, place: area.place, settings }, area.specimens, area.plants, evidenceLabel)
   downloadCsv(`${fileName.value}.csv`, rowsToCsv(AREA_CSV_COLUMNS, rows))
 }
 const sheet = ref(null)
@@ -73,6 +85,8 @@ async function exportImage() {
 const hostsOfNames = computed(() => area.butterflyChoice === ANY_BUTTERFLY ? null
   : area.butterflyChoice !== BUTTERFLIES_HERE ? area.butterflyChoice
     : area.butterfliesHere.length <= 2 ? area.butterfliesHere.join(', ') : null)
+const hostsOfText = computed(() => hostsOfNames.value || (area.butterflyChoice === ANY_BUTTERFLY ? 'any Atlas butterfly' : `all butterflies here (${num(area.butterfliesHere.length)})`))
+const evidenceNames = computed(() => hostPlants.evidenceLevels.filter(({ key }) => area.evidence.includes(key)).map(({ label }) => label).join(', '))
 const photoOf = ({ slugs }) => slugs.map(slug => area.photos.get(slug)).find(Boolean)
 // Keyboard users arrive in the panel; the ring appears with the first Tab.
 const panel = ref(null)
@@ -118,7 +132,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
             </div>
             <ul class="status-key">
               <li v-for="{ status, count } in area.specimens.statuses" :key="status">
-                <span class="dot" :style="{ background: getStatusColor(status) }" aria-hidden="true" />{{ status }} <strong>{{ num(count) }}</strong>
+                <span class="dot" :style="{ background: getStatusColor(status) }" aria-hidden="true" />{{ displayStatusLabel(status) }} <strong>{{ num(count) }}</strong>
               </li>
             </ul>
             <ul class="rows">
@@ -140,7 +154,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
           <div class="plant-filters">
             <label class="hosts-of">
               <span>Hosts of</span>
-              <component :is="hostsOfNames ? 'em' : 'span'" class="print-only choice">{{ hostsOfNames || (area.butterflyChoice === ANY_BUTTERFLY ? 'any Atlas butterfly' : 'all butterflies here') }}</component>
+              <component :is="hostsOfNames ? 'em' : 'span'" class="print-only choice">{{ hostsOfText }}</component>
               <select :value="area.butterflyChoice" data-screen-only @change="area.butterfly = $event.target.value">
                 <option :value="BUTTERFLIES_HERE">all butterflies here ({{ num(area.butterfliesHere.length) }})</option>
                 <option :value="ANY_BUTTERFLY">any Atlas butterfly</option>
@@ -151,6 +165,8 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
               <button v-for="level in hostPlants.evidenceLevels" :key="level.key" type="button" :title="level.description" :class="`evidence-${level.key}`" :aria-pressed="area.evidence.includes(level.key)" @click="area.toggleEvidence(level.key)"><Check v-if="area.evidence.includes(level.key)" :size="13" aria-hidden="true" />{{ level.label }}</button>
             </div>
           </div>
+
+          <p class="print-only note">Evidence: {{ evidenceNames }}<template v-if="area.hideUncertain"> · without records less certain than {{ area.radius }} km</template></p>
 
           <p v-if="area.plantsState === 'error'" class="empty" role="alert">
             The plant records did not load.
@@ -169,8 +185,8 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
                   <span v-else class="thumb" aria-hidden="true"><Leaf :size="18" /></span>
                   <span class="plant-name">
                     <em :title="plant.reportedAs.length ? `Reported as ${plant.reportedAs.join(', ')}` : undefined">{{ plant.name }}</em>
-                    <span class="plant-facts"><span class="badge" :class="`evidence-${plant.evidence}`">{{ evidenceLabel(plant.evidence) }}</span>
-                      <component :is="plant.butterflies.length > 2 ? 'span' : 'em'" class="host-of" :title="`Host of ${plant.butterflies.join(', ')}`">{{ hostOf(plant) }}</component></span>
+                    <span v-for="{ evidence, names, counted, text } in hostOf(plant)" :key="evidence" class="plant-facts"><span class="badge" :class="`evidence-${evidence}`">{{ evidenceLabel(evidence) }}</span>
+                      <component :is="counted ? 'span' : 'em'" class="host-of" :title="`${evidenceLabel(evidence)}: host of ${names.join(', ')}`">{{ text }}</component></span>
                   </span>
                   <span class="plant-numbers"><strong :title="`Nearest record: ${plant.nearestKm.toFixed(1)} km from the centre`">{{ plant.nearestKm.toFixed(1) }} km</strong><span>{{ plural(plant.records.length, 'record', 'records') }}</span></span>
                 </li>
@@ -281,9 +297,9 @@ h3 { font-size: 14px; font-weight: 700; }
 .thumb:hover img { transform: scale(1.06); }
 .plant-name { display: grid; gap: 3px; min-width: 0; }
 .plant-name > em { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.plant-facts { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--color-text-secondary); font-size: 12px; }
+.plant-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; color: var(--color-text-secondary); font-size: 12px; }
 .badge { flex: none; padding: 0 6px; border: 1px solid var(--evidence); border-radius: 8px; color: var(--evidence); font-weight: 600; }
-.host-of { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-of { overflow-wrap: anywhere; }
 .plant-numbers { display: grid; justify-items: end; gap: 3px; font-variant-numeric: tabular-nums; }
 .plant-numbers strong { font-size: 14px; }
 .plant-numbers span { color: var(--color-text-secondary); font-size: 12px; }

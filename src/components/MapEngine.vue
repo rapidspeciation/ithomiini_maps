@@ -83,7 +83,8 @@ const isDarkBasemap = () => MAP_STYLES[currentStyle.value]?.theme === 'night' ||
 // ?export=1: site labels stay clear of the title strip, legend, scale bar and credits.
 const localityLayer = useLocalityLayer(map, {
   isDarkBasemap,
-  obstacles: () => (store.exportSettings.enabled ? exportOverlays() : []),
+  obstacles: () => (store.exportSettings.enabled ? exportOverlays() : area.centre ? controlBoxes() : []),
+  overMarkers: () => Boolean(area.centre) && !store.exportSettings.enabled,
   textScale: () => (figureLayout.value ? figureLayout.value.text(7) / 12
     : store.exportSettings.enabled ? Math.min(12.5 / 12, ((mapContainer.value?.clientWidth || 800) / 620) * (12.5 / 12)) : 1),
 })
@@ -124,9 +125,19 @@ const activeDock = computed(() => {
   return null
 })
 watch(activeDock, () => nextTick(() => map.value?.resize()))
+/** What lies over the live map, in map pixels: the area's circle and the names around it stay clear of these. */
+function controlBoxes() {
+  const origin = mapContainer.value.getBoundingClientRect()
+  return [...mapWrapper.value.querySelectorAll('.map-layer-controls > *, .map-mode-switch, .search-input-wrapper, .bbox-controls, .field-sites-tab, .maplibregl-ctrl-top-right > *, .maplibregl-ctrl-bottom-right > *, .legend-container, .density-legend')]
+    .map(element => element.getBoundingClientRect()).filter(box => box.width && box.height)
+    .map(box => ({ x: box.left - origin.left, y: box.top - origin.top, width: box.width, height: box.height }))
+}
 const areaCircle = useAreaCircle(map, {
   isDarkBasemap: () => isDarkBasemap(), visible: () => !store.exportSettings.enabled, phone: () => isPhoneLayout.value,
+  controlBoxes,
 })
+// Names of field sites stay readable over the fade around the area.
+watch(() => Boolean(area.centre) && !store.exportSettings.enabled, () => { localityLayer.invalidate(); if (mapLoaded) localityLayer.refresh() })
 // A link that says where the map was keeps it there; later choices frame the circle.
 let areaFramed = frameFromLink
 watch([() => area.centre, () => area.radius], ([centre]) => {
@@ -478,12 +489,14 @@ function updateFigure() {
       if (JSON.stringify(content) !== JSON.stringify(insetContent.value)) insetContent.value = content
     }
   }
-  marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap(), store.figureContext)
   const still = figureLayout.value && !map.value.isMoving()
   if (still) refreshFigurePies()
+  marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap(), { ...store.figureContext, pies: store.figurePies?.pies })
   updateWarning()
   if (still) emit('figure-outside', recordsOutside())
 }
+// New markers (another filter or colour) move the gaps in the grid.
+watch(() => store.figurePies, scheduleFigure)
 /** The figure's markers that reach into the map frame, in map pixels. */
 const drawnPies = computed(() => {
   const figure = store.figurePies

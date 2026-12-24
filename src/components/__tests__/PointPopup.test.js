@@ -129,6 +129,26 @@ describe('PointPopup', () => {
     expect(host.querySelector('.cluster-sites-toggle')).toBeNull()
   })
 
+  it('returns from a record to the same place and row of a long species list', async () => {
+    const many = Array.from({ length: 40 }, (_, index) => ({ ...points[0], id: `r${index}`, scientific_name: `Mechanitis species${String(index).padStart(2, '0')}`, subspecies: null }))
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: many })
+    const card = host.querySelector('.point-popup')
+    const list = () => host.querySelector('.species-summary')
+    list().scrollTop = 640
+    card.scrollTop = 120
+    const row = [...host.querySelectorAll('.species-row')].at(-3)
+    const name = row.querySelector('.species-row-name').textContent
+    row.click()
+    await nextTick(); await nextTick()
+    expect(host.querySelector('.taxon h2').textContent).toBe(name)
+    expect(card.scrollTop).toBe(0)
+    expect(document.activeElement).toBe(host.querySelector('.popup-back'))
+    host.querySelector('.popup-back').click()
+    await nextTick(); await nextTick()
+    expect([list().scrollTop, card.scrollTop]).toEqual([640, 120])
+    expect(document.activeElement.querySelector('.species-row-name').textContent).toBe(name)
+  })
+
   it('opens the area summary around the record', () => {
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[1]] })
     host.querySelector('.summarise-btn').click()

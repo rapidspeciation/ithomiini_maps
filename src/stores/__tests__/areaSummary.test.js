@@ -128,6 +128,25 @@ describe('area summary', () => {
     expect(area.centre).toEqual({ lat: -1.5, lng: -77.25 })
   })
 
+  it('groups the butterflies of a plant by their evidence and writes full names where initials clash', async () => {
+    const kept = files['host_plant_associations.json'].associations
+    const link = (butterfly_taxon, evidence_level) => ({ butterfly_taxon, host_taxon_slug: 'a', host_id_level: 'species', evidence_level })
+    files['host_plant_associations.json'].associations = [link('Haetera piera', 'direct'), link('Hyposcada illinissa', 'needs_check'), link('Mechanitis polymnia', 'needs_check')]
+    const area = useAreaSummaryStore()
+    area.butterfly = 'any'
+    area.toggleEvidence('needs_check')
+    area.open(CENTRE)
+    const host = mount()
+    await settle()
+    files['host_plant_associations.json'].associations = kept
+    const rows = [...host.querySelectorAll('.plant-line')]
+    expect(rows).toHaveLength(1)
+    expect([...rows[0].querySelectorAll('.plant-facts')].map(line => ['.badge', '.host-of'].map(part => line.querySelector(part).textContent)))
+      .toEqual([['Observed', 'Haetera piera'], ['Needs check', 'Hyposcada illinissa, M. polymnia']])
+    expect(host.querySelector('.plants .totals').textContent).toContain('2 GBIF records')
+    expect([...host.querySelectorAll('.print-only')].map(node => node.textContent)).toContain('Evidence: Observed, Reported, Needs check')
+  })
+
   it('is part of a shared link', async () => {
     const area = useAreaSummaryStore()
     const view = useViewStore()

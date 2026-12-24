@@ -49,7 +49,12 @@ export const SOURCE_DISPLAY_LABELS = {
   'GBIF (Other Institutions)': 'Other GBIF institutions',
 }
 
+/** Sequencing statuses shown under another name than the data's. */
+export const STATUS_DISPLAY_LABELS = {}
+
 export const displaySourceLabel = (source) => SOURCE_DISPLAY_LABELS[source] || source || 'Unknown'
+
+export const displayStatusLabel = (status) => STATUS_DISPLAY_LABELS[status] || status || 'Unknown'
 
 export const displayTribeLabel = (tribe) =>
   tribe === 'Other Sanger taxa' ? 'Other Meier Group taxa' : tribe

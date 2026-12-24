@@ -367,7 +367,7 @@ async function exportForRLocked(map) {
     zoom,
     bearing: map.getBearing(),
     pitch: map.getPitch(),
-    controls: snapshotControls(container, map, store.exportSettings, store.figureContext),
+    controls: snapshotControls(container, map, store.exportSettings, { ...store.figureContext, pies: store.figurePies?.pies }),
     output: store.exportSettings.enabled ? imageExportDimensions(store.exportSettings) : null,
     layers: {
       background: 'basemap.png',

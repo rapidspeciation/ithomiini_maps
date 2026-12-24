@@ -1390,7 +1390,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     })
 
     if (settings.enabled) {
-      chrome.figure = figureChrome(map, settings, isDark, store.figureContext)
+      chrome.figure = figureChrome(map, settings, isDark, { ...store.figureContext, pies: store.figurePies?.pies })
     }
 
     // 10. Pause derived-overlay refreshes & hide all non-basemap overlays via 0-opacity (0 ms transition)

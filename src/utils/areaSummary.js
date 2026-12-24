@@ -1,5 +1,6 @@
 /** Everything recorded within a few kilometres of a point: Meier Group specimens and the plants butterflies feed on. */
 import { countUniqueIndividuals, haversineDistance } from './clusterStats'
+import { displaySourceLabel, displayStatusLabel, displayTribeLabel } from './constants'
 import { groupCollectionSites } from './collectionSites'
 import { acceptedHostName, evidenceLevelForAssociation, evidenceRank, hostIdLevelForAssociation } from './hostPlantTable'
 import { isSpeciesLevelRecord } from './taxonRank'
@@ -69,7 +70,7 @@ export function summariseSpecimens(records) {
  * The plant species recorded near a place that are hosts of `butterflies` (null: of any butterfly in the Atlas),
  * reported at one of the `evidence` levels. Only hosts known to species count, and hosts that GBIF holds to be one
  * species share its records, so they are one plant under its accepted name (Dilkea parviflora is Dilkea retusa). Each
- * plant has its best evidence, its butterflies, its records and the nearest one.
+ * plant has its best evidence, its butterflies each with the best evidence for that pair, its records and the nearest one.
  */
 export function summarisePlants(near, { associations, taxaBySlug, butterflies = null, evidence, hideWiderThanKm = null }) {
   const wanted = butterflies && new Set(butterflies)
@@ -82,11 +83,12 @@ export function summarisePlants(near, { associations, taxaBySlug, butterflies = 
     const taxon = taxaBySlug.get(association.host_taxon_slug)
     if (taxon?.rank !== 'species') continue
     const name = acceptedHostName(taxon) || taxon.canonical_name
-    const host = hosts.get(name) || { name, family: taxon.family, evidence: level, slugs: new Set(), reportedAs: new Set(), butterflies: new Set(), records: new Map() }
+    const host = hosts.get(name) || { name, family: taxon.family, evidence: level, slugs: new Set(), reportedAs: new Set(), butterflies: new Map(), records: new Map() }
     host.slugs.add(taxon.slug)
     host.reportedAs.add(taxon.canonical_name)
     if (evidenceRank[level] > evidenceRank[host.evidence]) host.evidence = level
-    host.butterflies.add(association.butterfly_taxon)
+    const known = host.butterflies.get(association.butterfly_taxon)
+    if (!known || evidenceRank[level] > evidenceRank[known]) host.butterflies.set(association.butterfly_taxon, level)
     hosts.set(name, host)
     hostOfSlug.set(taxon.slug, host)
   }
@@ -101,7 +103,7 @@ export function summarisePlants(near, { associations, taxaBySlug, butterflies = 
     ...host,
     slugs: [...host.slugs],
     reportedAs: [...host.reportedAs].filter(name => name !== host.name),
-    butterflies: [...host.butterflies].sort((a, b) => a.localeCompare(b)),
+    butterflies: [...host.butterflies].map(([name, evidence]) => ({ name, evidence })).sort((a, b) => a.name.localeCompare(b.name)),
     records: [...host.records.values()],
     nearestKm: Math.min(...[...host.records.values()].map(record => record.km)),
   })).sort((a, b) => b.records.length - a.records.length || a.nearestKm - b.nearestKm || a.name.localeCompare(b.name))
@@ -112,6 +114,19 @@ export function summarisePlants(near, { associations, taxaBySlug, butterflies = 
     withoutUncertainty: records.filter(record => record.uncertainty === null).length,
     hidden: hidden.size,
   }
+}
+
+/** A plant's butterflies by the evidence for each of them, strongest first. */
+export function butterfliesByEvidence({ butterflies }) {
+  const levels = [...new Set(butterflies.map(({ evidence }) => evidence))].sort((a, b) => evidenceRank[b] - evidenceRank[a])
+  return levels.map(evidence => ({ evidence, names: butterflies.filter(butterfly => butterfly.evidence === evidence).map(({ name }) => name) }))
+}
+
+/** Writes "M. polymnia" for a name whose genus is the only one in `names` with its initial; other names stay whole. */
+export function nameShortener(names) {
+  const genera = new Map()
+  for (const name of names) genera.set(name[0], (genera.get(name[0]) || new Set()).add(name.split(' ')[0]))
+  return name => (genera.get(name[0])?.size === 1 ? name.replace(/^(\p{L})\p{L}+ /u, '$1. ') : name)
 }
 
 /** "0.0101, -76.2593" or "0.0101 -76.2593" as a point, or null when it is not a place on Earth. */
@@ -135,20 +150,44 @@ export function activeFilterLabels(filters, boundingBox) {
   return names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more`] : names
 }
 
-/** One table for the CSV: status, species and plant rows. Plants list their GBIF records; specimens only have counts. */
-export function areaTable({ centre, radius, place }, specimens, plants, evidenceLabel) {
-  const area = { place, latitude: centre.lat, longitude: centre.lng, radius_km: radius }
+const COMBINED = ['tribe', 'genus', 'species', 'subspecies']
+
+/** Every map filter in full, for the CSV. A specimen search is named but not quoted, as it may be a specimen's ID. */
+export function filterDescription(filters, boundingBox) {
+  const label = { tribe: displayTribeLabel, status: displayStatusLabel, source: displaySourceLabel }
+  const title = { mimicry: 'mimicry ring', status: 'sequencing status', source: 'data source', collectionLocation: 'locality' }
+  const parts = ['source', ...LISTED].filter(key => filters[key]?.length).map(key =>
+    `${COMBINED.includes(key) && filters.taxonomyCombinators?.[key] === 'OR' ? 'or ' : ''}${title[key] || key}: ${filters[key].map(label[key] || String).join(', ')}`)
+  if (filters.sex !== 'all') parts.push(`sex: ${filters.sex}`)
+  if (filters.camidSearch) parts.push('specimen search')
+  if (filters.dateStart || filters.dateEnd) parts.push(`dates: ${filters.dateStart || 'any'} to ${filters.dateEnd || 'any'}`)
+  if (filters.goatCoverage !== 'all') parts.push(`genome coverage: ${filters.goatCoverage}`)
+  if (filters.goatDataSource?.length) parts.push(`genome data: ${filters.goatDataSource.join(', ')}`)
+  if (filters.goatChromosomeMin != null || filters.goatChromosomeMax != null) parts.push(`chromosomes: ${filters.goatChromosomeMin ?? 'any'} to ${filters.goatChromosomeMax ?? 'any'}`)
+  if (boundingBox) parts.push('selected map area')
+  return parts.join('; ') || 'none'
+}
+
+/**
+ * One table for the CSV: status, species and plant rows. Plants list their GBIF records; specimens only have counts.
+ * Every row repeats the place and `settings`, the choices that made the counts.
+ */
+export function areaTable({ centre, radius, place, settings = {} }, specimens, plants, evidenceLabel) {
+  const area = { place, latitude: centre.lat, longitude: centre.lng, radius_km: radius, ...settings }
   return [
-    ...specimens.statuses.map(({ status, count }) => ({ ...area, group: 'Sequencing status', name: status, count })),
+    ...specimens.statuses.map(({ status, count }) => ({ ...area, group: 'Sequencing status', name: displayStatusLabel(status), count })),
     ...specimens.species.map(({ name, count }) => ({ ...area, group: 'Specimens by species', name, count })),
     ...(specimens.unnamed ? [{ ...area, group: 'Specimens by species', name: 'Not named to species', count: specimens.unnamed }] : []),
     ...plants.plants.map(plant => ({
       ...area, group: 'Host plant', name: plant.name, count: plant.records.length, reported_as: plant.reportedAs.join('; '), family: plant.family,
-      evidence: evidenceLabel(plant.evidence), host_of: plant.butterflies.join('; '), nearest_km: plant.nearestKm.toFixed(1),
+      strongest_evidence: evidenceLabel(plant.evidence),
+      host_of: plant.butterflies.map(({ name, evidence }) => `${name} (${evidenceLabel(evidence)})`).join('; '),
+      nearest_km: plant.nearestKm.toFixed(1),
       records_without_uncertainty: plant.records.filter(record => record.uncertainty === null).length,
       gbif_ids: plant.records.map(record => record.gbifID).join('; '),
     })),
   ]
 }
-export const AREA_CSV_COLUMNS = ['place', 'latitude', 'longitude', 'radius_km', 'group', 'name', 'count', 'reported_as', 'family', 'evidence',
-  'host_of', 'nearest_km', 'records_without_uncertainty', 'gbif_ids'].map(key => ({ label: key, value: row => row[key] }))
+export const AREA_CSV_COLUMNS = ['place', 'latitude', 'longitude', 'radius_km', 'group', 'name', 'count', 'reported_as', 'family', 'strongest_evidence',
+  'host_of', 'nearest_km', 'records_without_uncertainty', 'gbif_ids',
+  'map_filters', 'plants_shown_for', 'evidence_levels', 'location_uncertainty', 'gbif_download_doi'].map(key => ({ label: key, value: row => row[key] }))

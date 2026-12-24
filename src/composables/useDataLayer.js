@@ -343,7 +343,7 @@ export function useDataLayer(map, options = {}) {
     const basePt = figureBaseRadius(style, map.value.getZoom(), pt)
     const radiusOf = records => figureRadiusPt(records, basePt, store.sizeByIndividuals)
     const groups = store.colorPlan.groups
-    const outline = figureColors(isDarkBasemap()).ink
+    const outline = figureColors(isDarkBasemap()).outline
     const shapesEnabled = legendStore.shapeSettings.enabled
     const speciesBordersEnabled = legendStore.speciesStyling.borderColor && store.colorBy === 'subspecies'
     const styled = shapesEnabled || speciesBordersEnabled

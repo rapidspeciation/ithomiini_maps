@@ -2,6 +2,7 @@
 // The foot of a record's popup card: its ID on the left, the other records of this taxon here on the right.
 // A museum specimen's ID is not spelled out (nor in tooltips or labels) until the copy button is used.
 import { computed } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import RecordIdCopy from './RecordIdCopy.vue'
 
@@ -14,6 +15,8 @@ const index = defineModel('index', { type: Number, required: true })
 const at = computed(() => Math.min(index.value, props.records.length - 1))
 const record = computed(() => props.records[at.value])
 const noun = computed(() => (props.isSpecimen ? 'Specimen' : 'Record'))
+// On a phone the ID and the stepper share one row; the stepper's label for screen readers keeps the noun.
+const compact = useMediaQuery('(max-width: 639px)')
 const total = computed(() => props.records.length.toLocaleString())
 const idLabel = computed(() => {
   if (props.isSpecimen) return { label: 'Specimen ID', concealed: true }
@@ -27,7 +30,7 @@ const idLabel = computed(() => {
     <div v-if="records.length > 1" class="stepper" role="group" :aria-label="`${noun}s here`">
       <button type="button" :disabled="at === 0" :aria-label="`Previous ${noun.toLowerCase()}`" @click="index = at - 1"><ChevronLeft :size="16" aria-hidden="true" /></button>
       <select class="individual-select" :value="at" :aria-label="noun" @change="index = Number($event.target.value)">
-        <option v-for="(item, i) in records" :key="item.id" :value="i">{{ noun }} {{ i + 1 }} of {{ total }}</option>
+        <option v-for="(item, i) in records" :key="item.id" :value="i">{{ compact ? '' : `${noun} ` }}{{ i + 1 }} of {{ total }}</option>
       </select>
       <button type="button" :disabled="at === records.length - 1" :aria-label="`Next ${noun.toLowerCase()}`" @click="index = at + 1"><ChevronRight :size="16" aria-hidden="true" /></button>
     </div>

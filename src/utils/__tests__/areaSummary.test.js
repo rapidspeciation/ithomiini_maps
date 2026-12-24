@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { AREA_CSV_COLUMNS, SPECIMEN_STATUSES, activeFilterLabels, areaCells, areaTable, parseCoordinates, plantRows, recordsWithin, speciesNames, summarisePlants, summariseSpecimens } from '../areaSummary'
+import { AREA_CSV_COLUMNS, SPECIMEN_STATUSES, activeFilterLabels, areaCells, areaTable, butterfliesByEvidence, filterDescription, nameShortener, parseCoordinates, plantRows, recordsWithin, speciesNames, summarisePlants, summariseSpecimens } from '../areaSummary'
 import { haversineDistance } from '../clusterStats'
 import { rowsToCsv } from '../tableExport'
 
@@ -58,6 +58,25 @@ describe('the area around Pozo Cuyabeno', () => {
     const { plants } = summarisePlants(plantsNear(CUYABENO, 25), { associations, taxaBySlug, butterflies: ['Godyris zavaleta'], evidence: ALL })
     expect(plants.map(({ name, nearestKm }) => [name, nearestKm.toFixed(1)])).toEqual([['Cestrum nocturnum', '16.9']])
     expect(summarisePlants(plantsNear(CUYABENO, 25), { associations, taxaBySlug, evidence: ALL }).withoutUncertainty).toBe(72)
+  })
+
+  it('keeps the evidence of each butterfly on a plant they share', () => {
+    const pair = ['Mechanitis mazaeus', 'Mechanitis messenoides']
+    const near = plantsNear(CUYABENO, 25)
+    const result = summarisePlants(near, { associations, taxaBySlug, butterflies: pair, evidence: ALL })
+    const shared = result.plants.filter(({ name }) => name === 'Solanum pedemontanum')
+    expect(shared).toHaveLength(1)
+    expect(butterfliesByEvidence(shared[0])).toEqual([
+      { evidence: 'direct', names: ['Mechanitis mazaeus'] }, { evidence: 'needs_check', names: ['Mechanitis messenoides'] }])
+    // The plant and its records count once, whichever of the two is asked for.
+    const alone = summarisePlants(near, { associations, taxaBySlug, butterflies: pair.slice(0, 1), evidence: ALL }).plants.find(({ name }) => name === 'Solanum pedemontanum')
+    expect(shared[0].records).toHaveLength(alone.records.length)
+    expect(new Set(shared[0].records.map(({ gbifID }) => gbifID)).size).toBe(alone.records.length)
+    const row = areaTable({ centre: CUYABENO, radius: 25 }, summariseSpecimens([]), result, key => ({ direct: 'Observed', needs_check: 'Needs check' })[key] || key).find(({ name }) => name === 'Solanum pedemontanum')
+    expect(row).toMatchObject({ strongest_evidence: 'Observed', host_of: 'Mechanitis mazaeus (Observed); Mechanitis messenoides (Needs check)' })
+    // Without that level the weaker pair is gone, not promoted.
+    const [plant] = summarisePlants(near, { associations, taxaBySlug, butterflies: pair, evidence: DEFAULT }).plants.filter(({ name }) => name === 'Solanum pedemontanum')
+    expect(plant.butterflies).toEqual([{ name: 'Mechanitis mazaeus', evidence: 'direct' }])
   })
 
   it('exports counts and GBIF records but no specimen ID', () => {
@@ -130,4 +149,16 @@ it('names the filters behind the counts without repeating a specimen search', ()
   expect(activeFilterLabels(none, null)).toEqual([])
   expect(activeFilterLabels({ ...none, species: ['A a', 'B b'], sex: 'male', camidSearch: 'x1' }, null)).toEqual(['A a', 'B b', '2 more'])
   expect(activeFilterLabels({ ...none, camidSearch: 'x1' }, { sw: 1 })).toEqual(['specimen search', 'selected area'])
+})
+
+it('describes every filter in the CSV, without quoting a specimen search', () => {
+  const none = { family: [], tribe: [], genus: [], species: [], subspecies: [], mimicry: [], status: [], source: [], country: [], collectionLocation: [], sex: 'all', camidSearch: '', dateStart: null, dateEnd: null, goatCoverage: 'all', goatDataSource: [], goatChromosomeMin: null, goatChromosomeMax: null }
+  expect(filterDescription(none, null)).toBe('none')
+  expect(filterDescription({ ...none, source: ['Sanger Institute'], genus: ['Greta'], species: ['A a', 'B b', 'C c', 'D d'], taxonomyCombinators: { species: 'OR' }, sex: 'male', camidSearch: 'secret-1', dateStart: '2020-01-01' }, {}))
+    .toBe('data source: Meier Group; genus: Greta; or species: A a, B b, C c, D d; sex: male; specimen search; dates: 2020-01-01 to any; selected map area')
+})
+
+it('shortens a genus only when its initial names one genus', () => {
+  const short = nameShortener(['Haetera piera', 'Hyposcada illinissa', 'Heliconius numata', 'Mechanitis polymnia', 'Mechanitis mazaeus'])
+  expect(['Haetera piera', 'Heliconius numata', 'Mechanitis polymnia'].map(short)).toEqual(['Haetera piera', 'Heliconius numata', 'M. polymnia'])
 })

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { figureChrome, figureMetrics, fitScaleBar, frameInsets, hidesOccurrences, placeColorbar, showsLegend } from '../figureChrome'
+import { cutLine, figureChrome, figureColors, figureMetrics, fitScaleBar, frameInsets, hidesOccurrences, placeColorbar, showsLegend } from '../figureChrome'
 
 function makeMockMap({ width = 374, height = 249, scaleWidth = 190, scaleLabel = '1000 km', creditHeight = 14, bounds = [-85, -20, -45, 10], paper = null, credit = '' } = {}) {
   const [west, south, east, north] = bounds
@@ -217,5 +217,41 @@ describe('figure paper', () => {
     // A legend as high as the map leaves no room above or below it.
     const beside = placeColorbar(size, { ...frame, dock: { ...dock, y: 10, height: 380 } })
     expect(beside.x).toBeGreaterThan(dock.x + dock.width)
+  })
+})
+
+describe('grid lines around markers', () => {
+  it('cuts a line where circles cover it', () => {
+    expect(cutLine([[0, 0], [100, 0]], [])).toEqual([[[0, 0], [100, 0]]])
+    expect(cutLine([[0, 0], [100, 0]], [{ x: 50, y: 0, r: 10 }, { x: 65, y: 0, r: 10 }, { x: 20, y: 30, r: 10 }])).toEqual([[[0, 0], [40, 0]], [[75, 0], [100, 0]]])
+    expect(cutLine([[0, 0], [100, 0]], [{ x: 0, y: 0, r: 10 }, { x: 100, y: 0, r: 10 }])).toEqual([[[10, 0], [90, 0]]])
+    expect(cutLine([[0, 0], [100, 0]], [{ x: 50, y: 0, r: 80 }])).toEqual([])
+  })
+
+  it('leaves no grid line inside a marker and keeps every tick and label', () => {
+    const map = makeMockMap({ width: 900, height: 600, paper: { left: 40, top: 10, width: 960, height: 640 } })
+    map.getCenter = () => ({ lng: -65, lat: -5 })
+    const settings = { enabled: true, aspectRatio: 'two-column', uiScale: 1, showCoordinates: true }
+    // One marker on a crossing of the grid, one given on the far side of the date line's numbering.
+    const pies = [{ lng: -60, lat: 0, rPt: 9 }, { lng: 290, lat: -10, rPt: 6 }]
+    const draw = context => figureChrome(map, settings, false, context).find(({ id }) => id === 'graticule').marks
+    const pt = figureMetrics(settings, 960).pt
+    const interior = marks => marks.filter(({ attrs }) => attrs['stroke-opacity'] === 0.16).map(({ attrs }) => attrs.points.split(' ').map(point => point.split(',').map(Number)))
+    const inside = marks => interior(marks).filter(([a, b]) => pies.some(({ lng, lat, rPt }) => {
+      const { x, y } = map.project([lng > 180 ? lng - 360 : lng, lat])
+      return Array.from({ length: 401 }, (_, i) => i / 400).some(t => Math.hypot(a[0] + (b[0] - a[0]) * t - x, a[1] + (b[1] - a[1]) * t - y) < rPt * pt - 0.05)
+    }))
+    expect(inside(draw({}))).not.toHaveLength(0)
+    expect(inside(draw({ pies }))).toHaveLength(0)
+    const rest = marks => marks.filter(({ attrs }) => attrs['stroke-opacity'] !== 0.16)
+    expect(rest(draw({ pies }))).toEqual(rest(draw({})))
+  })
+
+  it('outlines markers with at least 3:1 on the darkest slice colour', () => {
+    const light = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+    for (const dark of [false, true]) {
+      const [a, b] = [light(figureColors(dark).outline), light('#0072B2')].sort((p, q) => q - p)
+      expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(3)
+    }
   })
 })

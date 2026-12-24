@@ -16,6 +16,7 @@ const CALLOUTS = 'collection-locality-callouts'
 const HIGHLIGHT_SOURCE = 'collection-locality-highlight-source'
 const HIGHLIGHT = 'collection-locality-highlight'
 const LOCALITY_LAYERS = [LABELS, CALLOUTS, HIGHLIGHT]
+const MARKER_LAYERS = ['cluster-count', 'points-layer', 'range-points']
 const collection = features => ({ type: 'FeatureCollection', features })
 const interpolateRadius = (stops, zoom) => {
   if (zoom <= stops[0][0]) return stops[0][1]
@@ -35,7 +36,8 @@ export const siteLabelsShown = (exportSettings, localitySettings) =>
 
 /** Native text and leaders share a screen-space placement, then render in MapLibre. */
 // `obstacles()`: boxes { x, y, width, height } (CSS px of the canvas) labels must stay clear of.
-export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles = () => [], textScale = () => 1 } = {}) {
+// `overMarkers()`: draw the labels over the markers instead of under them.
+export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles = () => [], textScale = () => 1, overMarkers = () => false } = {}) {
   const planning = usePlanningStore()
   const store = useDataStore()
   let generation = 0
@@ -116,18 +118,20 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
 
   function markerBeforeId() {
     const m = map.value
-    const markerIds = ['cluster-count', 'points-layer', 'range-points']
-    const actualOrder = m.getStyle?.()?.layers?.map(layer => layer.id) || markerIds
-    return actualOrder.find(id => markerIds.includes(id) && m.getLayer(id))
+    const actualOrder = m.getStyle?.()?.layers?.map(layer => layer.id) || MARKER_LAYERS
+    return actualOrder.find(id => MARKER_LAYERS.includes(id) && m.getLayer(id))
   }
 
   function ensureLayerOrder(before) {
+    if (overMarkers()) before = null
     const m = map.value
     const styleIds = m.getStyle?.()?.layers?.map(layer => layer.id)
     const first = styleIds?.indexOf(LABELS) ?? -1
     const second = styleIds?.indexOf(CALLOUTS) ?? -1
     const marker = before ? styleIds?.indexOf(before) ?? -1 : Infinity
-    if (first >= 0 && second > first && second < marker &&
+    // Without a marker layer to stay under, the labels go over every marker.
+    const lowest = before ? 0 : Math.max(0, ...MARKER_LAYERS.map(id => styleIds?.indexOf(id) ?? -1))
+    if (first >= lowest && second > first && second < marker &&
       (styleIds?.indexOf(HIGHLIGHT) ?? -1) > second) return
     if (before) {
       m.moveLayer(LABELS, before)

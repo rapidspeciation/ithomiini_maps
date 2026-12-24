@@ -6,7 +6,7 @@ const genomeExpandedPreference = moduleRef(false)
 
 <script setup>
 import { mimicryLabel } from '../utils/mimicry'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { ChevronLeft, ChevronRight, CircleDot, ExternalLink } from 'lucide-vue-next'
 import { useDataStore } from '../stores/data'
@@ -285,13 +285,34 @@ const goatTaxonUrl = computed(() => {
 // Sites with several species (and every cluster) open on a species overview;
 // choosing a species shows the specimen view below.
 const view = ref(null)
-watch(() => props.points, () => { view.value = null })
+watch(() => props.points, () => { view.value = null; listPlace = null })
 const hasSummary = computed(() => props.isCluster || taxonGroupCount.value > 1)
 const showSummary = computed(() =>
   hasSummary.value && (view.value ?? (props.initialSpecies ? 'detail' : 'summary')) === 'summary')
-const openSpecies = (species) => {
+// The list keeps its place while a record is open: how far it and what scrolls around it were, and the row used.
+const card = ref(null)
+let listPlace = null
+async function openSpecies(species) {
+  listPlace = { species, list: card.value.querySelector('.species-summary').scrollTop,
+    around: [card.value, card.value.closest('.detail-panel-body')].filter(Boolean).map(el => [el, el.scrollTop]) }
   selectSpecies(species)
   view.value = 'detail'
+  await nextTick()
+  for (const [el] of listPlace.around) el.scrollTop = 0
+  card.value?.querySelector('.popup-back')?.focus({ preventScroll: true })
+}
+async function backToList() {
+  view.value = 'summary'
+  await nextTick()
+  const place = listPlace
+  const list = card.value?.querySelector('.species-summary')
+  if (!list) return
+  if (place) {
+    list.scrollTop = place.list
+    for (const [el, top] of place.around) el.scrollTop = top
+  }
+  const row = [...list.querySelectorAll('.species-row')].find(({ dataset }) => dataset.species === (place?.species ?? selectedSpecies.value))
+  row?.focus({ preventScroll: Boolean(place) })
 }
 // The specimen view is taller; let the map keep the card on screen.
 watch(showSummary, () => emit('layout-change'), { flush: 'post' })
@@ -358,7 +379,7 @@ const bioprojects = computed(() => {
 </script>
 
 <template>
-  <div class="point-popup" :class="{ 'cluster-popup': isCluster }">
+  <div ref="card" class="point-popup" :class="{ 'cluster-popup': isCluster }">
     <div class="popup-actions">
       <button type="button" class="popup-action-btn" @click="emit('toggle-dock')" title="Dock to right panel" aria-label="Dock to right panel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -426,7 +447,7 @@ const bioprojects = computed(() => {
       <div class="summary-block">
         <ul class="species-summary" :class="{ 'no-dots': !speciesRows.some(row => row.colors.length) }" :style="{ '--dot-col': `${Math.max(1, ...speciesRows.map(row => row.colors.length)) * 9 - 2}px` }">
           <li v-for="row in speciesRows" :key="row.species">
-            <button type="button" class="species-row" :title="`Show ${row.species} specimens`" @click="openSpecies(row.species)">
+            <button type="button" class="species-row" :data-species="row.species" :title="`Show ${row.species} specimens`" @click="openSpecies(row.species)">
               <span v-if="row.colors.length || speciesRows.some(other => other.colors.length)" class="species-dots" aria-hidden="true">
                 <span v-for="color in row.colors" :key="color" class="species-dot" :style="{ background: color }" />
               </span>
@@ -441,7 +462,7 @@ const bioprojects = computed(() => {
     </div>
 
     <div v-if="!showSummary && hasSummary" class="popup-crumbs">
-      <button type="button" class="popup-back" @click="view = 'summary'">
+      <button type="button" class="popup-back" @click="backToList">
         <ChevronLeft :size="16" aria-hidden="true" /> All species
       </button>
     </div>
@@ -712,6 +733,8 @@ const bioprojects = computed(() => {
   box-shadow: 0 4px 20px var(--color-shadow-color);
   font-size: 13px;
   line-height: 1.35;
+  /* The control border alone is 2.7:1 on the light photo background; a little text colour takes it past 3:1. */
+  --photo-badge-border: color-mix(in srgb, var(--color-border-control) 75%, var(--color-text-primary));
 }
 
 /* Map popups scroll inside once they reach the room the map gives them (--popup-room, set by MapEngine's
@@ -774,7 +797,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--color-focus); o
 }
 /* A field photograph fills its frame; a museum specimen is shown whole. */
 .photo-field > img { object-fit: cover; }
-.photo-container :deep(.split-badge) { font-size: 12px; }
+.photo-container :deep(.split-badge) { border-color: var(--photo-badge-border); background: var(--color-bg-primary); color: var(--color-text-primary); font-size: 12px; }
 .photo-container .hidden-side { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .photo-container > img { transition: opacity 150ms ease; }
@@ -788,7 +811,7 @@ figcaption { display: flex; justify-content: space-between; gap: 12px; margin-to
   top: 8px;
   right: 8px;
   padding: 1px 6px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--photo-badge-border);
   border-radius: 6px;
   background: var(--color-bg-primary);
   color: var(--color-accent-text);
@@ -804,6 +827,7 @@ figcaption { display: flex; justify-content: space-between; gap: 12px; margin-to
   z-index: 5;
   display: flex;
   padding: 2px;
+  border: 1px solid var(--photo-badge-border);
   background: var(--color-bg-primary);
   box-shadow: 0 1px 5px #0005;
   border-radius: 8px;
