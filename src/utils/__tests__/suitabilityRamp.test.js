@@ -1,9 +1,47 @@
 import { describe, expect, it } from 'vitest'
-import { SUITABILITY_MIN, SUITABILITY_RAMPS, colorbarStops, compositedColor, suitabilityColor } from '../suitabilityRamp'
+import { SDM_ZONE, SUITABILITY_MIN, SUITABILITY_RAMPS, colorbarStops, compositedColor, novelClimateColor, suitabilityColor, suitabilityLabel, zoneColor, zoneKeyColors } from '../suitabilityRamp'
 
 const luminance = rgb => rgb.map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
 const steps = Array.from({ length: 19 }, (_, i) => 0.1 + i * 0.05)
+
+describe('prediction zones', () => {
+  it('keeps the core ramp, mutes analogous climate and never colours novel climate by suitability', () => {
+    for (const dark of [false, true]) {
+      const core = zoneColor('warm', 0.8, SDM_ZONE.CORE, 5, 5, dark)
+      expect(core).toEqual(suitabilityColor('warm', 0.8, dark))
+      expect(zoneColor('warm', 0.8, SDM_ZONE.ANALOG, 5, 5, dark)).toEqual([...core.slice(0, 3), 0.55])
+      for (const ramp of SUITABILITY_RAMPS) {
+        for (const value of [0, 0.5, 1]) expect(zoneColor(ramp, value, SDM_ZONE.NOVEL, 5, 9, dark)).toEqual(novelClimateColor(5, 9, dark))
+      }
+    }
+    expect(zoneColor('warm', 1, SDM_ZONE.NODATA, 0, 0)[3]).toBe(0)
+  })
+
+  it('hatches along both diagonals', () => {
+    const isLine = (x, y) => novelClimateColor(x, y)[3] > 0.5
+    for (const shift of [0, 12, 60]) {
+      for (let i = 0; i < 12; i++) {
+        expect(isLine(shift + i, i)).toBe(true)
+        expect(isLine(shift + i, 60 - i)).toBe(true)
+      }
+    }
+    expect(isLine(6, 0)).toBe(false)
+    expect(isLine(0, 6)).toBe(false)
+  })
+
+  it('labels the hover by zone, without a percentage for novel climate', () => {
+    expect(suitabilityLabel({ value: 0.824, zone: SDM_ZONE.CORE })).toBe('82%')
+    expect(suitabilityLabel({ value: 0.824, zone: SDM_ZONE.ANALOG })).toBe('82% (outside 3\u00b0 range)')
+    expect(suitabilityLabel({ value: 0.824, zone: SDM_ZONE.NOVEL })).toBe('Novel climate (extrapolation)')
+  })
+
+  it('gives the key one core and one analog colour per species', () => {
+    const key = zoneKeyColors(2, { opacity: 0.6 })
+    expect(key.core).toHaveLength(2)
+    expect(new Set([...key.core, ...key.analog, key.novel.line, key.novel.tint]).size).toBe(6)
+  })
+})
 
 describe('suitability ramp', () => {
   it('is transparent below the display cut, fades in to 0.3 and is solid after it', () => {

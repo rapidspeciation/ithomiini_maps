@@ -9,7 +9,7 @@ import { watch, computed, ref } from 'vue'
 import { useSDMStore } from '../stores/sdm'
 import { removeLayerAndSource } from '../utils/mapHelpers'
 import { log } from '../utils/logger'
-import { SUITABILITY_MIN, SUITABILITY_RAMPS, suitabilityColor } from '../utils/suitabilityRamp'
+import { SDM_ZONE, SUITABILITY_MIN, SUITABILITY_RAMPS, zoneColor } from '../utils/suitabilityRamp'
 
 export * from '../utils/suitabilityRamp'
 
@@ -34,6 +34,9 @@ function firstScientificLayer(map) {
 // GeoTIFFs store 0..254 -> suitability 0..1 with 255 / GDAL_NODATA as nodata).
 const NODATA_SENTINEL = -9999
 const UINT8_SCALE_MAX = 254.0
+// Extension rasters flagged `ext_novelty_bit7`: bit 7 marks novel climate and the low bits hold 0..126.
+const NOVELTY_BIT = 128
+const NOVELTY_SCALE_MAX = 126.0
 
 export function detectUint8Raster(values, sampleFormat, bitsPerSample) {
   if (values instanceof Uint8Array) return true
@@ -49,13 +52,18 @@ function resolveNoDataValue(isUint8, gdalNoData) {
 
 /**
  * Normalize and merge core + optional extension GeoTIFF sample buffers into a
- * Float32Array of suitability values in [0, 1] with -9999 for nodata.
+ * Float32Array of suitability values in [0, 1] with -9999 for nodata, and a
+ * parallel Uint8Array of SDM_ZONE codes.
  * For uint8 rasters, nodata (255 or GDAL_NODATA) is masked BEFORE scaling
  * valid values 0..254 by 1/254. Core pixels always win over extension pixels.
+ * With `noveltyBit7` a uint8 extension holds suitability * 126, plus 128 where the
+ * climate is novel; 127 is never written, so it is dropped as nodata. Without it
+ * the extension uses the older 1/254 scale and has no novel zone.
  */
-export function mergeRasterBuffers(coreData, extData = null) {
+export function mergeRasterBuffers(coreData, extData = null, { noveltyBit7 = false } = {}) {
   const len = coreData.values.length
   const values = new Float32Array(len)
+  const zones = new Uint8Array(len)
   const cArr = coreData.values
   const cU8 = Boolean(coreData.isUint8)
   const cNd = resolveNoDataValue(cU8, coreData.noData)
@@ -72,6 +80,7 @@ export function mergeRasterBuffers(coreData, extData = null) {
     const cRaw = cArr[i]
     let validCore = false
     let val = NODATA_SENTINEL
+    let zone = SDM_ZONE.NODATA
 
     if (cU8) {
       // Valid uint8 suitability spans 0..254 (scaled by 1/254); 255 is always reserved as nodata.
@@ -88,24 +97,32 @@ export function mergeRasterBuffers(coreData, extData = null) {
       const eRaw = eArr[i]
       if (eU8) {
         if (eRaw !== eNd && eRaw !== 255) {
-          val = eRaw / UINT8_SCALE_MAX
+          if (!noveltyBit7) {
+            val = eRaw / UINT8_SCALE_MAX
+            zone = SDM_ZONE.ANALOG
+          } else if (eRaw !== 127) {
+            val = (eRaw & 127) / NOVELTY_SCALE_MAX
+            zone = eRaw >= NOVELTY_BIT ? SDM_ZONE.NOVEL : SDM_ZONE.ANALOG
+          }
         }
       } else if (!Number.isNaN(eRaw) && eRaw > -9990 && (!hasCustomENd || eRaw !== eNd)) {
         val = eRaw
+        zone = SDM_ZONE.ANALOG
       }
     }
 
     values[i] = val
+    zones[i] = validCore ? SDM_ZONE.CORE : zone
   }
 
-  return values
+  return { values, zones }
 }
 
-/** [west, south, east, north] of the cells the map draws, or null when it draws none. */
-export function visibleExtent({ values, width, height, bbox: [west, south, east, north] }) {
+/** [west, south, east, north] of the suitability the map draws, or null when it draws none. Novel climate shows none. */
+export function visibleExtent({ values, zones, width, height, bbox: [west, south, east, north] }) {
   let [left, right, top, bottom] = [width, -1, height, -1]
   for (let i = 0; i < values.length; i++) {
-    if (!(values[i] >= SUITABILITY_MIN)) continue
+    if (!(values[i] >= SUITABILITY_MIN) || zones?.[i] === SDM_ZONE.NOVEL) continue
     const x = i % width
     const y = (i - x) / width
     left = Math.min(left, x)
@@ -237,7 +254,7 @@ export function useSDMLayer(map) {
       }
       // Merge core + extension into a normalized Float32Array suitability buffer.
       // Core wins where it has valid data; extension fills nodata pixels.
-      const values = mergeRasterBuffers(coreData, extData)
+      const { values, zones } = mergeRasterBuffers(coreData, extData, { noveltyBit7: sdmStore.hasNoveltyFlag })
 
       // Reproject from equirectangular (EPSG:4326) to Web Mercator (EPSG:3857)
       // so the raster aligns with MapLibre's basemap. Without this, the canvas is
@@ -265,9 +282,11 @@ export function useSDMLayer(map) {
         const dstRowOffset = outY * width
 
         for (let x = 0; x < width; x++) {
-          const val = values[srcRowOffset + x]
-          if (val < SUITABILITY_MIN || val <= -9990 || Number.isNaN(val)) continue
-          const [r, g, b, a] = suitabilityColor(ramp, val, dark)
+          const zone = zones[srcRowOffset + x]
+          if (zone === SDM_ZONE.NODATA) continue
+          // The hatch follows canvas rows, so its lines stay straight at every latitude.
+          const [r, g, b, a] = zoneColor(ramp, values[srcRowOffset + x], zone, x, outY, dark)
+          if (a === 0) continue
           const dstIdx = (dstRowOffset + x) * 4
           dst[dstIdx] = r
           dst[dstIdx + 1] = g
@@ -279,7 +298,7 @@ export function useSDMLayer(map) {
       ctx.putImageData(imageData, 0, 0)
       const dataUrl = canvas.toDataURL('image/png')
 
-      return { speciesName, values, width, height, bbox, dataUrl }
+      return { speciesName, values, zones, width, height, bbox, dataUrl }
     } catch (e) {
       log.map.error('SDM: Error loading GeoTIFF:', e)
     }
@@ -321,7 +340,7 @@ export function useSDMLayer(map) {
     rasters.forEach((raster, pendingIndex) => {
       if (!raster) return
       const index = pending[pendingIndex].index
-      const { speciesName, values, width, height, bbox, dataUrl } = raster
+      const { speciesName, values, zones, width, height, bbox, dataUrl } = raster
       const sourceId = `${SDM_SOURCE_PREFIX}-${index}`
       const layerId = `${SDM_LAYER_PREFIX}-${index}`
       try {
@@ -334,7 +353,7 @@ export function useSDMLayer(map) {
           id: layerId, type: 'raster', source: sourceId,
           paint: { 'raster-opacity': sdmStore.opacity, 'raster-fade-duration': 300 }
         }, beforeLayer)
-        loadedRasters.set(speciesName, { values, width, height, bbox })
+        loadedRasters.set(speciesName, { values, zones, width, height, bbox })
         displayedSlots[index] = { speciesName, showFullExtent, dark }
         log.map.info(`SDM: Loaded ${speciesName} (${width}x${height})`)
       } catch (error) {
@@ -370,15 +389,17 @@ export function useSDMLayer(map) {
       const raster = loadedRasters.get(sp)
       if (!raster) continue
 
-      const { values, width, height, bbox } = raster
+      const { values, zones, width, height, bbox } = raster
       const col = Math.floor((lng - bbox[0]) / (bbox[2] - bbox[0]) * width)
       const row = Math.floor((bbox[3] - lat) / (bbox[3] - bbox[1]) * height)
 
       if (col < 0 || col >= width || row < 0 || row >= height) continue
 
-      const val = values[row * width + col]
-      if (val <= -9990 || isNaN(val) || val < SUITABILITY_MIN) continue
-      results.push({ species: sp, value: val })
+      const value = values[row * width + col]
+      const zone = zones[row * width + col]
+      // Novel climate is hatched whatever its value; elsewhere nothing is drawn below the display cut.
+      if (zone === SDM_ZONE.NODATA || (zone !== SDM_ZONE.NOVEL && !(value >= SUITABILITY_MIN))) continue
+      results.push({ species: sp, value, zone })
     }
 
     return results.length > 0 ? results : null

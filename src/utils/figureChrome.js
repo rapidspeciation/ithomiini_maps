@@ -1,5 +1,5 @@
 // Shared geometry of the figure (paper margins, map frame and chrome) for the live preview, PNG, Hybrid SVG and grid in R.
-import { SUITABILITY_MIN, SUITABILITY_RAMPS, colorbarStops } from './suitabilityRamp'
+import { SUITABILITY_MIN, SUITABILITY_RAMPS, colorbarStops, zoneKeyColors } from './suitabilityRamp'
 
 function clipLine(a, b, width, height) {
   let start = 0
@@ -310,17 +310,23 @@ function suitabilityGroup(suitability, { pt, text: figureText }, dark, place) {
   // The same text size as the legend it belongs to.
   const text = size => Math.max(MIN_TEXT_PT * pt, figureText(size) * (suitability.scale ?? 1))
   const { ink, muted } = figureColors(dark)
-  const { species, opacity, showNames, fullExtent } = suitability
+  const { species, opacity, showNames, fullExtent, novelty } = suitability
   const pad = 4 * pt
   const title = 'Habitat suitability'
   // By default the map leaves out predictions far from the records, so blank land is not always unsuitable.
   const notes = fullExtent ? [`<${SUITABILITY_MIN} not shown`] : [`Blank land: <${SUITABILITY_MIN} or`, 'outside model area']
+  // With the full Neotropics drawn, a swatch per zone: solid, muted and hatched, as on the map.
+  const zones = !fullExtent ? [] : ['Core (3\u00b0 range)', novelty ? 'Outside 3\u00b0 (analog climate)' : 'Outside 3\u00b0 range',
+    ...(novelty ? ['Novel climate (extrapolation)'] : [])]
   const lineH = text(6) * 1.2
+  const swatch = { width: 1.6 * text(6), height: 0.85 * text(6), gap: 3 * pt }
   const barH = 5 * pt
   const inner = Math.max(textEm(title) * text(7) * 1.08, ...notes.map(note => textEm(note) * text(6)), 72 * pt,
+    ...zones.map(label => swatch.width + swatch.gap + textEm(label) * text(6)),
     ...(showNames ? species.map(name => textEm(name) * text(7)) : []))
+  const zoneH = zones.length ? zones.length * lineH + 1.5 * pt : 0
   const rowH = barH + 2.5 * pt + (showNames ? text(7) + 2 * pt : 0)
-  const height = pad * 2 + text(7) + 3 * pt + species.length * rowH + text(6) + notes.length * lineH + 0.5 * pt
+  const height = pad * 2 + text(7) + 3 * pt + species.length * rowH + text(6) + zoneH + notes.length * lineH + 0.5 * pt
   const box = place({ width: inner + 2 * pad, height })
   const x = box.x + pad
   const barW = box.width - 2 * pad
@@ -346,6 +352,28 @@ function suitabilityGroup(suitability, { pt, text: figureText }, dark, place) {
   write('0', x, y, text(6))
   write('0.5', x + barW / 2, y, text(6), { 'text-anchor': 'middle' })
   write('1', x + barW, y, text(6), { 'text-anchor': 'end' })
+  if (zones.length) {
+    const colors = zoneKeyColors(species.length, { dark, opacity })
+    zones.forEach((label, i) => {
+      const base = y + lineH * (i + 1) + 1.5 * pt
+      const top = base - swatch.height + 0.05 * text(6)
+      const fills = [colors.core, colors.analog, [colors.novel.tint]][i]
+      const w = swatch.width / fills.length
+      fills.forEach((fill, k) => marks.push({ tag: 'rect', attrs: { x: x + k * w, y: top, width: w, height: swatch.height, fill } }))
+      if (i === 2) {
+        const { width, height: h } = swatch
+        for (let at = -h; at < width; at += h / 2) {
+          for (const line of [clipLine({ x: at, y: 0 }, { x: at + h, y: h }, width, h), clipLine({ x: at, y: h }, { x: at + h, y: 0 }, width, h)]) {
+            if (line) marks.push({ tag: 'polyline', attrs: { points: line.map(([px, py]) => `${+(x + px).toFixed(2)},${+(top + py).toFixed(2)}`).join(' '),
+              fill: 'none', stroke: colors.novel.line, 'stroke-width': 0.5 * pt } })
+          }
+        }
+      }
+      marks.push({ tag: 'rect', attrs: { x, y: top, width: swatch.width, height: swatch.height, fill: 'none', stroke: ink, 'stroke-width': 0.35 * pt } })
+      write(label, x + swatch.width + swatch.gap, base, text(6))
+    })
+    y += zoneH
+  }
   notes.forEach((note, i) => write(note, x, y + lineH * (i + 1) + 0.5 * pt, text(6), { fill: muted }))
   return { id: 'suitability-scale', marks, gradients }
 }

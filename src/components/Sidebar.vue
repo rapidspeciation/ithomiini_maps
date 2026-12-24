@@ -14,7 +14,7 @@ import SidebarMapSettings from './SidebarMapSettings.vue'
 import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
 import { displayStatusLabel, displayTribeLabel, getStatusTooltip } from '../utils/constants'
-import { SUITABILITY_RAMPS, colorbarGradient } from '../utils/suitabilityRamp'
+import { SUITABILITY_RAMPS, colorbarGradient, zoneKeyColors } from '../utils/suitabilityRamp'
 import { statusFilters, statusFilterFor, selectedStatuses, replaceStatuses } from '../utils/statusFilters'
 import config from '../config'
 
@@ -36,6 +36,21 @@ const sdmStore = useSDMStore()
 // Same colours as the raster on the current basemap, as in the exported figure.
 const suitabilityGradient = index => colorbarGradient(SUITABILITY_RAMPS[index],
   { dark: sdmStore.darkBasemap, opacity: sdmStore.opacity })
+// Key of the three zones, shown with "Show full Neotropics".
+const sdmZoneKey = computed(() => {
+  const { core, analog, novel } = zoneKeyColors(sdmStore.activeSpecies.length, { dark: sdmStore.darkBasemap, opacity: sdmStore.opacity })
+  const halves = colors => (colors.length > 1 ? `linear-gradient(to right, ${colors[0]} 50%, ${colors[1]} 50%)` : colors[0])
+  const hatch = angle => `repeating-linear-gradient(${angle}deg, ${novel.line} 0 1px, transparent 1px 4px)`
+  return [
+    { id: 'core', label: 'Core (3\u00b0 range)', background: halves(core) },
+    sdmStore.hasNoveltyFlag
+      ? { id: 'analog', label: 'Outside 3\u00b0 (analog climate, muted)', background: halves(analog) }
+      : { id: 'analog', label: 'Outside 3\u00b0 (muted)', background: halves(analog) },
+    ...(sdmStore.hasNoveltyFlag ? [{ id: 'novel', label: 'Novel climate (extrapolation, hatched)',
+      title: 'MESS < 0, or Mahalanobis distance above the 99.9th percentile of the 3\u00b0 range',
+      background: `${hatch(45)}, ${hatch(-45)}, ${novel.tint}` }] : []),
+  ]
+})
 const hostPlantStore = useHostPlantStore()
 const expandedSdmResponsePlots = ref(new Set())
 const SDM_ALGORITHM_LABELS = {
@@ -1168,7 +1183,7 @@ hostPlantStore.loadMetadata().catch(() => {})
             <label
               v-if="sdmStore.selectedSpecies.length > 0"
               class="sdm-extent-row"
-              title="When enabled, predictions are shown across the full Neotropics, including areas outside each species' known range. Disable to show only the modelled accessible area for each species."
+              title="Also show predictions outside each species' 3° range. They appear muted where the climate is similar to that range, and grey-hatched where it is novel (MESS < 0 or Mahalanobis distance above the 99.9th percentile). Neither means the species occurs there."
             >
               <input
                 type="checkbox"
@@ -1177,6 +1192,11 @@ hostPlantStore.loadMetadata().catch(() => {})
               />
               <span>Show full Neotropics</span>
             </label>
+            <ul v-if="sdmStore.showFullExtent && sdmStore.activeSpecies.length > 0" class="sdm-zone-key" aria-label="Prediction zones">
+              <li v-for="zone in sdmZoneKey" :key="zone.id" :title="zone.title">
+                <span class="sdm-zone-swatch" :style="{ background: zone.background }"></span>{{ zone.label }}
+              </li>
+            </ul>
 
             <p class="filter-hint">
               {{ sdmStore.nSpecies }} species modelled across Ithomiini, Heliconiini s.l. (incl. Argynnini) &amp; Haeterini (≤25° N Neotropical grid) · {{ sdmStore.metadata?.modelling?.label || 'Ensemble model' }}

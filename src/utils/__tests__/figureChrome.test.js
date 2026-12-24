@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { cutLine, figureChrome, figureColors, figureMetrics, fitScaleBar, frameInsets, hidesOccurrences, placeColorbar, showsLegend } from '../figureChrome'
+import { cutLine, figureChrome, figureColors, figureMetrics, fitScaleBar, frameInsets, hidesOccurrences, placeColorbar, showsLegend, textEm } from '../figureChrome'
 
 function makeMockMap({ width = 374, height = 249, scaleWidth = 190, scaleLabel = '1000 km', creditHeight = 14, bounds = [-85, -20, -45, 10], paper = null, credit = '' } = {}) {
   const [west, south, east, north] = bounds
@@ -184,19 +184,45 @@ describe('figure paper', () => {
 
   it('says that blank land may be outside the model, and keeps the note inside its box at both widths', () => {
     for (const [aspectRatio, mm, paperWidth] of [['two-column', 180, 970], ['one-column', 85, 825], ['one-column', 85, 374]]) {
-      for (const fullExtent of [false, true]) {
-        const { texts, group } = figure({ aspectRatio }, paperWidth, { suitability: { ...sdm.suitability, fullExtent } })
+      const { texts, group } = figure({ aspectRatio }, paperWidth, { suitability: { ...sdm.suitability, fullExtent: false } })
+      const notes = texts('suitability-scale').slice(4)
+      expect(notes.map(({ text }) => text)).toEqual(['Blank land: <0.05 or', 'outside model area'])
+      const box = group('suitability-scale').marks[0].attrs
+      for (const { text, attrs } of notes) {
+        expect(attrs['font-size'] / paperWidth * mm / 25.4 * 72).toBeGreaterThanOrEqual(6 - 1e-6)
+        expect(attrs.y + 0.25 * attrs['font-size']).toBeLessThan(box.y + box.height)
+        expect(attrs.x + text.length * 0.55 * attrs['font-size']).toBeLessThan(box.x + box.width)
+      }
+      if (notes[1]) expect(notes[1].attrs.y - notes[0].attrs.y).toBeGreaterThan(notes[0].attrs['font-size'])
+    }
+  })
+
+  it('explains core, muted and hatched areas when the full Neotropics are drawn', () => {
+    const zones = ['Core (3\u00b0 range)', 'Outside 3\u00b0 (analog climate)', 'Novel climate (extrapolation)']
+    for (const [aspectRatio, paperWidth] of [['two-column', 970], ['one-column', 825], ['one-column', 374]]) {
+      for (const species of [['Mechanitis polymnia'], ['Mechanitis polymnia', 'Oleria onega']]) {
+        const { texts, group } = figure({ aspectRatio }, paperWidth,
+          { suitability: { ...sdm.suitability, species, fullExtent: true, novelty: true } })
         const notes = texts('suitability-scale').slice(4)
-        expect(notes.map(({ text }) => text)).toEqual(fullExtent ? ['<0.05 not shown'] : ['Blank land: <0.05 or', 'outside model area'])
-        const box = group('suitability-scale').marks[0].attrs
+        expect(notes.map(({ text }) => text)).toEqual([...zones, '<0.05 not shown'])
+        const { marks } = group('suitability-scale')
+        const box = marks[0].attrs
         for (const { text, attrs } of notes) {
-          expect(attrs['font-size'] / paperWidth * mm / 25.4 * 72).toBeGreaterThanOrEqual(6 - 1e-6)
           expect(attrs.y + 0.25 * attrs['font-size']).toBeLessThan(box.y + box.height)
-          expect(attrs.x + text.length * 0.55 * attrs['font-size']).toBeLessThan(box.x + box.width)
+          expect(attrs.x + textEm(text) * attrs['font-size']).toBeLessThan(box.x + box.width)
         }
-        if (notes[1]) expect(notes[1].attrs.y - notes[0].attrs.y).toBeGreaterThan(notes[0].attrs['font-size'])
+        const hatch = marks.filter(({ tag }) => tag === 'polyline')
+        expect(hatch.length).toBeGreaterThan(4)
+        for (const { attrs } of hatch) {
+          for (const [x, y] of attrs.points.split(' ').map(point => point.split(',').map(Number))) {
+            expect(x > box.x && x < notes[2].attrs.x && y > notes[1].attrs.y && y < notes[3].attrs.y).toBe(true)
+          }
+        }
       }
     }
+    // Rasters without the flag cannot tell analogous from novel climate.
+    const { texts } = figure({}, 970, { suitability: { ...sdm.suitability, fullExtent: true } })
+    expect(texts('suitability-scale').slice(4).map(({ text }) => text)).toEqual([zones[0], 'Outside 3\u00b0 range', '<0.05 not shown'])
   })
 
   it('leaves the legend out with the occurrences, in figures only', () => {

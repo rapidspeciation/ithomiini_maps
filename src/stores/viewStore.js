@@ -204,7 +204,7 @@ export const useViewStore = defineStore('view', () => {
     const recorded = new Set((displayGeoJSON.value?.features || []).map(f => f.properties?.scientific_name))
     const namedByLegend = showsLegend(exportSettings.value) && visualizationMode.value !== 'heatmap' &&
       species.length === 1 && recorded.size === 1 && recorded.has(species[0])
-    return { suitability: { species: [...species], opacity: sdm.opacity, showNames: !namedByLegend, fullExtent: sdm.showFullExtent, corner: suitabilityCorner.value, scale: suitabilityScale.value } }
+    return { suitability: { species: [...species], opacity: sdm.opacity, showNames: !namedByLegend, fullExtent: sdm.showFullExtent, novelty: sdm.hasNoveltyFlag, corner: suitabilityCorner.value, scale: suitabilityScale.value } }
   })
 
   const mapView = ref(getStorage('map-view', {

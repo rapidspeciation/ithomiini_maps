@@ -16,12 +16,12 @@
    "Heliconiini_ss": 74
   },
   "sdm_by_clade": {
-   "Ithomiini": 227,
-   "Heliconiini_ss": 62,
+   "Ithomiini": 231,
+   "Heliconiini_ss": 63,
    "Argynnini": 7,
    "Haeterini": 24
   },
-  "species_sha256": "90612a7f8ee2148382db7613bfff1dad5a981c51d5963ff885f96dfe04d514fe"
+  "species_sha256": "cbb04f254f878efad1098da51db822942934447f2a86ae3ab3450dbe1a242fc0"
  },
  "species": [
   {
@@ -1382,7 +1382,7 @@
    "clade": "Heliconiini_ss",
    "genus": "Heliconius",
    "map_records": 29,
-   "has_sdm": false,
+   "has_sdm": true,
    "eligible_neotropical": true
   },
   {
@@ -1895,7 +1895,7 @@
    "clade": "Ithomiini",
    "genus": "Hypomenitis",
    "map_records": 46,
-   "has_sdm": false,
+   "has_sdm": true,
    "eligible_neotropical": true
   },
   {
@@ -1922,7 +1922,7 @@
    "clade": "Ithomiini",
    "genus": "Hypomenitis",
    "map_records": 53,
-   "has_sdm": false,
+   "has_sdm": true,
    "eligible_neotropical": true
   },
   {
@@ -1967,7 +1967,7 @@
    "clade": "Ithomiini",
    "genus": "Hyposcada",
    "map_records": 30,
-   "has_sdm": false,
+   "has_sdm": true,
    "eligible_neotropical": true
   },
   {
@@ -2651,7 +2651,7 @@
    "clade": "Ithomiini",
    "genus": "Napeogenes",
    "map_records": 47,
-   "has_sdm": true,
+   "has_sdm": false,
    "eligible_neotropical": true
   },
   {
@@ -3173,7 +3173,7 @@
    "clade": "Ithomiini",
    "genus": "Oleria",
    "map_records": 42,
-   "has_sdm": false,
+   "has_sdm": true,
    "eligible_neotropical": true
   },
   {
@@ -3785,7 +3785,7 @@
    "clade": "Ithomiini",
    "genus": "Pteronymia",
    "map_records": 55,
-   "has_sdm": false,
+   "has_sdm": true,
    "eligible_neotropical": true
   },
   {

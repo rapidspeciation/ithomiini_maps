@@ -31,6 +31,8 @@ export const useSDMStore = defineStore('sdm', () => {
   })
 
   const hasData = computed(() => metadata.value !== null && metadata.value.n_species > 0)
+  // Extension rasters mark novel climate in bit 7; older exports have no such flag.
+  const hasNoveltyFlag = computed(() => metadata.value?.raster_encoding?.ext_novelty_bit7 === true)
   const nSpecies = computed(() => metadata.value?.n_species || 0)
 
   // List of all species with SDM data, sorted by record count
@@ -84,7 +86,7 @@ export const useSDMStore = defineStore('sdm', () => {
 
   return {
     metadata, loading, enabled, opacity, selectedSpecies, showFullExtent, darkBasemap, activeSpecies,
-    speciesLookup, hasData, nSpecies, availableSpecies,
+    speciesLookup, hasData, hasNoveltyFlag, nSpecies, availableSpecies,
     loadMetadata, hasSDMForSpecies, getSDMInfo, setOpacity, toggle,
     setShowFullExtent,
   }

@@ -21,6 +21,7 @@ import {
   useBoundingBoxSelection
 } from '../composables/useMapEngine'
 import { useSDMLayer } from '../composables/useSDMLayer'
+import { SDM_ZONE, suitabilityLabel } from '../utils/suitabilityRamp'
 import { useHostPlantLayer } from '../composables/useHostPlantLayer'
 import { useAreaCircle } from '../composables/useAreaCircle'
 import { recoverEarlyContextLoss } from '../utils/mapContextRecovery'
@@ -1171,6 +1172,13 @@ async function chooseLegendPlacement(deadline) {
 // Tried in order until one shows every row and hides no site.
 const LEGEND_LAYOUTS = [{ scale: 1, columns: 1 }, { scale: 1, columns: 2 }, { scale: 0.8, columns: 1 }, { scale: 0.8, columns: 2 }]
 
+// The zone labels are long, so the tooltip opens to the left of the cursor in the right half of the map.
+const sdmTooltipStyle = computed(() => {
+  const { x, y } = sdmCursorPos.value
+  const width = wrapperSize.value.width
+  return { top: `${y - 10}px`, ...(width && x > width / 2 ? { right: `${width - x + 15}px` } : { left: `${x + 15}px` }) }
+})
+
 /** Boxes of the legend with the suitability scale, and of the other elements over the map. */
 function figureBoxes() {
   const container = mapContainer.value
@@ -1210,7 +1218,7 @@ async function placeFigureLegend() {
   }
   const suitability = (x, y) => {
     const { lng, lat } = map.value.unproject([x, y])
-    return Math.max(0, ...(getSuitabilityAt(lng, lat) || []).map(item => item.value))
+    return Math.max(0, ...(getSuitabilityAt(lng, lat) || []).filter(item => item.zone !== SDM_ZONE.NOVEL).map(item => item.value))
   }
   const start = legendRef.value?.exportPlacement?.().corner
   let best = null
@@ -1738,7 +1746,7 @@ defineExpose({
     <div
       v-if="sdmCursorValue"
       class="sdm-cursor-tooltip"
-      :style="{ left: (sdmCursorPos.x + 15) + 'px', top: (sdmCursorPos.y - 10) + 'px' }"
+      :style="sdmTooltipStyle"
     >
       <div
         v-for="(item, index) in sdmCursorValue"
@@ -1748,7 +1756,7 @@ defineExpose({
       >
         <span class="sdm-cursor-dot"></span>
         <span class="sdm-cursor-species">{{ item.species }}</span>
-        <span class="sdm-cursor-value">{{ (item.value * 100).toFixed(0) }}%</span>
+        <span class="sdm-cursor-value">{{ suitabilityLabel(item) }}</span>
       </div>
     </div>
 

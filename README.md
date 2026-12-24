@@ -1,6 +1,6 @@
 # Wings Atlas
 
-Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeterini alongside the full mapped Meier Group collection (Wellcome Sanger Institute / Ikiam). Meier Group loads first. Select tribes before enabling iNaturalist or GBIF (Museums & other) to limit downloads. Doré records and mimicry rings cover Ithomiini; 332 fitted distribution models cover Ithomiini, Heliconiini *s.l.* and Haeterini across the Neotropical grid up to 25° N.
+Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeterini alongside the full mapped Meier Group collection (Wellcome Sanger Institute / Ikiam). Meier Group loads first. Select tribes before enabling iNaturalist or GBIF (Museums & other) to limit downloads. Doré records and mimicry rings cover Ithomiini; 325 fitted distribution models cover Ithomiini, Heliconiini *s.l.* and Haeterini across the Neotropical grid up to 25° N.
 
 ## 🔗 [Live Application](https://rapidspeciation.github.io/ithomiini_maps/)
 
@@ -60,7 +60,7 @@ Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeteri
 3. **GBIF (2 layers)**: External occurrence enrichment split into **iNaturalist** (research-grade observations) and **GBIF (Museums & other)** (museum specimens and non-iNaturalist records, including UNAM CNIN; subject to record-level GBIF licenses: CC0 1.0, CC BY 4.0, CC BY-NC 4.0).
 
 ### 🌍 Species Distribution Models
-- The atlas provides frozen v4 Balanced Random Forest distribution models for 332 species across Ithomiini (237), Heliconiini *s.l.* (71: 64 Heliconiini *s.s.* + 7 Argynnini), and Haeterini (24), evaluated on the Neotropical grid up to 25° N (temperate-extending species reflect their Neotropical range only).
+- The atlas provides frozen v4 Balanced Random Forest distribution models for 325 species across Ithomiini (231), Heliconiini *s.l.* (70: 63 Heliconiini *s.s.* + 7 Argynnini), and Haeterini (24), evaluated on the Neotropical grid up to 25° N (temperate-extending species reflect their Neotropical range only).
 - **Interactive visualization**: Toggle predicted distributions on the map with suitability heatmaps, response curves, and confidence ratings
 - **Full methodology**: See [`sdm/SDM_METHODS.md`](sdm/SDM_METHODS.md) for detailed pipeline documentation
 

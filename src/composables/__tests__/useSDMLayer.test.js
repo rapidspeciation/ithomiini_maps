@@ -388,7 +388,7 @@ describe('useSDMLayer', () => {
     expect(customLayer.getSuitabilityAt(-77.5, 0.5)[0].value).toBeCloseTo(1.0, 6)
 
     // Direct helper check confirming custom nodata 250 AND reserved 255 are both masked before /254 scaling
-    const merged = mergeRasterBuffers(
+    const { values: merged, zones } = mergeRasterBuffers(
       { values: new Uint8Array([255, 250, 127, 254]), isUint8: true, noData: 250 },
       { values: new Uint8Array([127, 255, 255, 255]), isUint8: true, noData: 250 },
     )
@@ -396,6 +396,7 @@ describe('useSDMLayer', () => {
     expect(merged[1]).toBe(-9999)
     expect(merged[2]).toBeCloseTo(0.5, 6)
     expect(merged[3]).toBeCloseTo(1.0, 6)
+    expect([...zones]).toEqual([2, 0, 1, 1])
     expect(detectUint8Raster(new Uint8Array(1), 1, 8)).toBe(true)
     expect(detectUint8Raster(new Float32Array(1), 3, 32)).toBe(false)
   })
@@ -440,8 +441,63 @@ describe('useSDMLayer', () => {
     const rgba = renderedImages[0].data
     expect(rgba[0 * 4 + 3]).toBe(255)
     expect(rgba[1 * 4 + 3]).toBe(0)
-    expect(rgba[2 * 4 + 3]).toBe(255)
+    expect(rgba[2 * 4 + 3]).toBe(Math.round(0.55 * 255)) // outside the core: muted
     expect(rgba[3 * 4 + 3]).toBe(0)
+  })
+
+  it('decodes bit-7 extensions into zones and draws core, muted analog and grey hatched cells', async () => {
+    // Column 0 is core; the rest is outside it: 0, 126, 127 (never written), 128, 254, 255.
+    const tiff = values => makeGeoTiffBuffer({ values: [...values, ...values], width: 7, height: 2, origin: [-80, 2] })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'bit_seven_ensemble_core.tif': await tiff([254, 255, 255, 255, 255, 255, 255]),
+      'bit_seven_ensemble_extension.tif': await tiff([255, 0, 126, 127, 128, 254, 255]),
+    }))
+    const { store, map, layer } = setup(['Bit Seven'])
+    store.metadata = { ...store.metadata, raster_encoding: { ext_novelty_bit7: true } }
+    await layer.updateLayer()
+    const at = column => layer.getSuitabilityAt(-79.5 + column, 1.5)?.[0] ?? null
+    expect(at(0)).toEqual({ species: 'Bit Seven', value: 1, zone: 1 })
+    expect(at(1)).toBeNull() // analogous, below the display cut
+    expect(at(2)).toEqual({ species: 'Bit Seven', value: 1, zone: 2 })
+    expect(at(3)).toBeNull()
+    expect(at(4)).toEqual({ species: 'Bit Seven', value: 0, zone: 3 })
+    expect(at(5)).toEqual({ species: 'Bit Seven', value: 1, zone: 3 })
+    expect(at(6)).toBeNull()
+
+    const { data } = imageByUrl.get(map.getSource('sdm-source-0').url)
+    const pixel = column => [...data.slice(column * 4, column * 4 + 4)]
+    expect(pixel(0)).toEqual([140, 60, 0, 255])
+    expect(pixel(2)).toEqual([140, 60, 0, Math.round(0.55 * 255)])
+    for (const column of [1, 3, 6]) expect(pixel(column)[3]).toBe(0)
+    // Novel cells are the same grey whatever suitability they store.
+    for (const column of [4, 5]) expect(pixel(column)).toEqual([148, 163, 184, Math.round(0.22 * 255)])
+    // The prediction ends at column 2: novel climate is not suitable habitat to frame.
+    expect(layer.getVisibleExtents()).toEqual([[-80, 0, -77, 2]])
+
+    store.showFullExtent = false
+    await settle()
+    expect(at(2)).toBeNull()
+    expect(at(5)).toBeNull()
+  })
+
+  it('reads every extension byte, and the older scale when the flag is absent', () => {
+    const bytes = Uint8Array.from({ length: 256 }, (_, i) => i)
+    const core = { values: new Uint8Array(256).fill(255), isUint8: true, noData: 255 }
+    const extension = { values: bytes, isUint8: true, noData: 255 }
+    const { values, zones } = mergeRasterBuffers(core, extension, { noveltyBit7: true })
+    for (let raw = 0; raw < 256; raw++) {
+      const missing = raw === 127 || raw === 255
+      expect(zones[raw], `zone of ${raw}`).toBe(missing ? 0 : raw >= 128 ? 3 : 2)
+      expect(values[raw], `value of ${raw}`).toBeCloseTo(missing ? -9999 : (raw % 128) / 126, 6)
+    }
+    const old = mergeRasterBuffers(core, extension)
+    expect(old.values[127]).toBeCloseTo(0.5, 6)
+    expect(old.values[254]).toBeCloseTo(1, 6)
+    expect([old.zones[127], old.zones[254], old.zones[255]]).toEqual([2, 2, 0])
+    // Core bytes never carry the flag.
+    const own = mergeRasterBuffers({ ...extension }, null, { noveltyBit7: true })
+    expect(own.values[127]).toBeCloseTo(0.5, 6)
+    expect(own.zones[200]).toBe(1)
   })
 
   it('safely ignores extension raster when dimensions do not match core', async () => {
@@ -543,14 +599,14 @@ describe('useSDMLayer', () => {
     // Overlapping cell col 0 returns both species with exact values
     const overlap = layer.getSuitabilityAt(-79.5, 0.5)
     expect(overlap).toHaveLength(2)
-    expect(overlap[0]).toEqual({ species: 'Species Alpha', value: expect.closeTo(1.0, 5) })
-    expect(overlap[1]).toEqual({ species: 'Species Beta', value: expect.closeTo(1.0, 5) })
+    expect(overlap[0]).toEqual({ species: 'Species Alpha', value: expect.closeTo(1.0, 5), zone: 1 })
+    expect(overlap[1]).toEqual({ species: 'Species Beta', value: expect.closeTo(1.0, 5), zone: 1 })
     // col 1 only Species Beta (Species Alpha is 255 nodata)
     const betaOnly = layer.getSuitabilityAt(-78.5, 0.5)
-    expect(betaOnly).toEqual([{ species: 'Species Beta', value: expect.closeTo(0.5, 5) }])
+    expect(betaOnly).toEqual([{ species: 'Species Beta', value: expect.closeTo(0.5, 5), zone: 1 }])
     // col 2 only Species Alpha (Species Beta is -9999 nodata)
     const alphaOnly = layer.getSuitabilityAt(-77.5, 0.5)
-    expect(alphaOnly).toEqual([{ species: 'Species Alpha', value: expect.closeTo(0.5, 5) }])
+    expect(alphaOnly).toEqual([{ species: 'Species Alpha', value: expect.closeTo(0.5, 5), zone: 1 }])
   })
 
   it('preserves full float32 (-9999 and NaN) backward compatibility with core + extension', async () => {

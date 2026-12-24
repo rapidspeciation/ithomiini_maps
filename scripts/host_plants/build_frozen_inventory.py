@@ -46,7 +46,7 @@ EXTRALIMITAL = {
     "Argynnis egleis": "Nearctic species; one 1950s museum record.",
 }
 EXPECTED = {"Ithomiini": 368, "Heliconiini_ss": 74, "Argynnini": 16, "Haeterini": 27}
-EXPECTED_SDM = {"Ithomiini": 227, "Heliconiini_ss": 62, "Argynnini": 7, "Haeterini": 24}
+EXPECTED_SDM = {"Ithomiini": 231, "Heliconiini_ss": 63, "Argynnini": 7, "Haeterini": 24}
 
 
 def normalize_name(name) -> str:

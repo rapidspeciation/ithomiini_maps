@@ -59,3 +59,57 @@ export function colorbarStops(ramp, options) {
 export function colorbarGradient(ramp, options) {
   return `linear-gradient(to right, ${colorbarStops(ramp, options).map(s => `${s.color} ${s.offset * 100}%`).join(', ')})`
 }
+
+/**
+ * What a raster cell stands for. The core is the 3-degree accessible area each model was trained in. Outside it a
+ * climate is analogous when it resembles that area, and novel when MESS < 0 or its Mahalanobis distance is above
+ * the 99.9th percentile of the training area.
+ */
+export const SDM_ZONE = { NODATA: 0, CORE: 1, ANALOG: 2, NOVEL: 3 }
+// Opacity of analogous climate relative to the core, so the edge of the 3-degree range shows.
+export const ANALOG_OPACITY = 0.55
+
+// Neutral greys that belong to neither ramp: [r, g, b, alpha 0..1].
+const NOVEL_COLORS = {
+  light: { line: [71, 85, 105, 0.8], tint: [148, 163, 184, 0.22] },
+  dark: { line: [203, 213, 225, 0.7], tint: [148, 163, 184, 0.2] },
+}
+// In raster cells (0.05 degrees). Lines two cells wide survive the downscaling of a continental view.
+const HATCH_PERIOD = 12
+const HATCH_WIDTH = 2
+
+/** Grey cross-hatch of novel climate at column x, row y. It carries no suitability. */
+export function novelClimateColor(x, y, dark = false) {
+  const { line, tint } = NOVEL_COLORS[tone(dark)]
+  const down = (((x - y) % HATCH_PERIOD) + HATCH_PERIOD) % HATCH_PERIOD
+  return (x + y) % HATCH_PERIOD < HATCH_WIDTH || down < HATCH_WIDTH ? line : tint
+}
+
+/** [r, g, b, alpha 0..1] of a raster cell, before the layer opacity. */
+export function zoneColor(ramp, value, zone, x, y, dark = false) {
+  if (zone === SDM_ZONE.NODATA) return [0, 0, 0, 0]
+  if (zone === SDM_ZONE.NOVEL) return novelClimateColor(x, y, dark)
+  const [r, g, b, alpha] = suitabilityColor(ramp, value, dark)
+  return [r, g, b, zone === SDM_ZONE.ANALOG ? alpha * ANALOG_OPACITY : alpha]
+}
+
+/** Opaque key colours of the three zones as seen on land; core and analog have one colour per species. */
+export function zoneKeyColors(speciesCount, { dark = false, opacity = 1 } = {}) {
+  const css = rgb => `rgb(${rgb.join(',')})`
+  const ramps = SUITABILITY_RAMPS.slice(0, speciesCount)
+  const onLand = ([r, g, b, alpha]) =>
+    css([r, g, b].map((c, k) => Math.round(c * alpha * opacity + LAND[tone(dark)][k] * (1 - alpha * opacity))))
+  const { line, tint } = NOVEL_COLORS[tone(dark)]
+  return {
+    core: ramps.map(ramp => css(compositedColor(ramp, 0.6, { dark, opacity }))),
+    analog: ramps.map(ramp => css(compositedColor(ramp, 0.6, { dark, opacity: opacity * ANALOG_OPACITY }))),
+    novel: { line: onLand(line), tint: onLand(tint) },
+  }
+}
+
+/** Hover text of a cell. Novel climate shows no percentage: the model has nothing comparable to learn from there. */
+export function suitabilityLabel({ value, zone }) {
+  if (zone === SDM_ZONE.NOVEL) return 'Novel climate (extrapolation)'
+  const percent = `${(value * 100).toFixed(0)}%`
+  return zone === SDM_ZONE.ANALOG ? `${percent} (outside 3\u00b0 range)` : percent
+}
