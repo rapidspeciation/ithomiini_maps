@@ -199,7 +199,7 @@ describe('figure paper', () => {
 
   it('explains core, muted and hatched areas when the full Neotropics are drawn', () => {
     const zones = ['Core (3\u00b0 range)', 'Outside 3\u00b0 (analog climate)']
-    const footnote = ['Blank land: <0.05 (analog);', 'all novel hatched']
+    const footnote = ['Blank land: <0.05;', 'all novel hatched']
     for (const [aspectRatio, paperWidth] of [['two-column', 970], ['one-column', 825], ['one-column', 374]]) {
       for (const species of [['Mechanitis polymnia'], ['Mechanitis polymnia', 'Oleria onega']]) {
         const { texts, group } = figure({ aspectRatio }, paperWidth,

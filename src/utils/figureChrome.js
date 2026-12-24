@@ -316,7 +316,7 @@ function suitabilityGroup(suitability, { pt, text: figureText }, dark, place) {
   // By default the map leaves out predictions far from the records, so blank land is not always unsuitable.
   // Novel climate is hatched whatever its suitability, so a hatched cell may also be below the cut.
   const notes = !fullExtent ? [`Blank land: <${SUITABILITY_MIN} or`, 'outside model area']
-    : novelty ? [`Blank land: <${SUITABILITY_MIN} (analog);`, 'all novel hatched'] : [`Blank land: <${SUITABILITY_MIN}`]
+    : novelty ? [`Blank land: <${SUITABILITY_MIN};`, 'all novel hatched'] : [`Blank land: <${SUITABILITY_MIN}`]
   // With the full Neotropics drawn, a swatch per zone: solid, muted and hatched, as on the map.
   const colors = zoneKeyColors(species.length, { dark, opacity })
   // Two species have a novel row each, by short name; the full names stand over their ramps.
