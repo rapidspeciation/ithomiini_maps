@@ -657,6 +657,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         write_json(args.request_download / "download.json", {"key": key})
         return {"message": f"Requested GBIF download {key} for {len(targets)} plants."}
 
+    from scripts.host_plants.build_area_cells import build_area_cells
     from scripts.host_plants.build_host_plant_taxon_shards import build_maps
 
     download = load_json(args.build_maps / "download.json")
@@ -667,6 +668,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     map_metadata = build_maps(
         args.build_maps / f"{download['key']}.zip", download, taxa, targets, kept_genus_layers(), args.output)
     write_metadata_files(args, associations, taxa, map_metadata)
+    build_area_cells(args.output)
     return {"message": f"Wrote {map_metadata['unique_occurrence_count']:,} map points for "
                        f"{map_metadata['occurrence_ref_count']} plants to {args.output}."}
 

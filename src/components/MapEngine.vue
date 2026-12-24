@@ -8,6 +8,7 @@ import PointPopup from './PointPopup.vue'
 import PlantPopup from './PlantPopup.vue'
 import { Legend } from './Legend'
 import { CORNERS, figureChrome, figureColors, figureMargin, figureMetrics, frameInsets, groupBox, hidesOccurrences, isFigure, journalSizes, measureInsetContent, showsLegend } from '../utils/figureChrome'
+import { markerSizeTiers, pagePies } from '../utils/figurePies'
 import { anyOverlap, coversLess, legendColumn, legendCover } from '../utils/figurePlacement'
 import {
   MAP_STYLES,
@@ -21,26 +22,31 @@ import {
 } from '../composables/useMapEngine'
 import { useSDMLayer } from '../composables/useSDMLayer'
 import { useHostPlantLayer } from '../composables/useHostPlantLayer'
+import { useAreaCircle } from '../composables/useAreaCircle'
 import { recoverEarlyContextLoss } from '../utils/mapContextRecovery'
 import { usePlanningStore } from '../stores/planning'
 import { trackNorthUp } from '../utils/mapHelpers'
 import { parseSharedMapView } from '../utils/sharedMapView'
 import { EXPORT_BBOX_MAX_ZOOM, EXPORT_BBOX_PADDING, EXPORT_FRAME, exportSites, exportTitle, occlusionScore, overlayRects, parseBbox } from '../utils/exportMetadata'
 import { clusterCircleRadius } from '../utils/clusterComposition'
+import { COMBINED_GROUP } from '../utils/colorPlan'
 import { MERGED_SIZE_CAP, markerSizeFactor, siteKeyFor } from '../utils/sites'
 import { imageExportDimensions, waitForMapIdle } from '../utils/mapImageExport'
 import { readClusterLeaves } from '../utils/clusterLeaves'
 import { useLocalityLayer } from '../composables/useLocalityLayer'
 import { useClusterComposition } from '../composables/useClusterComposition'
-import { figureMergeRadius, HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from '../composables/useDataLayer'
+import { figureBaseRadius, HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from '../composables/useDataLayer'
 import { computeLogTicks } from '../utils/hexGrid'
 import SiteComparison from './SiteComparison.vue'
+import AreaSummary from './AreaSummary.vue'
+import { useAreaSummaryStore } from '../stores/areaSummary'
+import { recordsWithin } from '../utils/areaSummary'
 import { useThemeStore } from '../stores/theme'
 import { useSDMStore } from '../stores/sdm'
 import ThemeMenu from './ThemeMenu.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
 import MapModeSwitch from './MapModeSwitch.vue'
-import { Layers, MapPin, Scan, X } from 'lucide-vue-next'
+import { CircleDot, Layers, MapPin, Scan, X } from 'lucide-vue-next'
 import { onClickOutside, useMediaQuery } from '@vueuse/core'
 
 const store = useDataStore()
@@ -59,6 +65,7 @@ function closeTools() {
 
 const legendStore = useLegendStore()
 const planning = usePlanningStore()
+const area = useAreaSummaryStore()
 const themeStore = useThemeStore()
 const sdmStore = useSDMStore()
 // The export preview (not the fixed ?export=1 picture).
@@ -77,7 +84,10 @@ const isDarkBasemap = () => MAP_STYLES[currentStyle.value]?.theme === 'night' ||
 // ?export=1: site labels stay clear of the title strip, legend, scale bar and credits.
 const localityLayer = useLocalityLayer(map, {
   isDarkBasemap,
-  obstacles: () => (store.exportSettings.enabled ? exportOverlays() : []),
+  obstacles: () => (store.exportSettings.enabled ? exportOverlays() : area.centre ? controlBoxes() : []),
+  overMarkers: () => Boolean(area.centre) && !store.exportSettings.enabled,
+  // Around an area, only the sites it counts are named, so the names agree with its number of sites.
+  named: ([lng, lat]) => !area.centre || store.exportSettings.enabled || recordsWithin([{ lng, lat }], area.centre, area.radius).length > 0,
   textScale: () => (figureLayout.value ? figureLayout.value.text(7) / 12
     : store.exportSettings.enabled ? Math.min(12.5 / 12, ((mapContainer.value?.clientWidth || 800) / 620) * (12.5 / 12)) : 1),
 })
@@ -95,7 +105,6 @@ const legendRef = ref(null)
 let legendChoice = null
 let siteRegistry = null
 let drawnRecords = []
-const piesDrawn = ref(false)
 let layerUpdates = 0
 
 // Wrapper size (the available space) for accurate export preview calculations
@@ -114,9 +123,34 @@ const activeDock = computed(() => {
   if (store.exportSettings.enabled) return null
   if (planning.showComparison && !planning.comparisonMinimized) return 'comparison'
   if (popupDocked.value && showEnhancedPopup.value) return 'detail'
+  // On a phone the summary makes room while its centre is chosen on the map.
+  if (area.centre && !(isPhoneLayout.value && area.picking)) return 'area'
   return null
 })
 watch(activeDock, () => nextTick(() => map.value?.resize()))
+/** What lies over the live map, in map pixels: the area's circle and the names around it stay clear of these. */
+function controlBoxes() {
+  const origin = mapContainer.value.getBoundingClientRect()
+  return [...mapWrapper.value.querySelectorAll('.map-layer-controls > *, .map-mode-switch, .search-input-wrapper, .bbox-controls, .field-sites-tab, .maplibregl-ctrl-top-right > *, .maplibregl-ctrl-bottom-right > *, .legend-container, .density-legend')]
+    .map(element => element.getBoundingClientRect()).filter(box => box.width && box.height)
+    .map(box => ({ x: box.left - origin.left, y: box.top - origin.top, width: box.width, height: box.height }))
+}
+const areaCircle = useAreaCircle(map, {
+  isDarkBasemap: () => isDarkBasemap(), visible: () => !store.exportSettings.enabled, phone: () => isPhoneLayout.value,
+  controlBoxes,
+})
+// Names of field sites stay readable over the fade around the area.
+watch([() => area.centre, () => area.radius, () => store.exportSettings.enabled], () => { localityLayer.invalidate(); if (mapLoaded) localityLayer.refresh() })
+// A link that says where the map was keeps it there; later choices frame the circle.
+let areaFramed = frameFromLink
+watch([() => area.centre, () => area.radius], ([centre]) => {
+  if (!centre) return
+  closeEnhancedPopup()
+  if (planning.showComparison) planning.comparisonMinimized = true
+  if (!mapLoaded) return
+  if (areaFramed) areaFramed = false
+  else nextTick(() => { map.value.resize(); areaCircle.fit() })
+})
 watch([isPhoneLayout, activeDock, showEnhancedPopup], () => { toolsOpen.value = false })
 const enhancedPopupData = ref({
   popupType: 'point',
@@ -292,10 +326,9 @@ const toggleDock = () => {
   }
 }
 
-const { addDataLayer, fitBoundsToData, hexMaxCount, clearClusterExtentCircle, recreateClusterExtentCircle, updateClusterExtentColors, setStyleChanging } = useDataLayer(map, { onShowPopup: handleShowPopup, isDarkBasemap, onDataChanged: (data, sites) => {
+const { addDataLayer, refreshFigurePies, fitBoundsToData, hexMaxCount, clearClusterExtentCircle, recreateClusterExtentCircle, updateClusterExtentColors, setStyleChanging } = useDataLayer(map, { onShowPopup: handleShowPopup, isDarkBasemap, figurePt: () => figureLayout.value?.pt ?? null, onDataChanged: (data, sites) => {
   siteRegistry = sites
   drawnRecords = data?.features || []
-  piesDrawn.value = Boolean(sites?.list().some(site => site.segments?.length > 1))
   layerUpdates++
   localityLayer.invalidate(data, sites)
   clusterComposition.invalidate(data, sites)
@@ -459,13 +492,20 @@ function updateFigure() {
       if (JSON.stringify(content) !== JSON.stringify(insetContent.value)) insetContent.value = content
     }
   }
-  marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap(), store.figureContext)
+  const still = figureLayout.value && !map.value.isMoving()
+  if (still) refreshFigurePies()
+  marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap(), { ...store.figureContext, pies: store.figurePies?.pies })
   updateWarning()
-  if (figureLayout.value && !map.value.isMoving()) {
-    store.markerMergeRadius = figureMergeRadius(map.value.getZoom(), figureLayout.value.width / REFERENCE_WIDTH)
-    emit('figure-outside', recordsOutside())
-  }
+  if (still) emit('figure-outside', recordsOutside())
 }
+// New markers (another filter or colour) move the gaps in the grid.
+watch(() => store.figurePies, scheduleFigure)
+/** The figure's markers that reach into the map frame, in map pixels. */
+const drawnPies = computed(() => {
+  const figure = store.figurePies
+  if (!figure) return []
+  return pagePies(figure.pies, figure).map(pie => ({ ...pie, x: pie.x * figure.pt, y: pie.y * figure.pt, radius: pie.rPt * figure.pt }))
+})
 /** Whether the frame leaves out some of the records drawn. */
 function recordsOutside() {
   const { clientWidth, clientHeight } = mapContainer.value
@@ -482,6 +522,9 @@ function updateWarning() {
   if (!map.value || !store.exportSettings.enabled) return
   const warnings = []
   if (showsLegend(store.exportSettings) && legendTruncated(mapContainer.value)) warnings.push('Legend is cut off: try Auto-place Legend, or a lower Text & legend size')
+  const covered = figureMode.value && !map.value.isMoving()
+    ? legendCover(figureBoxes().legend, { markers: drawnPies.value.map(pie => ({ ...pie, records: { length: pie.records } })) }).sites : 0
+  if (covered) warnings.push(`The legend covers ${covered} ${covered === 1 ? 'marker' : 'markers'}: try Auto-place Legend`)
   if (Math.abs(map.value.getPitch()) > 0.01) warnings.push('Reset the map tilt to export SVG')
   if (figureMode.value && showBoundaries.value && boundariesFailed.value) warnings.push('Borders could not load')
   if (figureMode.value && MAP_STYLES[currentStyle.value]?.labelsInImage) warnings.push('This basemap has its place names in the image: choose Journal Light to leave them out')
@@ -617,13 +660,21 @@ const figureLegend = computed(() => {
   const layout = figureLayout.value
   if (!layout) return null
   const bar = groupBox(marks.value, 'scale-bar')
+  // Text never goes below 6 pt, also when auto-placement asks for less.
+  const scale = Math.max(6 * layout.pt, layout.text(7) * legendLayout.value.scale) / 13
+  const figure = store.figurePies
+  const pies = drawnPies.value
   return {
-    // Text never goes below 6 pt, also when auto-placement asks for less.
-    scale: Math.max(6 * layout.pt, layout.text(7) * legendLayout.value.scale) / 13,
+    scale,
     columns: legendLayout.value.columns,
     margin: figureMargin(layout.pt),
     reserve: bar && { width: bar.width + 8 * layout.pt, height: bar.height + 3 * layout.pt },
-    pies: piesDrawn.value && store.visualizationMode === 'points',
+    outline: figure && { color: figure.outline, width: figure.strokePt * layout.pt / scale },
+    merged: pies.some(pie => pie.siteKeys.length > 1),
+    combined: pies.some(pie => pie.slices.some(slice => slice.key === COMBINED_GROUP.key)),
+    // Drawn at the size the markers have on the map, whatever the size of the legend's text.
+    sizes: figure && store.exportSettings.includeMarkerSizes && store.sizeByIndividuals
+      ? markerSizeTiers(pies, figure.radiusOf).map(tier => ({ ...tier, radius: tier.rPt * layout.pt / scale })) : [],
   }
 })
 
@@ -726,8 +777,11 @@ const initMap = () => {
     // Shape images are generated on-demand in addDataLayer
     localityLayer.attach()
     clusterComposition.attach()
-    addDataLayer({ skipZoom: frameFromLink })
+    addDataLayer({ skipZoom: frameFromLink || !!area.centre })
     mapLoaded = true
+    areaCircle.attach()
+    if (area.centre && !areaFramed) areaCircle.fit()
+    areaFramed = false
     updateHostPlantLayer()
     updateSDMLayer()
     emit('map-ready', map.value)
@@ -822,7 +876,7 @@ watch(
     const dataLengthChanged = newLength !== previousDataLength
     previousDataLength = newLength
 
-    const shouldSkipZoom = frameFromLink || !dataLengthChanged || clusteringJustToggled
+    const shouldSkipZoom = frameFromLink || !!area.centre || !dataLengthChanged || clusteringJustToggled
 
     // Reset the clustering flag after we've used it
     if (clusteringJustToggled) {
@@ -1139,7 +1193,7 @@ function figureCover(markers, suitability) {
 }
 
 /**
- * Figure legend: complete if it can be, in the corner that hides the fewest records, then sites, then
+ * Figure legend: complete if it can be, in the corner that hides the fewest markers, then records, then
  * predicted habitat, together with the suitability scale placed around it.
  */
 async function placeFigureLegend() {
@@ -1211,8 +1265,10 @@ async function fitToRecords() {
   const fit = sides => m.cameraForBounds(bounds, { padding: { ...padding, ...sides }, maxZoom: 10, bearing: m.getBearing() })
   // Marker size depends on the zoom being computed; three rounds settle it.
   for (let i = 0; i < 3; i++) {
+    const style = { pointSize: 10, borderWidth: 0, ...store.markerStyle }
     const radius = store.visualizationMode === 'clusters' ? drawnMarkerRadius('cluster', { individuals: 1e6 })
-      : visibleSiteRadius({ pointSize: 10, borderWidth: 0, ...store.markerStyle }, zoom, MERGED_SIZE_CAP) + 1.5
+      : figureLayout.value ? figureBaseRadius(style, zoom, figureLayout.value.pt) * MERGED_SIZE_CAP * figureLayout.value.pt
+        : visibleSiteRadius(style, zoom, MERGED_SIZE_CAP) + 1.5
     pad = radius + spare
     // The scale bar keeps the bottom strip.
     padding = { top: pad, left: pad, right: pad, bottom: pad + (figureLegend.value?.reserve?.height || 0) }
@@ -1344,11 +1400,14 @@ async function collectExportState() {
     fit: { padding: EXPORT_BBOX_PADDING, max_zoom: EXPORT_BBOX_MAX_ZOOM },
     bbox_requested: linkedBbox,
   }
-  const layers = ['points-layer', 'clusters'].filter(id => m.getLayer(id))
+  const figure = figureMode.value ? store.figurePies : null
+  const layers = figure ? [] : ['points-layer', 'clusters'].filter(id => m.getLayer(id))
   const rendered = layers.length ? m.queryRenderedFeatures({ layers }) : []
   const source = m.getSource('points-source')
   const seen = new Set()
-  const markers = []
+  const markers = figure ? drawnPies.value.map(({ id, siteKeys, lng, lat, x, y, radius }) => ({
+    kind: siteKeys.length > 1 ? 'merged' : 'site', id: siteKeys.length > 1 ? id : siteKeys[0], lng, lat, x, y, radius,
+    records: siteKeys.flatMap(key => siteRegistry.get(key).records) })) : []
   for (const feature of rendered) {
     const props = feature.properties || {}
     const isCluster = Boolean(props.cluster)
@@ -1398,6 +1457,7 @@ async function waitForVisualReady({ timeoutMs = 15000 } = {}) {
   await waitUntil(() => mapLoaded && isMapReady() && map.value.isStyleLoaded() && !addDataLayerTimer,
     deadline, 'The map layers did not finish loading for export.')
   await waitUntil(() => !map.value.isMoving(), deadline, 'The map did not stop moving for export.')
+  refreshFigurePies()
   await waitForMapIdle(map.value, Math.max(1000, deadline - performance.now()))
   await within(deadline, async () => {
     await clusterComposition.refresh()
@@ -1428,7 +1488,7 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="mapWrapper" class="map-wrapper" :class="{ 'export-mode': store.exportSettings.enabled, 'figure-mode': figureMode, 'panel-docked': !!activeDock, 'comparison-docked': activeDock === 'comparison', 'popup-open': showEnhancedPopup && !popupDocked }">
+  <div ref="mapWrapper" class="map-wrapper" :class="{ 'export-mode': store.exportSettings.enabled, 'figure-mode': figureMode, 'panel-docked': !!activeDock, 'comparison-docked': activeDock === 'comparison', 'area-docked': activeDock === 'area', 'area-picking': area.picking, 'popup-open': showEnhancedPopup && !popupDocked }">
     <!-- The paper of an exported figure: the map plus the margin that holds its axes, title and credit. -->
     <div class="figure-paper" :style="figurePaperStyle">
     <div
@@ -1567,6 +1627,15 @@ defineExpose({
 
 
 
+
+    <Transition name="panel-slide">
+      <AreaSummary v-if="activeDock === 'area'" />
+    </Transition>
+    <div v-if="area.picking && !store.exportSettings.enabled" class="area-pick-notice" role="status">
+      {{ isPhoneLayout ? 'Tap' : 'Click' }} the map to summarise the area around a point
+      <button type="button" aria-label="Stop choosing a point" @click="area.picking = false"><X :size="16" aria-hidden="true" /></button>
+    </div>
+
     <!-- Location Search -->
     <div v-show="!store.exportSettings.enabled" ref="searchInputRef" class="location-search" :class="{ 'has-results': showSearchResults && searchResults.length > 0 }">
       <div class="search-input-wrapper">
@@ -1658,6 +1727,11 @@ defineExpose({
         </svg>
         <span>Clear Area</span>
       </button>
+      <button
+        type="button" class="bbox-draw-btn" :class="{ drawing: area.picking }" :aria-pressed="area.picking"
+        title="Summarise the area around a point" aria-label="Summarise the area around a point"
+        @click="area.picking = !area.picking"
+      ><CircleDot :size="18" aria-hidden="true" /></button>
     </div>
 
     <!-- SDM cursor value tooltip -->
@@ -1822,6 +1896,9 @@ defineExpose({
           </button>
           <button v-else @click="enableBboxDrawing(); closeTools()">
             <Scan :size="18" aria-hidden="true" /> Select area
+          </button>
+          <button @click="area.picking = true; closeTools()">
+            <CircleDot :size="18" aria-hidden="true" /> Summarise an area
           </button>
         </section>
       </div>

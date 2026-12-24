@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useLegendStore } from '../legend'
+import { useViewStore } from '../viewStore'
 import { usePersistenceStore } from '../persistence'
 
 describe('useLegendStore', () => {
@@ -42,6 +43,31 @@ describe('useLegendStore', () => {
     // Most common groups first: the same order colours are assigned in.
     expect(store.sortBy).toBe('abundance')
     expect(store.sortOrder).toBe('desc')
+  })
+
+  it('lists sources ungrouped, also with species grouping saved from another colour mode', () => {
+    const persistence = usePersistenceStore()
+    persistence.setEnabled(true)
+    localStorage.setItem('legend-grouping', JSON.stringify({ enabled: true, groupBy: 'species' }))
+    const view = useViewStore()
+    const store = useLegendStore()
+    view.colorBy = 'source'
+    expect(store.effectiveGroupBy).toBe('none')
+    view.colorBy = 'subspecies'
+    expect(store.effectiveGroupBy).toBe('species')
+  })
+
+  it('keeps the grouping chosen for each colour mode', () => {
+    const view = useViewStore()
+    const store = useLegendStore()
+    view.colorBy = 'source'
+    store.setGroupBy('species')
+    expect(store.effectiveGroupBy).toBe('species')
+    view.colorBy = 'subspecies'
+    store.setGroupBy('none')
+    expect(store.effectiveGroupBy).toBe('none')
+    view.colorBy = 'source'
+    expect(store.effectiveGroupBy).toBe('species')
   })
 
   it('persists per-species collapse without hiding legend items', () => {

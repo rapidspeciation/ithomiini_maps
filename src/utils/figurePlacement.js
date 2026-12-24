@@ -8,7 +8,7 @@ function touches({ x, y, radius }, box) {
 }
 
 /**
- * What the legend boxes hide: drawn sites and their records, and predicted habitat as area weighted by
+ * What the legend boxes hide: drawn markers (`sites`) and their records, and predicted habitat as area weighted by
  * suitability. Overlap with another reserved element counts as fully suitable habitat.
  */
 export function legendCover(boxes, { markers, reserved = [], suitability = () => 0, step = 8 }) {
@@ -39,6 +39,6 @@ export function legendColumn(gaps, column, pad) {
 
 /** Smaller is better, most important first; `cut` is 1 when rows are missing or elements overlap. */
 export function coversLess(a, b) {
-  const key = ['cut', 'records', 'sites', 'habitat'].find(name => a[name] !== b[name])
+  const key = ['cut', 'sites', 'records', 'habitat'].find(name => a[name] !== b[name])
   return Boolean(key) && a[key] < b[key]
 }

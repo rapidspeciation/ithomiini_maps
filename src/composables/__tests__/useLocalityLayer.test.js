@@ -13,7 +13,7 @@ vi.mock('../../stores/legend', () => ({ useLegendStore: () => state.legend }))
 import { useLocalityLayer } from '../useLocalityLayer'
 import { groupCollectionSites } from '../../utils/collectionSites'
 
-function fixture() {
+function fixture(options) {
   const sources = { 'points-source': {} }
   const layers = {}
   const images = {}
@@ -38,7 +38,7 @@ function fixture() {
     on: vi.fn((event, id, callback) => handlers.set(`${event}:${typeof id === 'string' ? id : ''}`, callback || id)),
     off: vi.fn(), moveLayer: vi.fn(), getCanvas: () => ({ style: {} }),
   })
-  const layer = useLocalityLayer(map)
+  const layer = useLocalityLayer(map, options)
   const point = id => ({ type: 'Feature', id, geometry: { type: 'Point', coordinates: [-77.6, -1] }, properties: { id, collection_location: 'Suchipakari', country: 'Ecuador', scientific_name: 'Mechanitis polymnia' } })
   layer.invalidate({ features: [point('a'), point('b')] })
   return { layer, map, sources, layers, images, handlers, point,
@@ -96,6 +96,18 @@ describe('native locality labels', () => {
     state.planning.localitySettings.minRecords = 3
     await layer.refresh()
     expect(sources['collection-localities'].data.features).toEqual([])
+  })
+
+  it('names only the places it is allowed to, and names them again afterwards', async () => {
+    let west = -77
+    const { layer, sources, layers } = fixture({ named: ([lng]) => lng > west })
+    layers['points-layer'] = {}
+    await layer.refresh()
+    expect(sources['collection-localities'].data.features).toEqual([])
+    west = -78
+    layer.invalidate()
+    await layer.refresh()
+    expect(sources['collection-localities'].data.features.map(f => f.properties.label)).toEqual(['Suchipakari'])
   })
 
   it('ignores the record minimum in busiest-in-view mode, skips hidden sites and reports named sites', async () => {

@@ -33,7 +33,11 @@ export function rowsToCsv(headers, rows, { newline = '\r\n' } = {}) {
 export function downloadCsv(filename, csv, { bom = true } = {}) {
   // Prepend a UTF-8 BOM by default so Excel reads accented species names correctly.
   const payload = bom ? '\uFEFF' + csv : csv
-  const blob = new Blob([payload], { type: 'text/csv;charset=utf-8;' })
+  downloadBlob(filename, new Blob([payload], { type: 'text/csv;charset=utf-8;' }))
+}
+
+/** Save a blob from the browser. */
+export function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

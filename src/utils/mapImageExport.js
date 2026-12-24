@@ -2,14 +2,12 @@ import { withMapExport } from './mapExportQueue'
 import { toPng } from 'html-to-image'
 import { ASPECT_RATIOS } from './constants'
 import { loadImage } from './canvasHelpers'
-import { figureColors, isFigure, journalSizes, showsLegend } from './figureChrome'
-
-export { journalSizes }
+import { figureColors, figureMillimetres, isFigure, showsLegend } from './figureChrome'
 
 export function imageExportDimensions(settings) {
-  const mm = journalSizes[settings.aspectRatio]
+  const mm = figureMillimetres(settings)
   const size = settings.aspectRatio === 'custom'
-    ? { width: settings.customWidth, height: settings.customHeight }
+    ? settings.customUnit === 'mm' ? {} : { width: settings.customWidth, height: settings.customHeight }
     : ASPECT_RATIOS[settings.aspectRatio] || ASPECT_RATIOS['16:9']
   const scale = Number(settings.dpi) / (mm ? 25.4 : 100)
   const width = Math.round((mm || size).width * scale)
@@ -124,6 +122,19 @@ async function captureImage(map, settings, { capture = toPng, settle = settleLay
   if (!blob) throw new Error('The browser could not encode the image. Try a smaller output size.')
   const output = settings.enabled && format === 'png' ? await withPrintDensity(blob, settings.dpi) : blob
   return { blob: output, width, height, format }
+}
+
+/** A panel as a PNG that prints at its screen size at `dpi`. `data-capturing` marks it while the picture is taken. */
+export async function elementPng(element, dpi) {
+  element.dataset.capturing = ''
+  try {
+    await settleLayout()
+    const backgroundColor = getComputedStyle(element).backgroundColor
+    const dataUrl = await toPng(element, { pixelRatio: dpi / 96, backgroundColor, width: element.offsetWidth, height: element.offsetHeight })
+    return withPrintDensity(await (await fetch(dataUrl)).blob(), dpi)
+  } finally {
+    delete element.dataset.capturing
+  }
 }
 
 // Browser canvas encoders default to 96 DPI. Replace the PNG pHYs chunk

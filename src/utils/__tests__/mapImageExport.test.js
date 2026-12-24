@@ -109,6 +109,8 @@ it('captures a figure as its whole paper, so nothing outside it reaches the pict
 
 it('rounds each journal dimension only once at the requested print density', () => {
   expect(imageExportDimensions({ aspectRatio: 'one-column', dpi: 300 })).toEqual({ width: 1004, height: 886 })
+  expect(imageExportDimensions({ aspectRatio: 'half-page', dpi: 300 })).toEqual({ width: 1039, height: 862 })
+  expect(imageExportDimensions({ aspectRatio: 'custom', customUnit: 'mm', customWidthMm: 120, customHeightMm: 100, dpi: 300 })).toEqual({ width: 1417, height: 1181 })
   expect(imageExportDimensions({ aspectRatio: 'two-column', dpi: 300 })).toEqual({ width: 2126, height: 1417 })
   expect(imageExportDimensions({ aspectRatio: 'two-column', dpi: 150 })).toEqual({ width: 1063, height: 709 })
 })

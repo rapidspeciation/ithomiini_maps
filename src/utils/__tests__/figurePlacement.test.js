@@ -14,10 +14,11 @@ describe('figure legend placement', () => {
     expect(legendCover([box], { markers: [], reserved: [{ x: 70, y: 30, width: 50, height: 50 }] }).habitat).toBe(100)
   })
 
-  it('prefers a complete legend without overlaps, then fewer records, sites and habitat', () => {
+  it('prefers a complete legend without overlaps, then fewer markers, records and habitat', () => {
     const cover = { cut: 0, records: 5, sites: 1, habitat: 100 }
     expect(coversLess(cover, { ...cover, cut: 1, records: 0 })).toBe(true)
-    expect(coversLess({ ...cover, records: 4, sites: 3 }, cover)).toBe(true)
+    expect(coversLess({ ...cover, records: 40, sites: 0 }, cover)).toBe(true)
+    expect(coversLess({ ...cover, records: 4 }, cover)).toBe(true)
     expect(coversLess({ ...cover, habitat: 50 }, cover)).toBe(true)
     expect(coversLess(cover, { ...cover })).toBe(false)
   })

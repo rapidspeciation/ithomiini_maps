@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { AlertTriangle, Check, ChevronDown, Download, Frame, Layers, X } from 'lucide-vue-next'
-import { imageExportDimensions, journalSizes } from '../utils/mapImageExport'
+import { imageExportDimensions } from '../utils/mapImageExport'
+import { figureMillimetres, journalSizes } from '../utils/figureChrome'
 
 const props = defineProps({
   settings: { type: Object, required: true },
@@ -10,6 +11,8 @@ const props = defineProps({
   download: Function,
   placeLegend: Function,
   fitRecords: Function,
+  // The map draws site markers, so the legend can show what their size means.
+  markerSizes: Boolean,
   // An SDM is on the map, so the figure can show its colour scale.
   suitability: Boolean,
   // Some records are not in the frame.
@@ -18,18 +21,19 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 const groups = ['Frame & Preset', 'Elements']
 const presets = {
-  'one-column': '1-Col 85 mm', 'two-column': '2-Col 180 mm',
+  'one-column': '1-Col 85 mm', 'half-page': 'Half page 88 mm', 'two-column': '2-Col 180 mm',
   '16:9': 'Slide 16:9', '1:1': 'Square 1:1', custom: 'Custom',
 }
 const elements = computed(() => [
-  ['Map', { includeOccurrences: 'Occurrences', includeLegend: 'Legend', ...(props.suitability && { includeSuitability: 'Suitability scale' }),
+  ['Map', { includeOccurrences: 'Occurrences', includeLegend: 'Legend', ...(props.markerSizes && { includeMarkerSizes: 'Marker size' }), ...(props.suitability && { includeSuitability: 'Suitability scale' }),
     includeBorders: 'Borders', includeSiteLabels: 'Site labels' }],
   ['Frame', { showCoordinates: 'Coordinates', includeScaleBar: 'Scale bar', includeNorthArrow: 'North arrow',
     includeAttribution: 'Attribution' }],
 ])
 // Without occurrences there is nothing for these two to name.
 const occurrences = computed(() => s.value.includeOccurrences !== false)
-const locked = key => !occurrences.value && ['includeLegend', 'includeSiteLabels'].includes(key)
+const locked = key => (!occurrences.value && ['includeLegend', 'includeSiteLabels'].includes(key)) ||
+  (key === 'includeMarkerSizes' && !(occurrences.value && s.value.includeLegend))
 const formats = { png: 'PNG', svg: 'Hybrid SVG', r: 'R ZIP' }
 const panel = ref(null)
 let trigger
@@ -51,7 +55,7 @@ const dimensions = computed(() => {
 const readout = computed(() => {
   if (!dimensions.value) return 'Choose smaller, positive dimensions'
   const { width, height } = dimensions.value
-  const mm = journalSizes[s.value.aspectRatio]
+  const mm = figureMillimetres(s.value)
   const print = px => +(px * 25.4 / s.value.dpi).toFixed(1)
   return `${mm?.width ?? print(width)} × ${mm?.height ?? print(height)} mm · ${width} × ${height} px`
 })
@@ -59,13 +63,24 @@ function selectPreset(key) {
   s.value.aspectRatio = key
   if (journalSizes[key]) s.value.dpi = 300
 }
+/** Switching units keeps the paper: 100 pixels are one inch. */
+function setCustomUnit(unit) {
+  if ((s.value.customUnit || 'px') === unit) return
+  for (const side of ['Width', 'Height']) {
+    const px = `custom${side}`
+    if (unit === 'mm') s.value[`${px}Mm`] = Math.round(s.value[px] * 0.254)
+    else s.value[px] = Math.round(s.value[`${px}Mm`] / 0.254)
+  }
+  s.value.customUnit = unit
+}
 async function run(action) {
   if (busy.value) return
   busy.value = true
   error.value = ''
   try {
     const result = await action()
-    if (result?.occluded_sites) error.value = 'The legend still covers some sites. Pan the map or lower Text & legend size.'
+    const hidden = result?.occluded_sites
+    if (hidden) error.value = `The legend still covers ${hidden} ${hidden === 1 ? 'marker' : 'markers'}. Pan the map or lower Text & legend size.`
   } catch (e) { error.value = e.message }
   finally { busy.value = false }
 }
@@ -101,10 +116,20 @@ async function run(action) {
               <div class="grid">
                 <button v-for="(label, key) in presets" :key="key" :aria-pressed="s.aspectRatio === key" @click="selectPreset(key)">{{ label }}</button>
               </div>
-              <div v-if="s.aspectRatio === 'custom'" class="row">
-                <label>Width (px at 100 DPI)<input v-model.number="s.customWidth" type="number" min="100" /></label>
-                <label>Height (px at 100 DPI)<input v-model.number="s.customHeight" type="number" min="100" /></label>
-              </div>
+              <template v-if="s.aspectRatio === 'custom'">
+                <div class="row" role="group" aria-label="Units">
+                  <button :aria-pressed="s.customUnit === 'mm'" @click="setCustomUnit('mm')">Print · mm</button>
+                  <button :aria-pressed="s.customUnit !== 'mm'" @click="setCustomUnit('px')">Slides · px</button>
+                </div>
+                <div v-if="s.customUnit === 'mm'" class="row">
+                  <label>Width (mm)<input v-model.number="s.customWidthMm" type="number" min="30" /></label>
+                  <label>Height (mm)<input v-model.number="s.customHeightMm" type="number" min="30" /></label>
+                </div>
+                <div v-else class="row">
+                  <label>Width (px at 100 DPI)<input v-model.number="s.customWidth" type="number" min="100" /></label>
+                  <label>Height (px at 100 DPI)<input v-model.number="s.customHeight" type="number" min="100" /></label>
+                </div>
+              </template>
               <div class="row">
                 <button :aria-pressed="!s.journalLight" @click="s.journalLight = false">Match Map</button>
                 <button :aria-pressed="s.journalLight" @click="s.journalLight = true">Journal Light</button>
@@ -123,7 +148,7 @@ async function run(action) {
                 <h3>{{ title }}</h3>
                 <div class="grid">
                   <button v-for="(label, key) in options" :key="key" class="toggle" :aria-pressed="Boolean(s[key]) && !locked(key)"
-                    :disabled="locked(key)" :title="locked(key) ? 'Needs Occurrences' : undefined" @click="s[key] = !s[key]">
+                    :disabled="locked(key)" :title="locked(key) ? (occurrences ? 'Needs Legend' : 'Needs Occurrences') : undefined" @click="s[key] = !s[key]">
                     <span><Check v-if="s[key] && !locked(key)" :size="13" /></span>{{ label }}
                   </button>
                 </div>

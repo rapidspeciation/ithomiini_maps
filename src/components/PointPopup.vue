@@ -6,11 +6,11 @@ const genomeExpandedPreference = moduleRef(false)
 
 <script setup>
 import { mimicryLabel } from '../utils/mimicry'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, CircleDot, ExternalLink } from 'lucide-vue-next'
 import { useDataStore } from '../stores/data'
-import { dateDisplayParts } from '../utils/dateHelpers'
+import { formatRecordDate } from '../utils/dateHelpers'
 import SpecimenStatus from './SpecimenStatus.vue'
 import { SANGER } from '../utils/sequencing'
 import { displaySourceLabel } from '../utils/constants'
@@ -33,8 +33,10 @@ import { useWingPhoto, ventralPhoto } from '../composables/useWingPhoto'
 import { ensureWingSplitMeta, useWingBoxes } from '../composables/useWingBoxes'
 import { evaluatePairSplitEligibility } from '../utils/wingComposite'
 import { extractGoogleDriveFileId } from '../utils/imageProxy'
-import RecordIdCopy from './RecordIdCopy.vue'
-import { displayRecordId } from '../utils/recordId'
+import PopupRecordNav from './PopupRecordNav.vue'
+import PopupTaxon from './PopupTaxon.vue'
+import { useAreaSummaryStore } from '../stores/areaSummary'
+import { genomeFactLabel, photoCredit, placeLabel } from '../utils/popupFacts'
 
 const props = defineProps({
   coordinates: {
@@ -71,6 +73,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'open-gallery', 'toggle-dock', 'focus-site', 'layout-change'])
 
 const store = useDataStore()
+const area = useAreaSummaryStore()
 const showAllClusterSites = ref(false)
 const summaryStats = computed(() => props.clusterStats || computeClusterStats(props.points, props.coordinates.lat, props.coordinates.lng, { gridKm: store.siteGridKm }))
 const effectiveSpreadKm = computed(() => {
@@ -110,11 +113,25 @@ const {
   subspeciesList,
   individualsList,
   selectSpecies,
-  selectSubspecies,
-  locationName
+  selectSubspecies
 } = usePopupSelection(points, groupedBySpecies, speciesList, {
   initialSpecies: computed(() => props.initialSpecies),
   initialSubspecies: computed(() => props.initialSubspecies)
+})
+
+// The card steps through every record of the species here, whatever its subspecies.
+const speciesRecords = computed(() => subspeciesList.value.length
+  ? subspeciesList.value.flatMap(({ name }) => groupedBySpecies.value[selectedSpecies.value].subspecies[name].individuals
+      .map((record, index) => ({ record, index, subspecies: name })))
+  : individualsList.value.map((record, index) => ({ record, index })))
+const recordIndex = computed({
+  get: () => Math.max(0, speciesRecords.value.findIndex(({ subspecies, index }) =>
+    index === selectedIndividualIndex.value && (!subspecies || subspecies === selectedSubspecies.value))),
+  set: at => {
+    const { subspecies, index } = speciesRecords.value[at]
+    if (subspecies) selectSubspecies(subspecies)
+    selectedIndividualIndex.value = index
+  },
 })
 
 // Current individual based on selection
@@ -185,12 +202,15 @@ function photoFailed(index) {
     popupView.value = index === 0 ? 'ventral' : 'dorsal'
   }
 }
-const expandBtn = ref(null)
-
-// Handle individual selection
-const selectIndividual = (index) => {
-  selectedIndividualIndex.value = index
+// The card never names a specimen by its ID, which is only copied from the footer.
+const photoAlt = index => {
+  const { source, scientific_name: name } = currentIndividual.value || {}
+  if (source === 'iNaturalist') return `${name}, field photograph`
+  return `${name}, ${index || picturedSpecimen.value?.image_side === 'ventral' ? 'ventral' : 'dorsal'} side`
 }
+const credit = computed(() => hasPhoto.value && currentPhoto.value?.sameIndividual ? photoCredit(currentIndividual.value) : null)
+const observationSite = computed(() => currentIndividual.value?.source === 'iNaturalist' ? 'iNaturalist' : 'GBIF')
+const expandBtn = ref(null)
 
 // Total counts (species count excludes genus/higher-rank/placeholder rows;
 // taxonGroupCount keeps all observations browsable in the popup overview)
@@ -229,27 +249,8 @@ const formattedRadius = computed(() => {
 
 // Sex counts
 const maleCount = computed(() => props.points.filter(p => p.sex === 'male').length)
-// One record at a plain site: the popup already names it, so counts of 1 would only repeat it.
-const singleRecord = computed(() => !props.isCluster && props.points.length === 1)
-const singleRecordSex = computed(() => (singleRecord.value && ['male', 'female'].includes(props.points[0]?.sex) ? props.points[0].sex : null))
 const femaleCount = computed(() => props.points.filter(p => p.sex === 'female').length)
 
-// Subspecies count for selected species
-const subspeciesCount = computed(() => {
-  if (!selectedSpecies.value || !groupedBySpecies.value[selectedSpecies.value]) {
-    return 0
-  }
-  return Object.keys(groupedBySpecies.value[selectedSpecies.value].subspecies).length
-})
-
-// Individual count for current species+subspecies
-const individualsCount = computed(() => individualsList.value.length)
-const recordSelectorLabel = computed(() => {
-  const one = individualsCount.value === 1
-  if (!props.isCluster) return one ? 'Individual' : 'Individuals'
-  if (selectedSubspecies.value) return one ? 'Subspecies record' : 'Subspecies records'
-  return one ? 'Species record' : 'Species records'
-})
 const plural = (count, one, many) => (count === 1 ? one : many)
 // Counts read 4,232 like the record total in the sidebar and the legend, not 4232.
 const num = (count) => (typeof count === 'number' ? count.toLocaleString() : count)
@@ -295,13 +296,34 @@ const goatTaxonUrl = computed(() => {
 // Sites with several species (and every cluster) open on a species overview;
 // choosing a species shows the specimen view below.
 const view = ref(null)
-watch(() => props.points, () => { view.value = null })
+watch(() => props.points, () => { view.value = null; listPlace = null })
 const hasSummary = computed(() => props.isCluster || taxonGroupCount.value > 1)
 const showSummary = computed(() =>
   hasSummary.value && (view.value ?? (props.initialSpecies ? 'detail' : 'summary')) === 'summary')
-const openSpecies = (species) => {
+// The list keeps its place while a record is open: how far it and what scrolls around it were, and the row used.
+const card = ref(null)
+let listPlace = null
+async function openSpecies(species) {
+  listPlace = { species, list: card.value.querySelector('.species-summary').scrollTop,
+    around: [card.value, card.value.closest('.detail-panel-body')].filter(Boolean).map(el => [el, el.scrollTop]) }
   selectSpecies(species)
   view.value = 'detail'
+  await nextTick()
+  for (const [el] of listPlace.around) el.scrollTop = 0
+  card.value?.querySelector('.popup-back')?.focus({ preventScroll: true })
+}
+async function backToList() {
+  view.value = 'summary'
+  await nextTick()
+  const place = listPlace
+  const list = card.value?.querySelector('.species-summary')
+  if (!list) return
+  if (place) {
+    list.scrollTop = place.list
+    for (const [el, top] of place.around) el.scrollTop = top
+  }
+  const row = [...list.querySelectorAll('.species-row')].find(({ dataset }) => dataset.species === (place?.species ?? selectedSpecies.value))
+  row?.focus({ preventScroll: Boolean(place) })
 }
 // The specimen view is taller; let the map keep the card on screen.
 watch(showSummary, () => emit('layout-change'), { flush: 'post' })
@@ -316,6 +338,19 @@ const mostCommon = (values) => {
 }
 const siteName = computed(() => mostCommon(props.points.map(point => point.collection_location)))
 const siteCountry = computed(() => mostCommon(props.points.map(point => point.country)))
+
+// Where and when the current record was made: its own coordinates, not the middle of its grid cell or cluster.
+const place = computed(() => {
+  const record = currentIndividual.value
+  return placeLabel(record?.collection_location || record?.locality || record?.location, record?.country)
+})
+const recordCoordinates = computed(() => Number.isFinite(currentIndividual.value?.lat) ? currentIndividual.value : props.coordinates)
+const recordSite = computed(() => ({ recordedPoints: recordedPointsForFeatures([currentIndividual.value].filter(Boolean)) }))
+const recordSex = computed(() => ['male', 'female'].includes(currentIndividual.value?.sex) ? currentIndividual.value.sex : null)
+const mimicryRing = computed(() => {
+  const ring = currentIndividual.value?.mimicry_ring
+  return ring && ring !== 'Unknown' ? mimicryLabel(currentIndividual.value) : null
+})
 
 const speciesRows = computed(() => {
   const plan = store.colorPlan
@@ -347,9 +382,7 @@ const genomeFacts = computed(() => {
     info.assembly_level && `${mark(info.assembly_level)}${String(info.assembly_level.value).toLowerCase()}`,
   ].filter(Boolean)
 })
-const genomeBrief = computed(() => genomeFacts.value.join(' · ') || 'Details')
-const genomeBriefTitle = computed(() =>
-  genomeFacts.value.some(fact => fact.includes('≈')) ? '≈ estimated from related taxa' : '')
+const genomeLabels = computed(() => genomeFacts.value.map(genomeFactLabel))
 
 const bioprojects = computed(() => {
   const bp = goatInfo.value?.bioproject
@@ -358,7 +391,7 @@ const bioprojects = computed(() => {
 </script>
 
 <template>
-  <div class="point-popup" :class="{ 'cluster-popup': isCluster }">
+  <div ref="card" class="point-popup" :class="{ 'cluster-popup': isCluster }">
     <div class="popup-actions">
       <button type="button" class="popup-action-btn" @click="emit('toggle-dock')" title="Dock to right panel" aria-label="Dock to right panel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -378,7 +411,7 @@ const bioprojects = computed(() => {
     <div v-if="showSummary" class="site-summary">
       <header class="summary-header">
         <div class="summary-place">
-          <span class="summary-name">{{ isCluster ? `${clusterSites.length || 'Several'} sites` : (siteName || 'Unnamed site') }}</span>
+          <span class="summary-name">{{ isCluster ? (clusterSites.length ? `${num(clusterSites.length)} ${plural(clusterSites.length, 'site', 'sites')}` : 'Several sites') : (placeLabel(siteName, siteCountry) || 'Unnamed site') }}</span>
           <LocalityMapLink v-if="!isCluster" :site="locationSite" />
         </div>
         <div class="summary-meta">
@@ -386,11 +419,11 @@ const bioprojects = computed(() => {
             {{ summaryStats?.countriesFormatted }}<template v-if="formattedRadius"> · {{ formattedRadius }} radius</template>
           </template>
           <template v-else>
-            <template v-if="siteCountry">{{ siteCountry }} · </template>
             <span class="coords">{{ coordinates.lat.toFixed(4) }}, {{ coordinates.lng.toFixed(4) }}</span>
             <span v-if="gridCellBadge" class="grid-cell-badge" :title="gridCellBadgeTitle"> · {{ gridCellBadge }}</span>
           </template>
         </div>
+        <button v-if="!isCluster" type="button" class="summarise-btn" @click="area.open(coordinates)"><CircleDot :size="14" aria-hidden="true" /> Summarise this area</button>
       </header>
 
       <div class="location-stats summary-stats">
@@ -413,10 +446,7 @@ const bioprojects = computed(() => {
       </div>
 
       <div v-if="isCluster && clusterSites.length" class="cluster-sites summary-block">
-        <div class="section-header">
-          <span class="count-badge">{{ num(clusterSites.length) }}</span>
-          <span class="section-label">Sites</span>
-        </div>
+        <span class="section-label">Sites</span>
         <div v-for="site in visibleClusterSites" :key="site.id" class="cluster-site">
           <span class="cluster-site-label"><button type="button" :title="site.name" :aria-label="`Focus ${site.name} on map`" @click="emit('focus-site', site)">{{ site.name }}</button><small>{{ num(site.recordCount) }}</small></span>
           <LocalityMapLink :site="site" />
@@ -427,13 +457,9 @@ const bioprojects = computed(() => {
       </div>
 
       <div class="summary-block">
-        <div class="section-header">
-          <span class="count-badge">{{ num(totalSpecies) }}</span>
-          <span class="section-label">Species</span>
-        </div>
         <ul class="species-summary" :class="{ 'no-dots': !speciesRows.some(row => row.colors.length) }" :style="{ '--dot-col': `${Math.max(1, ...speciesRows.map(row => row.colors.length)) * 9 - 2}px` }">
           <li v-for="row in speciesRows" :key="row.species">
-            <button type="button" class="species-row" :title="`Show ${row.species} specimens`" @click="openSpecies(row.species)">
+            <button type="button" class="species-row" :data-species="row.species" :title="`Show ${row.species} specimens`" @click="openSpecies(row.species)">
               <span v-if="row.colors.length || speciesRows.some(other => other.colors.length)" class="species-dots" aria-hidden="true">
                 <span v-for="color in row.colors" :key="color" class="species-dot" :style="{ background: color }" />
               </span>
@@ -447,21 +473,21 @@ const bioprojects = computed(() => {
       </div>
     </div>
 
-    <!-- The overview holds the site details; the specimen view keeps one line of context. -->
     <div v-if="!showSummary && hasSummary" class="popup-crumbs">
-      <button type="button" class="popup-back" @click="view = 'summary'">
-        <ChevronLeft :size="14" aria-hidden="true" /> All species
+      <button type="button" class="popup-back" @click="backToList">
+        <ChevronLeft :size="16" aria-hidden="true" /> All species
       </button>
-      <span class="crumb-place">
-        <template v-if="isCluster">{{ clusterSites.length || 'Several' }} sites</template>
-        <template v-else>{{ siteName || 'Unnamed site' }}<template v-if="siteCountry"> · {{ siteCountry }}</template></template>
-      </span>
-      <LocalityMapLink v-if="!isCluster" :site="locationSite" />
     </div>
 
-    <div v-if="!showSummary" class="popup-layout" :class="{ 'popup-layout--no-crumbs': !hasSummary }">
-      <!-- Photo: beside the details on narrow screens, across the card on laptops (grid areas below) -->
-      <div class="photo-container" :class="{ 'photo-openable': hasPhoto }" @click="hasPhoto && openGallery(true)">
+    <div v-if="!showSummary" class="record-card">
+      <!-- Without a row above the photo, the name goes there, beside the dock and close buttons. -->
+      <PopupTaxon
+        v-if="!hasSummary" class="taxon-first"
+        :species="selectedSpecies" :subspecies="selectedSubspecies" :species-list="speciesList" :subspecies-list="subspeciesList"
+        @species="selectSpecies" @subspecies="selectSubspecies" @toggle="emit('layout-change')"
+      />
+      <figure class="photo-figure">
+      <div class="photo-container" :class="{ 'photo-openable': hasPhoto, 'photo-field': currentIndividual?.source === 'iNaturalist' }" @click="hasPhoto && openGallery(true)">
         <template v-if="hasPhoto">
           <SplitWingComposite
             v-if="isPopupSplit"
@@ -478,7 +504,7 @@ const bioprojects = computed(() => {
             <WingPhoto
               v-for="(photo, index) in photos" :key="photo.image_url"
               :specimen="photo" :width="800"
-              :alt="String(photo.id ?? 'Specimen')"
+              :alt="photoAlt(index)"
               :class="{ 'hidden-side': activeSideIndex !== index }"
               :aria-hidden="activeSideIndex !== index"
               loading="lazy"
@@ -546,228 +572,62 @@ const bioprojects = computed(() => {
         </button>
       </div>
 
-      <!-- Left Column: Individual Details -->
-      <div class="popup-left-section">
-        <!-- Individuals Dropdown -->
-        <div class="individuals-section">
-          <div class="section-header">
-            <span v-if="individualsCount > 1" class="count-badge">{{ num(individualsCount) }}</span>
-            <span class="section-label">{{ recordSelectorLabel }}</span>
-          </div>
-          <select
-            v-if="individualsList.length > 1"
-            :value="selectedIndividualIndex"
-            @change="selectIndividual(Number($event.target.value))"
-            class="individual-select"
-          >
-            <option
-              v-for="(ind, idx) in individualsList"
-              :key="ind.id"
-              :value="idx"
-            >
-              {{ displayRecordId(ind.id) }}
-            </option>
-          </select>
-          <!-- Show ID as text when only 1 individual -->
-          <!-- One record: its ID in a box that copies it -->
-          <RecordIdCopy v-else class="single-individual-id" :id="currentIndividual?.id" />
+      <figcaption v-if="credit || currentIndividual?.observation_url">
+        <span>{{ credit }}</span>
+        <a
+          v-if="currentIndividual?.observation_url"
+          :href="currentIndividual.observation_url" target="_blank" rel="noopener noreferrer" class="observation-link"
+        >View on {{ observationSite }} <ExternalLink :size="13" aria-hidden="true" /></a>
+      </figcaption>
+      </figure>
+
+      <PopupTaxon
+        v-if="hasSummary"
+        :species="selectedSpecies" :subspecies="selectedSubspecies" :species-list="speciesList" :subspecies-list="subspeciesList"
+        @species="selectSpecies" @subspecies="selectSubspecies" @toggle="emit('layout-change')"
+      />
+
+      <!-- An iNaturalist observation is described by its photo and link; other records say where they come from. -->
+      <dl v-if="recordSex || mimicryRing || currentIndividual?.source !== 'iNaturalist'" class="details-section">
+        <div v-if="recordSex" class="detail-row">
+          <dt>Sex</dt>
+          <dd><span class="sex-symbol" :class="recordSex" aria-hidden="true">{{ recordSex === 'male' ? '♂' : '♀' }}</span> {{ recordSex === 'male' ? 'Male' : 'Female' }}</dd>
         </div>
-
-        <!-- Individual Details -->
-        <div class="details-section">
-          <!-- Observation Date -->
-          <div v-if="currentIndividual?.observation_date" class="detail-row">
-            <span class="detail-label">Date:</span>
-            <!-- Each date of a range stays whole; a line may break only after the slash. -->
-            <span class="detail-value"><template v-for="(part, i) in dateDisplayParts(currentIndividual.observation_date)" :key="i"><template v-if="i">/<wbr></template><span class="date-part" :class="{ timestamp: part.includes('T') }">{{ part }}</span></template></span>
-          </div>
-
-          <div v-if="singleRecordSex" class="detail-row">
-            <span class="detail-label">Sex:</span>
-            <span class="detail-value"><span class="sex-symbol" :class="singleRecordSex" aria-hidden="true">{{ singleRecordSex === 'male' ? '♂' : '♀' }}</span> {{ singleRecordSex }}</span>
-          </div>
-
-          <!-- Mimicry Ring -->
-          <div v-if="currentIndividual?.mimicry_ring && currentIndividual.mimicry_ring !== 'Unknown'" class="detail-row"
-               :class="{ 'ring-options': currentIndividual.mimicry_ring === 'Sex-dependent' }">
-            <span class="detail-label">Mimicry Ring:</span>
-            <span class="detail-value">{{ mimicryLabel(currentIndividual) }}</span>
-          </div>
-
-          <!-- Source -->
+        <div v-if="mimicryRing" class="detail-row">
+          <dt>Mimicry ring</dt>
+          <dd>{{ mimicryRing }}</dd>
+        </div>
+        <template v-if="currentIndividual?.source !== 'iNaturalist'">
           <div class="detail-row">
-            <span class="detail-label">Source:</span>
-            <span class="detail-value">{{ displaySourceLabel(currentIndividual?.source) }}</span>
+            <dt>Source</dt>
+            <dd>{{ displaySourceLabel(currentIndividual?.source) }}</dd>
           </div>
-
-          <!-- Sequencing / Record type -->
-          <div class="detail-row detail-row-wrap">
-            <span class="detail-label">{{ currentIndividual?.source === SANGER ? 'Sequencing:' : 'Record type:' }}</span>
-            <SpecimenStatus :record="currentIndividual" />
+          <div class="detail-row">
+            <dt>{{ currentIndividual?.source === SANGER ? 'Sequencing' : 'Record type' }}</dt>
+            <dd><SpecimenStatus :record="currentIndividual" /></dd>
           </div>
-
-          <!-- Observation URL Link -->
-          <a
-            v-if="currentIndividual?.observation_url"
-            :href="currentIndividual.observation_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="observation-link"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-              <polyline points="15 3 21 3 21 9"/>
-              <line x1="10" y1="14" x2="21" y2="3"/>
-            </svg>
-            <span v-if="currentIndividual?.source === 'iNaturalist'">View on iNaturalist</span>
-            <span v-else>View on GBIF</span>
-          </a>
-        </div>
-
-      </div>
-
-      <!-- Right Column: Species, Subspecies & Location -->
-      <div class="popup-right-section">
-        <!-- Species Section -->
-        <div class="taxonomy-section">
-          <div class="section-header">
-            <span v-if="speciesList.length > 1" class="count-badge">{{ num(totalSpecies) }}</span>
-            <span class="section-label">Species</span>
-          </div>
-          <select
-            v-if="speciesList.length > 1"
-            :value="selectedSpecies || ''"
-            @change="selectSpecies($event.target.value || null)"
-            class="taxonomy-select"
-          >
-            <option
-              v-for="sp in speciesList"
-              :key="sp.species"
-              :value="sp.species"
-            >
-              {{ sp.species }} ({{ num(sp.count) }})
-            </option>
-          </select>
-          <!-- One species here: plain text, like a single individual -->
-          <div v-else class="single-taxon">{{ selectedSpecies || speciesList[0]?.species }}</div>
-        </div>
-
-        <!-- Subspecies Section -->
-        <div v-if="subspeciesList.length > 1 || (subspeciesList.length && subspeciesList[0].name !== selectedSpecies)" class="taxonomy-section">
-          <div class="section-header">
-            <span v-if="subspeciesList.length > 1" class="count-badge">{{ num(subspeciesCount) }}</span>
-            <span class="section-label">Subspecies</span>
-          </div>
-          <select
-            v-if="subspeciesList.length > 1"
-            :value="selectedSubspecies || ''"
-            @change="selectSubspecies($event.target.value || null)"
-            class="taxonomy-select"
-          >
-            <option
-              v-for="ssp in subspeciesList"
-              :key="ssp.name"
-              :value="ssp.name"
-            >
-              {{ ssp.name }} ({{ num(ssp.count) }})
-            </option>
-          </select>
-          <div v-else class="single-taxon">{{ selectedSubspecies || subspeciesList[0]?.name }}</div>
-        </div>
-
-        <template v-if="!hasSummary">
-        <div class="divider"></div>
-
-        <!-- Locality/Cluster Summary -->
-        <div class="location-summary">
-          <div class="summary-title">{{ isCluster ? 'Cluster Summary' : 'Locality Summary' }}</div>
-
-          <!-- Cluster-specific: Location count -->
-          <div v-if="isCluster && summaryStats" class="detail-row">
-            <span
-              class="detail-label"
-              title="Named collection sites in this cluster"
-            >Sites:</span>
-            <span class="detail-value">{{ num(clusterSites.length) }}</span>
-          </div>
-
-          <div v-if="isCluster && clusterStats?.individualCount" class="detail-row">
-            <span
-              class="detail-label"
-              title="Unique specimen identifiers where record IDs are available"
-            >Individuals:</span>
-            <span class="detail-value">{{ num(clusterStats.individualCount) }}</span>
-          </div>
-
-          <!-- Regular location: Locality name -->
-          <div v-if="!isCluster && locationName" class="detail-row">
-            <span class="detail-label">Locality:</span>
-            <span class="detail-value location-name">{{ locationName }}</span>
-            <LocalityMapLink :site="locationSite" />
-          </div>
-
-          <div v-if="isCluster && clusterSites.length" class="cluster-sites">
-            <div v-for="site in visibleClusterSites" :key="site.id" class="cluster-site">
-              <span class="cluster-site-label"><button type="button" :title="site.name" :aria-label="`Focus ${site.name} on map`" @click="emit('focus-site', site)">{{ site.name }}</button><small>{{ num(site.recordCount) }}</small></span>
-              <LocalityMapLink :site="site" />
-            </div>
-            <button v-if="clusterSites.length > 4" type="button" class="cluster-sites-toggle" :aria-expanded="showAllClusterSites" @click="showAllClusterSites = !showAllClusterSites">
-              {{ showAllClusterSites ? 'Show fewer sites' : `Show ${num(clusterSites.length - 4)} more ${plural(clusterSites.length - 4, 'site', 'sites')}` }}
-            </button>
-          </div>
-          <!-- Cluster: Countries with codes -->
-          <div v-if="isCluster && summaryStats?.countriesFormatted" class="detail-row">
-            <span class="detail-label">Countries:</span>
-            <span class="detail-value">{{ summaryStats.countriesFormatted }}</span>
-          </div>
-
-          <!-- Regular location: Single country -->
-          <div v-else-if="!isCluster && currentIndividual?.country && currentIndividual.country !== 'Unknown'" class="detail-row">
-            <span class="detail-label">Country:</span>
-            <span class="detail-value">{{ currentIndividual.country }}</span>
-          </div>
-
-          <div v-if="!isCluster" class="detail-row">
-            <span class="detail-label">Coordinates:</span>
-            <span class="detail-value coords">
-              {{ coordinates.lat.toFixed(4) }}, {{ coordinates.lng.toFixed(4) }}<span v-if="gridCellBadge" class="grid-cell-badge" :title="gridCellBadgeTitle"> · {{ gridCellBadge }}</span>
-            </span>
-            <LocalityMapLink v-if="!locationName" :site="locationSite" />
-          </div>
-
-          <!-- Cluster: Geographic radius -->
-          <div v-if="isCluster && formattedRadius" class="detail-row">
-            <span class="detail-label">Radius:</span>
-            <span class="detail-value">{{ formattedRadius }}</span>
-          </div>
-
-          <!-- One record: no row of ones; its sex is a detail row beside Date and Source. -->
-          <div v-if="!singleRecord" class="location-stats">
-            <div class="stat">
-              <span class="stat-value">{{ num(totalSpecies) }}</span>
-              <span class="stat-label">species</span>
-            </div>
-            <div class="stat">
-              <span class="stat-value">{{ num(totalIndividuals) }}</span>
-              <span class="stat-label">{{ plural(totalIndividuals, 'individual', 'individuals') }}</span>
-            </div>
-            <div v-if="hasDuplicateRecords" class="stat">
-              <span class="stat-value">{{ num(totalRecords) }}</span>
-              <span class="stat-label">{{ isCluster ? 'cluster records' : 'records' }}</span>
-            </div>
-          </div>
-
-          <!-- Sex counts (only show if we have sex data) -->
-          <div v-if="!singleRecord && !isCluster && (maleCount > 0 || femaleCount > 0)" class="sex-stats">
-            <span v-if="maleCount > 0" class="sex-count male">♂ {{ num(maleCount) }}</span>
-            <span v-if="femaleCount > 0" class="sex-count female">♀ {{ num(femaleCount) }}</span>
-            <span v-if="totalRecords - maleCount - femaleCount > 0" class="sex-count unknown">
-              ? {{ num(totalRecords - maleCount - femaleCount) }}
-            </span>
-          </div>
-        </div>
         </template>
-      </div>
+      </dl>
+
+      <section class="location-summary" aria-label="Locality">
+        <div class="location-place">
+          <span class="location-name">{{ place || 'Unnamed site' }}</span>
+          <LocalityMapLink :site="recordSite" />
+        </div>
+        <div class="location-meta">
+          <span v-if="currentIndividual?.observation_date" class="record-date" :title="currentIndividual.observation_date">{{ formatRecordDate(currentIndividual.observation_date) }}</span>
+          <span class="coords">{{ recordCoordinates.lat.toFixed(4) }}, {{ recordCoordinates.lng.toFixed(4) }}</span>
+          <button type="button" class="summarise-btn" @click="area.open(recordCoordinates)"><CircleDot :size="14" aria-hidden="true" /> Summarise this area</button>
+        </div>
+        <!-- One species with several records: what the overview would say about the site. -->
+        <div v-if="!hasSummary && points.length > 1 && (maleCount > 0 || femaleCount > 0)" class="sex-stats">
+          <span v-if="maleCount > 0" class="sex-count male">♂ {{ num(maleCount) }}</span>
+          <span v-if="femaleCount > 0" class="sex-count female">♀ {{ num(femaleCount) }}</span>
+          <span v-if="totalRecords - maleCount - femaleCount > 0" class="sex-count unknown">
+            ? {{ num(totalRecords - maleCount - femaleCount) }}
+          </span>
+        </div>
+      </section>
     </div>
 
     <!-- Species-level genome facts: one line, details on demand. -->
@@ -778,9 +638,8 @@ const bioprojects = computed(() => {
       @toggle="genomeExpanded = $event.target.open"
     >
       <summary class="goat-header">
-        <ChevronRight :size="13" aria-hidden="true" class="goat-chevron" />
-        <span class="goat-title">Species genome (GoaT)</span>
-        <span class="goat-brief" :title="genomeBriefTitle">{{ genomeBrief }}</span>
+        <ChevronRight :size="14" aria-hidden="true" class="goat-chevron" />
+        <span class="goat-title">Species genome</span>
         <a v-if="goatTaxonUrl" :href="goatTaxonUrl" target="_blank" rel="noopener noreferrer" class="goat-header-link" title="View on GoaT" @click.stop>
           GoaT
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10">
@@ -789,6 +648,9 @@ const bioprojects = computed(() => {
             <line x1="10" y1="14" x2="21" y2="3"/>
           </svg>
         </a>
+        <span v-if="genomeLabels.length" class="goat-brief">
+          <span v-for="fact in genomeLabels" :key="fact" :title="fact.endsWith(' est.') ? 'Estimated from related taxa' : undefined">{{ fact }}</span>
+        </span>
       </summary>
 
       <div class="goat-grid">
@@ -878,22 +740,32 @@ const bioprojects = computed(() => {
         Challis et al. 2023, Wellcome Open Research, 8:24
       </div>
     </details>
+
+    <PopupRecordNav
+      v-if="!showSummary && currentIndividual"
+      v-model:index="recordIndex" :records="speciesRecords.map(({ record }) => record)" :is-specimen="currentIndividual.source === SANGER"
+    />
   </div>
 </template>
 
 <style scoped>
+/* Four text sizes: 18 px for the name, 14 for lists, 13 for facts, 12 for labels. */
 .point-popup {
   position: relative;
+  box-sizing: border-box;
+  width: 440px;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
-  border-radius: 10px;
-  padding: 12px;
-  min-width: 380px;
-  max-width: 480px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 12px;
   box-shadow: 0 4px 20px var(--color-shadow-color);
-  border: 1px solid var(--color-border);
+  font-size: 13px;
+  line-height: 1.35;
+  /* The control border alone is 2.7:1 on the light photo background; a little text colour takes it past 3:1. */
+  --photo-badge-border: color-mix(in srgb, var(--color-border-control) 75%, var(--color-text-primary));
 }
-.point-popup.cluster-popup { box-sizing: border-box; width: 480px; max-width: min(480px, calc(100vw - 24px)); }
 
 /* Map popups scroll inside once they reach the room the map gives them (--popup-room, set by MapEngine's
    fitPopupToMap from the controls above and the map's bottom edge). */
@@ -916,83 +788,60 @@ const bioprojects = computed(() => {
 
 .popup-action-btn {
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   /* Opaque, the card's own colour: scrolled content passes under the buttons, not through them. */
   background: var(--color-bg-primary);
   border: none;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.15s;
+  border-radius: 6px;
+  transition: background-color 0.15s, color 0.15s;
 }
+.popup-action-btn:hover { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+.popup-action-btn svg { width: 16px; height: 16px; }
 
-.popup-action-btn:hover {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
-}
+button:focus-visible, a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.popup-action-btn svg {
-  width: 14px;
-  height: 14px;
-}
+.record-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.taxon-first { padding-right: 60px; }
 
-.popup-layout {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    "photo right"
-    "left  right";
-  gap: 8px 10px;
-}
-
-/* Left Column: Individual Details */
-.popup-left-section {
-  grid-area: left;
-  align-self: start;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
+.photo-figure { margin: 0; }
 .photo-container {
-  grid-area: photo;
   position: relative;
-  width: 150px;
-  height: 150px;
-  background: var(--color-bg-secondary);
+  aspect-ratio: 4 / 3;
+  background: var(--color-photo-mat);
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
 }
-
+.photo-container:has(.no-photo) { aspect-ratio: auto; height: 72px; background: var(--color-bg-tertiary); }
 .photo-container > img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
-
-.photo-container .hidden-side {
-  opacity: 0;
-  pointer-events: none;
-}
+/* A field photograph fills its frame; a museum specimen is shown whole. */
+.photo-field > img { object-fit: cover; }
+.photo-container :deep(.split-badge) { border-color: var(--photo-badge-border); background: var(--color-bg-primary); color: var(--color-text-primary); font-size: 12px; }
+.photo-container .hidden-side { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .photo-container > img { transition: opacity 150ms ease; }
 }
+figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--color-text-secondary); }
+.observation-link { position: relative; display: inline-flex; flex: none; align-items: center; gap: 4px; margin-left: auto; color: var(--color-accent-text); font-weight: 600; text-decoration: none; border-radius: 4px; }
+.observation-link:hover { text-decoration: underline; }
 
 .wing-label {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 8px;
   padding: 1px 6px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--photo-badge-border);
   border-radius: 6px;
   background: var(--color-bg-primary);
   color: var(--color-accent-text);
@@ -1003,19 +852,20 @@ const bioprojects = computed(() => {
 
 .photo-sides {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  right: 8px;
+  bottom: 8px;
   z-index: 5;
   display: flex;
   padding: 2px;
+  border: 1px solid var(--photo-badge-border);
   background: var(--color-bg-primary);
   box-shadow: 0 1px 5px #0005;
   border-radius: 8px;
 }
 .photo-sides button {
-  min-width: 26px;
-  height: 26px;
-  padding: 0 6px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -1024,460 +874,128 @@ const bioprojects = computed(() => {
   font-weight: 600;
   cursor: pointer;
 }
-@media (pointer: coarse), (max-width: 639px) {
-  .photo-sides button { min-width: 34px; min-height: 34px; padding: 0 7px; }
-}
 .photo-sides button:hover { background: var(--color-accent-subtle); }
-.photo-sides button[aria-pressed="true"] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-.photo-sides button:focus-visible { outline: 2px solid var(--color-focus); }
-.photo-container:has(.photo-indicator) .photo-sides { bottom: 32px; }
-
-/* Leave room for the controls below the wings in the narrow thumbnail. */
-@media (max-width: 1023px) {
-  .photo-container:has(.photo-sides):not(:has(.photo-indicator)) {
-    height: 186px;
-  }
-  .photo-container:has(.photo-sides):not(:has(.photo-indicator)) > img,
-  .photo-container:has(.photo-sides):not(:has(.photo-indicator)) > .split-stage {
-    height: calc(100% - 46px);
-  }
-}
-
-/* Laptops: the specimen preview spans the card. */
-@media (min-width: 1024px) {
-  .popup-layout {
-    grid-template-rows: auto auto;
-    grid-template-areas:
-      "photo photo"
-      "left  right";
-  }
-  /* Without the crumbs row, keep the dock and close buttons off the photo. */
-  .popup-layout--no-crumbs {
-    padding-top: 24px;
-  }
-  .photo-container {
-    width: 100%;
-    height: min(250px, 32vh);
-  }
-  .photo-container > img {
-    object-fit: contain;
-  }
-  /* No photo: a short box, not a large empty one. */
-  .photo-container:has(.no-photo) {
-    height: 96px;
-  }
-  .photo-container:has(.no-photo) .no-photo {
-    flex-direction: row;
-  }
-}
+.photo-sides button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); }
+.photo-container:has(.photo-indicator) .photo-sides { bottom: 34px; }
 
 .no-photo {
-  width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: var(--color-text-muted);
   gap: 8px;
+  color: var(--color-text-muted);
 }
-
-.no-photo svg {
-  width: 40px;
-  height: 40px;
-  opacity: 0.5;
-}
-
-.no-photo span {
-  font-size: 0.75rem;
-}
-
-@media (max-width: 1023px) {
-  .popup-layout:has(.photo-indicator) {
-    grid-template-areas: "photo photo" "left right";
-    grid-template-rows: auto auto;
-  }
-  .photo-container:has(.photo-indicator) {
-    width: 100%;
-    height: 180px;
-  }
-  .photo-container:has(.photo-indicator) > img { object-fit: contain; }
-  .popup-layout--no-crumbs:has(.photo-indicator) { padding-top: 24px; }
-}
+.no-photo svg { width: 28px; height: 28px; }
 
 .photo-indicator {
-  white-space: nowrap;
   position: absolute;
-  bottom: 6px;
-  left: 6px;
-  right: 6px;
+  inset: auto 0 0;
   z-index: 5;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  line-height: 1.2;
-  font-size: 0.75rem;
-  padding: 3px 6px;
-  border-radius: 3px;
+  padding: 4px 8px;
+  background: var(--color-scrim);
+  color: var(--color-on-scrim);
+  font-size: 12px;
   text-align: center;
 }
 
 .expand-btn {
   position: absolute;
-  bottom: 6px;
-  left: 6px;
+  bottom: 8px;
+  left: 8px;
   z-index: 5;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--color-scrim);
   border: none;
-  border-radius: 5px;
-  color: #fff;
+  border-radius: 6px;
+  color: var(--color-on-scrim);
   cursor: pointer;
-  transition: all 0.2s;
-  opacity: 0.85;
+  transition: background-color 0.15s;
 }
+.expand-btn:hover { background: var(--color-info-fill); }
+.expand-btn svg { width: 16px; height: 16px; }
+.photo-container:has(.photo-indicator) .expand-btn { top: 8px; bottom: auto; }
 
-.expand-btn:hover {
-  background: var(--color-info-fill);
-  opacity: 1;
-}
+.details-section { display: grid; gap: 4px; margin: 0; }
+.detail-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+.detail-row dt { color: var(--color-text-muted); }
+.detail-row dd { margin: 0; overflow-wrap: anywhere; }
+.detail-row dd :deep(.detail-value) { display: flex; flex-wrap: wrap; gap: 0 10px; }
 
-.expand-btn svg {
-  width: 16px;
-  height: 16px;
-}
+/* Where and when, in one outlined group. */
+.location-summary { padding: 8px 10px; border: 1px solid var(--color-accent); border-radius: 8px; }
+.location-place { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.location-name { padding-top: 1px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.location-place :deep(.locality-map-link) { margin: -5px -5px -5px 0; }
+.location-meta { gap: 2px 0; color: var(--color-text-secondary); }
+/* Facts with a hairline between them; the one at the start of a wrapped line falls outside and is clipped. */
+.location-meta, .goat-brief { display: flex; flex-wrap: wrap; overflow: hidden; }
+.location-meta > *, .goat-brief > span { margin: 0 21px 0 -11px; padding-left: 10px; border-left: 1px solid var(--color-border-control); }
+.coords { font-variant-numeric: tabular-nums; }
+.summarise-btn { display: inline-flex; align-items: center; justify-self: start; align-self: flex-start; gap: 5px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--color-accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+.summarise-btn:hover { text-decoration: underline; }
+.location-meta > .summarise-btn { margin: 0 0 0 auto; padding: 0; border: 0; }
+.grid-cell-badge { white-space: nowrap; }
 
-.photo-container:has(.photo-indicator) .expand-btn {
-  top: 6px;
-  bottom: auto;
-}
-
-/* Section Header with count badge */
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.count-badge {
-  background: var(--color-accent-subtle);
-  color: var(--color-accent-text);
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  min-width: 20px;
-  text-align: center;
-}
-
-.section-label {
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* Individuals Section */
-.individuals-section {
-  display: flex;
-  flex-direction: column;
-}
-
-.individual-select {
-  width: 100%;
-  padding: 6px 8px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-control);
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 0.8rem;
-  font-family: monospace;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.individual-select:hover {
-  border-color: var(--color-border-light);
-}
-
-.individual-select:focus {
-  outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-accent-subtle);
-}
-
-.single-individual-id {
-  padding: 6px 8px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 0.8rem;
-  font-family: monospace;
-}
-
-/* Details Section */
-.details-section {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding-top: 8px;
-  border-top: 1px solid var(--color-border);
-}
-
-.detail-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: 0.75rem;
-}
-
-.detail-row-wrap {
-  flex-wrap: wrap;
-  row-gap: 2px;
-}
-
-.ring-options { flex-direction: column; gap: 2px; }
-
-.detail-label {
-  color: var(--color-text-muted);
-  flex-shrink: 0;
-  min-width: 55px;
-}
-
-.detail-value {
-  color: var(--color-text-primary);
-  word-break: break-word;
-}
-
-.date-part { white-space: nowrap; }
-.date-part.timestamp { white-space: normal; overflow-wrap: anywhere; }
-
-/* Right Column: Species, Subspecies & Location */
-.popup-right-section {
-  grid-area: right;
-  align-self: start;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.taxonomy-section {
-  display: flex;
-  flex-direction: column;
-}
-
-.taxonomy-select {
-  width: 100%;
-  padding: 6px 8px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-control);
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 0.85rem;
-  font-style: italic;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.single-taxon {
-  padding: 6px 8px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 0.85rem;
-  font-style: italic;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.taxonomy-select:hover {
-  border-color: var(--color-border-light);
-}
-
-.taxonomy-select:focus {
-  outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-accent-subtle);
-}
-
-.divider {
-  height: 1px;
-  background: var(--color-border);
-  margin: 4px 0;
-}
-
-.location-summary {
-  background: var(--color-accent-subtle);
-  border: 1px solid var(--color-accent-subtle);
-  border-radius: 6px;
-  padding: 8px;
-}
-
-.summary-title {
-  font-size: 0.7rem;
-  color: var(--color-accent-text);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 8px;
-}
-
-.location-name {
-  font-style: italic;
-}
-
-.cluster-sites { margin: 7px 0; border-top: 1px solid var(--color-accent-subtle); }
-.cluster-site { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--color-accent-subtle); }
-.cluster-site-label { display: flex; align-items: baseline; gap: 5px; flex: 1; min-width: 0; color: var(--color-text-primary); font-size: .72rem; line-height: 1.2; }
-.cluster-site-label > button { flex: 1; min-width: 0; min-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 0; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; }
-.cluster-site-label small { flex: none; color: var(--color-text-secondary); font-size: .68rem; font-variant-numeric: tabular-nums; }
-.cluster-site-label > button:hover { color: var(--color-accent-text); text-decoration: underline; }
-.cluster-site-label > button:focus-visible, .cluster-sites-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.cluster-sites-toggle { margin-top: 6px; padding: 2px 0; border: 0; background: transparent; color: var(--color-accent-text); font: inherit; font-size: .7rem; cursor: pointer; }
-
-.coords {
-  font-family: monospace;
-  font-size: 0.7rem;
-}
-
-.grid-cell-badge {
-  font-family: var(--font-sans, inherit);
-  font-size: 0.68rem;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
+.sex-stats { display: flex; gap: 12px; }
+.location-summary .sex-stats { margin-top: 6px; }
+.sex-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sex-count.male, .sex-symbol.male { color: var(--color-sex-male); }
+.sex-count.female, .sex-symbol.female { color: var(--color-sex-female); }
+.sex-count.unknown { color: var(--color-text-muted); }
 
 /* Site / cluster summary */
 .site-summary { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 /* Leave room for the dock and close buttons in the top-right corner. */
 .summary-header { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 60px; }
-.summary-place { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.summary-name { font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.summary-meta { font-size: 0.72rem; color: var(--color-text-secondary); }
-.summary-stats { margin-top: 0; padding-top: 0; border-top: 0; align-items: baseline; flex-wrap: wrap; }
-.summary-stats .sex-stats { margin: 0 0 0 auto; padding: 0; border: 0; }
-.species-summary { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.summary-place { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.summary-name { font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.summary-meta { color: var(--color-text-secondary); }
+.location-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.location-stats .sex-stats { margin-left: auto; }
+.stat { display: flex; align-items: baseline; gap: 4px; }
+.stat-value { font-size: 18px; font-weight: 700; color: var(--color-accent-text); font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--color-text-secondary); }
+.section-label { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
+
+.species-summary { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; border-top: 1px solid var(--color-border); }
+.species-summary li + li { border-top: 1px solid var(--color-border); }
 /* The dot column is as wide as the most dots in a row (7 px each), so one dot sits next to its name. */
-.species-row { display: grid; grid-template-columns: var(--dot-col, 7px) minmax(0, 1fr) 64px 28px 14px; align-items: center; gap: 8px; width: 100%; padding: 5px 4px; border: 0; border-radius: 4px; background: transparent; color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; }
-.no-dots .species-row { grid-template-columns: minmax(0, 1fr) 64px 28px 14px; }
-.species-row:hover, .species-row:focus-visible { background: var(--color-bg-tertiary); outline: none; }
+.species-row { display: grid; grid-template-columns: var(--dot-col, 7px) minmax(0, 1fr) 64px minmax(28px, auto) 16px; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 4px; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; transition: background-color 0.15s; }
+.no-dots .species-row { grid-template-columns: minmax(0, 1fr) 64px minmax(28px, auto) 16px; }
+.species-row:hover { background: var(--color-bg-tertiary); }
+.species-row:focus-visible { outline-offset: -2px; }
 .species-row:hover .species-row-chevron { color: var(--color-accent-text); }
 .species-dots { display: flex; gap: 2px; }
 .species-dot { width: 7px; height: 7px; border-radius: 50%; }
-.species-row-name { font-size: 0.78rem; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.species-row-bar { height: 4px; border-radius: 2px; background: var(--color-bg-tertiary); overflow: hidden; }
-.species-row-bar > span { display: block; height: 100%; background: var(--color-accent); opacity: 0.7; }
-.species-row-count { font-size: 0.75rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.species-row-name { font-size: 14px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.species-row-bar { height: 5px; border-radius: 3px; overflow: hidden; }
+.species-row-bar > span { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--color-accent); }
+.species-row-count { text-align: right; font-variant-numeric: tabular-nums; }
 .species-row-chevron { color: var(--color-text-muted); }
-.popup-crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; margin: -2px 60px 8px 0; font-size: 0.72rem; }
-.crumb-place { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); }
-.crumb-place::before { content: '·'; margin-right: 6px; color: var(--color-text-muted); }
-.popup-back { display: inline-flex; flex-shrink: 0; align-items: center; gap: 2px; padding: 2px 4px 2px 0; border: 0; background: transparent; color: var(--color-accent-text); font: inherit; cursor: pointer; }
-.popup-back:hover { text-decoration: underline; }
 
-.location-stats {
-  display: flex;
-  gap: 16px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-accent-subtle);
-}
+.cluster-site { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--color-border); }
+.cluster-site-label { display: flex; align-items: baseline; gap: 6px; flex: 1; min-width: 0; }
+.cluster-site-label > button { flex: 1; min-width: 0; min-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 0; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; }
+.cluster-site-label small { flex: none; color: var(--color-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cluster-site-label > button:hover { color: var(--color-accent-text); text-decoration: underline; }
+.cluster-sites-toggle { margin-top: 6px; padding: 4px 0; border: 0; background: transparent; color: var(--color-accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+.cluster-sites-toggle:hover { text-decoration: underline; }
 
-.stat {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.stat-value {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-accent-text);
-}
-
-.stat-label {
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-}
-
-/* Observation URL Link */
-.observation-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 6px 10px;
-  background: var(--color-accent-subtle);
-  border: 1px solid var(--color-accent-subtle);
-  border-radius: 5px;
-  color: var(--color-accent-text);
-  font-size: 0.75rem;
-  text-decoration: none;
-  transition: all 0.2s;
-  cursor: pointer;
-}
-
-.observation-link:hover {
-  background: var(--color-accent-subtle);
-  border-color: var(--color-accent);
-  color: var(--color-accent-hover);
-}
-
-.observation-link svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-/* Sex Stats */
-.sex-stats {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--color-accent-subtle);
-}
-
-.sex-count {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.sex-count.male {
-  color: var(--color-sex-male);
-}
-
-.sex-count.female {
-  color: var(--color-sex-female);
-}
-
-/* Sex as a fact: the symbol keeps its colour, the word is body text (blue bold text read as a link). */
-.sex-symbol.male { color: var(--color-sex-male); }
-.sex-symbol.female { color: var(--color-sex-female); }
-
-.sex-count.unknown {
-  color: var(--color-text-muted); /* Gray for unknown */
-}
+.popup-crumbs { margin: -4px 60px 8px -4px; }
+.popup-back { display: inline-flex; align-items: center; gap: 2px; min-height: 28px; padding: 2px 8px 2px 4px; border: 0; border-radius: 6px; background: transparent; color: var(--color-accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+.popup-back:hover { background: var(--color-bg-tertiary); }
 
 /* GoaT genome line (expands to details) */
 .goat-section {
   margin-top: 8px;
-  background: rgb(var(--color-info-fill-rgb) / 0.06);
-  border: 1px solid rgb(var(--color-info-fill-rgb) / 0.2);
+  border: 1px solid var(--color-info-text);
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 8px 10px;
 }
 
 .goat-section[open] {
@@ -1486,12 +1004,15 @@ const bioprojects = computed(() => {
 
 .goat-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   list-style: none;
   cursor: pointer;
   min-width: 0;
+  border-radius: 4px;
 }
+.goat-header:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
 .goat-header::-webkit-details-marker {
   display: none;
@@ -1512,14 +1033,14 @@ const bioprojects = computed(() => {
 }
 
 .goat-brief {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
+  flex: 1 0 100%;
+  gap: 4px 0;
+  font-size: 13px;
+  color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
 }
+/* The open grid gives the same facts in full. */
+.goat-section[open] .goat-brief { display: none; }
 
 .goat-bioprojects {
   display: flex;
@@ -1529,10 +1050,8 @@ const bioprojects = computed(() => {
 
 
 .goat-title {
-  font-size: 0.7rem;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   color: var(--color-info-text);
 }
 
@@ -1541,7 +1060,7 @@ const bioprojects = computed(() => {
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.65rem;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-info-text);
   text-decoration: none;
@@ -1558,16 +1077,13 @@ const bioprojects = computed(() => {
 .goat-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
+  gap: 10px 12px;
 }
 
 .goat-field {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 4px 6px;
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
 }
 
 .goat-field-wide {
@@ -1575,14 +1091,12 @@ const bioprojects = computed(() => {
 }
 
 .goat-label {
-  font-size: 0.6rem;
+  font-size: 12px;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
 }
 
 .goat-value {
-  font-size: 0.8rem;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
@@ -1593,7 +1107,7 @@ const bioprojects = computed(() => {
 }
 
 .est-badge {
-  font-size: 0.6rem;
+  font-size: 12px;
   font-weight: 400;
   color: var(--color-warning-text);
   cursor: help;
@@ -1603,7 +1117,7 @@ const bioprojects = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.75rem;
+  font-size: 13px;
   color: var(--color-info-text);
   text-decoration: none;
   font-weight: 500;
@@ -1647,26 +1161,21 @@ const bioprojects = computed(() => {
 
 .goat-citation {
   margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px solid rgb(var(--color-info-fill-rgb) / 0.15);
-  font-size: 0.55rem;
+  font-size: 12px;
   color: var(--color-text-muted);
-  font-style: italic;
 }
 
-@media (max-width: 600px) {
-  .detail-row:has(.location-name) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0;
-  }
-  .detail-row:has(.location-name) > .detail-value {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-bottom: 4px;
-  }
-  .point-popup { box-sizing: border-box; min-width: 0; width: min(480px, calc(100vw - 24px)); }
+/* Fingers need 44 px. */
+@media (pointer: coarse), (max-width: 639px) {
+  .species-row, .popup-back, .cluster-site-label > button, .summarise-btn { min-height: 44px; }
+  .photo-sides button { min-width: 44px; height: 44px; }
+  .species-summary { max-height: none; }
+  .observation-link::before { content: ''; position: absolute; inset: -14px -4px; }
+  .location-summary { padding-bottom: 0; }
+  .goat-header { min-height: 44px; }
+  .goat-header-link { min-height: 44px; margin-block: -8px; }
+  .goat-bioprojects { gap: 0 16px; }
+  .goat-bioproject-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
 </style>
 

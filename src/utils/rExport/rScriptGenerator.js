@@ -115,7 +115,7 @@ at <- function(x, y) list(x = grid::unit(x, "native"), y = grid::unit(y, "native
 draw_shape <- function(x, y, radius, shape, fill, stroke, line_width) {
   # R's lwd uses 1/96 inch units; browser stroke widths are CSS pixels.
   gp <- grid::gpar(fill = fill, col = stroke, lwd = line_width * SETTINGS$output_scale)
-  if (is.null(shape) || shape == "circle" || shape == "dot") {
+  if (is.null(shape) || shape %in% c("circle", "dot", "ring")) {
     grid::grid.circle(x = grid::unit(x, "native"), y = grid::unit(y, "native"),
       r = grid::unit(radius * SETTINGS$output_scale * 72 / 96, "pt"), gp = gp)
     return(invisible(NULL))
@@ -223,13 +223,19 @@ paint_points <- function() {
   }
   for (feature in data$features) {
     p <- feature$properties
-    # Site markers grow with their border, which stays inside the outer radius.
-    radius <- style$radius * marker_size(p) + style$strokeWidth / 2
-    line_width <- if (is.null(style$rim)) style$strokeWidth else radius * style$rim
-    if (!is.null(style$rim)) radius <- radius * 15.5 / 16 - line_width / 2
+    if (!is.null(p$display_radius)) {
+      # Figure markers: the outer radius as printed, outline included.
+      line_width <- style$strokeWidth
+      radius <- p$display_radius * SETTINGS$point_radius_multiplier - line_width / 2
+    } else {
+      # Site markers grow with their border, which stays inside the outer radius.
+      radius <- style$radius * marker_size(p) + style$strokeWidth / 2
+      line_width <- if (is.null(style$rim)) style$strokeWidth else radius * style$rim
+      if (!is.null(style$rim)) radius <- radius * 15.5 / 16 - line_width / 2
+    }
     stroke <- p$display_stroke_color
     if (is.null(stroke)) stroke <- style$strokeColor
-    merged <- !is.null(p$display_site_count) && p$display_site_count > 1
+    merged <- !isTRUE(style$singleOutline) && !is.null(p$display_site_count) && p$display_site_count > 1
     if (length(p$display_segments) > 1) {
       draw_pie(p$screen_x, p$screen_y, radius, p$display_segments, fill_opacity,
         color(stroke, style$strokeOpacity), line_width)
@@ -337,10 +343,10 @@ paint_legend <- function() {
     }
     if ((row$type == "item" || row$type == "more") && !is.null(row$shapeBox)) {
       sb <- row$shapeBox
-      r_px <- if (identical(row$shapeType, "dot")) min(sb$width, sb$height) * 0.5 else min(sb$width, sb$height) * 0.35
+      r_px <- if (row$shapeType %in% c("dot", "ring")) min(sb$width, sb$height) * 0.5 else min(sb$width, sb$height) * 0.35
       draw_shape(sb$x + sb$width / 2 + dx, sb$y + sb$height / 2 + dy,
         r_px,
-        row$shapeType, color(row$shapeColor), if (is.null(row$shapeStroke)) NA else color(row$shapeStroke), 0.5)
+        row$shapeType, if (identical(row$shapeType, "ring")) NA else color(row$shapeColor), if (is.null(row$shapeStroke)) NA else color(row$shapeStroke), 0.5)
     }
     if (!is.null(row$countBox) && !is.null(row$count)) {
       cb <- row$countBox

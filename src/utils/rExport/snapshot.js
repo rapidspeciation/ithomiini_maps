@@ -89,6 +89,39 @@ export function resolveSiteFeatures(sites, { project, shapeFor = () => 'circle',
   }).sort((a, b) => a.properties.display_sort_key - b.properties.display_sort_key)
 }
 
+/** The markers of a figure, as its preview and SVG draw them: `display_radius` is the outer radius in pixels. */
+export function resolveFigureFeatures({ pies, pt }, siteFor) {
+  return pies.map(pie => {
+    const sites = pie.siteKeys.map(siteFor)
+    const records = sites.flatMap(site => site.records)
+    const busiest = [...sites].sort((a, b) => b.individuals - a.individuals)[0]
+    const species = [...new Set(records.filter(isSpeciesLevelRecord).map(record => record.properties.scientific_name))].sort()
+    return {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [pie.lng, pie.lat] },
+      properties: {
+        collection_location: busiest.locality,
+        country: busiest.country,
+        individuals: sites.reduce((sum, site) => sum + site.individuals, 0),
+        record_count: pie.records,
+        species_count: species.length,
+        species: species.join('; '),
+        display_color: pie.slices[0].color,
+        display_segments: pie.slices.length > 1
+          ? pie.slices.map(({ label, color, count, fraction }) => ({ label, color, count, fraction })) : null,
+        display_label: pie.slices.length === 1 ? pie.slices[0].label : null,
+        display_radius: pie.rPt * pt,
+        display_site_count: sites.length,
+        display_shape: pie.shape,
+        display_stroke_color: pie.stroke,
+        display_sort_key: -pie.records,
+        screen_x: pie.x * pt,
+        screen_y: pie.y * pt,
+      },
+    }
+  }).sort((a, b) => a.properties.display_sort_key - b.properties.display_sort_key)
+}
+
 export function resolveHeatmapHexFeatures(geojson, heatmapSettings = {}, { isDark = false, project }) {
   const source = buildHexGrid(geojson, {
     hexSizeKm: heatmapSettings.hexSize || 50,
@@ -170,7 +203,7 @@ export function snapshotLegend(container) {
     return lines.size ? [...lines.values()] : [{ text: el.textContent.trim(), box: relative(el) }]
   }
   const rows = []
-  const selectors = '.legend-title, .legend-group-header, .legend-item, .legend-more'
+  const selectors = '.legend-title, .legend-group-header, .legend-item, .legend-more, .legend-size'
   element.querySelectorAll(selectors).forEach(el => {
     if (!visible(el)) return
     let type = 'item'
@@ -191,6 +224,7 @@ export function snapshotLegend(container) {
     const shape = el.querySelector('.legend-shape')
     const shapeMark = shape?.querySelector('circle, rect, polygon')
     const moreDot = !shape ? el.querySelector('.more-dot') : null
+    const sizeMark = el.querySelector('.legend-size-mark')
     const count = el.querySelector('.legend-count, .more-count, .subspecies-count')
     const countVisible = Boolean(count && visible(count))
     const countStyle = countVisible ? window.getComputedStyle(count) : null
@@ -210,15 +244,15 @@ export function snapshotLegend(container) {
       countBox: countVisible ? relative(count) : null,
       countColor: countStyle?.color || null,
       countFontSize: countStyle ? parseFloat(countStyle.fontSize) * renderedScale : null,
-      shapeBox: shape ? relative(shape) : (dotVisible ? relative(moreDot) : null),
+      shapeBox: shape || sizeMark ? relative(shape || sizeMark) : (dotVisible ? relative(moreDot) : null),
       shapeType: shape
         ? (shapeMark?.tagName?.toLowerCase() === 'rect' ? 'square'
           : shapeMark?.tagName?.toLowerCase() === 'polygon'
             ? shapeMark.getAttribute('points')?.startsWith('16,4 29') ? 'triangle' : 'rhombus'
             : 'circle')
-        : (dotVisible ? 'dot' : 'circle'),
+        : sizeMark ? 'ring' : (dotVisible ? 'dot' : 'circle'),
       shapeColor: shape ? (shapeMark?.getAttribute('fill') || null) : (dotStyle?.backgroundColor || null),
-      shapeStroke: shape ? (shapeMark?.getAttribute('stroke') || null) : null
+      shapeStroke: shape ? (shapeMark?.getAttribute('stroke') || null) : (sizeMark?.querySelector('circle').getAttribute('stroke') || null)
     })
   })
   const style = window.getComputedStyle(element)

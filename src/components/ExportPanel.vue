@@ -402,17 +402,9 @@ watch(activeTab, tab => {
               View on GBIF
             </a>
             <div class="gbif-stats">
-              <div class="stat">
-                <span class="stat-value">{{ store.gbifCitation.dataset_breakdown?.iNaturalist?.toLocaleString() || 0 }}</span>
-                <span class="stat-label">iNaturalist</span>
-              </div>
-              <div class="stat">
-                <span class="stat-value">{{ store.gbifCitation.dataset_breakdown?.UNAM?.toLocaleString() || 0 }}</span>
-                <span class="stat-label">UNAM</span>
-              </div>
-              <div class="stat">
-                <span class="stat-value">{{ store.gbifCitation.dataset_breakdown?.['Other GBIF']?.toLocaleString() || 0 }}</span>
-                <span class="stat-label">Other GBIF</span>
+              <div v-for="(count, source) in store.gbifCitation.dataset_breakdown" :key="source" class="stat">
+                <span class="stat-value">{{ count.toLocaleString() }}</span>
+                <span class="stat-label">{{ source }}</span>
               </div>
             </div>
           </div>

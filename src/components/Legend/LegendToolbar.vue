@@ -92,15 +92,7 @@ const colorBy = computed({
 // Current groupBy
 const groupBy = computed({
   get: () => legendStore.effectiveGroupBy,
-  set: (value) => {
-    legendStore.setGroupBy(value)
-    // If setting to 'none', disable grouping; otherwise enable it
-    if (value === 'none') {
-      legendStore.setGroupingEnabled(false)
-    } else {
-      legendStore.setGroupingEnabled(true)
-    }
-  }
+  set: (value) => { legendStore.setGroupBy(value) }
 })
 
 // Whether to show the group by dropdown (only for taxonomy-based colorBy)

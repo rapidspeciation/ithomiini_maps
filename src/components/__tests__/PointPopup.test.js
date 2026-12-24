@@ -4,6 +4,7 @@ import { createApp, nextTick } from 'vue'
 import { createPinia } from 'pinia'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
+import { useAreaSummaryStore } from '../../stores/areaSummary'
 import PointPopup from '../PointPopup.vue'
 import { getProxyState, resetProxyStateForTest } from '../../utils/imageProxy'
 import { resetWingBoxesForTest, resetWingSplitMetaForTest } from '../../composables/useWingBoxes'
@@ -41,7 +42,7 @@ describe('PointPopup', () => {
     const host = mount({ coordinates, points: [point] })
     expect(host.querySelector('a[href*="tolqc"]').href).toBe(report)
     expect(host.textContent).toContain('ilMecPoly75')
-    expect(host.textContent).toContain('Sequencing:')
+    expect(host.querySelector('.details-section').textContent).toContain('Sequencing')
     const other = mount({ coordinates, points: [{ ...point, sequencing_status: 'Manifest only' }] })
     expect(other.querySelector('a[href*="tolqc"]')).toBeNull()
     expect(other.textContent).toContain('No ToLQC yield yet')
@@ -58,8 +59,8 @@ describe('PointPopup', () => {
     )
     expect(missing.querySelector('a[href*="tolqc"]')).toBeNull()
     const published = mount({ coordinates, points: [{ ...point, source: 'Dore et al. (2022)', sequencing_status: 'Published' }] })
-    expect(published.textContent).toContain('Record type:')
-    expect(published.textContent).not.toContain('Sequencing:')
+    expect(published.textContent).toContain('Record type')
+    expect(published.textContent).not.toContain('Sequencing')
   })
 
   it('shows both possible rings when the sex is unknown', () => {
@@ -100,13 +101,16 @@ describe('PointPopup', () => {
     await nextTick()
     expect(host.querySelector('.site-summary')).toBeNull()
     expect(host.querySelector('.photo-container')).not.toBeNull()
-    // Two species to choose from; the chosen species has one subspecies, shown as text.
+    // Two species to choose from, folded away; the chosen species has one subspecies, shown as text.
+    expect(host.querySelector('.taxon-switch').open).toBe(false)
+    expect(host.querySelector('.taxon-switch summary').textContent).toBe('Change species')
     expect(host.querySelectorAll('.taxonomy-select')).toHaveLength(1)
     expect(host.querySelector('.taxonomy-select').value).toBe('Mechanitis lysimnia')
-    expect(host.querySelector('.single-taxon').textContent.trim()).toBe('lysimnia')
-    // The overview already shows site details; the specimen view keeps one line.
-    expect(host.querySelector('.location-summary')).toBeNull()
-    expect(host.querySelector('.crumb-place').textContent.trim()).toBe('5 sites')
+    expect(host.querySelector('.taxon h2').textContent).toBe('Mechanitis lysimnia')
+    expect(host.querySelector('.subspecies').textContent).toBe('subsp. lysimnia')
+    // A record of a cluster shows its own place, not the middle of the cluster.
+    expect(host.querySelector('.location-name').textContent).toBe('Rio Pusuno, Ecuador')
+    expect(host.querySelector('.coords').textContent).toBe('-1.0600, -77.6000')
     expect(host.querySelector('.goat-section')).toBeNull()
     host.querySelector('.popup-back').click()
     await nextTick()
@@ -116,24 +120,47 @@ describe('PointPopup', () => {
   it('opens a site with several species on the overview unless a species was requested', async () => {
     const site = points.slice(0, 2).map(point => ({ ...point, collection_location: 'Suchipakari', lat: -1 }))
     const overview = mount({ coordinates: { lat: -1, lng: -77.6 }, points: site })
-    expect(overview.querySelector('.summary-name').textContent).toBe('Suchipakari')
-    expect(overview.querySelector('.summary-meta').textContent).toContain('Ecuador')
+    expect(overview.querySelector('.summary-name').textContent).toBe('Suchipakari, Ecuador')
     const direct = mount({ coordinates: { lat: -1, lng: -77.6 }, points: site, initialSpecies: 'Mechanitis lysimnia' })
     expect(direct.querySelector('.site-summary')).toBeNull()
     expect(direct.querySelector('.popup-back')).not.toBeNull()
-    expect(direct.querySelector('.crumb-place').textContent.trim()).toBe('Suchipakari · Ecuador')
-    expect(direct.querySelector('.location-summary')).toBeNull()
+    expect(direct.querySelector('.location-name').textContent).toBe('Suchipakari, Ecuador')
   })
 
-  it('preserves the ordinary locality summary and specimen layout', () => {
+  it('shows the place, date and coordinates of one record in one group', () => {
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[0]] })
     expect(host.querySelector('.photo-container')).not.toBeNull()
-    expect(host.textContent).toContain('Locality Summary')
-    expect(host.textContent).toContain('Locality:')
-    expect(host.textContent).toContain('Suchipakari')
+    expect([...host.querySelectorAll('.location-name, .record-date, .location-summary .coords')].map(element => element.textContent))
+      .toEqual(['Suchipakari, Ecuador', '18 Jan 2022', '-1.0000, -77.6000'])
     expect(new URL(host.querySelector('.location-summary .locality-map-link').href).searchParams.get('query')).toBe('-1,-77.6')
     expect(host.querySelector('.cluster-sites')).toBeNull()
     expect(host.querySelector('.cluster-sites-toggle')).toBeNull()
+  })
+
+  it('returns from a record to the same place and row of a long species list', async () => {
+    const many = Array.from({ length: 40 }, (_, index) => ({ ...points[0], id: `r${index}`, scientific_name: `Mechanitis species${String(index).padStart(2, '0')}`, subspecies: null }))
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: many })
+    const card = host.querySelector('.point-popup')
+    const list = () => host.querySelector('.species-summary')
+    list().scrollTop = 640
+    card.scrollTop = 120
+    const row = [...host.querySelectorAll('.species-row')].at(-3)
+    const name = row.querySelector('.species-row-name').textContent
+    row.click()
+    await nextTick(); await nextTick()
+    expect(host.querySelector('.taxon h2').textContent).toBe(name)
+    expect(card.scrollTop).toBe(0)
+    expect(document.activeElement).toBe(host.querySelector('.popup-back'))
+    host.querySelector('.popup-back').click()
+    await nextTick(); await nextTick()
+    expect([list().scrollTop, card.scrollTop]).toEqual([640, 120])
+    expect(document.activeElement.querySelector('.species-row-name').textContent).toBe(name)
+  })
+
+  it('opens the area summary around the record', () => {
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[1]] })
+    host.querySelector('.summarise-btn').click()
+    expect(useAreaSummaryStore().centre).toEqual({ lat: points[1].lat, lng: points[1].lng })
   })
 
   it('labels a borrowed photo and opens the pictured specimen', async () => {
@@ -291,17 +318,14 @@ describe('PointPopup', () => {
     expect(host.querySelector('.expand-btn')).not.toBeNull()
   })
 
-  it('shows a one-record popup as plain text, without repeated counts of 1', () => {
+  it('shows a one-record popup without choices or counts of 1', () => {
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[0]] })
     expect(host.querySelectorAll('select')).toHaveLength(0)
-    expect([...host.querySelectorAll('.single-taxon')].map(el => el.textContent.trim())).toEqual(['Mechanitis polymnia', 'polymnia'])
-    expect(host.querySelectorAll('.count-badge')).toHaveLength(0)
-    const labels = [...host.querySelectorAll('.section-label')].map(el => el.textContent.trim())
-    expect(labels).toEqual(['Individual', 'Species', 'Subspecies'])
-    // No "1 species · 1 individual · ♂ 1": the sex is a detail row instead.
-    expect(host.querySelector('.location-summary .location-stats')).toBeNull()
-    expect(host.querySelector('.location-summary .sex-stats')).toBeNull()
-    expect(host.querySelector('.details-section').textContent).not.toContain('Sex:')
+    expect(host.querySelector('.taxon-switch')).toBeNull()
+    expect(host.querySelector('.taxon').textContent).toBe('Mechanitis polymniasubsp. polymnia')
+    expect(host.querySelector('.stepper')).toBeNull()
+    expect(host.querySelector('.sex-stats')).toBeNull()
+    expect(host.querySelector('.details-section').textContent).not.toContain('Sex')
   })
 
   it('counts the males, females and records without a sex at one site', () => {
@@ -312,43 +336,57 @@ describe('PointPopup', () => {
     expect(counts).toEqual(['♂ 2', '♀ 3', '? 1'])
   })
 
-  it('shows a GBIF range date as written, not only its start', () => {
+  it('shows both ends of a GBIF range date, with the date as recorded in the tooltip', () => {
     const record = { ...points[0], id: '4953915499', source: 'GBIF (Other Institutions)', observation_date: '1997-11-07/1997-11-10' }
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [record] })
-    const row = [...host.querySelectorAll('.details-section .detail-row')].find(el => el.textContent.includes('Date:'))
-    expect(row.querySelector('.detail-value').textContent.trim()).toBe('1997-11-07/1997-11-10')
+    const date = host.querySelector('.record-date')
+    expect(date.textContent).toBe('7–10 Nov 1997')
+    expect(date.title).toBe('1997-11-07/1997-11-10')
   })
 
-  it('keeps each date of a range whole: a line may break only between the two dates', () => {
-    const record = { ...points[0], id: '4953915499', source: 'GBIF (Other Institutions)', observation_date: '1997-11-07/1997-11-10' }
-    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [record] })
-    const value = [...host.querySelectorAll('.details-section .detail-row')]
-      .find(el => el.textContent.includes('Date:')).querySelector('.detail-value')
-    expect([...value.querySelectorAll('.date-part')].map(el => el.textContent)).toEqual(['1997-11-07', '1997-11-10'])
-    expect(value.querySelectorAll('wbr')).toHaveLength(1)
-    expect(value.textContent.trim()).toBe('1997-11-07/1997-11-10')
-
-    const single = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [{ ...points[0], observation_date: '1954-02' }] })
-    const singleValue = [...single.querySelectorAll('.details-section .detail-row')]
-      .find(el => el.textContent.includes('Date:')).querySelector('.detail-value')
-    expect([...singleValue.querySelectorAll('.date-part')].map(el => el.textContent)).toEqual(['1954-02'])
-    expect(singleValue.querySelectorAll('wbr')).toHaveLength(0)
+  it('describes an iNaturalist observation by its photo, credit and link, never by another specimen or a raw timestamp', () => {
+    const record = { ...points[0], id: '5217272401', subspecies: null, source: 'iNaturalist', sequencing_status: 'Observation',
+      collection_location: 'Vila Jaraguá, São Paulo - SP, Brasil', country: 'Brazil', observation_date: '2025-06-26T10:34',
+      image_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/527578638/original.jpg', observation_url: 'https://www.inaturalist.org/observations/293137632' }
+    const host = mount({ coordinates: { lat: -23.460185, lng: -46.757357 }, points: [record, { ...record, id: '5217272402', image_url: 'https://inaturalist-open-data.s3.amazonaws.com/photos/1/original.jpg' }] })
+    expect(host.querySelector('.location-name').textContent).toBe('Vila Jaraguá, São Paulo, Brazil')
+    expect(host.querySelector('.record-date').textContent).toBe('26 Jun 2025')
+    expect(host.querySelector('.record-date').title).toBe('2025-06-26T10:34')
+    expect(host.querySelector('figcaption').textContent).toBe('Photo: paularomano · CC0View on iNaturalist ')
+    expect(host.querySelector('.subspecies')).toBeNull()
+    expect(host.querySelector('.details-section')).toBeNull()
+    expect(host.querySelector('.photo-container img').alt).toBe('Mechanitis polymnia, field photograph')
+    expect(host.querySelector('.record-id-text').textContent).toBe('GBIF 5217272401')
+    expect(host.querySelector('.individual-select').selectedOptions[0].textContent).toBe('Record 1 of 2')
+    return nextTick(() => host.querySelector('[aria-label="Next record"]').click()).then(nextTick).then(() => {
+      expect(host.querySelector('.record-id-text').textContent).toBe('GBIF 5217272402')
+      expect(host.querySelector('figcaption span').textContent).toBe('See iNaturalist for credit')
+      expect(host.querySelector('[aria-label="Next record"]').disabled).toBe(true)
+    })
   })
 
-  it('makes the one-record ID a button that copies it; success is a check and an announcement, the box keeps its text', async () => {
+  it('never spells out a specimen ID, in text, tooltips, labels or the photo description, until it is copied', async () => {
+    const site = [0, 1].map(i => ({ ...points[0], id: `CAM0000${i + 1}`, image_url: 'https://example.org/d.jpg' }))
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: site })
+    await nextTick()
+    expect(host.innerHTML).not.toContain('CAM0000')
+    expect(host.querySelector('.photo-container img').alt).toBe('Mechanitis polymnia, dorsal side')
+    expect([...host.querySelectorAll('.individual-select option')].map(el => el.textContent)).toEqual(['Specimen 1 of 2', 'Specimen 2 of 2'])
+  })
+
+  it('copies the specimen ID from its button, and shows it only then', async () => {
     const writeText = vi.fn(async () => {})
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[0]] })
     const button = host.querySelector('button.single-individual-id')
-    expect(button.getAttribute('aria-label')).toBe('Copy record ID CAM00001')
+    expect(button.getAttribute('aria-label')).toBe('Copy specimen ID')
+    expect(button.querySelector('.record-id-text').textContent).toBe('Specimen ID')
     button.click()
     for (let i = 0; i < 3; i++) { await Promise.resolve(); await nextTick() }
     expect(writeText).toHaveBeenCalledWith('CAM00001')
     expect(button.getAttribute('title')).toBe('Copied')
     expect(button.querySelector('.record-id-live').textContent).toBe('Record ID copied')
-    // No visible word that would widen the box and wrap the ID.
     expect(button.querySelector('.record-id-text').textContent).toBe('CAM00001')
-    expect(button.textContent.replace('Record ID copied', '').trim()).toBe('CAM00001')
   })
 
   it('says nothing was copied when both copy methods fail, and leaves the ID selected to copy by hand', async () => {
@@ -378,17 +416,32 @@ describe('PointPopup', () => {
   it('shows the sex of one record as a detail row', () => {
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [{ ...points[0], sex: 'male' }] })
     const rows = [...host.querySelectorAll('.details-section .detail-row')].map(el => el.textContent.replace(/\s+/g, ''))
-    expect(rows).toContain('Sex:♂male')
+    expect(rows).toContain('Sex♂Male')
     expect(host.querySelector('.sex-stats')).toBeNull()
   })
 
-  it('keeps choices and counts when a site has several records', () => {
+  it('steps through the records of one species at a site', async () => {
     const site = points.slice(0, 2).map(point => ({ ...point, collection_location: 'Suchipakari', lat: -1, scientific_name: 'Mechanitis polymnia', subspecies: 'polymnia' }))
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: site })
-    expect(host.querySelector('.individual-select')).not.toBeNull()
-    expect(host.querySelector('.individuals-section .count-badge').textContent).toBe('2')
-    expect(host.querySelector('.individuals-section .section-label').textContent.trim()).toBe('Individuals')
-    expect(host.querySelector('.location-summary .location-stats').textContent).toContain('individuals')
+    const shown = () => host.querySelector('.individual-select').selectedOptions[0].textContent
+    expect(shown()).toBe('Specimen 1 of 2')
+    host.querySelector('[aria-label="Next specimen"]').click()
+    await nextTick()
+    expect(shown()).toBe('Specimen 2 of 2')
+    expect(host.querySelector('[aria-label="Previous specimen"]').disabled).toBe(false)
+  })
+
+  it('steps on to the next subspecies of the same species', async () => {
+    const site = ['casabranca', 'casabranca', null].map((subspecies, i) => ({ ...points[0], id: `CAM0000${i + 1}`, subspecies }))
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: site })
+    const select = host.querySelector('.individual-select')
+    expect(select.options).toHaveLength(3)
+    expect(host.querySelector('.subspecies').textContent).toBe('subsp. casabranca')
+    select.value = '2'
+    select.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(host.querySelector('.subspecies')).toBeNull()
+    expect(select.selectedOptions[0].textContent).toBe('Specimen 3 of 3')
   })
 
   it('puts focus on the expand button when the photo opens the gallery, so it comes back there', async () => {
@@ -461,7 +514,7 @@ describe('PointPopup', () => {
     expect(higherHost.querySelectorAll('.species-row')).toHaveLength(2)
   })
 
-  it('shows a subtle grid cell badge next to centroid coordinates when spreadKm > 0.05', () => {
+  it('marks the middle of a grid cell in the overview, and gives a record its own coordinates', () => {
     // Summary view (2 species in a 1 km cell with spreadKm = 0.25 km)
     const groupedMultiSpecies = [
       { ...points[0], lat: -1.000, lng: -77.600, collection_location: 'Suchipakari' },
@@ -470,13 +523,13 @@ describe('PointPopup', () => {
     const summaryHost = mount({ coordinates: { lat: -1.001, lng: -77.601 }, points: groupedMultiSpecies, spreadKm: 0.25 })
     expect(summaryHost.querySelector('.grid-cell-badge')?.textContent).toContain('· 1 km grid')
 
-    // Detail view (1 species, 2 specimens in a 1 km cell with spreadKm = 0.25 km)
     const groupedSingleSpecies = [
       { ...points[0], id: 'A1', lat: -1.000, lng: -77.600 },
       { ...points[0], id: 'A2', lat: -1.002, lng: -77.602 },
     ]
     const detailHost = mount({ coordinates: { lat: -1.001, lng: -77.601 }, points: groupedSingleSpecies, spreadKm: 0.25 })
-    expect(detailHost.querySelector('.grid-cell-badge')?.textContent).toContain('· 1 km grid')
+    expect(detailHost.querySelector('.grid-cell-badge')).toBeNull()
+    expect(detailHost.querySelector('.coords').textContent).toBe('-1.0000, -77.6000')
 
     // Single coordinate (spreadKm = 0) does NOT show the grid badge
     const singleHost = mount({ coordinates: { lat: -1.0, lng: -77.6 }, points: [points[0]], spreadKm: 0 })
@@ -487,7 +540,7 @@ describe('PointPopup', () => {
     expect(clusterHost.querySelector('.grid-cell-badge')).toBeNull()
   })
 
-  it('renders D/V split-composite alongside the 1 km grid badge for grouped paired specimens', async () => {
+  it('renders the D/V split composite for paired specimens grouped in one cell', async () => {
     resetWingBoxesForTest({
       CAM042388d: [{ box: [0.35, 0.3, 0.65, 0.6], file: 'DRIVE_D1' }],
       CAM042388v: [{ box: [0.35, 0.3, 0.65, 0.6], file: 'DRIVE_V1' }],
@@ -502,7 +555,6 @@ describe('PointPopup', () => {
     ]
     const host = mount({ coordinates: { lat: -1.001, lng: -77.601 }, points: groupedPaired, spreadKm: 0.28 })
     await nextTick()
-    expect(host.querySelector('.grid-cell-badge')?.textContent).toContain('· 1 km grid')
     host.querySelector('[aria-label="Split dorsal and ventral"]').click()
     await nextTick()
     expect(host.querySelector('[data-testid="split-wing-composite"]')).not.toBeNull()
@@ -567,7 +619,7 @@ describe('PointPopup', () => {
       },
     }
     await nextTick()
-    expect(host.querySelector('.goat-brief').textContent).toContain('Chr 18')
+    expect(host.querySelector('.goat-brief').textContent).toContain('18 chromosomes')
     // Competing ancestor haploid_number (29) must NOT appear when direct count (18) is present
     expect(host.querySelector('.goat-grid').textContent).not.toContain('29')
     expect(host.querySelector('.goat-autosome-summary').textContent.trim()).toBe(

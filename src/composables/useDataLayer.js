@@ -20,6 +20,8 @@ import { computeClusterStats, haversineDistance } from '../utils/clusterStats'
 import { OTHER_COLOR } from '../utils/colorPlan'
 import { drawSitePie, foldMinorSegments, groupRecordsBySite, MERGED_SIZE_CAP, pieSignature, summarizeSites } from '../utils/sites'
 import { PIE_STEPS, quantizePieSegments, resolveMergedPieSegments } from '../utils/siteQuantization'
+import { buildFigurePies, drawFigurePie, FIGURE_STROKE_PT, figureRadiusPt, figureSlices, MIN_FIGURE_RADIUS_PT } from '../utils/figurePies'
+import { figureColors } from '../utils/figureChrome'
 import { getSingleSpeciesName } from '../utils/taxonRank'
 import {
   generateColoredShapeImage,
@@ -130,20 +132,10 @@ export function buildSiteIconSize(style, sizeFactor = SITE_SIZE) {
  * Sites closer on screen than about one marker width merge into one marker
  * (MapLibre clustering in point view); zooming in splits them again.
  */
-export const mergeRadius = style => style.mergeRadius ?? Math.round(style.pointSize * 2)
+export const mergeRadius = style => Math.round(style.pointSize * 2)
 
-/** Merge distance of a figure, in pixels at the reference width. */
-const FIGURE_MERGE_PX = 28
-/**
- * Merge radius that covers the same part of the picture on every screen, so a phone and a laptop group the
- * same sites. MapLibre groups at whole zoom levels, so a fixed radius would cover up to twice as much
- * depending on the zoom between them. `scale` is the paper width over the reference width.
- */
-export function figureMergeRadius(zoom, scale) {
-  // Quarter steps: small differences in framing, or a nudge of the map, keep the groups.
-  const pictureZoom = Math.round((zoom - Math.log2(scale)) * 4) / 4
-  return +(FIGURE_MERGE_PX * 2 ** (Math.floor(zoom) - pictureZoom)).toFixed(4)
-}
+/** Radius of a one-record marker on a figure's page, in points; it grows with the zoom as on the live map. */
+export const figureBaseRadius = (style, zoom, pt) => Math.max(MIN_FIGURE_RADIUS_PT, visibleSiteRadius(style, zoom) / pt)
 const MERGE_MAX_ZOOM = 16
 
 /** Size factor of a merged marker: markerSizeFactor(individuals, MERGED_SIZE_CAP). */
@@ -288,7 +280,8 @@ const LIGHT_BASEMAP_HALO = 'rgba(17, 24, 39, 0.8)'
 export function useDataLayer(map, options = {}) {
   const store = useDataStore()
   const legendStore = useLegendStore()
-  const { onShowPopup, onDataChanged, isDarkBasemap = () => true } = options
+  // `figurePt()`: preview pixels per printed point while the figure preview is open, otherwise null.
+  const { onShowPopup, onDataChanged, isDarkBasemap = () => true, figurePt = () => null } = options
   // Most records in one hexagon of the Ranges hex layer (0 when it is not drawn), for the map's colour key.
   const hexMaxCount = ref(0)
   let dataGeneration = 0
@@ -334,6 +327,82 @@ export function useDataLayer(map, options = {}) {
     list: () => [...sitesByKey.values()],
     /** Expand rendered site features (e.g. cluster leaves) back to their records. */
     records: features => features.flatMap(feature => sitesByKey.get(feature.properties?.site_key)?.records || []),
+    /** Site features of a merged figure marker, in the form of cluster leaves; null for a MapLibre cluster. */
+    figureLeaves: id => store.figurePies?.pies.find(pie => pie.id === id)?.siteKeys
+      .map(key => ({ type: 'Feature', geometry: { type: 'Point', coordinates: sitesByKey.get(key).coordinates },
+        properties: { site_key: key } })) || null,
+  }
+
+  let figureViewKey = null
+  let staleFigureImages = []
+  /** Markers of the exported figure at this camera and paper size, shared by every output through the store. */
+  const buildFigureMarkers = pt => {
+    const container = map.value.getContainer()
+    const center = map.value.getCenter()
+    const style = store.markerStyle
+    const basePt = figureBaseRadius(style, map.value.getZoom(), pt)
+    const radiusOf = records => figureRadiusPt(records, basePt, store.sizeByIndividuals)
+    const groups = store.colorPlan.groups
+    const outline = figureColors(isDarkBasemap()).outline
+    const shapesEnabled = legendStore.shapeSettings.enabled
+    const speciesBordersEnabled = legendStore.speciesStyling.borderColor && store.colorBy === 'subspecies'
+    const styled = shapesEnabled || speciesBordersEnabled
+    const borderColors = speciesBordersEnabled
+      ? generateSpeciesBorderColors(Object.keys(store.speciesSubspeciesMap).sort(), legendStore.speciesBorderColors)
+      : legendStore.speciesBorderColors
+    const pies = buildFigurePies([...sitesByKey.values()], {
+      project: position => { const { x, y } = map.value.project(position); return { x: x / pt, y: y / pt } },
+      unproject: ([x, y]) => map.value.unproject([x * pt, y * pt]),
+      radiusPt: radiusOf,
+      centerLng: center.lng,
+    }).map(pie => {
+      const slices = figureSlices(pie.counts, groups)
+      // A species keeps its own shape and border while its marker holds nothing else.
+      const { stroke, shape } = styled ? resolveSiteMarkerStyle({ records: pie.siteKeys.flatMap(key => sitesByKey.get(key).records) }, {
+        shapesEnabled, speciesBordersEnabled, speciesBorderColors: borderColors,
+        getGroupShape: species => legendStore.getGroupShape(species), defaultBorderColor: outline,
+      }) : { stroke: outline, shape: 'circle' }
+      return { ...pie, slices, stroke, shape: slices.length > 1 ? 'circle' : shape }
+    })
+    store.figurePies = { pies, pt, radiusOf, outline, strokePt: FIGURE_STROKE_PT,
+      width: container.clientWidth / pt, height: container.clientHeight / pt }
+    figureViewKey = [center.lng, center.lat, map.value.getZoom(), map.value.getBearing(), pt, style.pointSize,
+      container.clientWidth, container.clientHeight].join()
+    const images = new Set()
+    const features = pies.map(pie => {
+      const name = `figure-pie:${pie.shape}:${(pie.rPt * pt).toFixed(2)}:${pie.stroke}:${pie.slices.map(({ color, count }) => `${color}*${count}`).join()}`
+      if (!map.value.hasImage(name)) {
+        map.value.addImage(name, drawFigurePie(pie.slices, { rPx: pie.rPt * pt, stroke: pie.stroke, shape: pie.shape, strokePx: FIGURE_STROKE_PT * pt }), { pixelRatio: 4 })
+      }
+      images.add(name)
+      const single = pie.siteKeys.length === 1 ? sitesByKey.get(pie.siteKeys[0]) : null
+      const individuals = pie.siteKeys.reduce((sum, key) => sum + sitesByKey.get(key).individuals, 0)
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [pie.lng, pie.lat] }, properties: {
+        individuals, record_count: pie.records, marker_icon: name, marker_radius: pie.rPt * pt,
+        // Merged markers answer clicks and labels as the clusters of the live map do.
+        ...(single ? { site_key: single.key } : { cluster: true, cluster_id: pie.id, point_count: pie.siteKeys.length }),
+      } }
+    })
+    return { data: { type: 'FeatureCollection', features }, images }
+  }
+
+  /** Lay the figure's markers out again after the camera or the paper changed; nothing to do otherwise. */
+  const refreshFigurePies = () => {
+    const pt = figurePt()
+    const source = map.value?.getSource('points-source')
+    if (!pt || !store.figurePies || !source || !map.value.getLayer('points-layer')) return
+    const container = map.value.getContainer()
+    const center = map.value.getCenter()
+    const key = [center.lng, center.lat, map.value.getZoom(), map.value.getBearing(), pt, store.markerStyle.pointSize,
+      container.clientWidth, container.clientHeight].join()
+    if (key === figureViewKey) return
+    const { data, images } = buildFigureMarkers(pt)
+    source.setData(data)
+    // Images of the markers on screen stay until the next layout has replaced them.
+    for (const image of staleFigureImages) if (!images.has(image) && map.value.hasImage(image)) map.value.removeImage(image)
+    staleFigureImages = [...registeredMarkerImages].filter(image => !images.has(image))
+    images.forEach(image => registeredMarkerImages.add(image))
+    staleFigureImages.forEach(image => registeredMarkerImages.delete(image))
   }
 
   const addShapeImage = ({ shape, fill, stroke, width, fillOpacity, strokeOpacity }) => {
@@ -571,6 +640,9 @@ export function useDataLayer(map, options = {}) {
     // Points and clusters draw one marker per site; heatmap and ranges keep records.
     const siteMode = !isHeatmap && !isRanges
     const mergeSites = siteMode && !shouldCluster
+    // A figure has its own merged markers, laid out on the page instead of by MapLibre's clustering.
+    const pagePt = mergeSites ? figurePt() : null
+    if (!pagePt) store.figurePies = null
     // Merged markers sum record counts per colour group: g0…gN-1 coloured, gN "Other".
     const groupCount = plan.colored.length + 1
     const groupIndex = new Map(plan.colored.map((group, index) => [group.key, index]))
@@ -598,6 +670,11 @@ export function useDataLayer(map, options = {}) {
         sizeByIndividuals: store.sizeByIndividuals,
       })
       sitesByKey = new Map(sites.map(site => [site.key, site]))
+      if (pagePt) {
+        const figure = buildFigureMarkers(pagePt)
+        figure.images.forEach(image => activeMarkerImages.add(image))
+        sourceData = figure.data
+      }
       const iconFor = site => {
         const { stroke, shape } = resolveSiteMarkerStyle(site, {
           shapesEnabled,
@@ -616,12 +693,13 @@ export function useDataLayer(map, options = {}) {
         activeMarkerImages.add(name)
         return name
       }
-      sourceData = siteFeatureCollection(sites, iconFor, mergeSites ? groupCountsFor : null)
+      if (!pagePt) sourceData = siteFeatureCollection(sites, iconFor, mergeSites ? groupCountsFor : null)
     }
 
     dataGeneration++
     siteRegistry.merged = mergeSites
-    mergeContext = mergeSites ? {
+    const mapMerges = mergeSites && !pagePt
+    mergeContext = mapMerges ? {
       prefix: `merged-pie:${dataGeneration}:`,
       colors: [...plan.colored.map(group => group.color), OTHER_COLOR],
       pieStyle: { stroke: style.borderColor, strokeWidth: iconBorderWidth(style), fillOpacity: style.fillOpacity,
@@ -647,13 +725,13 @@ export function useDataLayer(map, options = {}) {
     const nextPointLayerType = siteMode ? 'symbol' : null
     // A circle-to-symbol change cannot reuse tile buckets under the same layer ID.
     const pointLayerTypeChanged = (map.value.getLayer('points-layer')?.type || null) !== nextPointLayerType
-    const clusterProperties = shouldCluster || mergeSites
+    const clusterProperties = shouldCluster || mapMerges
       ? { individuals: ['+', ['get', 'individuals']],
-          ...(mergeSites ? Object.fromEntries(Array.from({ length: groupCount }, (_, index) =>
+          ...(mapMerges ? Object.fromEntries(Array.from({ length: groupCount }, (_, index) =>
             [`g${index}`, ['+', ['get', `g${index}`]]])) : {}) }
       : null
     const sourceOptions = {
-      cluster: shouldCluster || mergeSites,
+      cluster: shouldCluster || mapMerges,
       clusterMaxZoom: shouldCluster ? 14 : MERGE_MAX_ZOOM,
       clusterRadius: shouldCluster ? clusterRadiusPixels : mergeRadius(style),
       clusterMinPoints: 2,
@@ -710,7 +788,7 @@ export function useDataLayer(map, options = {}) {
       removeLayerAndSource(map.value, null, 'range-source')
     }
 
-    for (const image of registeredMarkerImages) {
+    for (const image of [...registeredMarkerImages, ...staleFigureImages.splice(0)]) {
       if (!activeMarkerImages.has(image) && map.value.hasImage(image)) map.value.removeImage(image)
     }
     registeredMarkerImages.clear()
@@ -1080,19 +1158,21 @@ export function useDataLayer(map, options = {}) {
     }
 
     const unclustered = shouldCluster ? ['!', ['has', 'point_count']] : ['all']
-    const sizeFactor = mergeSites
+    const sizeFactor = mapMerges
       ? ['case', ['has', 'point_count'], mergedSizeFactorExpression(store.sizeByIndividuals), SITE_SIZE]
       : SITE_SIZE
     const markerLayout = {
-      'icon-image': mergeSites
+      'icon-image': mapMerges
         ? ['case', ['has', 'point_count'], mergedPieNameExpression(mergeContext.prefix, groupCount), ['get', 'marker_icon']]
         : ['get', 'marker_icon'],
       'icon-padding': 0,
-      'icon-size': buildSiteIconSize(style, sizeFactor),
+      // Figure markers are drawn at their size.
+      'icon-size': pagePt ? 1 : buildSiteIconSize(style, sizeFactor),
       'icon-allow-overlap': true,
       'icon-ignore-placement': style.fillOpacity === 0 && style.borderOpacity === 0,
     }
-    if (!isDarkBasemap()) {
+    // A figure marker has a single outline.
+    if (!isDarkBasemap() && !pagePt) {
       map.value.addLayer({
         id: 'points-halo',
         type: 'circle',
@@ -1130,7 +1210,7 @@ export function useDataLayer(map, options = {}) {
       source: 'points-source',
       filter: noHover,
       paint: {
-        'circle-radius': siteRadiusExpression(style, style.borderWidth / 2 + 3, sizeFactor),
+        'circle-radius': pagePt ? ['+', ['get', 'marker_radius'], 3] : siteRadiusExpression(style, style.borderWidth / 2 + 3, sizeFactor),
         'circle-color': 'transparent',
         'circle-stroke-width': 2,
         'circle-stroke-color': '#ffffff'
@@ -1151,7 +1231,7 @@ export function useDataLayer(map, options = {}) {
       const click = ++clusterClickGeneration
       let clusterFeatures
       try {
-        clusterFeatures = await readClusterLeaves(source, clusterId, pointCount)
+        clusterFeatures = siteRegistry.figureLeaves(clusterId) || await readClusterLeaves(source, clusterId, pointCount)
       } catch (error) {
         log.map.warn('Cluster membership is no longer available. Select the cluster again.', error)
         return
@@ -1263,6 +1343,7 @@ export function useDataLayer(map, options = {}) {
 
   return {
     addDataLayer,
+    refreshFigurePies,
     fitBoundsToData,
     hexMaxCount,
     clearClusterExtentCircle,

@@ -65,6 +65,30 @@ export function dateDisplayParts(value) {
   return range ? [range[1], range[2]] : [raw]
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** [year, month?, day?] as written; the day a timestamp names is the local day it was recorded on. */
+function dateFields(text) {
+  const iso = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?(?:T.*)?$/.exec(text)
+  if (iso) return iso.slice(1).filter(Boolean).map(Number)
+  const date = /^\d{1,2}-[A-Za-z]{3}-\d{2}$/.test(text) && parseSingleDate(text)
+  return date ? [date.getFullYear(), date.getMonth() + 1, date.getDate()] : null
+}
+
+/**
+ * A record's date for reading: "26 Jun 2025", "Feb 1954", "7–10 Nov 1997". A date in another form stays as written.
+ */
+export function formatRecordDate(value) {
+  const parts = dateDisplayParts(value).map(part => part.trim())
+  const [start, end] = parts.map(dateFields)
+  const words = ([year, month, day]) => [day, MONTHS[month - 1], year].filter(Boolean).join(' ')
+  if (!start || (parts.length > 1 && !end)) return String(value ?? '').trim()
+  if (!end || start.join() === end.join()) return words(start)
+  if (start[0] !== end[0]) return `${words(start)} – ${words(end)}`
+  if (start[1] !== end[1] || start.length < 3 || end.length < 3) return `${words([null, ...start.slice(1)])} – ${words(end)}`
+  return `${start[2]}–${words(end)}`
+}
+
 // Sort key for the host plant gallery: the date's first 8 digits (YYYYMMDD, padded); a range sorts by its start.
 export function dateSortValue(value) {
   const raw = String(value || '')

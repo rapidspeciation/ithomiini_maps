@@ -28,10 +28,7 @@ export const SOURCE_COLORS = {
   'Dore et al. (2022)': '#E69F00',
   'iNaturalist': '#009E73',
   'GBIF': '#999999',
-  'GBIF (Museums & other)': '#999999',
-  // Legacy keys kept for backward-compatible styling of saved configs
-  'GBIF (UNAM)': '#999999',
-  'GBIF (Other Institutions)': '#999999',
+  'GBIF (Museums & other)': '#59BDF2',
 }
 
 // Colorblind-safe palette for dynamic categories (Okabe-Ito base + Paul Tol extended)
@@ -45,11 +42,13 @@ export const DYNAMIC_COLORS = [
 // Display labels for internal source, status, and tribe keys (preserve raw keys in data/URLs)
 export const SOURCE_DISPLAY_LABELS = {
   'Sanger Institute': 'Meier Group',
+  'Dore et al.': 'Doré et al.',
   'Dore et al. (2022)': 'Doré et al. (2022)',
   'iNaturalist': 'iNaturalist',
   'GBIF (Museums & other)': 'GBIF (Museums & other)',
 }
 
+/** Sequencing statuses shown under another name than the data's. */
 export const STATUS_DISPLAY_LABELS = {
   'Unverified': 'No tube tissue logged',
 }

@@ -152,18 +152,19 @@ export function summarizeSites(siteIndex, { plan, sizeByIndividuals = true }) {
 
 /**
  * Keep a pie readable at marker size: coloured slices under `minFraction`, and
- * any beyond the `maxColored` largest, join the grey "Other" slice (last).
+ * any beyond the `maxColored` largest, join the grey "Other" slice (last), or the given `remainder` group.
  */
-export function foldMinorSegments(segments, { minFraction = 0.1, maxColored = 4 } = {}) {
+export function foldMinorSegments(segments, { minFraction = 0.1, maxColored = 4,
+  remainder = { key: 'other', label: 'Other', color: OTHER_COLOR } } = {}) {
   const total = segments.reduce((sum, segment) => sum + segment.count, 0)
   if (!total) return segments
   const kept = new Set(segments
-    .filter(segment => segment.color !== OTHER_COLOR && segment.count / total >= minFraction)
+    .filter(segment => segment.color !== remainder.color && segment.count / total >= minFraction)
     .sort((a, b) => b.count - a.count)
     .slice(0, maxColored))
   const folded = segments.filter(segment => kept.has(segment))
   const otherCount = total - folded.reduce((sum, segment) => sum + segment.count, 0)
-  if (otherCount > 0) folded.push({ key: 'other', label: 'Other', color: OTHER_COLOR, count: otherCount })
+  if (otherCount > 0) folded.push({ ...remainder, count: otherCount })
   return folded.map(segment => ({ ...segment, fraction: segment.count / total }))
 }
 

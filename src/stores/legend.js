@@ -65,6 +65,18 @@ export const useLegendStore = defineStore('legend', () => {
     showHeaders: true,                 // Headers visible (default shown)
   }))
 
+  // A source is not nested in a taxon: one row per source, unless the user groups that colour mode.
+  const UNGROUPED_MODES = new Set(['source'])
+  /**
+   * The grouping chosen for the current colour mode (`groupByMode`). Until one is chosen, the shared
+   * `groupBy` applies, which is also all that older saved settings hold.
+   */
+  const chosenGroupBy = computed(() => {
+    const { enabled, groupBy, groupByMode } = groupingSettings.value
+    const mode = getDataStore().colorBy
+    return groupByMode?.[mode] ?? (UNGROUPED_MODES.has(mode) || !enabled ? 'none' : groupBy)
+  })
+
   // Collapsing a species changes its display color only; it never changes filters.
   const collapsedSpecies = ref(getStorage('legend-collapsed-species', []))
 
@@ -159,10 +171,7 @@ export const useLegendStore = defineStore('legend', () => {
   // ═══════════════════════════════════════════════════════════════════════════
 
   // Check if grouping is applicable - works for any colorBy mode
-  const canGroup = computed(() => {
-    return groupingSettings.value.enabled &&
-           effectiveGroupBy.value !== 'none'
-  })
+  const canGroup = computed(() => effectiveGroupBy.value !== 'none')
 
   // Should display grouped
   const isGrouped = computed(() => canGroup.value)
@@ -177,7 +186,7 @@ export const useLegendStore = defineStore('legend', () => {
   // The actual groupBy value to use (validates against current colorBy)
   const effectiveGroupBy = computed(() => {
     const options = groupByOptions.value
-    const current = groupingSettings.value.groupBy
+    const current = chosenGroupBy.value
     if (current === 'none') return 'none'
     // Check if current is a valid (non-header) option
     if (options.some(o => o.value === current && !o.disabled)) return current
@@ -383,13 +392,9 @@ export const useLegendStore = defineStore('legend', () => {
   // GROUPING ACTIONS
   // ═══════════════════════════════════════════════════════════════════════════
 
-  function setGroupingEnabled(enabled) {
-    groupingSettings.value.enabled = enabled
-    setStorage('legend-grouping', groupingSettings.value)
-  }
-
+  /** Group the rows of the current colour mode; the other modes keep their own choice. */
   function setGroupBy(value) {
-    groupingSettings.value.groupBy = value
+    groupingSettings.value.groupByMode = { ...groupingSettings.value.groupByMode, [getDataStore().colorBy]: value }
     setStorage('legend-grouping', groupingSettings.value)
   }
 
@@ -683,7 +688,6 @@ export const useLegendStore = defineStore('legend', () => {
     toggleItemVisibility,
     isItemVisible,
     resetCustomizations,
-    setGroupingEnabled,
     setGroupBy,
     setShowHeaders,
     setSpeciesBorderColor,

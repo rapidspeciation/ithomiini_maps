@@ -41,11 +41,12 @@ defineProps({ record: Object })
   white-space: nowrap;
 }
 
-.status-dot {
-  width: 7px;
-  height: 7px;
+.status-badge .status-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
+  box-shadow: none;
 }
 
 a {

@@ -16,6 +16,7 @@ const CALLOUTS = 'collection-locality-callouts'
 const HIGHLIGHT_SOURCE = 'collection-locality-highlight-source'
 const HIGHLIGHT = 'collection-locality-highlight'
 const LOCALITY_LAYERS = [LABELS, CALLOUTS, HIGHLIGHT]
+const MARKER_LAYERS = ['cluster-count', 'points-layer', 'range-points']
 const collection = features => ({ type: 'FeatureCollection', features })
 const interpolateRadius = (stops, zoom) => {
   if (zoom <= stops[0][0]) return stops[0][1]
@@ -35,7 +36,9 @@ export const siteLabelsShown = (exportSettings, localitySettings) =>
 
 /** Native text and leaders share a screen-space placement, then render in MapLibre. */
 // `obstacles()`: boxes { x, y, width, height } (CSS px of the canvas) labels must stay clear of.
-export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles = () => [], textScale = () => 1 } = {}) {
+// `overMarkers()`: draw the labels over the markers instead of under them.
+// `named([lng, lat])`: false for places left without a name; chosen sites (callouts) always keep theirs.
+export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles = () => [], textScale = () => 1, overMarkers = () => false, named = () => true } = {}) {
   const planning = usePlanningStore()
   const store = useDataStore()
   let generation = 0
@@ -116,18 +119,20 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
 
   function markerBeforeId() {
     const m = map.value
-    const markerIds = ['cluster-count', 'points-layer', 'range-points']
-    const actualOrder = m.getStyle?.()?.layers?.map(layer => layer.id) || markerIds
-    return actualOrder.find(id => markerIds.includes(id) && m.getLayer(id))
+    const actualOrder = m.getStyle?.()?.layers?.map(layer => layer.id) || MARKER_LAYERS
+    return actualOrder.find(id => MARKER_LAYERS.includes(id) && m.getLayer(id))
   }
 
   function ensureLayerOrder(before) {
+    if (overMarkers()) before = null
     const m = map.value
     const styleIds = m.getStyle?.()?.layers?.map(layer => layer.id)
     const first = styleIds?.indexOf(LABELS) ?? -1
     const second = styleIds?.indexOf(CALLOUTS) ?? -1
     const marker = before ? styleIds?.indexOf(before) ?? -1 : Infinity
-    if (first >= 0 && second > first && second < marker &&
+    // Without a marker layer to stay under, the labels go over every marker.
+    const lowest = before ? 0 : Math.max(0, ...MARKER_LAYERS.map(id => styleIds?.indexOf(id) ?? -1))
+    if (first >= lowest && second > first && second < marker &&
       (styleIds?.indexOf(HIGHLIGHT) ?? -1) > second) return
     if (before) {
       m.moveLayer(LABELS, before)
@@ -266,7 +271,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         if (seen.has(key)) continue
         seen.add(key)
         const point = m.project(coordinates)
-        const radius = feature.properties?.cluster
+        const radius = feature.properties?.cluster || feature.properties?.marker_radius
           ? clusterMarkerRadius(feature) : pointRadius(feature.properties?.size_factor)
         if (point.x < -radius || point.x > width + radius ||
           point.y < -radius || point.y > height + radius) continue
@@ -336,6 +341,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
 
   /** Clusters are dark count circles; merged sites in point view are pies sized like sites. */
   function clusterMarkerRadius(feature) {
+    if (feature.properties.marker_radius) return Number(feature.properties.marker_radius) + 5
     if (!sites?.merged) return clusterCircleRadius(clusterIndividuals(feature)) + 4
     return pointRadius(store.sizeByIndividuals === false ? 1 : markerSizeFactor(clusterIndividuals(feature), MERGED_SIZE_CAP))
   }
@@ -451,7 +457,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         const cacheKey = `${feature.properties.cluster_id}:${feature.properties.point_count}`
         let summary = clusterSummaries.get(cacheKey)
         if (!summary) {
-          const members = await readClusterLeaves(source, feature.properties.cluster_id, feature.properties.point_count)
+          const members = sites?.figureLeaves?.(feature.properties.cluster_id) || await readClusterLeaves(source, feature.properties.cluster_id, feature.properties.point_count)
           summary = summarizeCluster(members)
           clusterSummaries.set(cacheKey, summary)
           if (clusterSummaries.size > 80) clusterSummaries.delete(clusterSummaries.keys().next().value)
@@ -504,7 +510,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         !hidden.has(f.properties.siteId) && !claimed.has(f.properties.anchorKey)),
       ...clusterFeatures.filter(f => f.properties.pointCount >= minimum &&
         !hidden.has(f.properties.siteId) && !claimed.has(`cluster:${f.properties.clusterId}`)),
-    ]
+    ].filter(f => named(f.geometry.coordinates))
     const laidOut = layoutFeatures(labels, callouts, clustered ? rendered : undefined, { byRecords })
     selectedFeature = laidOut.placedCallouts.find(f => f.properties.selected) || null
     placed = [...laidOut.placedLabels, ...laidOut.placedCallouts]

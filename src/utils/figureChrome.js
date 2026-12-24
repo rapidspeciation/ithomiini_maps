@@ -19,11 +19,51 @@ function clipLine(a, b, width, height) {
   return [start, end].map(t => [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t])
 }
 
+/** What is left of a line [a, b] outside some circles ({ x, y, r }), as shorter lines. */
+export function cutLine([a, b], circles) {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+  const length = Math.hypot(dx, dy)
+  if (!length) return []
+  const covered = circles.flatMap(({ x, y, r }) => {
+    const along = ((x - a[0]) * dx + (y - a[1]) * dy) / length
+    const half = r ** 2 - (((x - a[0]) * dy - (y - a[1]) * dx) / length) ** 2
+    return half > 0 ? [[along - Math.sqrt(half), along + Math.sqrt(half)]] : []
+  }).sort((p, q) => p[0] - q[0])
+  const at = distance => [a[0] + dx * distance / length, a[1] + dy * distance / length]
+  const left = []
+  let from = 0
+  for (const [start, end] of [...covered, [length, length]]) {
+    if (Math.min(start, length) > from) left.push([at(from), at(Math.min(start, length))])
+    from = Math.max(from, end)
+  }
+  return left
+}
+
+/** The figure's markers as circles in map pixels, wherever the camera is now. */
+function markerCircles(map, pies, pt) {
+  if (!pies?.length) return []
+  const { lng: center } = map.getCenter()
+  return pies.map(({ lng, lat, rPt }) => {
+    const { x, y } = map.project([lng + 360 * Math.round((center - lng) / 360), lat])
+    return { x, y, r: rPt * pt }
+  })
+}
+
 // Physical sizes of the journal presets, in millimetres. One column is nearly square, so a full legend,
 // the suitability scale and the scale bar fit beside the records at 6 pt or more.
 export const journalSizes = {
   'one-column': { width: 85, height: 75 },
+  // Two of these and a 4 mm gutter fill a two-column page.
+  'half-page': { width: 88, height: 73 },
   'two-column': { width: 180, height: 120 },
+}
+
+/** Printed size of the figure in millimetres, or null when its size is set in pixels. */
+export function figureMillimetres(settings) {
+  if (settings.aspectRatio !== 'custom') return journalSizes[settings.aspectRatio] || null
+  if (settings.customUnit !== 'mm') return null
+  const [width, height] = [Number(settings.customWidthMm), Number(settings.customHeightMm)]
+  return width > 0 && height > 0 ? { width, height } : null
 }
 
 /** The figure layout applies in the export preview; ?export=1 pictures keep their fixed frame. */
@@ -34,8 +74,9 @@ export const hidesOccurrences = settings => isFigure(settings) && settings.inclu
 export const showsLegend = settings => settings?.includeLegend !== false && !hidesOccurrences(settings)
 
 export const figureColors = dark => (dark
-  ? { ink: '#f8fafc', muted: '#cbd5e1', paper: '#12161f' }
-  : { ink: '#1e293b', muted: '#475569', paper: '#ffffff' })
+  ? { ink: '#f8fafc', muted: '#cbd5e1', paper: '#12161f', outline: '#f8fafc' }
+  // Markers have a darker outline than the text's ink: 3.4:1 on the darkest slice colour, #0072B2.
+  : { ink: '#1e293b', muted: '#475569', paper: '#ffffff', outline: '#0f172a' })
 
 const MIN_TEXT_PT = 6
 
@@ -47,7 +88,7 @@ export const figureMargin = pt => Math.round(5 * pt)
  * the same printed size on a laptop and a phone; pixel presets keep the text in proportion to the picture.
  */
 export function figureMetrics(settings, paperWidth) {
-  const mm = journalSizes[settings.aspectRatio]
+  const mm = figureMillimetres(settings)
   const pt = mm ? paperWidth / (mm.width / 25.4 * 72) : (12.5 / 7) * Math.min(1, paperWidth / 620)
   const scale = Number(settings.uiScale) || 1
   return { pt, text: size => Math.max(MIN_TEXT_PT, size * scale) * pt }
@@ -128,7 +169,16 @@ export function graticule(map, width, height, pt) {
   const target = Math.max((east - west) * spacingX / width, (north - south) * spacingY / height)
   if (!Number.isFinite(target) || target <= 0) return []
   const unit = 10 ** Math.floor(Math.log10(target))
-  const step = [1, 2, 5, 10].find(n => n * unit >= target) * unit
+  let step = [1, 2, 5, 10].find(n => n * unit >= target) * unit
+  if (pt) {
+    // A small page can fall between two steps and show one or two degrees an axis: take a finer step that gives
+    // three, as long as its labels do not crowd.
+    const lines = (lo, hi, size) => Math.floor(hi / size + 1e-9) - Math.ceil(lo / size - 1e-9) + 1
+    const fewest = size => Math.min(lines(west, east, size), lines(south, north, size))
+    const roomy = size => width * size / (east - west) >= 27 * pt && height * size / (north - south) >= 18 * pt
+    const finer = [5, 2, 1, 0.5, 0.2, 0.1].map(n => +(n * unit).toPrecision(6)).filter(size => size < step && roomy(size))
+    if (fewest(step) < 3 && finer.length) step = finer.find(size => fewest(size) >= 3) ?? finer.at(-1)
+  }
   const lines = []
   // In Web Mercator meridians and parallels project to straight lines,
   // including after camera rotation. Intersect them with the actual frame.
@@ -325,8 +375,9 @@ function scriptedChrome(map, settings, dark) {
 /**
  * Everything drawn on the paper around and over the map, in map pixels (margins are negative or beyond the
  * map size). `suitability` describes the visible SDM layers: { species, opacity, showNames, corner, scale }.
+ * `pies` are the figure's markers (store.figurePies): grid lines stop at their edges, so no line crosses a slice.
  */
-export function figureChrome(map, settings, dark, { suitability = null } = {}) {
+export function figureChrome(map, settings, dark, { suitability = null, pies = null } = {}) {
   const container = map.getContainer()
   const { clientWidth: width, clientHeight: height } = container
   if (!settings.enabled || !width || !height) return []
@@ -352,8 +403,9 @@ export function figureChrome(map, settings, dark, { suitability = null } = {}) {
     group('graticule')
     const size = text(7)
     const labels = { bottom: [], left: [] }
+    const circles = markerCircles(map, pies, pt)
     for (const { points, longitude, label } of graticule(map, width, height, pt)) {
-      path(points, 'none', ink, 0.35 * pt, { 'stroke-opacity': 0.16 })
+      for (const part of cutLine(points, circles)) path(part, 'none', ink, 0.35 * pt, { 'stroke-opacity': 0.16 })
       for (const [x, y] of points) {
         if (longitude && y > height - 1) labels.bottom.push({ at: x, label, half: textEm(label) * size / 2 })
         else if (!longitude && x < 1) labels.left.push({ at: y, label, half: size / 2 })

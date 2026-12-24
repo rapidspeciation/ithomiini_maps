@@ -1,5 +1,5 @@
 import { defineStore, storeToRefs } from 'pinia'
-import { ref, computed, watch } from 'vue'
+import { ref, shallowRef, computed, watch } from 'vue'
 import { getStorage, setStorage } from '../utils/storageHelpers'
 import { usePointGrouping } from './dataPointGrouping'
 import { useColorMapping } from './dataColorPalette'
@@ -7,6 +7,7 @@ import { useLegendStore } from './legend'
 import { useFilterStore } from './filterStore'
 import { usePlanningStore } from './planning'
 import { useHostPlantStore } from './hostPlants'
+import { useAreaSummaryStore } from './areaSummary'
 import { useSDMStore } from './sdm'
 import { MAP_STYLES } from '../utils/mapStyles'
 import { isMapMode } from '../utils/mapModes'
@@ -130,6 +131,10 @@ export const useViewStore = defineStore('view', () => {
     aspectRatio: 'two-column',
     customWidth: 1920,
     customHeight: 1080,
+    // Custom sizes are pixels for slides or millimetres for print.
+    customUnit: 'px',
+    customWidthMm: 120,
+    customHeightMm: 100,
     showCoordinates: true,
     showNeatline: true,
     includeNorthArrow: false,
@@ -138,6 +143,7 @@ export const useViewStore = defineStore('view', () => {
     journalLight: true,
     includeOccurrences: true,
     includeLegend: true,
+    includeMarkerSizes: false,
     includeSuitability: true,
     includeBorders: false,
     includeSiteLabels: false,
@@ -174,16 +180,17 @@ export const useViewStore = defineStore('view', () => {
     if (journal) exportSettings.value.includeSiteLabels = false
   }, { flush: 'sync' })
 
-  // Markers as drawn: sized for the paper, and opaque in a figure over the suitability raster, so category colours match the legend.
+  // Markers as drawn: in a figure, sized for the paper and opaque, so category colours match the legend and nothing shows through.
   const markerScale = ref(1)
-  const markerMergeRadius = ref(null)
+  // Markers of the exported figure ({ pies, pt, radiusOf, outline, strokePt, width, height }); the map lays them out and
+  // the legend, SVG and R package read them. Null outside a figure of points.
+  const figurePies = shallowRef(null)
   const markerStyle = computed(() => {
     const style = mapStyle.value
     if (!isFigure(exportSettings.value)) return style
     return { ...style, markerScale: markerScale.value, zoomShift: Math.log2(markerScale.value),
-      ...(markerMergeRadius.value && { mergeRadius: markerMergeRadius.value }), pointSize: style.pointSize * markerScale.value,
-      borderWidth: style.borderWidth * markerScale.value,
-      ...(useSDMStore().activeSpecies.length ? { fillOpacity: 1, borderOpacity: 1 } : {}) }
+      pointSize: style.pointSize * markerScale.value, borderWidth: style.borderWidth * markerScale.value,
+      fillOpacity: 1, borderOpacity: 1 }
   })
 
   // Corner of the suitability scale when no legend holds it; chosen by auto-placement, never stored.
@@ -297,6 +304,7 @@ export const useViewStore = defineStore('view', () => {
     // The layer is on by default; an explicit sites=1 in the link stays while it is on.
     if (existing.get('sites') === '1' && planning.localitySettings.enabled && !params.has('sites')) params.set('sites', '1')
     useHostPlantStore().appendURLParams(params)
+    useAreaSummaryStore().appendURLParams(params)
 
     const newURL = params.toString()
       ? `${window.location.pathname}?${params}`
@@ -312,6 +320,7 @@ export const useViewStore = defineStore('view', () => {
       if (linkedColorBy) setColorBy(linkedColorBy, { fromLink: true })
       usePlanningStore().restoreFromURL(params)
       useHostPlantStore().restoreFromURL(params)
+      useAreaSummaryStore().restoreFromURL(params)
       if (params.get('cluster_style') === 'plain') clusterSettings.value.compositionRings = false
       else if (params.get('cluster_style') === 'composition') clusterSettings.value.compositionRings = true
 
@@ -450,7 +459,7 @@ export const useViewStore = defineStore('view', () => {
     setColorBy,
     mapStyle,
     markerScale,
-    markerMergeRadius,
+    figurePies,
     markerStyle,
     figureContext,
     suitabilityCorner,
