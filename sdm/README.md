@@ -1,6 +1,6 @@
 # Ithomiini Species Distribution Modelling Pipeline
 
-> **Active production pipeline (`v4`):** The live Wings Atlas suitability rasters (`public/data/sdm/`, 332 species across Ithomiini [237], Heliconiini *s.l.* [71: 64 Heliconiini *s.s.* + 7 Argynnini], and Haeterini [24], evaluated on the Neotropical grid up to 25° N) and Paper 1 results are produced by the self-contained **v4 Balanced Random Forest** pipeline in [`sdm/v4/`](./v4/README.md) (`frozen_v4_recipe.json`, SHA-256 `7b1c5d6ea387d75fec9a2bb07b5e1e3c98b6fd6890782135a7bf14a05ea3b29c`).
+> **Active production pipeline (`v4`):** The live Wings Atlas suitability rasters (`public/data/sdm/`, 325 species across Ithomiini [231], Heliconiini *s.l.* [70: 63 Heliconiini *s.s.* + 7 Argynnini], and Haeterini [24], evaluated on the Neotropical grid up to 25° N) and Paper 1 results are produced by the self-contained **v4 Balanced Random Forest** pipeline in [`sdm/v4/`](./v4/README.md) (`frozen_v4_recipe.json`, SHA-256 `f1d518e0b67f8625e4345f43594cf99da331d80a5aaf5f6d5b9f3cff72630d33`).
 >
 > **Archived `v3` ensemble pipeline:** The legacy scripts in `sdm/` (`04_run_sdm.py`, `sdm_modeling.py`, `config.yaml`, `SDM_METHODS.md`, using MaxEnt + RF + XGBoost, 5 km thinning, and `cloud_cover`) are retained for historical reference and legacy unit tests (`test/test_sdm_core.py`).
 

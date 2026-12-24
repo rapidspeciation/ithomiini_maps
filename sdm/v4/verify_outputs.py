@@ -15,6 +15,38 @@ import numpy as np
 import rasterio
 
 from common import EXPECTED_RECIPE_SHA256, SUPPORTED_TRIBES
+from novelty import RASTER_ENCODING, decode_extension
+
+EXTRAPOLATION_KEYS = {
+    "core_pct_mess_neg",
+    "ext_pct_mess_neg",
+    "ext_pct_mahal_p999_only",
+    "ext_pct_novel",
+    "ext_pct_displayed_novel_ge005",
+}
+
+
+def check_file_parity(disk: list[str], expected: list[str]) -> None:
+    """Every listed raster exists once, and species/ holds nothing else."""
+    if len(set(expected)) != len(expected):
+        raise ValueError("Two metadata entries name the same raster")
+    missing, stale = sorted(set(expected) - set(disk)), sorted(set(disk) - set(expected))
+    if missing or stale:
+        raise ValueError(f"species/ does not match metadata: missing={missing[:5]} stale={stale[:5]}")
+
+
+def check_extension_values(raw: np.ndarray, extrapolation: dict[str, float], name: str) -> None:
+    """Reject invalid Bit-7 bytes and check the novelty share against metadata."""
+    suitability, novel, valid = decode_extension(raw)
+    values = suitability[valid]
+    if len(values) and not (values.min() >= 0.0 and values.max() <= 1.0):
+        raise ValueError(f"{name}: decoded suitability outside 0..1")
+    shown = valid & (np.nan_to_num(suitability) >= 0.05)
+    for key, within in (("ext_pct_novel", valid), ("ext_pct_displayed_novel_ge005", shown)):
+        n = int(within.sum())
+        pct = 100.0 * int((novel & within).sum()) / n if n else 0.0
+        if abs(pct - extrapolation[key]) > 1e-3:
+            raise ValueError(f"{name}: raster gives {key}={pct:.4f}, metadata {extrapolation[key]}")
 
 
 def summarize_dist(vals: list[float]) -> dict[str, float]:
@@ -45,6 +77,11 @@ def main() -> None:
     sp_list = meta["species"]
     n_sp = len(sp_list)
     assert meta["n_species"] == n_sp and n_sp > 0
+    encoding = meta.get("raster_encoding", {})
+    bit7 = encoding.get("ext_novelty_bit7") is True
+    if bit7:
+        assert encoding == RASTER_ENCODING, f"Unexpected raster_encoding: {encoding}"
+    assert meta["n_species_by_tribe"] == dict(Counter(s["tribe"] for s in sp_list))
     names = [s["species"] for s in sp_list]
     assert names == sorted(names) and len(set(names)) == n_sp
     valid_tribes = set(SUPPORTED_TRIBES)
@@ -56,7 +93,7 @@ def main() -> None:
     tif_dir = args.sdm_dir / "species"
     disk_files = sorted(p.name for p in tif_dir.iterdir() if p.is_file())
     expected_files = sorted(s[k] for s in sp_list for k in ("core_file", "extension_file"))
-    assert disk_files == expected_files, "Mismatch between metadata file list and species/ directory"
+    check_file_parity(disk_files, expected_files)
 
     ref_pred_mask = None
     if args.grid_npz is not None:
@@ -77,6 +114,11 @@ def main() -> None:
         tss_vals.append(float(s["max_tss"]))
         omit_vals.append(float(s["omit10_oob"]))
 
+        if bit7:
+            assert set(s["extrapolation"]) == EXTRAPOLATION_KEYS
+            assert all(0.0 <= float(v) <= 100.0 for v in s["extrapolation"].values())
+            assert s["raster_encoding"]["extension_novelty_bit7"] is True
+
         arrs = {}
         for tag, fn in (("core", s["core_file"]), ("ext", s["extension_file"])):
             p = tif_dir / fn
@@ -93,6 +135,8 @@ def main() -> None:
                 valid = arr != 255
                 assert int(valid.sum()) > 0
                 assert int(arr[valid].min()) >= 0 and int(arr[valid].max()) <= 254
+                if bit7 and tag == "ext":
+                    check_extension_values(arr, s["extrapolation"], fn)
                 arrs[tag] = valid
         assert int(np.sum(arrs["core"] & arrs["ext"])) == 0
         if ref_pred_mask is not None:
@@ -144,6 +188,8 @@ def main() -> None:
 
     report: dict[str, Any] = {
         "verified_ok": True,
+        "ext_novelty_bit7": bit7,
+        "land_mask_checked": ref_pred_mask is not None,
         "verification_sec": round(time.perf_counter() - t0, 2),
         "n_species": n_sp,
         "n_geotiffs": len(disk_files),

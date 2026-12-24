@@ -1,21 +1,36 @@
 {
   "recipe_name": "v4_full_frozen",
-  "version": "4.0",
-  "created_utc": "2026-12-15",
-  "status": "FROZEN_PRE_TEST36_CONFIRM",
-  "sealed_firewall_status_at_freeze": {
-    "test36_opened": false,
-    "reserved_transects_opened": false,
-    "dore_opened": false,
-    "test36_expected_sha256": "eb359a9d52e9641a745287702ad4bf65f03e751562b8a058053d954d2cc1e64a",
-    "reserved_transects_expected_sha256": "798cc083cc315331b98eb8d322509580ae51fee6a5e05d62987e4bdfd303ee56"
+  "version": "4.1",
+  "created_utc": "2026-12-24",
+  "status": "FROZEN_DEC2026_325_SPECIES",
+  "supersedes": {
+    "version": "4.0",
+    "sha256": "7b1c5d6ea387d75fec9a2bb07b5e1e3c98b6fd6890782135a7bf14a05ea3b29c",
+    "changes": "Model settings unchanged. Extension rasters now carry the Bit-7 novelty flag, and the April 2026 selection results were replaced by the December 2026 benchmark."
+  },
+  "dataset": {
+    "version": "dec2026_harmonized_325",
+    "n_species": 325,
+    "n_species_by_tribe": {
+      "Ithomiini": 231,
+      "Heliconiini": 70,
+      "Haeterini": 24
+    },
+    "heliconiini_split": {
+      "Heliconiini_ss": 63,
+      "Argynnini": 7
+    },
+    "input_sha256": {
+      "species_v4_inputs.npz": "7d0f89107c157aa4a31881e1df88d872045c1bfa888d9705a650ae1828245351",
+      "species_v4_manifest.json": "84ac1ac6ffe9e0e5956359ad0dcc4e379b05389c74dea8bff4ca13363d599e84",
+      "grid05_v4.npz": "8db9b878c89ce77aa2966289c1853d0ec5aa77a8ffb54e00539a72c8ac59f0f3"
+    }
   },
   "occurrence_hygiene": {
     "sources": [
       "map_points_sanger.json",
-      "map_points_inaturalist.json",
-      "map_points_gbif_unam.json",
-      "map_points_gbif_other.json"
+      "occurrences/<tribe>_inaturalist_*.json",
+      "occurrences/<tribe>_gbif_other_*.json"
     ],
     "exclude_dore_from_training": true,
     "uncertainty_qc_mode": "le10km",
@@ -27,7 +42,8 @@
       "inaturalist": 1,
       "gbif_unam": 2,
       "gbif_other": 3
-    }
+    },
+    "source_priority_note": "gbif_unam records sit in the gbif_other files and are recognised by institution code"
   },
   "accessible_area_and_background": {
     "background_arm": "B0_uniform",
@@ -77,104 +93,130 @@
     "thr_10p_method": "exact_out_of_bag_training_presences_10th_percentile",
     "unified_across_all_tiers": true,
     "ensemble_used": false,
-    "evaluation_seeds": [11, 22, 33]
+    "evaluation_seeds": [
+      11,
+      22,
+      33
+    ],
+    "benchmark_config_id": "RF05"
   },
-  "val30_performance_and_loo_attribution": {
-    "v4_full": {
-      "mean_oof_cbi": 0.89617,
-      "median_oof_cbi": 0.94484,
-      "mean_seed_sd": 0.0156,
-      "mean_auc_within_fold": 0.84795,
-      "mean_max_tss": 0.7034,
-      "mean_omit10_oob": 0.22586,
-      "n_nan_cbi": 0,
-      "neg_cbi_count": 0,
-      "transfer28_cbi": 0.89282,
-      "transfer28_dirA_cbi": 0.91793,
-      "transfer28_dirB_cbi": 0.88597,
-      "transfer28_auc": 0.91193,
-      "transfer28_omit10": 0.0979,
-      "delta_vs_w05_v3_maxent_cbi": 0.18237,
-      "delta_vs_w05_v3_maxent_ci95": [0.12304, 0.24486],
-      "all_guardrails_pass": true
+  "raster_export": {
+    "core": {
+      "encoding": "uint8_254",
+      "valid_range": [
+        0,
+        254
+      ],
+      "nodata": 255,
+      "decode": "raw / 254"
     },
-    "loo_ablations_vs_v4_full": {
-      "w4_loo_no_oob_thr": {
-        "component_removed": "exact_oob_thr_10p",
-        "mean_oof_cbi": 0.89617,
-        "delta_cbi": 0.0,
-        "delta_cbi_ci95": [0.0, 0.0],
-        "mean_omit10": 0.54463,
-        "delta_omit10": 0.31877,
-        "guardrails_pass": false,
-        "decision": "KEEP_COMPONENT (mandatory omission guardrail fails without OOB thr_10p: 0.2259 -> 0.5446)"
-      },
-      "w4_loo_no_tri_plus_cloud": {
-        "component_removed": "TRI_replacing_cloud_cover",
-        "mean_oof_cbi": 0.8782,
-        "delta_cbi": -0.01798,
-        "delta_cbi_ci95": [-0.04019, 0.00005],
-        "mean_auc": 0.84186,
-        "delta_auc": -0.00609,
-        "mean_omit10": 0.22587,
-        "guardrails_pass": true,
-        "decision": "KEEP_COMPONENT (removing TRI drops CBI -0.0180 [97.4% boot < 0], drops AUC -0.0061, hurts 10-19 -0.0658, and breaks CMIP6 projectability; equal p=11)"
-      },
-      "w4_loo_no_bal_rf": {
-        "component_removed": "valavi_downsampled_bal_rf",
-        "mean_oof_cbi": 0.76265,
-        "delta_cbi": -0.13352,
-        "delta_cbi_ci95": [-0.19151, -0.0818],
-        "mean_auc": 0.80875,
-        "delta_auc": -0.0392,
-        "mean_omit10": 0.25829,
-        "guardrails_pass": true,
-        "decision": "KEEP_COMPONENT (largest single gain: -0.1335 CBI, -0.0392 AUC, worse on 27/30 species)"
-      },
-      "w4_loo_no_1km_vs_28km": {
-        "component_removed": "1km_training_grain_vs_0.25deg_Dore",
-        "mean_oof_cbi": 0.86404,
-        "delta_cbi": -0.03214,
-        "delta_cbi_ci95": [-0.0613, -0.00161],
-        "mean_auc": 0.83493,
-        "delta_auc": -0.01302,
-        "mean_omit10": 0.22957,
-        "guardrails_pass": true,
-        "decision": "KEEP_COMPONENT (1 km strictly beats 0.25 deg Doré grain: -0.0321 CBI ci95_hi<0, -0.0130 AUC ci95_hi<0, worse on 25/30 species)"
-      },
-      "w4_loo_no_1km_vs_5km": {
-        "component_removed": "1km_training_grain_vs_5km_0.05deg",
-        "mean_oof_cbi": 0.89303,
-        "delta_cbi": -0.00315,
-        "delta_cbi_ci95": [-0.02244, 0.0172],
-        "mean_auc": 0.85196,
-        "delta_auc": 0.00401,
-        "mean_omit10": 0.22056,
-        "guardrails_pass": true,
-        "decision": "KEEP_1KM_TRAIN_AND_VALIDATE_5KM_EXPORT (1 km edges 5 km by +0.0032 CBI across 16/30 species and 3/4 regions incl. Andes +0.0118 and preserves Paper 2 1-km fidelity; 5 km tie validates 0.05 deg Atlas export)"
-      },
-      "w4_loo_no_uniform_B0": {
-        "component_removed": "B0_uniform_vs_B3a_hybrid70_TGB",
-        "mean_oof_cbi": 0.84847,
-        "delta_cbi": -0.04771,
-        "delta_cbi_ci95": [-0.09498, -0.01277],
-        "mean_auc": 0.8063,
-        "delta_auc": -0.04164,
-        "mean_omit10": 0.19485,
-        "transfer28_cbi": 0.86337,
-        "delta_transfer28_cbi": -0.02945,
-        "delta_transfer28_ci95": [-0.0656, 0.00524],
-        "guardrails_pass": true,
-        "decision": "KEEP_COMPONENT (removing B0_uniform hurts CV -0.0477 ci95_hi<0, AUC -0.0416, and Transfer28 -0.0295 / DirA -0.1082)"
-      }
+    "extension": {
+      "encoding": "bit7_novelty_q126",
+      "familiar_range": [
+        0,
+        126
+      ],
+      "novel_range": [
+        128,
+        254
+      ],
+      "invalid_values": [
+        127
+      ],
+      "nodata": 255,
+      "decode": "(raw & 127) / 126; novel when raw >= 128 and raw != 255"
+    },
+    "novelty": {
+      "definition": "MESS < 0 or Mahalanobis > p99.9 of M_train",
+      "m_train": "1-km predictors at every 0.05-deg cell centre inside the 3-deg hull, plus the thinned presences",
+      "mess": "Elith et al. (2010), all 11 predictors",
+      "mahalanobis": "standardized predictors, sample covariance, ridge 1e-6 only when the condition number reaches 1e10",
+      "mahalanobis_quantile": 0.999
     }
   },
-  "preregistered_test36_comparators": [
-    "w4_confirm_v4_test36",
-    "v3_maxent_base11_1km",
-    "v3_rf_base11_1km",
-    "v3_gbm_base11_1km",
-    "spatial_null_kde",
-    "w3_ens_raw_mean_top2_diagnostic"
-  ]
+  "december_2026_benchmark": {
+    "primary_metric": "out_of_species_boyce_equal_tribe (Ithomiini, Heliconiini s.s., Haeterini)",
+    "evaluator_sha256": "f8bb70e7decedbf655150abc178e9ca125a2ae6c702ded71fec2efd4833e5b0a",
+    "splits_sha256": "2222a178d435ab137f448f07803561d16fd571c48feb73182317ec913ec396f8",
+    "adoption_threshold": 0.005,
+    "retained": {
+      "config": "RF05 + 11 predictors + B0_uniform",
+      "boyce_equal_tribe": 0.88777,
+      "boyce_325_species": 0.86475,
+      "auc": 0.83765,
+      "max_tss": 0.68121,
+      "omit10_oob": 0.21977
+    },
+    "alternatives_not_adopted": {
+      "rf_policy_unified": {
+        "boyce_equal_tribe": 0.89168,
+        "delta": 0.0039,
+        "genus_ci95": [
+          -0.00518,
+          0.00904
+        ]
+      },
+      "rf_policy_per_tribe": {
+        "boyce_equal_tribe": 0.88948,
+        "delta": 0.00171,
+        "genus_ci95": [
+          -0.00535,
+          0.00456
+        ]
+      },
+      "rf_policy_sample_size": {
+        "boyce_equal_tribe": 0.8916,
+        "delta": 0.00382,
+        "genus_ci95": [
+          -0.00422,
+          0.00735
+        ]
+      },
+      "maxent_policy_unified": {
+        "boyce_equal_tribe": 0.81899
+      },
+      "cloud_frequency_replacing_tri": {
+        "boyce_equal_tribe": 0.87154,
+        "delta": -0.01623,
+        "genus_ci95": [
+          -0.02321,
+          -0.00323
+        ]
+      },
+      "background_target_group_all_atlas": {
+        "boyce_equal_tribe": 0.81001,
+        "delta": -0.07776,
+        "genus_ci95": [
+          -0.10793,
+          -0.04673
+        ]
+      },
+      "background_target_group_own_tribe": {
+        "boyce_equal_tribe": 0.76232,
+        "delta": -0.12545,
+        "genus_ci95": [
+          -0.16316,
+          -0.08213
+        ]
+      },
+      "background_70_target_group_30_uniform": {
+        "boyce_equal_tribe": 0.86281,
+        "delta": -0.02497,
+        "genus_ci95": [
+          -0.0369,
+          -0.0115
+        ]
+      },
+      "background_resolve_ecoregions": {
+        "boyce_equal_tribe": 0.87368,
+        "delta": -0.0141,
+        "genus_ci95": [
+          -0.0299,
+          -0.00401
+        ]
+      }
+    },
+    "background_nested_folds_selecting_uniform": "5 of 5",
+    "note": "Out-of-species nested cross-validation. The retained settings had already been scored on these species, so this is not a blinded test."
+  }
 }

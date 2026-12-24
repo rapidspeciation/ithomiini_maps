@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Gate 3.3 Production Worker: Frozen v4 Ithomiini SDM (Sanger farm22 CPU).
+"""Production worker for the frozen v4 Wings Atlas SDM (CPU).
 
-Self-contained production worker executing the exact frozen `v4` recipe
-(`frozen_v4_recipe.json`, SHA-256 `7b1c5d6ea387d75fec9a2bb07b5e1e3c98b6fd6890782135a7bf14a05ea3b29c`)
-for a chunk of species:
+Executes the frozen `v4` recipe (`frozen_v4_recipe.json`, SHA-256 in `EXPECTED_RECIPE_SHA256`)
+for a chunk of species. Needs only `novelty.py` beside it:
   1. Outer `eligible_k`-fold EPSG:6933 spatial CV x 3 seeds ([11, 22, 33]) using exact 1-km training
      & evaluation features (`BalancedDownsampledRFWithOOB`, 500 trees, max_depth=12,
      min_samples_leaf=max(2, n_pres//25), max_features='sqrt', B0_uniform 3.0-deg M_train with
-     cos(lat) weights, exact OOB thr_10p) — 100% bit-for-bit parity with val30 & test36.
+     cos(lat) weights, exact OOB thr_10p).
   2. Full-data 500-tree `BalancedDownsampledRFWithOOB` (deterministic per-species seed) at 1 km -> OOB thr_10p.
   3. `Sidebar.vue`-compatible `env_summary` (11 `climate_elev_tri` variables sorted by descending RF
      feature importance; 50-point marginal partial dependence holding other 10 vars at presence median,
@@ -15,8 +14,10 @@ for a chunk of species:
   4. Full Neotropics 0.05-deg (1800x1300, EPSG:4326, bounds [-120, -40, -30, 25]) prediction evaluated
      on Gate 3.1's nodata-aware 6x6 land-only block-mean predictors (`pred_X_5km`, n_land_subpixels >= 1),
      split by the exact 3.0-deg buffered convex hull `D_ref` into `<safe>_ensemble_core.tif` and
-     `<safe>_ensemble_extension.tif`, encoded as uint8 (0..254, 255=nodata, deflate, zlevel=6,
-     predictor=2, tiled=256x256, AREA_OR_POINT=Area).
+     `<safe>_ensemble_extension.tif` (uint8, 255=nodata, deflate, zlevel=6, predictor=2,
+     tiled=256x256, AREA_OR_POINT=Area). Core stores suitability as 0..254. Extension stores it as
+     0..126 and sets bit 7 (128..254) where the environment is novel relative to the training
+     domain (MESS < 0 or Mahalanobis > p99.9, see `novelty.py`).
   5. Packs all chunk GeoTIFFs + per-species metadata JSONs + chunk summary receipt into ONE `.tar.gz`
      with a matching `.sha256` file (`allow_nan=False` on all JSON writes).
 """
@@ -49,9 +50,18 @@ from shapely.geometry import MultiPoint
 from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.tree import DecisionTreeClassifier
 
+from novelty import EXT_SCALE_MAX, NoveltyDomain, decode_extension, encode_extension
+
 SEEDS = [11, 22, 33]
 N_BG_TARGET = 10_000
-EXPECTED_RECIPE_SHA256 = "7b1c5d6ea387d75fec9a2bb07b5e1e3c98b6fd6890782135a7bf14a05ea3b29c"
+EXPECTED_RECIPE_SHA256 = "f1d518e0b67f8625e4345f43594cf99da331d80a5aaf5f6d5b9f3cff72630d33"
+# Input bundles record the recipe they were built under. The December 15 recipe has the same
+# occurrence, background, predictor and learner settings, so its bundles stay valid.
+COMPATIBLE_BUNDLE_RECIPE_SHA256 = {
+    EXPECTED_RECIPE_SHA256,
+    "7b1c5d6ea387d75fec9a2bb07b5e1e3c98b6fd6890782135a7bf14a05ea3b29c",
+}
+SUITABILITY_MIN = 0.05  # Lowest suitability the atlas draws (src/utils/suitabilityRamp.js)
 
 V4_PREDICTOR_META = [
     ("bio1",      "CHELSA_bio1_1981-2010_V.2.1_neotropics",  "Mean Temp.",          "°C"),
@@ -424,6 +434,13 @@ def write_uint8_geotiff(
     return int(path.stat().st_size)
 
 
+def _pct(mask: np.ndarray, within: np.ndarray | None = None) -> float:
+    """Percentage of cells in `mask`, optionally among the cells in `within` (0 when there are none)."""
+    n = len(mask) if within is None else int(np.sum(within))
+    hits = int(np.sum(mask if within is None else mask & within))
+    return round(100.0 * hits / n, 4) if n else 0.0
+
+
 def run_one_species(
     sp_info: dict[str, Any],
     sp_npz: Any,
@@ -446,7 +463,7 @@ def run_one_species(
     dref_g05_idx = sp_npz[f"{safe}__dref_g05_idx"].astype(np.int32)
     dref_g05_folds = sp_npz[f"{safe}__dref_g05_folds"].astype(np.int32)
 
-    # 1-km training/CV arrays (exact parity with val30 & test36)
+    # 1-km training/CV arrays
     grid_X = grid["X_1km"]
     lon_v = grid["lon_valid"]
     lat_v = grid["lat_valid"]
@@ -616,9 +633,15 @@ def run_one_species(
     core_u8[pred_vr[core_mask], pred_vc[core_mask]] = np.rint(
         np.clip(preds_valid[core_mask], 0.0, 1.0) * 254.0
     ).astype(np.uint8)
-    ext_u8[pred_vr[ext_mask], pred_vc[ext_mask]] = np.rint(
-        np.clip(preds_valid[ext_mask], 0.0, 1.0) * 254.0
-    ).astype(np.uint8)
+
+    # Novelty reference: every 1-km cell centre of the 3-deg hull plus the presences.
+    domain = NoveltyDomain(np.vstack([grid_X[dref_g05_idx], eval_X]))
+    mess_neg, mahal_hi = domain.flags(pred_X)
+    ext_mess, ext_mahal = mess_neg[ext_mask], mahal_hi[ext_mask]
+    ext_novel = ext_mess | ext_mahal
+    ext_raw = encode_extension(preds_valid[ext_mask], ext_novel)
+    ext_u8[pred_vr[ext_mask], pred_vc[ext_mask]] = ext_raw
+    ext_displayed = decode_extension(ext_raw)[0] >= SUITABILITY_MIN
 
     core_path = out_dir / f"{safe}_ensemble_core.tif"
     ext_path = out_dir / f"{safe}_ensemble_extension.tif"
@@ -653,9 +676,18 @@ def run_one_species(
         "ensemble_method": "balanced_downsampled_rf_oob",
         "recipe_version": "v4",
         "recipe_sha256": EXPECTED_RECIPE_SHA256,
+        "extrapolation": {
+            "core_pct_mess_neg": _pct(mess_neg[core_mask]),
+            "ext_pct_mess_neg": _pct(ext_mess),
+            "ext_pct_mahal_p999_only": _pct(ext_mahal & ~ext_mess),
+            "ext_pct_novel": _pct(ext_novel),
+            "ext_pct_displayed_novel_ge005": _pct(ext_novel, ext_displayed),
+        },
         "raster_encoding": {
             "dtype": "uint8",
             "scale_max": 254,
+            "extension_scale_max": EXT_SCALE_MAX,
+            "extension_novelty_bit7": True,
             "nodata": 255,
             "bounds": [-120.0, -40.0, -30.0, 25.0],
             "width": w,
@@ -672,6 +704,16 @@ def run_one_species(
             "extension_tif_bytes": ext_bytes,
             "core_suit_mean": core_suit_mean,
             "ext_suit_mean": ext_suit_mean,
+            "n_m_train": int(len(domain.ref)),
+            "mahal_p999": round(domain.mahal_p999, 5),
+            "mahal_ridge": domain.ridge,
+            "n_core_mess_neg": int(np.sum(mess_neg[core_mask])),
+            "n_core_novel": int(np.sum((mess_neg | mahal_hi)[core_mask])),
+            "n_ext_mess_neg": int(np.sum(ext_mess)),
+            "n_ext_mahal_p999_only": int(np.sum(ext_mahal & ~ext_mess)),
+            "n_ext_novel": int(np.sum(ext_novel)),
+            "n_ext_displayed": int(np.sum(ext_displayed)),
+            "n_ext_displayed_novel": int(np.sum(ext_displayed & ext_novel)),
             "cv_sec": round(cv_sec, 2),
             "full_fit_sec": round(full_fit_sec, 2),
             "env_sec": round(env_sec, 2),
@@ -690,7 +732,7 @@ def run_one_species(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frozen v4 SDM production chunk on Sanger CPU.")
+    parser = argparse.ArgumentParser(description="Run one frozen v4 SDM production chunk.")
     parser.add_argument("--bundle-dir", required=True, help="Unpacked node-local input bundle directory.")
     parser.add_argument("--chunks-json", required=True, help="Path to chunk manifest JSON.")
     parser.add_argument("--chunk-id", required=True, help="Chunk ID to execute (e.g., pilot3 or chunk_01).")
@@ -715,7 +757,7 @@ def main() -> None:
 
     # 2. Load unpacked input bundle
     manifest = json.loads((bundle_dir / "species_v4_manifest.json").read_text(encoding="utf-8"))
-    assert manifest["recipe_sha256"] == EXPECTED_RECIPE_SHA256, (
+    assert manifest["recipe_sha256"] in COMPATIBLE_BUNDLE_RECIPE_SHA256, (
         f"Bundle recipe SHA mismatch: {manifest['recipe_sha256']}"
     )
     sp_lookup = {s["species"]: s for s in manifest["species"]}

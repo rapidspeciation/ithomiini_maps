@@ -31,7 +31,7 @@ THIN_KM = 1.0
 MAX_UNCERTAINTY_M = 10_000.0
 N_BG_TARGET = 10_000
 SEEDS = [11, 22, 33]
-EXPECTED_RECIPE_SHA256 = "7b1c5d6ea387d75fec9a2bb07b5e1e3c98b6fd6890782135a7bf14a05ea3b29c"
+EXPECTED_RECIPE_SHA256 = "f1d518e0b67f8625e4345f43594cf99da331d80a5aaf5f6d5b9f3cff72630d33"
 
 NO_LOCALITY_RE = re.compile(r"no specific locality", re.IGNORECASE)
 BAD_SPECIES_RE = re.compile(r"^(?:sp\.|cf\.|aff\.|nr\.)|\(|^$", re.IGNORECASE)
