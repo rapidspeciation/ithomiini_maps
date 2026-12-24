@@ -70,3 +70,97 @@ export function parseBioprojectIds(value) {
   const ids = Array.isArray(parsed) ? parsed : String(parsed).split(/[\s,;]+/)
   return [...new Set(ids.map(id => String(id).trim()).filter(id => /^PRJ[A-Z]{2}\d+$/i.test(id)))]
 }
+
+/**
+ * Resolve one normalized chromosome record for a GoaT species entry.
+ * Prefers precomputed `haploid_range`, then direct `haploid_number` (min/max or scalar value),
+ * then direct `chromosome_number` (min/max or scalar value), preserving ancestor estimates
+ * for species without direct counts. Never merges `assembly_chromosomes`.
+ */
+export function normalizeChromosomeRecord(goatEntry) {
+  if (!goatEntry || typeof goatEntry !== 'object') return null
+
+  const pre = goatEntry.haploid_range
+  if (pre && pre.source === 'direct' && pre.value != null) {
+    return {
+      ...pre,
+      min: pre.min ?? pre.value,
+      max: pre.max ?? pre.value,
+    }
+  }
+
+  const hap = goatEntry.haploid_number
+  if (hap && hap.source === 'direct' && hap.value != null) {
+    return {
+      ...hap,
+      min: hap.min ?? hap.value,
+      max: hap.max ?? hap.value,
+      basis: 'haploid_number',
+    }
+  }
+
+  const chr = goatEntry.chromosome_number
+  if (!chr || chr.value == null) return null
+  if (chr.source === 'direct') {
+    return {
+      ...chr,
+      min: chr.min ?? chr.value,
+      max: chr.max ?? chr.value,
+      basis: 'chromosome_number',
+    }
+  }
+  return chr
+}
+
+/** Return inclusive [min, max] bounds for filtering and genus summaries. */
+export function getChromosomeBounds(chr) {
+  if (!chr || chr.value == null) return null
+  if (chr.source === 'direct') {
+    const lo = chr.min ?? chr.value
+    const hi = chr.max ?? chr.value
+    return { min: Math.min(lo, hi), max: Math.max(lo, hi) }
+  }
+  return { min: chr.value, max: chr.value }
+}
+
+/** Format a GoaT chromosome or haploid record (`min–max` for direct ranges, else scalar value). */
+export function formatChromosomeCount(chr) {
+  if (!chr || chr.value == null) return ''
+  if (chr.source === 'direct' && chr.min != null && chr.max != null && chr.min !== chr.max) {
+    return `${chr.min}–${chr.max}`
+  }
+  return String(chr.value)
+}
+
+/** Test whether a chromosome count/range overlaps an inclusive [filterMin, filterMax] window. */
+export function chromosomeOverlapsRange(chr, filterMin, filterMax) {
+  const bounds = getChromosomeBounds(chr)
+  if (!bounds) return false
+  if (filterMin != null && Number.isFinite(filterMin) && bounds.max < filterMin) return false
+  if (filterMax != null && Number.isFinite(filterMax) && bounds.min > filterMax) return false
+  return true
+}
+
+/** Format focal Mechanitis & Melinaea assembled autosomes separately from literature haploid counts. */
+export function formatAssemblyAutosomes(asm) {
+  if (!asm || asm.min == null || asm.max == null || !Array.isArray(asm.assemblies) || asm.assemblies.length === 0) {
+    return ''
+  }
+  const rangeStr = asm.min === asm.max ? String(asm.min) : `${asm.min}–${asm.max}`
+  const count = asm.assemblies.length
+  const unit = count === 1 ? 'assembly' : 'assemblies'
+  return `Assembled autosomes: ${rangeStr} (${count} ${unit}; sex chromosomes listed separately)`
+}
+
+/** Build a multi-line per-assembly tooltip detailing autosomes, sex chromosomes, and subspecies. */
+export function formatAssemblyAutosomesTooltip(asm) {
+  if (!asm || !Array.isArray(asm.assemblies) || asm.assemblies.length === 0) return ''
+  return asm.assemblies
+    .map(item => {
+      const meta = [item.haplotype, item.subspecies].filter(Boolean).join(', ')
+      const header = meta ? `${item.accession} (${meta})` : item.accession
+      const sex = item.sex_chromosomes?.length ? item.sex_chromosomes.join(', ') : 'none'
+      return `${header}: ${item.autosomes} autosomes; sex: ${sex}`
+    })
+    .join('\n')
+}

@@ -186,6 +186,9 @@ const hasTaxonomyFilter = computed(() => {
 // Currently selected rings (now an array for multi-select)
 const selectedRings = computed(() => store.filters.mimicry)
 
+const ringSubtitle = (ring) =>
+  ring === 'Sex-dependent' ? 'Ring depends on sex; sex not recorded' : ''
+
 // Toggle a ring selection (multi-select)
 const toggleRing = (ring) => {
   const index = store.filters.mimicry.indexOf(ring)
@@ -324,6 +327,7 @@ const clearSelection = () => {
             :subspecies-index="getSubspeciesIndex(ring)"
             :subspecies-count="getCurrentSpecies(ring)?.subspecies.length || 0"
             :record-count="ringCounts[ring] || 0"
+            :subtitle="ringSubtitle(ring)"
             @toggle="toggleRing(ring)"
             @prev-species="prevSpecies(ring)"
             @next-species="nextSpecies(ring)"
@@ -355,6 +359,7 @@ const clearSelection = () => {
             :subspecies-index="getSubspeciesIndex(ring)"
             :subspecies-count="getCurrentSpecies(ring)?.subspecies.length || 0"
             :record-count="ringCounts[ring] || 0"
+            :subtitle="ringSubtitle(ring)"
             @toggle="toggleRing(ring)"
             @prev-species="prevSpecies(ring)"
             @next-species="nextSpecies(ring)"

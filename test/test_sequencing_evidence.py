@@ -72,6 +72,56 @@ class SequencingEvidenceTests(unittest.TestCase):
         row['Tube_2_manifest'] = 'MEIER_000071'
         self.assertEqual(pipeline.determine_sequencing_status(row), 'Manifest only')
 
+    def test_wet_preservation_medium_recovers_tissue_only_without_promoting_dry_or_released(self):
+        for medium in (
+            'Flash frozen',
+            'Ethanol',
+            'DMSO buffer',
+            'DMSO',
+            'RNAlater',
+            'Methanol',
+            'AllProtect & RNAlater',
+            'Ethanol & Flash frozen',
+            'DMSO buffer & Flash frozen',
+        ):
+            row = {
+                'ToLID': 'Not in STS',
+                'Tube_1_tissue': 'NOT_COLLECTED',
+                'Preservation_medium': f' {medium} ',
+                'Release_Collect': 'Collected_Preserved',
+            }
+            self.assertEqual(pipeline.determine_sequencing_status(row), 'Tissue only', medium)
+
+        # Field-released butterflies stay Unverified even if Preservation_medium is filled
+        for rc in ('Mark_Released', 'Released_Unmarked'):
+            self.assertEqual(
+                pipeline.determine_sequencing_status({
+                    'Tube_1_tissue': '',
+                    'Preservation_medium': 'Ethanol',
+                    'Release_Collect': rc,
+                }),
+                'Unverified',
+            )
+
+        # Dry vouchers and unpreserved Ikiam-legs insectary specimens stay Unverified
+        self.assertEqual(
+            pipeline.determine_sequencing_status({
+                'Tube_1_tissue': '',
+                'Preservation_medium': 'Dry',
+                'Release_Collect': 'Collected_Preserved',
+            }),
+            'Unverified',
+        )
+        self.assertEqual(
+            pipeline.determine_sequencing_status({
+                'Tube_1_tissue': 'NOT_COLLECTED',
+                'Preservation_medium': 'NOT_PRESERVED',
+                'Release_Collect': 'Collected_Sent2Insectary',
+                'Location_Legs': 'Ikiam',
+            }),
+            'Unverified',
+        )
+
     def test_frozen_layer_requires_same_specimen_and_holds_ambiguous_joins(self):
         sheet = io.StringIO(
             'CAM_ID,DECIMAL_LATITUDE,DECIMAL_LONGITUDE,Collection_date,SPECIES,ToLID\n'
@@ -583,4 +633,56 @@ def test_ambiguous_tolid_never_promotes_cam_and_blank_na_tolid_ignored(tmp_path)
     assert "CAM_PROMO" not in snap["manifest_records"]
     assert "ilValid1" in snap["manifest"]
     assert summary["promoted_cams"] == ["CAM_PROMO"]
+
+
+def test_tolqc_slug_parity_probes_extra_coverage_taxa_such_as_neruda_aoede(tmp_path):
+    cov_path = tmp_path / "sequencingCoverage.json"
+    cov_path.write_text(json.dumps({
+        "date": "2026-12-11",
+        "taxa": {
+            "Neruda aoede": {
+                "manifest": 1, "missing": 1, "matched": 1, "conflicts": 1, "absent": [], "aliases": 0,
+                "report": "https://tolqc.cog.sanger.ac.uk/meier/insects/Neruda_aoede/",
+            },
+            "Heliconius sp.": {"manifest": 1, "missing": 0, "matched": 0, "conflicts": 0, "absent": [], "aliases": 0},
+        },
+    }), encoding="utf-8")
+    extra_taxa = refresh.load_coverage_report_taxa(cov_path)
+    assert extra_taxa == {"Neruda aoede"}
+
+    collection_rows = [
+        {"ToLID": "ilNerAoed3", "SPECIES": "Heliconius aoede", "CAM_ID": "CAM074392", "Tube_1_manifest": "MEIER_000035"},
+    ]
+    existing = {
+        "manifest_snapshot": "2026-12-11T21:29:01.016Z",
+        "manifest": [],
+        "manifest_records": [],
+        "positive_yield": {},
+    }
+    html_neruda = _make_html(illumina=[{"specimen": "ilNerAoed3", "total_length": 5000}])
+    probed_urls = []
+
+    def fake_get(url, headers=None, timeout=30):
+        probed_urls.append(url)
+        if "Neruda_aoede" in url:
+            return _fake_response(200, html_neruda)
+        return _fake_response(404, "")
+
+    session = MagicMock()
+    session.get.side_effect = fake_get
+
+    snap, summary = refresh.refresh_public_snapshot(
+        collection_rows, existing, tmp_path / "cache", workers=1, session=session, extra_taxa=extra_taxa
+    )
+    assert any("Neruda_aoede" in u for u in probed_urls)
+    assert any("SPECIES_MISMATCH: ilNerAoed3 listed in Neruda aoede" in w for w in summary["warnings"])
+    assert "ilNerAoed3" not in snap["positive_yield"]
+
+    # Committed sequencing_evidence.json also carries ilNerAoed3 for 13/13 conflict parity,
+    # while determine_sequencing_status keeps CAM074392 as Manifest only (not Sequenced).
+    assert pipeline._POSITIVE_YIELD.get("ilNerAoed3") == [
+        "Neruda aoede",
+        "https://tolqc.cog.sanger.ac.uk/meier/insects/Neruda_aoede/",
+    ]
+    assert pipeline.determine_sequencing_status(collection_rows[0]) == "Manifest only"
 

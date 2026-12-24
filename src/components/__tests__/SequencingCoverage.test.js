@@ -58,7 +58,7 @@ afterEach(() => {
 it('sorts numeric counts, keeps full matching rows and downloads exactly the displayed order', async () => {
   mount()
   expect(all('thead th').map(th => th.textContent.trim())).toEqual([
-    'Species', 'Sequenced', 'Manifest only', 'Tissue only', 'Unverified',
+    'Species', 'Sequenced', 'Manifest only', 'Tissue only', 'No tube tissue logged',
   ])
   expect(header('Sequenced').getAttribute('aria-sort')).toBe('descending')
   expect(names()).toEqual(['Greta andromica', 'Greta annette', 'Greta oto', 'Ithomia salapia'])
@@ -72,7 +72,7 @@ it('sorts numeric counts, keeps full matching rows and downloads exactly the dis
   const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   await click(find('.export'))
   expect(download.mock.instances[0].download).toMatch(/^ithomiini_sequencing_species_.*\.csv$/)
-  expect(await blob.mock.calls[0][0].text()).toMatch(/Species,Sequenced,Manifest only,Tissue only,Unverified\r\nGreta annette,2,1,0,0\r\nGreta andromica,10,0,0,0$/)
+  expect(await blob.mock.calls[0][0].text()).toMatch(/Species,Sequenced,Manifest only,Tissue only,No tube tissue logged\r\nGreta annette,2,1,0,0\r\nGreta andromica,10,0,0,0$/)
   await click(find('.clear'))
   expect(names()).toHaveLength(4)
 })
@@ -125,8 +125,9 @@ it('exports genus totals and prevents empty downloads until local filters are cl
   const blob = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv')
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   await click(find('.export'))
-  expect(await blob.mock.calls[0][0].text()).toMatch(/Genus,Sequenced,Manifest only,Tissue only,Unverified\r\nGreta,12,1,1,0$/)
+  expect(await blob.mock.calls[0][0].text()).toMatch(/Genus,Sequenced,Manifest only,Tissue only,No tube tissue logged\r\nGreta,12,1,1,0$/)
   await filter('Filter stage', 'Unverified')
+  expect(find('.figure:last-child').getAttribute('title')).toContain('No tissue is logged in the tube fields.')
   expect(find('.export').disabled).toBe(true)
   expect(find('.empty').textContent).toContain('No rows')
   await click(find('.clear'))

@@ -101,4 +101,18 @@ describe('shared atlas scope', () => {
     expect(store.filters.tribe).toEqual(['Other Sanger taxa'])
     expect(store.filters.mimicry).toEqual(['Ticida-M', 'Lerida'])
   })
+
+  it('keeps ?status=Unverified backwards-compatible and normalizes display-label alias', () => {
+    window.history.replaceState({}, '', '/?status=Unverified')
+    let store = useFilterStore()
+    store.restoreFiltersFromURL()
+    expect(store.filters.status).toEqual(['Unverified'])
+
+    setActivePinia(createPinia())
+    window.history.replaceState({}, '', '/?status=No+tube+tissue+logged,Tissue+only')
+    store = useFilterStore()
+    store.restoreFiltersFromURL()
+    window.history.replaceState({}, '', '/')
+    expect(store.filters.status).toEqual(['Unverified', 'Tissue only'])
+  })
 })

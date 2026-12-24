@@ -45,9 +45,17 @@ describe('PointPopup', () => {
     const other = mount({ coordinates, points: [{ ...point, sequencing_status: 'Manifest only' }] })
     expect(other.querySelector('a[href*="tolqc"]')).toBeNull()
     expect(other.textContent).toContain('No ToLQC yield yet')
+    const tissueOnly = mount({ coordinates, points: [{ ...point, sequencing_status: 'Tissue only' }] })
+    expect(tissueOnly.textContent).toContain('Tissue only')
+    expect(tissueOnly.querySelector('.status-badge').getAttribute('title')).toBe(
+      'Tissue recorded in tube fields or as wet-preserved material, with no sequencing submission recorded.'
+    )
     const missing = mount({ coordinates, points: [{ ...point, sequencing_status: 'Unverified' }] })
-    expect(missing.textContent).toContain('Unverified')
-    expect(missing.querySelector('.status-badge').getAttribute('title')).toBe('No ToLQC yield, manifest, or tissue record matched')
+    expect(missing.textContent).toContain('No tube tissue logged')
+    expect(missing.textContent).not.toContain('Unverified')
+    expect(missing.querySelector('.status-badge').getAttribute('title')).toBe(
+      'No tissue is logged in the tube fields. Includes released and unpreserved butterflies, dry vouchers, and specimens whose tissue status is unclear.'
+    )
     expect(missing.querySelector('a[href*="tolqc"]')).toBeNull()
     const published = mount({ coordinates, points: [{ ...point, source: 'Dore et al. (2022)', sequencing_status: 'Published' }] })
     expect(published.textContent).toContain('Record type:')
@@ -528,5 +536,36 @@ describe('PointPopup', () => {
     const pendingHost = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [drivePair] })
     await nextTick()
     expect(pendingHost.querySelector('[data-testid="split-wing-composite"]')).toBeNull()
+  })
+
+  it('displays normalized direct haploid ranges and separate assembled autosomes in GoaT section', async () => {
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[0]] })
+    const dataset = useDatasetStore()
+    dataset.goatLoaded = true
+    dataset.goatSpecies = {
+      'Mechanitis polymnia': {
+        taxon_id: '127245',
+        chromosome_number: { value: 18, source: 'direct', count: 1 },
+        haploid_range: { value: 18, min: 18, max: 18, source: 'direct', basis: 'chromosome_number', count: 1 },
+        assembly_level: { value: 'Chromosome', source: 'direct', count: 1 },
+        assembly_chromosomes: {
+          min: 14,
+          max: 16,
+          assemblies: [
+            { accession: 'GCA_965197365.1', biosample: 'SAMEA112290178', haplotype: 'hap1', subspecies: null, autosomes: 14, sex_chromosomes: ['W', 'Z'] },
+            { accession: 'GCA_965197355.1', biosample: 'SAMEA112290178', haplotype: 'hap2', subspecies: null, autosomes: 15, sex_chromosomes: [] },
+            { accession: 'GCA_986269885.1', biosample: 'SAMEA114395567', haplotype: 'hap1', subspecies: null, autosomes: 16, sex_chromosomes: ['W', 'Z'] },
+            { accession: 'GCA_986270205.1', biosample: 'SAMEA114395567', haplotype: 'hap2', subspecies: null, autosomes: 16, sex_chromosomes: [] },
+          ],
+        },
+      },
+    }
+    await nextTick()
+    expect(host.querySelector('.goat-brief').textContent).toContain('Chr 18')
+    expect(host.querySelector('.goat-autosome-summary').textContent.trim()).toBe(
+      'Assembled autosomes: 14–16 (4 assemblies; sex chromosomes listed separately)'
+    )
+    expect(host.querySelector('.assembly-sex-list').textContent).toContain('GCA_965197365.1')
+    expect(host.querySelector('.assembly-sex-list').textContent).toContain('W, Z')
   })
 })

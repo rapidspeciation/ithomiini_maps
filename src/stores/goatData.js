@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
 import { log } from '../utils/logger'
+import { getChromosomeBounds, normalizeChromosomeRecord } from '../utils/goatHelpers'
 
 /**
  * GoaT (Genomes on a Tree) data composable.
@@ -55,7 +56,7 @@ export function useGoatData() {
     const data = goatSpecies.value[scientificName]
     if (!data) return false
     for (const key of Object.keys(data)) {
-      if (key === 'taxon_id') continue
+      if (key === 'taxon_id' || key === 'assembly_chromosomes') continue
       if (data[key]?.source === 'direct') return true
     }
     return false
@@ -63,8 +64,7 @@ export function useGoatData() {
 
   const getChromosomeNumber = (scientificName) => {
     const data = goatSpecies.value[scientificName]
-    if (!data?.chromosome_number) return null
-    return data.chromosome_number
+    return normalizeChromosomeRecord(data)
   }
 
   const formatGenomeSize = (valueBp) => {
@@ -80,10 +80,10 @@ export function useGoatData() {
     let min = Infinity
     let max = -Infinity
     for (const sp of Object.values(goatSpecies.value)) {
-      const cn = sp.chromosome_number?.value
-      if (cn != null && typeof cn === 'number') {
-        if (cn < min) min = cn
-        if (cn > max) max = cn
+      const bounds = getChromosomeBounds(normalizeChromosomeRecord(sp))
+      if (bounds) {
+        if (bounds.min < min) min = bounds.min
+        if (bounds.max > max) max = bounds.max
       }
     }
     if (min === Infinity) return { min: 0, max: 100 }

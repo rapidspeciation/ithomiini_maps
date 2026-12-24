@@ -352,6 +352,40 @@ def load_collection_rows(source, *, save_path=None, session=None):
     return rows
 
 
+DEFAULT_COVERAGE_PATH = Path(__file__).resolve().parents[1] / 'src' / 'data' / 'sequencingCoverage.json'
+
+
+def load_coverage_report_taxa(coverage_path=DEFAULT_COVERAGE_PATH):
+    """Return valid Genus species names with ToLQC reports recorded in sequencingCoverage.json.
+
+    Ensures public refresh probes synonym / manifest-only ToLQC report slugs (such as
+    `Neruda aoede` for `ilNerAoed3`, recorded as `Heliconius aoede` in Collection_data)
+    so `sequencing_evidence.json` and `sequencingCoverage.json` share identical ToLQC
+    conflict coverage.
+    """
+    if not coverage_path:
+        return set()
+    path = Path(coverage_path)
+    if not path.exists():
+        return set()
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    taxa = data.get('taxa')
+    if not isinstance(taxa, dict):
+        return set()
+    out = set()
+    for taxon, info in taxa.items():
+        if not isinstance(info, dict):
+            continue
+        if info.get('report'):
+            name = str(taxon).strip()
+            if SLUG_RE.fullmatch(name.replace(' ', '_')):
+                out.add(name)
+    return out
+
+
 def refresh_public_snapshot(
     collection_rows,
     existing_evidence,
@@ -361,6 +395,7 @@ def refresh_public_snapshot(
     prune_withdrawn=False,
     session=None,
     fetch_fn=None,
+    extra_taxa=None,
 ):
     """Deterministically refresh `sequencing_evidence.json` from public ToLQC reports.
 
@@ -419,7 +454,8 @@ def refresh_public_snapshot(
                     existing_species.add(slug_from_url.replace('_', ' '))
 
     sheet_species = {sp for sps in tolid_species.values() for sp in sps}
-    target_names = sorted(sheet_species | existing_species)
+    extra_species = {str(sp).strip() for sp in (extra_taxa or ()) if str(sp).strip()}
+    target_names = sorted(sheet_species | existing_species | extra_species)
     target_slugs = sorted({
         name.replace(' ', '_')
         for name in target_names
@@ -637,7 +673,13 @@ def build_snapshot(review, collection, cache):
     keys = json.loads((review / 'keycheck.json').read_text())
     manifest = set(keys['manifest'])
     with (review / 'manifest-review.csv').open() as f:
-        unmatched = {row['ToLID'] for row in csv.DictReader(f)}
+        review_rows = list(csv.DictReader(f))
+    unmatched = {row['ToLID'] for row in review_rows}
+    unmatched_taxa = {
+        (row.get('Manifest names') or '').strip()
+        for row in review_rows
+        if (row.get('Manifest names') or '').strip()
+    }
     # This CSV is the manifest's unmatched subset, not a list of sequenced IDs.
     if manifest - set(keys['collection']) != unmatched:
         raise ValueError('Manifest review and keycheck belong to different snapshots')
@@ -669,7 +711,9 @@ def build_snapshot(review, collection, cache):
                 positive[label] = [row['Species'], row['Source']]
 
     # Prefer a species report over the platform-wide table when both show yield.
-    names = set(specimens.values()) | {v[0] for v in positive.values()}
+    # Include manifest-review taxa (matching build_sequencing_coverage.py) so synonym/re-ID
+    # ToLQC reports such as Neruda_aoede are always probed for conflicts.
+    names = set(specimens.values()) | {v[0] for v in positive.values()} | unmatched_taxa
     stats = fetch_reports(names, cache)
     found = missing = 0
     for name in sorted(names):
@@ -762,6 +806,7 @@ def main(argv=None):
             cache_dir,
             workers=args.workers,
             prune_withdrawn=args.prune_withdrawn,
+            extra_taxa=load_coverage_report_taxa(),
         )
         elapsed = time.monotonic() - t0
 
