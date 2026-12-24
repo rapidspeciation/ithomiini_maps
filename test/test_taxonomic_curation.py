@@ -180,7 +180,7 @@ def test_subspecies_api_fallback_skipped_when_parent_unresolved(api_resp, expect
 # ── Priority 2: Unified curated_name, narrow spelling+synonym, dual-key typos ─
 
 
-def _run_apply_in_memory(records, results, tables, sanger_species, accepted_subspecies=None):
+def _run_apply_in_memory(records, results, tables, reference_species, accepted_subspecies=None):
     captured = {}
 
     def fake_write_app(curated_records, corrections_log, *args, **kwargs):
@@ -189,7 +189,7 @@ def _run_apply_in_memory(records, results, tables, sanger_species, accepted_subs
 
     with patch.object(curation_apply, "write_app_outputs", side_effect=fake_write_app):
         curation_apply.apply_corrections(
-            records, results, tables, sanger_species,
+            records, results, tables, reference_species=reference_species,
             accepted_subspecies=accepted_subspecies,
         )
     return captured["records"], captured["log"]
@@ -263,7 +263,7 @@ def test_unified_curated_name_synthesis_fixes_quadranomials_overrides_typos_and_
         },
     ]
     tables = _empty_tables(ssp_typos={("ithomia salapia", "aquina"): ("aquinia", "manual")})
-    curated, _ = _run_apply_in_memory(records, results, tables, sanger_species={"mechanitis messenoides"})
+    curated, _ = _run_apply_in_memory(records, results, tables, reference_species={"mechanitis messenoides"})
     by_id = {r["id"]: r for r in curated}
 
     # 1. Quadranomial fixed, status preserved
@@ -352,7 +352,7 @@ def test_thyridia_aedessa_end_to_end_reconciles_to_dilucida_and_protects_negativ
         spelling={"Thyridia aedessa": "Thyridia aedesia"},
         subspecies_remap={"hypoleria orolina": ("Hypoleria lavinia", "orolina", "BoA")},
     )
-    curated, _ = _run_apply_in_memory(records, results, tables, sanger_species=set())
+    curated, _ = _run_apply_in_memory(records, results, tables, reference_species=set())
     by_id = {r["id"]: r for r in curated}
 
     # Positive end-to-end: Thyridia aedessa -> Thyridia psidii aedesia -> Dilucida
@@ -411,7 +411,7 @@ def test_dual_key_subspecies_typo_lookup_checks_original_and_resolved_species():
         ("oldus alpha", "parayia"): ("paraiya", "raw-key"),
         ("newus beta", "doryssdes"): ("doryssides", "resolved-key"),
     })
-    curated, _ = _run_apply_in_memory(records, results, tables, sanger_species=set())
+    curated, _ = _run_apply_in_memory(records, results, tables, reference_species=set())
     by_id = {r["id"]: r for r in curated}
 
     assert by_id["raw_key"]["subspecies"] == "paraiya"
@@ -480,7 +480,7 @@ def test_auto_subspecies_typo_skips_accepted_resolved_subspecies_and_preserves_e
     })
     curated, _ = _run_apply_in_memory(
         records, results, tables,
-        sanger_species={"mechanitis messenoides"},
+        reference_species={"mechanitis messenoides"},
         accepted_subspecies={("newus alpha", "parayia")},
     )
     by_id = {r["id"]: r for r in curated}

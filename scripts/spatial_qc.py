@@ -6,9 +6,16 @@ import re
 import pandas as pd
 
 
-GBIF_SOURCES = {"iNaturalist", "GBIF (UNAM)", "GBIF (Other Institutions)", "GBIF"}
+GBIF_SOURCES = {
+    "iNaturalist",
+    "GBIF (Museums & other)",
+    "GBIF (UNAM)",
+    "GBIF (Other Institutions)",
+    "GBIF",
+}
 SANGER_SOURCE = "Sanger Institute"
 DORE_SOURCE = "Dore et al. (2022)"
+MAX_UNCERTAINTY_M = 10_000
 
 STUDY_AREA = {
     "west": -120.0,
@@ -29,7 +36,7 @@ def compute_gbif_quality_flags(df):
     """Return GBIF-only non-spatial quality flags indexed like df."""
     if "coordinate_uncertainty" in df.columns:
         uncertainty = pd.to_numeric(df["coordinate_uncertainty"], errors="coerce")
-        high_uncertainty = uncertainty.fillna(0) > 100_000
+        high_uncertainty = uncertainty.fillna(0) > MAX_UNCERTAINTY_M
     else:
         high_uncertainty = pd.Series(False, index=df.index)
 

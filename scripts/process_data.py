@@ -184,7 +184,7 @@ def load_mimicry_classification_df(cache_dir=None):
 
 
 def add_dore_aliases():
-    """Index reviewed trinomials only. Never create a species-wide crosswalk."""
+    """Index reviewed trinomials and explicit genus-transfer crosswalks."""
     for species, epithets in DORE_GENUS2_SUBSPECIES.items():
         for epithet in sorted(epithets):
             target = (species, epithet)
@@ -196,6 +196,19 @@ def add_dore_aliases():
             MIMICRY_PROVENANCE[target] = {
                 **MIMICRY_PROVENANCE[source],
                 'assignment_level': 'exact_subspecies_crosswalk',
+            }
+
+    # Explicit genus-transfer crosswalk: Doré (2021) indexes Placidina euryanassa,
+    # whereas Butterflies of America 9-III-2024 places the species in Pagyris.
+    for (src_sci, src_ssp), rings in list(MIMICRY_LOOKUP.items()):
+        if src_sci == 'placidina euryanassa':
+            target = ('pagyris euryanassa', src_ssp)
+            if target in MIMICRY_LOOKUP:
+                continue
+            MIMICRY_LOOKUP[target] = rings
+            MIMICRY_PROVENANCE[target] = {
+                **MIMICRY_PROVENANCE[(src_sci, src_ssp)],
+                'assignment_level': 'species_synonym_crosswalk',
             }
 
 
@@ -507,7 +520,10 @@ def apply_snapshot(records, collection_csv):
         record.pop('sequencing_url', None)
         fields = by_specimen.get(key, {'sequencing_status': 'Unverified'})
         tolid = fields.get('sequencing_tolid')
-        if tolid and record.get('scientific_name') != _POSITIVE_YIELD[tolid][0]:
+        if tolid and _POSITIVE_YIELD[tolid][0] not in {
+            record.get('scientific_name'),
+            record.get('scientific_name_original'),
+        }:
             fields = {'sequencing_status': 'Unverified'}
         record.update(fields)
 
@@ -697,6 +713,54 @@ def reconcile_map_record(row):
     return True
 
 
+def assign_post_curation_mimicry(rec):
+    """Assign mimicry ring after prep-time backbone curation, with pre-rename fallback.
+
+    Runs only on non-Doré Ithomiini species-level records:
+      1. Look up the post-curation canonical `(scientific_name, subspecies, sex)`.
+      2. If Unknown and the record was renamed, fall back to the pre-rename
+         `(scientific_name_original, subspecies_original or subspecies, sex)` so
+         no valid ring is lost when Doré's 2021 table indexes an older name.
+    Returns True if a non-Unknown ring was assigned/updated, False otherwise.
+    """
+    if rec.get("tribe") != "Ithomiini" or rec.get("source") == DORE_SOURCE or not is_species_level_row(rec):
+        return False
+
+    cur_sci = " ".join(str(rec.get("scientific_name") or "").split())
+    cur_ssp = clean_str(rec.get("subspecies"))
+    sex = rec.get("sex")
+
+    assign = lookup_mimicry_assignment(cur_sci, cur_ssp, sex)
+    if assign["mimicry_ring"] == "Unknown":
+        orig_sci = clean_str(rec.get("scientific_name_original"))
+        orig_ssp = clean_str(rec.get("subspecies_original"))
+        if orig_sci or orig_ssp:
+            fb_sci = orig_sci or cur_sci
+            fb_ssp = orig_ssp if orig_ssp is not None else cur_ssp
+            fb_assign = lookup_mimicry_assignment(fb_sci, fb_ssp, sex)
+            if fb_assign["mimicry_ring"] == "Unknown" and orig_sci and orig_ssp and cur_ssp and orig_ssp != cur_ssp:
+                fb_assign = lookup_mimicry_assignment(orig_sci, cur_ssp, sex)
+            if fb_assign["mimicry_ring"] != "Unknown":
+                assign = fb_assign
+
+    if assign["mimicry_ring"] == "Unknown":
+        return False
+
+    rec.update(
+        mimicry_ring=assign["mimicry_ring"],
+        mimicry_assignment_level=assign["assignment_level"],
+        mimicry_assignment_confidence=assign["confidence"],
+        mimicry_source_taxon=assign["source_taxon"],
+    )
+    if "mimicry_ring_male" in assign:
+        rec["mimicry_ring_male"] = assign["mimicry_ring_male"]
+        rec["mimicry_ring_female"] = assign["mimicry_ring_female"]
+    else:
+        rec.pop("mimicry_ring_male", None)
+        rec.pop("mimicry_ring_female", None)
+    return True
+
+
 def load_display_name_rules(name_corr_path=None):
     """Load the 143 display-name rules (old_name -> current_name) from taxonomy_name_corrections.json."""
     path = Path(name_corr_path) if name_corr_path else (Path(__file__).resolve().parents[1] / OUTPUT_DIR / "taxonomy_name_corrections.json")
@@ -880,9 +944,15 @@ def load_local_data(cache_dir=None, expected_rows=EXPECTED_DORE_RECORDS):
 
 VALID_DORE_CURATION_STATUSES = {
     "verified",
+    "verified_nominotypical",
     "verified_literature",
     "synonym_resolved",
+    "spelling_corrected",
+    "dore_crosswalk_resolved",
     "corrected_literature",
+    "provisional",
+    "retained_color_form",
+    "subspecies_unresolved",
     "higher_rank_only",
     "not_curated",
     "not_found",
@@ -955,6 +1025,21 @@ def load_dore_curation_decisions(decisions_path=None):
         if sci_orig is not None:
             _require_nonempty_str(sci_orig, "scientific_name_original", orig_sci)
 
+        ssp_orig = entry.get("subspecies_original")
+        if ssp_orig is not None:
+            _require_nonempty_str(ssp_orig, "subspecies_original", orig_sci)
+
+        taxon_status = entry.get("taxon_status")
+        if taxon_status is not None:
+            _require_nonempty_str(taxon_status, "taxon_status", orig_sci)
+
+        name_corr = entry.get("name_correction")
+        if name_corr is not None:
+            if not isinstance(name_corr, dict):
+                raise ValueError(f"Invalid Doré curation decision for {orig_sci!r}: 'name_correction' must be an object")
+            _require_nonempty_str(name_corr.get("recorded_as"), "name_correction.recorded_as", orig_sci)
+            _require_nonempty_str(name_corr.get("reference"), "name_correction.reference", orig_sci)
+
         lit_action = entry.get("literature_action")
         if lit_action is not None:
             _require_nonempty_str(lit_action, "literature_action", orig_sci)
@@ -1011,11 +1096,17 @@ def build_dore_public_layer(output_path=None, cache_dir=None, decisions_path=Non
         rec["subspecies"] = entry.get("subspecies")
         if entry.get("scientific_name_original"):
             rec["scientific_name_original"] = entry["scientific_name_original"]
+        if entry.get("subspecies_original"):
+            rec["subspecies_original"] = entry["subspecies_original"]
         rec["curation_status"] = entry["curation_status"]
         if "curated_name" in entry:
             rec["curated_name"] = entry["curated_name"]
         if "curation_basis" in entry:
             rec["curation_basis"] = entry["curation_basis"]
+        if "taxon_status" in entry:
+            rec["taxon_status"] = entry["taxon_status"]
+        if "name_correction" in entry:
+            rec["name_correction"] = entry["name_correction"]
         if "literature_action" in entry:
             rec["literature_action"] = entry["literature_action"]
 
@@ -1429,29 +1520,6 @@ def load_gbif_bulk_download():
 # MAIN PIPELINE
 # ══════════════════════════════════════════════════════════════════════════════
 
-def download_sanger_taxonomy():
-    """Download the Sanger taxonomy reference sheet for use by the curation pipeline.
-
-    Fails closed if the download fails or returns zero species so taxonomic
-    curation never silently overwrites Ref. Taxonomy decisions with GBIF fallbacks.
-    """
-    print("\n>> Downloading Sanger taxonomy reference sheet...")
-    taxonomy_output = Path(__file__).resolve().parents[1] / OUTPUT_DIR / "sanger_taxonomy.csv"
-    taxonomy_output.parent.mkdir(parents=True, exist_ok=True)
-    url = get_google_export_url(SHEET_GIDS["Taxonomy_v18Jun25"])
-    df = pd.read_csv(url, dtype=str)
-    if df.empty or 'taxon_rank' not in df.columns:
-        raise RuntimeError(
-            "Reference taxonomy sheet download returned an empty or malformed table"
-        )
-    species_count = int((df['taxon_rank'] == 'species').sum())
-    if species_count == 0:
-        raise RuntimeError(
-            "Reference taxonomy sheet download returned 0 species-rank rows"
-        )
-    df.to_csv(taxonomy_output, index=False)
-    print(f"   Saved {len(df)} rows ({species_count} species) to {taxonomy_output}")
-
 
 def finalize_merged_dataframe(df_merged, standardize_country_fn=None):
     """Normalize merged records across sources before QC and JSON export.
@@ -1594,9 +1662,6 @@ def main(argv=None):
     # ═══════════════════════════════════════════════════════════════════════
     df_sanger = load_sanger_data()
 
-    # Download Sanger taxonomy reference sheet
-    download_sanger_taxonomy()
-
     # ═══════════════════════════════════════════════════════════════════════
     # STEP 3: GBIF Data (uses mimicry lookup)
     # ═══════════════════════════════════════════════════════════════════════
@@ -1699,7 +1764,7 @@ def main(argv=None):
     print(f"\n>> Source-specific coordinate quality checks ({spatial['ocean_mask_label']})")
     print(f"   Total records before QC: {initial_count:,}")
     print(f"   GBIF-family records checked for removal: {gbif_mask.sum():,}")
-    print(f"     High uncertainty (>100km): {(gbif_mask & high_uncert).sum():,}")
+    print(f"     High uncertainty (>10km): {(gbif_mask & high_uncert).sum():,}")
     print(f"     No-specific-locality placeholders: {(gbif_mask & bad_locality).sum():,}")
     print(f"     Outside Neotropical bbox: {(gbif_mask & out_of_bbox).sum():,}")
     print(f"     Ocean points: {(gbif_mask & in_ocean).sum():,}")

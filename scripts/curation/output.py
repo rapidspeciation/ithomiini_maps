@@ -17,8 +17,8 @@ from scripts.gbif_download_api import TRIBES
 from scripts.spatial_qc import SANGER_SOURCE, DORE_SOURCE
 
 from .config import (
-    OUTPUT_DIR, SOURCE_DATA_FILES, IMAGE_SUPPLEMENT_FILE,
-    CORRECTIONS_LOG_FILE, MANIFEST_FILE, PROJECT_ROOT,
+    OUTPUT_DIR, SOURCE_DATA_FILES, LEGACY_GBIF_SOURCES, IMAGE_SUPPLEMENT_FILE,
+    CORRECTIONS_LOG_FILE, MANIFEST_FILE, PROJECT_ROOT, TAXONOMY_DIR, SEARCH_ALIASES_FILE,
 )
 
 log = logging.getLogger(__name__)
@@ -35,35 +35,89 @@ def sanitize_for_json(records):
     return records
 
 
+def _verify_taxonomy_backbone(taxonomy_dir=None):
+    """Fail closed if the committed self-contained taxonomy backbone is missing or empty."""
+    tdir = Path(taxonomy_dir) if taxonomy_dir else TAXONOMY_DIR
+    bb_path = tdir / "backbone_taxa.csv"
+    syn_path = tdir / "synonym_map.csv"
+    if not bb_path.exists() or not syn_path.exists():
+        raise RuntimeError(
+            f"Refusing to write app outputs without self-contained taxonomy backbone tables in {tdir}"
+        )
+    with bb_path.open("r", encoding="utf-8", newline="") as fh:
+        bb_count = sum(1 for _ in csv.DictReader(fh))
+    if bb_count == 0:
+        raise RuntimeError(
+            f"Refusing to write app outputs with an empty taxonomy backbone: {bb_path}"
+        )
+    return bb_count
+
+
+def write_search_aliases(taxonomy_dir=None, out_path=None):
+    """Export read-only public/data/taxonomy_search_aliases.json from data/taxonomy/synonym_map.csv."""
+    tdir = Path(taxonomy_dir) if taxonomy_dir else TAXONOMY_DIR
+    syn_path = tdir / "synonym_map.csv"
+    dest = Path(out_path) if out_path else SEARCH_ALIASES_FILE
+    aliases = []
+    with syn_path.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            inp = (row.get("input_name") or "").strip()
+            canon = (row.get("canonical_name") or "").strip()
+            if not inp or not canon or inp == canon:
+                continue
+            parts = canon.split()
+            canon_sp = f"{parts[0]} {parts[1]}" if len(parts) >= 2 else canon
+            aliases.append({
+                "old_name": inp,
+                "current_name": canon,
+                "canonical_species": canon_sp,
+                "input_rank": (row.get("input_rank") or "").strip(),
+                "canonical_rank": (row.get("canonical_rank") or "").strip(),
+                "mapping_type": (row.get("mapping_type") or "").strip(),
+                "reference": (row.get("mapping_authority_citation") or "").strip(),
+            })
+    payload = {
+        "version": 1,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "source": "data/taxonomy/synonym_map.csv",
+        "count": len(aliases),
+        "aliases": aliases,
+    }
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    log.info(f"  Search aliases: {len(aliases)} entries -> {dest.name}")
+    return dest
+
+
 # ── App outputs (split by source) ────────────────────────────────────────────
 
 def write_app_outputs(curated_records, corrections_log, records, stats,
-                      correction_tables, sanger_species, merged_ssp_typos=None):
+                      correction_tables=None, taxonomy_dir=None, merged_ssp_typos=None):
     """Write split-by-source outputs for the app's lazy-loading pipeline."""
+    correction_tables = correction_tables or {}
     sanitize_for_json(curated_records)
 
-    # The first lookup ran before spelling, synonym, and display-name rules.
-    # Recheck audited transitions against Doré's public Zenodo 5777463
-    # subspecies classification, then run C1 display-rule lookup so non-Doré
-    # Ithomiini records renamed on display resolve against their post-rename
-    # taxon without mutating stored source names.
+    # Fail closed if the self-contained taxonomy backbone is missing or empty.
+    backbone_count = _verify_taxonomy_backbone(taxonomy_dir=taxonomy_dir)
+
+    # Run post-curation mimicry assignment (with pre-rename fallback and
+    # Pagyris euryanassa <- Placidina euryanassa crosswalk) against Doré's
+    # public Zenodo 5777463 subspecies classification.
     from scripts.process_data import (
         DORE_CURATION_DECISIONS_PATH,
         DORE_SPATIAL_CHECK,
         EXPECTED_DORE_RECORDS,
-        apply_display_rule_mimicry,
+        assign_post_curation_mimicry,
         build_mimicry_lookup,
-        load_display_name_rules,
         load_mimicry_classification_df,
         normalize_mimicry,
         reconcile_map_record,
     )
 
     build_mimicry_lookup(load_mimicry_classification_df())
-    display_rules = load_display_name_rules(OUTPUT_DIR / "taxonomy_name_corrections.json")
     for rec in curated_records:
         reconcile_map_record(rec)
-        apply_display_rule_mimicry(rec, display_rules)
+        assign_post_curation_mimicry(rec)
         for ring_field in ("mimicry_ring", "mimicry_ring_male", "mimicry_ring_female"):
             val = rec.get(ring_field)
             if val and val not in ("Unknown", "Sex-dependent"):
@@ -75,17 +129,9 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
 
     source_groups = {}
     for rec in curated_records:
-        if rec["source"] == "GBIF":
-            rec["source"] = "GBIF (Other Institutions)"
+        if rec.get("source") in LEGACY_GBIF_SOURCES:
+            rec["source"] = "GBIF (Museums & other)"
         source_groups.setdefault(rec["source"], []).append(rec)
-
-    # Fail closed if the reference taxonomy sheet was missing/empty (prevents
-    # overwriting Ref. Taxonomy overrides in scripts/dore_curation_decisions.json).
-    if not sanger_species:
-        raise RuntimeError(
-            "Refusing to write app outputs and Dore curation decisions without a non-empty "
-            "Sanger reference taxonomy sheet (public/data/sanger_taxonomy.csv)"
-        )
 
     # Fail closed if the Doré Zenodo 5777452 layer is missing or truncated, and
     # refresh scripts/dore_curation_decisions.json so deploy builds stay identical.
@@ -96,6 +142,9 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
             f"got {len(dore_rows)}, expected {EXPECTED_DORE_RECORDS}"
         )
     _write_dore_curation_decisions(dore_rows, DORE_CURATION_DECISIONS_PATH, DORE_SPATIAL_CHECK)
+
+    # Export read-only search aliases for frontend autocomplete & URL canonicalization
+    write_search_aliases(taxonomy_dir=taxonomy_dir, out_path=OUTPUT_DIR / SEARCH_ALIASES_FILE.name)
 
     # Generate image supplement
     _write_image_supplement(curated_records, source_groups)
@@ -111,7 +160,7 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
 
     # Write corrections log
     write_corrections_log(corrections_log, records, stats,
-                          correction_tables, sanger_species,
+                          correction_tables, backbone_count=backbone_count,
                           merged_ssp_typos=merged_ssp_typos)
 
     print_correction_summary(records, corrections_log, stats, OUTPUT_DIR)
@@ -238,11 +287,17 @@ def _write_dore_curation_decisions(dore_rows, decisions_path, spatial_check):
         }
         if rec.get("scientific_name_original"):
             entry["scientific_name_original"] = rec["scientific_name_original"]
+        if rec.get("subspecies_original"):
+            entry["subspecies_original"] = rec["subspecies_original"]
         if "curated_name" in rec:
             entry["curated_name"] = rec["curated_name"]
         if "curation_basis" in rec:
             entry["curation_basis"] = rec["curation_basis"]
-        if "literature_action" in rec:
+        if "taxon_status" in rec:
+            entry["taxon_status"] = rec["taxon_status"]
+        if rec.get("name_correction"):
+            entry["name_correction"] = rec["name_correction"]
+        if "literature_action" in rec and rec["literature_action"] is not None:
             entry["literature_action"] = rec["literature_action"]
         existing = decisions.get(orig_sci)
         if existing is not None and existing != entry:
@@ -275,7 +330,7 @@ def _write_manifest(source_groups):
         )
     chunks, sources = [], {}
     for source, filename in SOURCE_DATA_FILES.items():
-        if source == "GBIF":
+        if source in LEGACY_GBIF_SOURCES:
             continue
         rows = source_groups.get(source, [])
         info = sources[source] = dict(records=len(rows), default=source == SANGER_SOURCE)
@@ -310,7 +365,7 @@ def _write_manifest(source_groups):
 
 
 def write_corrections_log(corrections_log, records, stats,
-                          correction_tables, sanger_species,
+                          correction_tables, backbone_count=0,
                           log_file=None, merged_ssp_typos=None):
     """Write corrections log JSON."""
     out_path = log_file or CORRECTIONS_LOG_FILE
@@ -335,7 +390,7 @@ def write_corrections_log(corrections_log, records, stats,
             },
             "subspecies_typos_manual_count": len(correction_tables.get("ssp_typos", {})),
             "subspecies_typos_total_count": len(ssp_typos),
-            "sanger_taxonomy_species_count": len(sanger_species),
+            "backbone_taxa_count": backbone_count,
         },
     }
     with open(out_path, "w", encoding="utf-8") as f:
@@ -361,9 +416,10 @@ def print_correction_summary(records, corrections_log, stats, output_path):
 
 def write_external_output(curated_records, corrections_log, records,
                           stats, input_path, output_file, preset,
-                          correction_tables, sanger_species,
+                          correction_tables=None, backbone_count=0,
                           merged_ssp_typos=None):
     """Write curated output for external files (CSV, TSV, Excel)."""
+    correction_tables = correction_tables or {}
     input_path = Path(input_path)
     ext = input_path.suffix.lower()
 
@@ -412,7 +468,7 @@ def write_external_output(curated_records, corrections_log, records,
 
     log_path = out_path.parent / f"{out_path.stem}_corrections.json"
     write_corrections_log(corrections_log, records, stats,
-                          correction_tables, sanger_species,
-                          log_path, merged_ssp_typos)
+                          correction_tables, backbone_count=backbone_count,
+                          log_file=log_path, merged_ssp_typos=merged_ssp_typos)
 
     print_correction_summary(records, corrections_log, stats, out_path)

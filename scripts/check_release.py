@@ -43,8 +43,15 @@ def validate(root):
         assert totals[source] == info['records'], source
     assert totals.get('Dore et al. (2022)') == 19271, totals.get('Dore et al. (2022)')
     assert set(totals) == set(manifest['sources'])
+    assert set(totals) == {'Sanger Institute', 'Dore et al. (2022)', 'iNaturalist', 'GBIF (Museums & other)'}, set(totals)
+    assert (data / 'taxonomy_search_aliases.json').exists(), 'Missing taxonomy_search_aliases.json'
+    taxonomy_dir = root.parent / 'data' / 'taxonomy'
+    if taxonomy_dir.exists():
+        for csv_name in ('backbone_taxa.csv', 'synonym_map.csv', 'provisional_taxa.csv', 'retained_color_forms.csv'):
+            csv_path = taxonomy_dir / csv_name
+            assert csv_path.exists() and csv_path.stat().st_size > 0, f'Missing taxonomy table: {csv_path}'
     caches = {'gbif_occurrences.json', 'map_points.json', 'gbif_taxonomy_cache.json',
-              'gbif_taxon_keys.json', 'sanger_taxonomy.csv', 'host_plant_occurrences.json'}
+              'gbif_taxon_keys.json', 'host_plant_occurrences.json'}
     for path in data.rglob('*.json'):
         if path.name not in caches:
             assert path.stat().st_size <= 25_000_000, path

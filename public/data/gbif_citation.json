@@ -7,8 +7,7 @@
   "citation_text": "GBIF Occurrence Download https://doi.org/10.15468/dl.kmaz7q accessed via GBIF.org on 2026-12-17",
   "dataset_breakdown": {
     "iNaturalist": 136133,
-    "UNAM": 55514,
-    "Other GBIF": 79132
+    "GBIF (Museums & other)": 134638
   },
   "query": {
     "format": "DWCA",

@@ -1,40 +1,38 @@
 #!/usr/bin/env python3
 """
-Taxonomic Name Curation Pipeline
-=================================
-Validates and curates taxonomic names in the Ithomiini dataset against the
-GBIF Backbone Taxonomy (built on the Catalogue of Life).
+Taxonomic Name Curation Pipeline (Backbone-First, Single-Pass)
+==============================================================
+Validates and curates taxonomic names in the Wings Atlas dataset against the
+self-contained committed taxonomy backbone (`data/taxonomy/`), built from
+Butterflies of America (9-III-2024) + cited specialist taxonomic overrides.
 
-Methodology follows Grenié et al. (2023) best practices for taxonomic
-harmonization:
-  1. Bulk-fetch all Ithomiini taxa from GBIF backbone (one request per genus)
-  2. Build local lookup cache for species/subspecies/synonyms
-  3. Match dataset names against local cache (zero API calls)
-  4. Targeted API fallback only for unresolved names (fuzzy matching)
-  5. Flag problematic records for expert review
+Runs 100% offline at prep time with zero load-time mutations and zero external
+Google Sheet or GBIF Backbone API dependencies.
 
 Usage:
   python scripts/taxonomic_curation.py                    # Curate (report only)
-  python scripts/taxonomic_curation.py --apply            # Curate and apply
+  python scripts/taxonomic_curation.py --apply            # Curate and write app outputs
   python scripts/taxonomic_curation.py --input data.xlsx  # External file
   python scripts/taxonomic_curation.py --test             # Test subset
-  python scripts/taxonomic_curation.py --rebuild-cache    # Force rebuild
 """
 
-import time
 import argparse
+import json
 import logging
+import sys
+import time
+from collections import Counter
+from pathlib import Path
 
-from scripts.curation.config import CURATION_REPORT
-from scripts.curation.corrections import load_corrections, load_sanger_taxonomy
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from scripts.curation.apply import curate_records_backbone, load_data
 from scripts.curation.classify import extract_unique_names
-from scripts.curation.gbif import load_or_build_cache
-from scripts.curation.curate import curate_name
-from scripts.curation.apply import load_data, apply_corrections
-from scripts.curation.report import (
-    assess_data_quality, print_quality_report,
-    print_curation_summary, save_report,
-)
+from scripts.curation.config import CURATION_REPORT, TAXONOMY_DIR
+from scripts.curation.report import assess_data_quality, print_quality_report
+from scripts.taxonomy.resolver import TaxonomyResolver
 
 logging.basicConfig(
     level=logging.INFO,
@@ -44,35 +42,66 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 
-def main():
+def build_backbone_report(quality, unique_results, resolver, extra_metadata=None):
+    """Build JSON report payload summarizing backbone-first curation."""
+    statuses = Counter(r["curation_status"] for r in unique_results)
+    taxon_statuses = Counter(r["taxon_status"] for r in unique_results)
+    mapping_types = Counter(r["mapping_type"] for r in unique_results if r["mapping_type"])
+    meta = {
+        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+        "backbone": "Self-contained Wings Atlas taxonomy backbone (data/taxonomy/)",
+        "backbone_taxa_count": len(resolver.backbone),
+        "synonym_rules_count": len(resolver.synonyms),
+        "provisional_taxa_count": len(resolver.provisional),
+        "retained_color_forms_count": len(resolver.color_forms),
+        "api_fallback_calls": 0,
+    }
+    if extra_metadata:
+        meta.update(extra_metadata)
+
+    return {
+        "metadata": meta,
+        "quality_assessment": {k: v for k, v in quality.items() if k != "issues"},
+        "quality_issues": {
+            k: (dict(v) if isinstance(v, Counter) else v)
+            for k, v in quality["issues"].items()
+        },
+        "curation_summary": {
+            "total_curated": len(unique_results),
+            "statuses": dict(statuses),
+            "taxon_statuses": dict(taxon_statuses),
+            "mapping_types": dict(mapping_types),
+            "changed_unique_combinations": sum(1 for r in unique_results if r["changed"]),
+        },
+        "results": unique_results,
+    }
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Taxonomic name curation for Ithomiini dataset"
+        description="Backbone-first taxonomic name curation for Wings Atlas"
     )
     parser.add_argument("--input", "-i", type=str, default=None,
                         help="Input file (CSV, TSV, Excel, JSON)")
     parser.add_argument("--output", "-o", type=str, default=None,
-                        help="Output file for curated data")
+                        help="Output file for curated external data")
+    parser.add_argument("--taxonomy-dir", type=Path, default=TAXONOMY_DIR,
+                        help="Path to committed data/taxonomy directory")
     parser.add_argument("--test", action="store_true",
                         help="Run on a test subset")
     parser.add_argument("--limit", type=int, default=50,
                         help="Max names in test mode (default: 50)")
     parser.add_argument("--report-only", action="store_true",
                         help="Only run data quality assessment")
-    parser.add_argument("--rebuild-cache", action="store_true",
-                        help="Force rebuild of GBIF taxonomy cache")
     parser.add_argument("--apply", action="store_true",
                         help="Apply corrections and write curated dataset")
-    parser.add_argument("--corrections", type=str, default=None,
-                        help="Path to custom corrections JSON file")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    # Load correction tables and Sanger taxonomy
-    correction_tables = load_corrections(args.corrections)
-    sanger_species = load_sanger_taxonomy()
-    if args.apply and args.input is None and not sanger_species:
+    # Load self-contained taxonomy backbone
+    resolver = TaxonomyResolver(args.taxonomy_dir)
+    if not resolver.backbone or not resolver.synonyms:
         raise RuntimeError(
-            "Refusing to run --apply on app data without public/data/sanger_taxonomy.csv "
-            "(run scripts/process_data.py first so Ref. Taxonomy overrides are preserved)."
+            f"Refusing to run curation with missing/empty taxonomy backbone in {args.taxonomy_dir}"
         )
 
     # Load data
@@ -86,71 +115,46 @@ def main():
     if args.report_only:
         return
 
-    # Step 2: Build/load GBIF taxonomy cache
-    cache = load_or_build_cache(records, force_rebuild=args.rebuild_cache)
-
-    # Step 3: Extract unique names
+    # Step 2: Resolve unique names for the JSON report
     limit = args.limit if args.test else None
     names = extract_unique_names(records, limit=limit)
     log.info(f"Extracted {len(names)} unique name combinations to curate")
-    if not names:
-        log.warning("No names to curate")
-        return
 
-    # Step 4: Curate each name
-    ctx = {"api_call_count": 0}
-    results = []
-    total = len(names)
     start_time = time.time()
-
-    print(f"\nCurating {total} names against GBIF backbone (cache-first)...")
-    print("-" * 70)
-
-    for i, name in enumerate(names):
-        if (i + 1) % 100 == 0 or i == 0:
-            elapsed = time.time() - start_time
-            rate = (i + 1) / elapsed if elapsed > 0 else 0
-            log.info(
-                f"[{i+1}/{total}] Processing: {name['scientific_name']}"
-                f" ({rate:.1f} names/sec, API calls: {ctx['api_call_count']})"
-            )
-        result = curate_name(name, cache, correction_tables, sanger_species, ctx)
-        results.append(result)
-
+    unique_results = []
+    for entry in names:
+        res = resolver.resolve(entry["scientific_name"], entry.get("subspecies"))
+        unique_results.append({
+            "input": entry,
+            "original_scientific_name": entry["scientific_name"],
+            "scientific_name": res.scientific_name,
+            "subspecies": res.subspecies or None,
+            "curated_name": res.curated_name,
+            "curation_status": res.curation_status,
+            "curation_basis": res.curation_basis,
+            "taxon_status": res.taxon_status,
+            "changed": res.changed,
+            "mapping_type": res.mapping_type,
+            "name_correction": res.name_correction_payload(),
+        })
     elapsed = time.time() - start_time
-    log.info(
-        f"Curation complete in {elapsed:.1f}s "
-        f"({len(results)/elapsed:.1f} names/sec, "
-        f"{ctx['api_call_count']} API calls)"
-    )
+    log.info(f"Resolved {len(unique_results)} unique combinations in {elapsed:.2f}s (0 API calls)")
 
-    # Step 5: Report
-    print_curation_summary(results, cache, ctx["api_call_count"])
-    save_report(quality, results, cache, ctx["api_call_count"])
+    report = build_backbone_report(quality, unique_results, resolver)
+    CURATION_REPORT.parent.mkdir(parents=True, exist_ok=True)
+    CURATION_REPORT.write_text(json.dumps(report, indent=2, default=str, ensure_ascii=False) + "\n", encoding="utf-8")
+    log.info(f"Report saved to {CURATION_REPORT}")
 
-    # Step 6: Actionable items
-    needs_review = [
-        r for r in results
-        if r["status"] in ("higher_rank_only", "api_error", "not_found")
-    ]
-    if needs_review:
-        print("=" * 70)
-        print(f"ACTION NEEDED: {len(needs_review)} names require expert review")
-        print("=" * 70)
-        print(f"See full report: {CURATION_REPORT}")
-    else:
-        print("All names processed. See report for details.")
-
-    # Step 7: Apply corrections if requested
+    # Step 3: Apply corrections if requested
     if args.apply:
-        accepted_subspecies = set()
-        for trinomial in cache.get("subspecies", {}):
-            parts = trinomial.lower().split()
-            if len(parts) >= 3:
-                accepted_subspecies.add((f"{parts[0]} {parts[1]}", parts[2]))
-        apply_corrections(records, results, correction_tables, sanger_species,
-                          input_path=input_path, output_file=args.output,
-                          preset=preset, accepted_subspecies=accepted_subspecies)
+        curate_records_backbone(
+            records,
+            taxonomy_dir=args.taxonomy_dir,
+            input_path=input_path,
+            output_file=args.output,
+            preset=preset,
+            write_outputs=True,
+        )
 
 
 if __name__ == "__main__":

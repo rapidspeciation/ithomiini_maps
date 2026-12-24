@@ -538,16 +538,39 @@ _VERBATIM_NAME = re.compile(
 def _recovery_reference():
     """Load names independently verified for GBIF download 0007348-261214114630708.
 
-    The refresh downloads Sanger taxonomy after importing GBIF. Pin exact
-    binomials and trinomials here, with CoL tribe and corroborating sources.
-    BoA/Sanger = Taxonomy_v18Jun25 species, Doré = original workbook,
-    Atlas = old or current name in taxonomy_name_corrections.json,
-    GBIF = accepted Backbone entry (optional suffix is a usage key).
-    Extend only after checking new names against these references.
+    Starts from the pinned verified_verbatim_names.csv table and expands it with
+    the self-contained committed taxonomy backbone (`data/taxonomy/backbone_taxa.csv`
+    and `data/taxonomy/synonym_map.csv`) so valid focal-tribe names downgraded by
+    GBIF's Catalogue of Life matching (TAXON_MATCH_HIGHERRANK) recover cleanly.
     """
     path = Path(__file__).with_name('curation') / 'verified_verbatim_names.csv'
     with path.open(encoding='utf-8', newline='') as f:
-        return {r['name']: r['tribe'] for r in csv.DictReader(f) if r['references']}
+        ref = {r['name']: r['tribe'] for r in csv.DictReader(f) if r['references']}
+
+    taxonomy_dir = PROJECT_ROOT / 'data' / 'taxonomy'
+    bb_path = taxonomy_dir / 'backbone_taxa.csv'
+    syn_path = taxonomy_dir / 'synonym_map.csv'
+    if bb_path.exists():
+        bb_tribes = {}
+        with bb_path.open(encoding='utf-8', newline='') as f:
+            for r in csv.DictReader(f):
+                tribe = (r.get('tribe') or '').strip()
+                if tribe == 'Argynnini':
+                    tribe = 'Heliconiini'
+                if tribe in TRIBES:
+                    name = (r.get('scientific_name') or '').strip()
+                    if name:
+                        bb_tribes[name] = tribe
+                        ref.setdefault(name, tribe)
+        if syn_path.exists():
+            with syn_path.open(encoding='utf-8', newline='') as f:
+                for r in csv.DictReader(f):
+                    canon = (r.get('canonical_name') or '').strip()
+                    inp = (r.get('input_name') or '').strip()
+                    tribe = bb_tribes.get(canon) or bb_tribes.get(' '.join(canon.split()[:2]))
+                    if inp and tribe:
+                        ref.setdefault(inp, tribe)
+    return ref
 
 
 def _recover_higher_match(row):
@@ -775,16 +798,76 @@ def _is_unam_record(record):
     return institution in UNAM_INSTITUTION_CODES
 
 
+_INAT_OBS_ID_RE = re.compile(
+    r'(?:inaturalist\.org|biodiversity4all\.org)/observations/(\d+)',
+    re.IGNORECASE,
+)
+
+
+def extract_inat_observation_id(text):
+    """Extract a numeric iNaturalist / BioDiversity4All observation ID from a URL or ID string.
+
+    Project URLs (e.g. inaturalist.org/projects/...) deliberately return None so
+    non-duplicate project-linked museum/monitoring records are never falsely matched.
+    """
+    if not text:
+        return None
+    match = _INAT_OBS_ID_RE.search(str(text))
+    return match.group(1) if match else None
+
+
+def drop_verified_inat_duplicates(records):
+    """Drop non-iNaturalist records that share an exact verified iNaturalist observation ID.
+
+    Specifically catches BioDiversity4All (Portuguese iNaturalist network node)
+    records whose observation URL / occurrenceID carries the exact numeric
+    observation ID already present in the iNaturalist layer, while preserving
+    project-page-only records (e.g. Fundación Grupo Argos) that lack individual
+    observation IDs.
+
+    Returns (kept_records, dropped_details).
+    """
+    inat_obs_ids = set()
+    for rec in records:
+        if rec.get('source') == 'iNaturalist':
+            obs_id = extract_inat_observation_id(rec.get('observation_url'))
+            if obs_id:
+                inat_obs_ids.add(obs_id)
+
+    if not inat_obs_ids:
+        return list(records), []
+
+    kept = []
+    dropped = []
+    for rec in records:
+        if rec.get('source') != 'iNaturalist':
+            obs_id = extract_inat_observation_id(rec.get('observation_url'))
+            if obs_id and obs_id in inat_obs_ids:
+                dropped.append({
+                    'gbif_id': rec.get('id'),
+                    'matched_inat_observation_id': obs_id,
+                    'source': rec.get('source'),
+                    'dataset_name': rec.get('dataset_name'),
+                    'institution_code': rec.get('institution_code'),
+                    'observation_url': rec.get('observation_url'),
+                    'image_url': rec.get('image_url'),
+                    'scientific_name': rec.get('scientific_name'),
+                })
+                continue
+        kept.append(rec)
+    return kept, dropped
+
+
 def get_source(record):
     """Determine the data source for a record.
 
-    Returns one of: 'iNaturalist', 'GBIF (UNAM)', 'GBIF (Other Coverage)'
+    Returns one of: 'iNaturalist', 'GBIF (Museums & other)'.
+    UNAM museum collections are merged into 'GBIF (Museums & other)' while
+    keeping institution_code intact for downstream priority tie-breaks.
     """
     if _is_inaturalist_record(record):
         return 'iNaturalist'
-    if _is_unam_record(record):
-        return 'GBIF (UNAM)'
-    return 'GBIF (Other Institutions)'
+    return 'GBIF (Museums & other)'
 
 
 def get_collection_location(record):
@@ -987,8 +1070,7 @@ def save_citation(download_info, source_counts, total_records):
         'citation_text': f"GBIF Occurrence Download https://doi.org/{doi} accessed via GBIF.org on {date_str}",
         'dataset_breakdown': {
             'iNaturalist': source_counts.get('iNaturalist', 0),
-            'UNAM': source_counts.get('GBIF (UNAM)', 0),
-            'Other GBIF': source_counts.get('GBIF (Other Institutions)', 0)
+            'GBIF (Museums & other)': source_counts.get('GBIF (Museums & other)', 0),
         },
         'query': atlas_request(),
         'filters_applied': 'CoL Ithomiini, Heliconiini and Haeterini, latitude -40 to 25, longitude -120 to -30, coordinates present, no geospatial issues, present occurrences, excludes fossils/living specimens'
@@ -1023,6 +1105,8 @@ def main():
     parser.add_argument('--force', action='store_true', help='Force new download, ignore cache')
     parser.add_argument('--keys-only', action='store_true', help='Only get taxon keys, do not download')
     parser.add_argument('--download-key', help='Reprocess an existing, completed GBIF download (no credentials needed)')
+    parser.add_argument('--dwca-zip', type=Path, default=None,
+                        help='Replay a local archived DWCA zip offline (Path A reproducible replay)')
     args = parser.parse_args()
 
     print("=" * 70)
@@ -1034,42 +1118,72 @@ def main():
         print(json.dumps(atlas_request(), indent=2))
         return
 
-    if not args.force and not args.download_key and CITATION_FILE.exists():
-        citation = json.loads(CITATION_FILE.read_text())
-        if citation.get("query") == atlas_request():
-            args.download_key = citation["download_key"]
-
-    if args.download_key:
-        # Published downloads are public: reprocess one reproducibly.
-        response = requests.get(f"https://api.gbif.org/v1/occurrence/download/{args.download_key}", timeout=60)
-        response.raise_for_status()
-        download_info = response.json()
-        if download_info.get('status') != 'SUCCEEDED':
-            print(f"ERROR: download {args.download_key} is {download_info.get('status')}")
+    download_info = None
+    if args.dwca_zip:
+        zip_path = args.dwca_zip.resolve()
+        if not zip_path.exists():
+            print(f"ERROR: DWCA zip not found: {zip_path}")
             sys.exit(1)
+        TEMP_DIR.mkdir(parents=True, exist_ok=True)
+        extract_dir = TEMP_DIR / zip_path.stem
+        if not (extract_dir / "occurrence.txt").exists():
+            extract_dir.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(zip_path, 'r') as zf:
+                zf.extractall(extract_dir)
+        if CITATION_FILE.exists():
+            existing_cit = json.loads(CITATION_FILE.read_text(encoding='utf-8'))
+            download_info = {
+                'key': existing_cit.get('download_key', zip_path.stem),
+                'doi': existing_cit.get('doi'),
+                'created': existing_cit.get('download_date'),
+                'totalRecords': existing_cit.get('total_records'),
+            }
     else:
-        # Load credentials only for actual occurrence downloads.
-        credentials = load_credentials()
-        download_key = submit_download_request(credentials)
-        download_info = wait_for_download(download_key, credentials)
+        if not args.force and not args.download_key and CITATION_FILE.exists():
+            citation = json.loads(CITATION_FILE.read_text())
+            if citation.get("query") == atlas_request():
+                args.download_key = citation["download_key"]
 
-    validate_atlas_request(download_info['request'])
-    # Download and extract
-    extract_dir = download_and_extract(download_info)
+        if args.download_key:
+            # Published downloads are public: reprocess one reproducibly.
+            response = requests.get(f"https://api.gbif.org/v1/occurrence/download/{args.download_key}", timeout=60)
+            response.raise_for_status()
+            download_info = response.json()
+            if download_info.get('status') != 'SUCCEEDED':
+                print(f"ERROR: download {args.download_key} is {download_info.get('status')}")
+                sys.exit(1)
+        else:
+            # Load credentials only for actual occurrence downloads.
+            credentials = load_credentials()
+            download_key = submit_download_request(credentials)
+            download_info = wait_for_download(download_key, credentials)
+
+        validate_atlas_request(download_info['request'])
+        # Download and extract
+        extract_dir = download_and_extract(download_info)
 
     # Load multimedia lookup for image URLs
     multimedia_lookup = load_multimedia_lookup(extract_dir)
 
     # Process occurrence data
     occurrence_file = extract_dir / "occurrence.txt"
-    records, source_counts = process_occurrence_file(occurrence_file, multimedia_lookup, verify_scope=True)
+    raw_records, _raw_source_counts = process_occurrence_file(occurrence_file, multimedia_lookup, verify_scope=True)
 
-    if not records:
+    if not raw_records:
         print("ERROR: No records processed")
         sys.exit(1)
 
-    if len(records) != download_info['totalRecords']:
+    if download_info and download_info.get('totalRecords') and len(raw_records) != download_info['totalRecords']:
         raise ValueError('Incomplete archive or unparsed occurrence records')
+
+    if download_info:
+        save_tribe_validation(download_info, raw_records)
+
+    # Drop strictly verified iNaturalist observation-ID duplicates (e.g. BioDiversity4All)
+    records, dropped_dups = drop_verified_inat_duplicates(raw_records)
+    source_counts = Counter(r['source'] for r in records)
+    if dropped_dups:
+        print(f"  Dropped {len(dropped_dups):,} verified iNaturalist observation-ID duplicates")
 
     # Clean up extracted files now to free disk space
     cleanup_temp()
@@ -1083,9 +1197,9 @@ def main():
     print(f"\nSaved {len(records):,} records to {OUTPUT_FILE}")
     print(f"File size: {file_size:.2f} MB")
 
-    # Save citation
-    save_tribe_validation(download_info, records)
-    save_citation(download_info, source_counts, len(records))
+    # Save citation (total_records remains raw DWCA total; dataset_breakdown reflects deduplicated 2-layer split)
+    if download_info:
+        save_citation(download_info, source_counts, len(raw_records))
 
     # Statistics
     print("\n" + "=" * 70)

@@ -41,7 +41,6 @@ CACHE_DIR = WORK_DIR / "cache"
 
 DATA_FILES = [
     "map_points_sanger.json",
-    "map_points_gbif_unam.json",
     "map_points_gbif_other.json",
     "map_points_dore.json",
     "map_points_inaturalist.json",

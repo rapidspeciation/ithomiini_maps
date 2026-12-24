@@ -49,10 +49,20 @@ def test_split_by_encoded_size(tmp_path, monkeypatch):
 
 
 def test_box_and_quality_boundaries():
-    frame = pd.DataFrame(dict(lat=[-40, 25, 25.01], lng=[-120, -30, -29],
-                              coordinate_uncertainty=[100000, 100001, 0]))
-    assert spatial_qc.compute_spatial_qc(frame)['outside_bbox'].tolist() == [False, False, True]
-    assert spatial_qc.compute_gbif_quality_flags(frame)['high_uncertainty'].tolist() == [False, True, False]
+    frame = pd.DataFrame(dict(lat=[-40, 25, 25.01, 0], lng=[-120, -30, -29, -75],
+                              coordinate_uncertainty=[10000, 10001, 0, None]))
+    assert spatial_qc.compute_spatial_qc(frame)['outside_bbox'].tolist() == [False, False, True, False]
+    assert spatial_qc.compute_gbif_quality_flags(frame)['high_uncertainty'].tolist() == [False, True, False, False]
+
+
+def test_manifest_gbif_sources_covered_by_spatial_qc():
+    manifest = json.loads((output.OUTPUT_DIR / 'data_manifest.json').read_text())
+    manifest_gbif_sources = {
+        src for src in manifest['sources']
+        if 'GBIF' in src or src == 'iNaturalist'
+    }
+    assert manifest_gbif_sources == {'iNaturalist', 'GBIF (Museums & other)'}
+    assert manifest_gbif_sources <= spatial_qc.GBIF_SOURCES
 
 
 def test_published_manifest_and_file_sizes():

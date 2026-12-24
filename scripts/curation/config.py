@@ -15,7 +15,8 @@ CURATION_REPORT = OUTPUT_DIR / "taxonomic_curation_report.json"
 TAXONOMY_CACHE_FILE = OUTPUT_DIR / "gbif_taxonomy_cache.json"
 TAXON_KEYS_FILE = OUTPUT_DIR / "gbif_taxon_keys.json"
 CORRECTIONS_FILE = SCRIPTS_DIR / "taxonomic_corrections.json"
-SANGER_TAXONOMY_FILE = OUTPUT_DIR / "sanger_taxonomy.csv"
+TAXONOMY_DIR = PROJECT_ROOT / "data" / "taxonomy"
+SEARCH_ALIASES_FILE = OUTPUT_DIR / "taxonomy_search_aliases.json"
 CORRECTIONS_LOG_FILE = OUTPUT_DIR / "taxonomic_corrections_applied.json"
 MANIFEST_FILE = OUTPUT_DIR / "data_manifest.json"
 
@@ -72,13 +73,15 @@ SSP_MAX_EDIT_DISTANCE = 1    # Levenshtein distance threshold (OR with similarit
 
 SOURCE_DATA_FILES = {
     "Sanger Institute": "map_points_sanger.json",
-    "GBIF (UNAM)": "map_points_gbif_unam.json",
-    "GBIF (Other Institutions)": "map_points_gbif_other.json",
+    "GBIF (Museums & other)": "map_points_gbif_other.json",
     "Dore et al. (2022)": "map_points_dore.json",
     "iNaturalist": "map_points_inaturalist.json",
-    # Legacy catch-all: records with old "GBIF" source go to other institutions
+    # Legacy catch-alls: older GBIF labels fold into the merged museums/other layer
+    "GBIF (UNAM)": "map_points_gbif_other.json",
+    "GBIF (Other Institutions)": "map_points_gbif_other.json",
     "GBIF": "map_points_gbif_other.json",
 }
+LEGACY_GBIF_SOURCES = {"GBIF", "GBIF (UNAM)", "GBIF (Other Institutions)"}
 IMAGE_SUPPLEMENT_FILE = OUTPUT_DIR / "map_points_images.json"
 
 # ── Column presets for different input formats ───────────────────────────────

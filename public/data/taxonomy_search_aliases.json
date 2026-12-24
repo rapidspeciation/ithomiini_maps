@@ -1,0 +1,3491 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-24T01:13:20Z",
+  "source": "data/taxonomy/synonym_map.csv",
+  "count": 387,
+  "aliases": [
+    {
+      "old_name": "Aeria elarina",
+      "current_name": "Aeria elara elarina",
+      "canonical_species": "Aeria elara",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Aeria elara elarina; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Aeria eurimedea",
+      "current_name": "Aeria eurimedia",
+      "canonical_species": "Aeria eurimedia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (unjustified emendation/misspelling of Aeria eurimedia)"
+    },
+    {
+      "old_name": "Agraulis vanillae",
+      "current_name": "Dione vanillae",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Zhang et al. 2019"
+    },
+    {
+      "old_name": "Aremfoxia ferra",
+      "current_name": "Epityches ferra",
+      "canonical_species": "Epityches ferra",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Grishin (Aremfoxia synonymized into Epityches; duplicates Epityches ferra in dataset)"
+    },
+    {
+      "old_name": "Brevioleria plisthenes",
+      "current_name": "Brevioleria aelia plisthenes",
+      "canonical_species": "Brevioleria aelia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 treats as Brevioleria aelia plisthenes; Doré 2021/2022 & KW_Jun2018 treat as species"
+    },
+    {
+      "old_name": "Callithomia alexirrhoe panamensis",
+      "current_name": "Callithomia hydra panamensis",
+      "canonical_species": "Callithomia hydra",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Callithomia butes",
+      "current_name": "Callithomia alexirrhoe butes",
+      "canonical_species": "Callithomia alexirrhoe",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Callithomia callipero",
+      "current_name": "Callithomia lenea agrippina",
+      "canonical_species": "Callithomia lenea",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Callithomia_lenea_agrippina_a.htm: callipero Bates 1863 ST Panama under Callithomia lenea agrippina); Lamas 2004"
+    },
+    {
+      "old_name": "Callithomia hezia phagesina",
+      "current_name": "Callithomia hezia phagesia",
+      "canonical_species": "Callithomia hezia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024; Hewitson 1869; Butterflies of America (type specimen page)"
+    },
+    {
+      "old_name": "Callithomia zeuxippe",
+      "current_name": "Callithomia alexirrhoe zeuxippe",
+      "canonical_species": "Callithomia alexirrhoe",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Ceratinia chanchamaya",
+      "current_name": "Ceratinia poecila chanchamaya",
+      "canonical_species": "Ceratinia poecila",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ceratinia poecila chanchamaya; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ceratinia porrecta",
+      "current_name": "Ceratinia poecila porrecta",
+      "canonical_species": "Ceratinia poecila",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ceratinia poecila porrecta; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ceratinia radiosa",
+      "current_name": "Ceratinia poecila radiosa",
+      "canonical_species": "Ceratinia poecila",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 (treated as subspecies Ceratinia poecila radiosa; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ceratinia selenides",
+      "current_name": "Ceratinia poecila selenides",
+      "canonical_species": "Ceratinia poecila",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ceratinia poecila selenides; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ceratiscada canaria",
+      "current_name": "Episcada zajciwi canaria",
+      "canonical_species": "Episcada zajciwi",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Ceratiscada synonymized into Episcada; subspecies of E. zajciwi)"
+    },
+    {
+      "old_name": "Ceratiscada hymen",
+      "current_name": "Episcada hymen",
+      "canonical_species": "Episcada hymen",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Ceratiscada synonymized into Episcada)"
+    },
+    {
+      "old_name": "Cithaerias andromeda esmeralda",
+      "current_name": "Cithaerias esmeralda",
+      "canonical_species": "Cithaerias esmeralda",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "Penz 2021 (Zootaxa 4963:1-50, stat. rev.); Matos-Maraví et al. 2019"
+    },
+    {
+      "old_name": "Cithaerias bandusia",
+      "current_name": "Cithaerias esmeralda",
+      "canonical_species": "Cithaerias esmeralda",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "Penz 2021 (Zootaxa 4963:1-50); Matos-Maraví et al. 2019 (raw GBIF CoL DWCA synonym)"
+    },
+    {
+      "old_name": "Cithaerias menander",
+      "current_name": "Cithaerias pireta",
+      "canonical_species": "Cithaerias pireta",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Papilio menander Drury, 1782 junior synonym of Cithaerias pireta)"
+    },
+    {
+      "old_name": "Cithaerias pellucida",
+      "current_name": "Cithaerias andromeda",
+      "canonical_species": "Cithaerias andromeda",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "Penz 2021; Lamas 2004 (junior synonym of Cithaerias andromeda)"
+    },
+    {
+      "old_name": "Cithaerias phantoma",
+      "current_name": "Cithaerias aurora",
+      "canonical_species": "Cithaerias aurora",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "Penz et al. 2014 (Zootaxa 3873:501-548 synonymized Callitaera phantoma under Cithaerias aurora)"
+    },
+    {
+      "old_name": "Cithaerias philis",
+      "current_name": "Cithaerias andromeda",
+      "canonical_species": "Cithaerias andromeda",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "Penz 2021; Lamas 2004 (Papilio philis Cramer, 1782 is junior synonym of Cithaerias andromeda)"
+    },
+    {
+      "old_name": "Cithaerias pireta aurora",
+      "current_name": "Cithaerias aurora",
+      "canonical_species": "Cithaerias aurora",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "Penz et al. 2014 (Zootaxa 3873:501-548); Matos-Maraví et al. 2019"
+    },
+    {
+      "old_name": "Dione forbesi",
+      "current_name": "Dione vanillae forbesi",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione galapagensis",
+      "current_name": "Dione vanillae galapagensis",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione huascuma",
+      "current_name": "Dione juno huascuma",
+      "canonical_species": "Dione juno",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dione incarnata",
+      "current_name": "Dione vanillae incarnata",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione incarnata incarnata",
+      "current_name": "Dione vanillae incarnata",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione incarnata nigrior",
+      "current_name": "Dione vanillae nigrior",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "Lamas 2004 (broad operational aggregate over Núñez et al. 2022 split)"
+    },
+    {
+      "old_name": "Dione insularis",
+      "current_name": "Dione vanillae insularis",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione lucina",
+      "current_name": "Dione vanillae lucina",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione lucina (No subspecies described)",
+      "current_name": "Dione vanillae lucina",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "species_annotation",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dione maculosa",
+      "current_name": "Dione vanillae maculosa",
+      "canonical_species": "Dione vanillae",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004 (broad operational aggregate over Núñez et al. 2022 split)"
+    },
+    {
+      "old_name": "Dione miraculosa",
+      "current_name": "Dione juno miraculosa",
+      "canonical_species": "Dione juno",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dione suffumata",
+      "current_name": "Dione juno suffumata",
+      "canonical_species": "Dione juno",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Dircenna chiriquensis",
+      "current_name": "Dircenna jemina chiriquensis",
+      "canonical_species": "Dircenna jemina",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Dircenna jemina chiriquensis; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Dircenna euchytma",
+      "current_name": "Dircenna dero euchytma",
+      "canonical_species": "Dircenna dero",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Dircenna dero euchytma; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Dircenna lonera",
+      "current_name": "Pteronymia lonera",
+      "canonical_species": "Pteronymia lonera",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (original combination Dircenna lonera Butler & Druce, 1872)"
+    },
+    {
+      "old_name": "Dircenna lorica",
+      "current_name": "Dircenna adina lorica",
+      "canonical_species": "Dircenna adina",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Dircenna adina lorica; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Dircenna marica",
+      "current_name": "Dircenna adina marica",
+      "canonical_species": "Dircenna adina",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Dircenna adina marica; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Dircenna relata",
+      "current_name": "Dircenna olyras relata",
+      "canonical_species": "Dircenna olyras",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Dircenna olyras relata; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Dircenna xanthophane",
+      "current_name": "Dircenna adina xanthophane",
+      "canonical_species": "Dircenna adina",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Dircenna adina xanthophane; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Dismorphia praxinoe",
+      "current_name": "Dismorphia amphione praxinoe",
+      "canonical_species": "Dismorphia amphione",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Dismorphia_amphione_praxinoe_a.htm); Global Lepidoptera Index 485333"
+    },
+    {
+      "old_name": "Dryas alcionea",
+      "current_name": "Dryas iulia alcionea",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dryas alcionea alcionea",
+      "current_name": "Dryas iulia alcionea",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dryas alcionea framptoni",
+      "current_name": "Dryas iulia framptoni",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "Lamas 2004 (broad operational aggregate over Núñez et al. 2022 split)"
+    },
+    {
+      "old_name": "Dryas alcionea moderata",
+      "current_name": "Dryas iulia moderata",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "Lamas 2004"
+    },
+    {
+      "old_name": "Dryas dominicana",
+      "current_name": "Dryas iulia dominicana",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas dominicana dominicana",
+      "current_name": "Dryas iulia dominicana",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas dominicana warneri",
+      "current_name": "Dryas iulia warneri",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "Lamas 2004 (broad operational aggregate over Núñez et al. 2022 split)"
+    },
+    {
+      "old_name": "Dryas julia",
+      "current_name": "Dryas iulia",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas julia dominicana",
+      "current_name": "Dryas iulia dominicana",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas lucia",
+      "current_name": "Dryas iulia lucia",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dryas lucia lucia",
+      "current_name": "Dryas iulia lucia",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "Lamas 2004 (broad operational aggregate over Núñez et al. 2022 split)"
+    },
+    {
+      "old_name": "Dryas lucia martinica",
+      "current_name": "Dryas iulia martinica",
+      "canonical_species": "Dryas iulia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Dygoris dircenna",
+      "current_name": "Godyris dircenna",
+      "canonical_species": "Godyris dircenna",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Dygoris Fox, 1945 is junior synonym of Godyris)"
+    },
+    {
+      "old_name": "Elzunia humboldtii",
+      "current_name": "Elzunia humboldt",
+      "canonical_species": "Elzunia humboldt",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (unjustified emendation of original spelling humboldt Latreille, [1809])"
+    },
+    {
+      "old_name": "Elzunia humboldtii bonplandii",
+      "current_name": "Elzunia bomplandii",
+      "canonical_species": "Elzunia bomplandii",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA species page (https://www.butterfliesofamerica.com/L/t/Elzunia_bomplandii_a.htm: original spelling bomplandii Guérin-Méneville, [1844]); GBIF Backbone 12206690 (https://www.gbif.org/species/12206690); CoL XR BLBM8 (https://www.checklistbank.org/dataset/3LR/taxon/BLBM8: subsequent spelling variant Elzunia humboldtii bonplandii); Lamas 2004 (#18a); Fox 1956"
+    },
+    {
+      "old_name": "Elzunia humboldtii joiceyi",
+      "current_name": "Elzunia regalis joiceyi",
+      "canonical_species": "Elzunia regalis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: joiceyi placed under Elzunia regalis)"
+    },
+    {
+      "old_name": "Elzunia humboldtii regalis",
+      "current_name": "Elzunia regalis",
+      "canonical_species": "Elzunia regalis",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: regalis placed in Elzunia as species)"
+    },
+    {
+      "old_name": "Episcada cabensis",
+      "current_name": "Episcada polita cabenis",
+      "canonical_species": "Episcada polita",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024 (misspelling of cabenis Haensch, 1905; subspecies of Episcada polita)"
+    },
+    {
+      "old_name": "Episcada canilla",
+      "current_name": "Ollantaya canilla",
+      "canonical_species": "Ollantaya canilla",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Ollantaya)"
+    },
+    {
+      "old_name": "Episcada carcinia",
+      "current_name": "Episcada sylvo",
+      "canonical_species": "Episcada sylvo",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Episcada_sylvo_a.htm: carcinia Schaus 1902 T Brazil (Pr) under Episcada sylvo); Lamas 2004"
+    },
+    {
+      "old_name": "Episcada clausina striposis",
+      "current_name": "Episcada striposis",
+      "canonical_species": "Episcada striposis",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Episcada helena",
+      "current_name": "Episcada salvinia apia",
+      "canonical_species": "Episcada salvinia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Episcada_salvinia_apia_a.htm: helena Haensch 1905 HT Colombia under Episcada salvinia apia); Lamas 2004"
+    },
+    {
+      "old_name": "Episcada sexpunctata",
+      "current_name": "Pteronymia sexpunctata",
+      "canonical_species": "Pteronymia sexpunctata",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Pteronymia)"
+    },
+    {
+      "old_name": "Episcada sulphurea sulphurea",
+      "current_name": "Episcada sulphurea",
+      "canonical_species": "Episcada sulphurea",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Eueides asidia",
+      "current_name": "Eueides procula asidia",
+      "canonical_species": "Eueides procula",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Eueides cleobaea",
+      "current_name": "Eueides isabella cleobaea",
+      "canonical_species": "Eueides isabella",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides cleobaea zorcaon",
+      "current_name": "Eueides isabella eva",
+      "canonical_species": "Eueides isabella",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "Lamas 2004 (Checklist Part 4A #2385h: Eueides zorcaon Reakirt, 1866 junior synonym of Eueides isabella eva); Pelham 2008 (J. Res. Lepid. 40:293); BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eueides_isabella_eva_a.htm)"
+    },
+    {
+      "old_name": "Eueides dianasa",
+      "current_name": "Eueides isabella dianasa",
+      "canonical_species": "Eueides isabella",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides eanes",
+      "current_name": "Eueides heliconioides eanes",
+      "canonical_species": "Eueides heliconioides",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides edias",
+      "current_name": "Eueides procula edias",
+      "canonical_species": "Eueides procula",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides edias asidia",
+      "current_name": "Eueides procula asidia",
+      "canonical_species": "Eueides procula",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides lybioides",
+      "current_name": "Eueides lybia lybioides",
+      "canonical_species": "Eueides lybia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Eueides olympia",
+      "current_name": "Eueides lybia olympia",
+      "canonical_species": "Eueides lybia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Lamas 2004 treat as Eueides lybia olympia; iNat/recent barcoding sometimes elevate"
+    },
+    {
+      "old_name": "Eueides surdus",
+      "current_name": "Eueides tales surdus",
+      "canonical_species": "Eueides tales",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Eueides vulgiformis",
+      "current_name": "Eueides procula vulgiformis",
+      "canonical_species": "Eueides procula",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Eueides zorcaon",
+      "current_name": "Eueides isabella eva",
+      "canonical_species": "Eueides isabella",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Eueides cleobaea zorcaon synonym of Eueides isabella eva)"
+    },
+    {
+      "old_name": "Forbestra huallaga",
+      "current_name": "Forbestra olivencia",
+      "canonical_species": "Forbestra olivencia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Forbestra_o_olivencia_a.htm: huallaga Staudinger [1884] HT Peru under Forbestra olivencia olivencia); Lamas 2004"
+    },
+    {
+      "old_name": "Garsauritis xanthostola",
+      "current_name": "Hypothyris xanthostola",
+      "canonical_species": "Hypothyris xanthostola",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Garsauritis d'Almeida, 1938 is junior synonym of Hypothyris)"
+    },
+    {
+      "old_name": "Genus2 andromica",
+      "current_name": "Greta andromica",
+      "canonical_species": "Greta andromica",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "dore_crosswalk",
+      "reference": "Doré et al. 2021 Zenodo 5777463 Genus2 correspondence; Chazot et al. 2016; BoA 9-III-2024"
+    },
+    {
+      "old_name": "Genus2 annette",
+      "current_name": "Greta annette",
+      "canonical_species": "Greta annette",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "dore_crosswalk",
+      "reference": "Doré et al. 2021 Zenodo 5777463 Genus2 correspondence; Chazot et al. 2016; BoA 9-III-2024"
+    },
+    {
+      "old_name": "Godyris dircenna dircenna",
+      "current_name": "Godyris dircenna",
+      "canonical_species": "Godyris dircenna",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Godyris duillia duillia",
+      "current_name": "Godyris duillia",
+      "canonical_species": "Godyris duillia",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Godyris gonussa sosunga",
+      "current_name": "Godyris zavaleta sosunga",
+      "canonical_species": "Godyris zavaleta",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Godyris matronalis",
+      "current_name": "Godyris zavaleta matronalis",
+      "canonical_species": "Godyris zavaleta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Godyris zavaleta matronalis; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Godyris zygia",
+      "current_name": "Godyris zavaleta zygia",
+      "canonical_species": "Godyris zavaleta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Godyris zavaleta zygia; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Greta a annette",
+      "current_name": "Greta annette annette",
+      "canonical_species": "Greta annette",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Greta alphesiboea",
+      "current_name": "Hypomenitis alphesiboea",
+      "canonical_species": "Hypomenitis alphesiboea",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Chazot et al. 2019; Doré 2021 (transferred to Hypomenitis)"
+    },
+    {
+      "old_name": "Greta andromica trifenestrata",
+      "current_name": "Greta andromica trifenestra",
+      "canonical_species": "Greta andromica",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Greta championi",
+      "current_name": "Greta annette championi",
+      "canonical_species": "Greta annette",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Greta dercetis",
+      "current_name": "Hypomenitis dercetis",
+      "canonical_species": "Hypomenitis dercetis",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta dercetis dercetis",
+      "current_name": "Hypomenitis dercetis dercetis",
+      "canonical_species": "Hypomenitis dercetis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta diaphanus diaphanus",
+      "current_name": "Greta diaphanus",
+      "canonical_species": "Greta diaphanus",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Greta diaphanus quisqueya",
+      "current_name": "Greta diaphanus",
+      "canonical_species": "Greta diaphanus",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Greta enigma",
+      "current_name": "Hypomenitis enigma",
+      "canonical_species": "Hypomenitis enigma",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Chazot et al. 2019; Doré 2021 (transferred to Hypomenitis)"
+    },
+    {
+      "old_name": "Greta esula",
+      "current_name": "Hypomenitis esula",
+      "canonical_species": "Hypomenitis esula",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Chazot et al. 2019; Doré 2021 (transferred to Hypomenitis)"
+    },
+    {
+      "old_name": "Greta gardneri",
+      "current_name": "Hypomenitis gardneri",
+      "canonical_species": "Hypomenitis gardneri",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Chazot et al. 2019; Doré 2021 (transferred to Hypomenitis)"
+    },
+    {
+      "old_name": "Greta libethris",
+      "current_name": "Hypomenitis libethris",
+      "canonical_species": "Hypomenitis libethris",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta lydia",
+      "current_name": "Hypomenitis lydia",
+      "canonical_species": "Hypomenitis lydia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Chazot et al. 2019; Doré 2021 (transferred to Hypomenitis)"
+    },
+    {
+      "old_name": "Greta nero",
+      "current_name": "Godyris nero",
+      "canonical_species": "Godyris nero",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta nero nero",
+      "current_name": "Godyris nero",
+      "canonical_species": "Godyris nero",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta ochretis",
+      "current_name": "Hypomenitis ochretis",
+      "canonical_species": "Hypomenitis ochretis",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta ochretis ochretis",
+      "current_name": "Hypomenitis ochretis ochretis",
+      "canonical_species": "Hypomenitis ochretis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta ortygia",
+      "current_name": "Hypomenitis ortygia",
+      "canonical_species": "Hypomenitis ortygia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Chazot et al. 2019; Doré 2021 (transferred to Hypomenitis)"
+    },
+    {
+      "old_name": "Greta oto",
+      "current_name": "Greta morgane oto",
+      "canonical_species": "Greta morgane",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Greta morgane oto; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Greta polissena",
+      "current_name": "Hypomenitis polissena",
+      "canonical_species": "Hypomenitis polissena",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta polissena bolivariana",
+      "current_name": "Hypomenitis polissena bolivariana",
+      "canonical_species": "Hypomenitis polissena",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta polissena umbrana",
+      "current_name": "Hypomenitis polissena umbrana",
+      "canonical_species": "Hypomenitis polissena",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Greta theudelinda",
+      "current_name": "Hypomenitis theudelinda",
+      "canonical_species": "Hypomenitis theudelinda",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Chazot et al. 2019; Doré 2021 (transferred to Hypomenitis)"
+    },
+    {
+      "old_name": "Greta umbrana",
+      "current_name": "Hypomenitis polissena umbrana",
+      "canonical_species": "Hypomenitis polissena",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré 2021 (transferred to Hypomenitis; subspecies of H. polissena)"
+    },
+    {
+      "old_name": "Haetera negra",
+      "current_name": "Haetera piera negra",
+      "canonical_species": "Haetera piera",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Heliconius aglaope",
+      "current_name": "Heliconius melpomene aglaope",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius aliphera",
+      "current_name": "Eueides aliphera",
+      "canonical_species": "Eueides aliphera",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius aliphera aliphera",
+      "current_name": "Eueides aliphera aliphera",
+      "canonical_species": "Eueides aliphera",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius aliphera gracilis",
+      "current_name": "Eueides aliphera gracilis",
+      "canonical_species": "Eueides aliphera",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius amaryllis",
+      "current_name": "Heliconius melpomene amaryllis",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius amaryllis rosina",
+      "current_name": "Heliconius melpomene rosina",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius anderida",
+      "current_name": "Heliconius hecale anderida",
+      "canonical_species": "Heliconius hecale",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius aristiona",
+      "current_name": "Heliconius numata aristiona",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius chestertonii",
+      "current_name": "Heliconius erato chestertonii",
+      "canonical_species": "Heliconius erato",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius clytia",
+      "current_name": "Heliconius wallacei",
+      "canonical_species": "Heliconius wallacei",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius cyrbia",
+      "current_name": "Heliconius erato cyrbia",
+      "canonical_species": "Heliconius erato",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius diotrephes",
+      "current_name": "Heliconius cydno galanthus",
+      "canonical_species": "Heliconius cydno",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "Lamas 2004; Rosser & Mallet 2024 (H. diotrephes Hewitson, 1869 is synonym/form of H. cydno)"
+    },
+    {
+      "old_name": "Heliconius eratophylla",
+      "current_name": "Heliconius erato",
+      "canonical_species": "Heliconius erato",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004; GBIF Backbone (Catalogue of Life XR synonym of Heliconius erato)"
+    },
+    {
+      "old_name": "Heliconius eximius",
+      "current_name": "Heliconius hecalesia eximius",
+      "canonical_species": "Heliconius hecalesia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Heliconius fulgius",
+      "current_name": "Heliconius sara fulgidus",
+      "canonical_species": "Heliconius sara",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; BOLD ACG (misspelling of Heliconius sara fulgidus Stichel, 1906)"
+    },
+    {
+      "old_name": "Heliconius galanthus",
+      "current_name": "Heliconius cydno galanthus",
+      "canonical_species": "Heliconius cydno",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Heliconius isabellinus",
+      "current_name": "Heliconius numata aurora",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Heliconius numata isabellinus synonym of Heliconius numata aurora)"
+    },
+    {
+      "old_name": "Heliconius leuce",
+      "current_name": "Heliconius sapho leuce",
+      "canonical_species": "Heliconius sapho",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius longarenus eximius",
+      "current_name": "Heliconius hecalesia eximius",
+      "canonical_species": "Heliconius hecalesia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius melpomenides",
+      "current_name": "Heliconius melpomene",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (junior synonym of Heliconius melpomene)"
+    },
+    {
+      "old_name": "Heliconius microclea",
+      "current_name": "Heliconius erato microclea",
+      "canonical_species": "Heliconius erato",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius narcaea",
+      "current_name": "Heliconius ethilla narcaea",
+      "canonical_species": "Heliconius ethilla",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus",
+      "current_name": "Heliconius numata",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus arcuella",
+      "current_name": "Heliconius numata arcuella",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus aristiona",
+      "current_name": "Heliconius numata aristiona",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus aurora",
+      "current_name": "Heliconius numata aurora",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus ethra",
+      "current_name": "Heliconius numata ethra",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus euphone",
+      "current_name": "Heliconius numata euphone",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus illustris",
+      "current_name": "Heliconius numata illustris",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus isabellinus",
+      "current_name": "Heliconius numata aurora",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Heliconius_numata_a.htm: isabellinus Bates 1862 T Brazil (Am) under Heliconius numata aurora); Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus lenaeus",
+      "current_name": "Heliconius numata lenaeus",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus malanopors",
+      "current_name": "Heliconius numata",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus messene",
+      "current_name": "Heliconius numata messene",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus mira",
+      "current_name": "Heliconius numata mirus",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_numata_mirus_a.htm: Heliconius numata mirus Weymer, 1894); Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus silvana",
+      "current_name": "Heliconius numata silvana",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus spadicarius",
+      "current_name": "Heliconius numata mirus",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Heliconius_numata_a.htm: spadicarius Weeks 1901 T Bolivia under Heliconius numata mirus); Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius numatus superioris",
+      "current_name": "Heliconius numata superioris",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius penelope",
+      "current_name": "Heliconius melpomene penelope",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius peruana",
+      "current_name": "Heliconius numata aristiona",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA synonym of Heliconius numata aristiona)"
+    },
+    {
+      "old_name": "Heliconius petiveranus",
+      "current_name": "Heliconius erato petiverana",
+      "canonical_species": "Heliconius erato",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius phyllis",
+      "current_name": "Heliconius erato phyllis",
+      "canonical_species": "Heliconius erato",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius robigus",
+      "current_name": "Heliconius numata robigus",
+      "canonical_species": "Heliconius numata",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Heliconius rosina",
+      "current_name": "Heliconius melpomene rosina",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Heliconius salvinii",
+      "current_name": "Heliconius antiochus salvinii",
+      "canonical_species": "Heliconius antiochus",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Heliconius telchinia",
+      "current_name": "Heliconius ismenius telchinia",
+      "canonical_species": "Heliconius ismenius",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Heliconius thelxiopeia",
+      "current_name": "Heliconius melpomene thelxiopeia",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Heliconius transiens",
+      "current_name": "Heliconius doris",
+      "canonical_species": "Heliconius doris",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (junior synonym of Heliconius doris)"
+    },
+    {
+      "old_name": "Heliconius viculata",
+      "current_name": "Heliconius erato amazona",
+      "canonical_species": "Heliconius erato",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (junior synonym of Heliconius erato amazona)"
+    },
+    {
+      "old_name": "Heliconius vulcanus",
+      "current_name": "Heliconius melpomene vulcanus",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius xenoclea",
+      "current_name": "Heliconius melpomene xenoclea",
+      "canonical_species": "Heliconius melpomene",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heliconius zuleika",
+      "current_name": "Heliconius hecale zuleika",
+      "canonical_species": "Heliconius hecale",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Heterosais edessa gedera",
+      "current_name": "Heterosais nephele gedera",
+      "canonical_species": "Heterosais nephele",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Heterosais edessa nephele",
+      "current_name": "Heterosais nephele nephele",
+      "canonical_species": "Heterosais nephele",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Heteroscada perpuncta",
+      "current_name": "Scada zibia perpuncta",
+      "canonical_species": "Scada zibia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Heteroscada is synonym of Scada; subspecies of S. zibia)"
+    },
+    {
+      "old_name": "Heteroscada reckia",
+      "current_name": "Scada reckia",
+      "canonical_species": "Scada reckia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Heteroscada Schatz, 1886 is synonym of Scada)"
+    },
+    {
+      "old_name": "Hyalenna minna",
+      "current_name": "Hyalenna alidella minna",
+      "canonical_species": "Hyalenna alidella",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hyalenna alidella minna; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hyalenna perasippe",
+      "current_name": "Hyalenna perasippa",
+      "canonical_species": "Hyalenna perasippa",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Willmott & Lamas 2006 (misspelling of Hyalenna perasippa)"
+    },
+    {
+      "old_name": "Hyalyris adelinda",
+      "current_name": "Ithomia lagusa adelinda",
+      "canonical_species": "Ithomia lagusa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Ithomia lagusa adelinda; misplaced in Hyalyris by GBIF/older lists)"
+    },
+    {
+      "old_name": "Hyalyris frater",
+      "current_name": "Hyalyris antea frater",
+      "canonical_species": "Hyalyris antea",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hyalyris antea frater; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria arzalia",
+      "current_name": "Brevioleria arzalia",
+      "canonical_species": "Brevioleria arzalia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Brevioleria)"
+    },
+    {
+      "old_name": "Hypoleria cassotis",
+      "current_name": "Hypoleria lavinia cassotis",
+      "canonical_species": "Hypoleria lavinia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria lavinia cassotis; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria chrysodonia",
+      "current_name": "Hypoleria alema chrysodonia",
+      "canonical_species": "Hypoleria alema",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria alema chrysodonia; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria cidonia",
+      "current_name": "Hypoleria sarepta cidonia",
+      "canonical_species": "Hypoleria sarepta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria sarepta cidonia; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria cidonia karschi",
+      "current_name": "Hypoleria alema karschi",
+      "canonical_species": "Hypoleria alema",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: karschi placed under Hypoleria alema)"
+    },
+    {
+      "old_name": "Hypoleria consimilis",
+      "current_name": "Hypoleria alema consimilis",
+      "canonical_species": "Hypoleria alema",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria alema consimilis; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria famina",
+      "current_name": "Hypoleria sarepta famina",
+      "canonical_species": "Hypoleria sarepta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Hypoleria goiana",
+      "current_name": "Hypoleria sarepta goiana",
+      "canonical_species": "Hypoleria sarepta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria sarepta goiana; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria karschi",
+      "current_name": "Hypoleria alema karschi",
+      "canonical_species": "Hypoleria alema",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Hypoleria mirza",
+      "current_name": "Hypoleria lavinia",
+      "canonical_species": "Hypoleria lavinia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "Lamas 2004 (Checklist Part 4A #327a: Ithomia mirza Hewitson, 1869 replacement name / junior synonym of Hypoleria lavinia lavinia, indexed at https://www.nic.funet.fi/pub/sci/bio/life/insecta/lepidoptera/ditrysia/papilionoidea/nymphalidae/danainae/hypoleria/)"
+    },
+    {
+      "old_name": "Hypoleria mirza riffarthi",
+      "current_name": "Hypoleria lavinia riffarthi",
+      "canonical_species": "Hypoleria lavinia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Hypoleria_lavinia_riffarthi_a.htm: riffarthi Haensch 1905 HT Ecuador under Hypoleria lavinia riffarthi); Lamas 2004 (#327p); CoL XR 5J38B / GLI 516385 retain obsolete combination Hypoleria mirza riffarthi"
+    },
+    {
+      "old_name": "Hypoleria oriana",
+      "current_name": "Hypoleria sarepta oriana",
+      "canonical_species": "Hypoleria sarepta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria sarepta oriana; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria orolina",
+      "current_name": "Brevioleria aelia orolina",
+      "canonical_species": "Brevioleria aelia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré 2021 (transferred to Brevioleria; subspecies of B. aelia)"
+    },
+    {
+      "old_name": "Hypoleria plisthenes",
+      "current_name": "Brevioleria aelia plisthenes",
+      "canonical_species": "Brevioleria aelia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024 (transferred to Brevioleria; B. aelia plisthenes in BoA / B. plisthenes in Doré)"
+    },
+    {
+      "old_name": "Hypoleria proxima",
+      "current_name": "Hypoleria alema proxima",
+      "canonical_species": "Hypoleria alema",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria alema proxima; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria rhene",
+      "current_name": "Hypoleria lavinia rhene",
+      "canonical_species": "Hypoleria lavinia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 (treated as subspecies Hypoleria lavinia rhene; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria riffarthi",
+      "current_name": "Hypoleria lavinia riffarthi",
+      "canonical_species": "Hypoleria lavinia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Hypoleria vanilia",
+      "current_name": "Hypoleria lavinia vanilia",
+      "canonical_species": "Hypoleria lavinia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria lavinia vanilia; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypoleria virginia",
+      "current_name": "Hypoleria sarepta virginia",
+      "canonical_species": "Hypoleria sarepta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypoleria sarepta virginia; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypomenitis alphesiboea alphesiboea",
+      "current_name": "Hypomenitis alphesiboea",
+      "canonical_species": "Hypomenitis alphesiboea",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hyposcada abida",
+      "current_name": "Hyposcada illinissa abida",
+      "canonical_species": "Hyposcada illinissa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hyposcada illinissa abida; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hyposcada adelphina",
+      "current_name": "Hyposcada virginiana adelphina",
+      "canonical_species": "Hyposcada virginiana",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (H. virginiana adelphina (Bates 1866) — adelphina is a subspecies)"
+    },
+    {
+      "old_name": "Hyposcada cynthia",
+      "current_name": "Hyposcada illinissa cynthia",
+      "canonical_species": "Hyposcada illinissa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hyposcada illinissa cynthia; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hyposcada egra",
+      "current_name": "Oleria aegle egra",
+      "canonical_species": "Oleria aegle",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Oleria; subspecies of O. aegle)"
+    },
+    {
+      "old_name": "Hyposcada gallardi",
+      "current_name": "Hyposcada anchiala gallardi",
+      "canonical_species": "Hyposcada anchiala",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 treats as Hyposcada anchiala gallardi; Doré 2021/2022 & KW_Jun2018 treat as species"
+    },
+    {
+      "old_name": "Hyposcada napirida",
+      "current_name": "Hyposcada illinissa napirida",
+      "canonical_species": "Hyposcada illinissa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Hypothyris completa",
+      "current_name": "Hypothyris ninonia completa",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Hypothyris dionaea",
+      "current_name": "Hypothyris lycaste dionaea",
+      "canonical_species": "Hypothyris lycaste",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (H. lycaste dionaea (Hewitson 1854) — dionaea is a subspecies, not a species)"
+    },
+    {
+      "old_name": "Hypothyris leprieurii",
+      "current_name": "Hypothyris leprieuri",
+      "canonical_species": "Hypothyris leprieuri",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (double-i variant of Hypothyris leprieuri Feisthamel, 1835)"
+    },
+    {
+      "old_name": "Hypothyris maenas",
+      "current_name": "Hypothyris mamercus maenas",
+      "canonical_species": "Hypothyris mamercus",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 treats as Hypothyris mamercus maenas; Doré 2021/2022 & KW_Jun2018 treat as species"
+    },
+    {
+      "old_name": "Hypothyris mamercus pyrippe",
+      "current_name": "Hypothyris euclea pyrippe",
+      "canonical_species": "Hypothyris euclea",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris meterus",
+      "current_name": "Hypothyris mansuetus meterus",
+      "canonical_species": "Hypothyris mansuetus",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Hypothyris mansuetus meterus; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Hypothyris ninonia mamercus",
+      "current_name": "Hypothyris mamercus mamercus",
+      "canonical_species": "Hypothyris mamercus",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Hypothyris ninonia polymnides",
+      "current_name": "Hypothyris mamercus polymnides",
+      "canonical_species": "Hypothyris mamercus",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris ninyas",
+      "current_name": "Hypothyris leprieuri ninyas",
+      "canonical_species": "Hypothyris leprieuri",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Hypothyris noinonia",
+      "current_name": "Hypothyris ninonia",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_ninonia_a.htm); Lamas 2004"
+    },
+    {
+      "old_name": "Hypothyris noinonia aetha",
+      "current_name": "Hypothyris ninonia aetha",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia apollonis",
+      "current_name": "Hypothyris ninonia apollinis",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypothyris_ninonia_apollinis_a.htm: Hypothyris ninonia apollinis Staudinger, 1884); Lamas 2004"
+    },
+    {
+      "old_name": "Hypothyris noinonia caquetacola",
+      "current_name": "Hypothyris ninonia caquetacola",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia completa",
+      "current_name": "Hypothyris ninonia completa",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia completomaculata",
+      "current_name": "Hypothyris ninonia completomaculata",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia daeta",
+      "current_name": "Hypothyris ninonia daeta",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia diphes",
+      "current_name": "Hypothyris ninonia diphes",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia fimbria",
+      "current_name": "Hypothyris ninonia fimbria",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia granadensis",
+      "current_name": "Hypothyris ninonia granadensis",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia latipennis",
+      "current_name": "Hypothyris ninonia latipennis",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia mutilla",
+      "current_name": "Hypothyris ninonia mutilla",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia mysotis",
+      "current_name": "Hypothyris ninonia mysotis",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris noinonia neimyi",
+      "current_name": "Hypothyris ninonia neimyi",
+      "canonical_species": "Hypothyris ninonia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Hypothyris occulta",
+      "current_name": "Hypothyris semifulva",
+      "canonical_species": "Hypothyris semifulva",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (junior synonym of Hypothyris semifulva)"
+    },
+    {
+      "old_name": "Issoria cytheris",
+      "current_name": "Yramea cytheris",
+      "canonical_species": "Yramea cytheris",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Issoria inca inca",
+      "current_name": "Yramea inca inca",
+      "canonical_species": "Yramea inca",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Ithomia adelinda",
+      "current_name": "Ithomia lagusa adelinda",
+      "canonical_species": "Ithomia lagusa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 treats as Ithomia lagusa adelinda; Doré 2021/2022 & KW_Jun2018 treat as species"
+    },
+    {
+      "old_name": "Ithomia aelia",
+      "current_name": "Brevioleria aelia",
+      "canonical_species": "Brevioleria aelia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Brevioleria)"
+    },
+    {
+      "old_name": "Ithomia ardea",
+      "current_name": "Ithomia salapia ardea",
+      "canonical_species": "Ithomia salapia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia salapia ardea; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia bolivari",
+      "current_name": "Ithomia jucunda bolivari",
+      "canonical_species": "Ithomia jucunda",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia jucunda bolivari; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia cotytto",
+      "current_name": "Pteronymia cotytto",
+      "canonical_species": "Pteronymia cotytto",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (original combination Ithomia cotytto Guérin-Méneville, 1844)"
+    },
+    {
+      "old_name": "Ithomia derasa",
+      "current_name": "Ithomia salapia derasa",
+      "canonical_species": "Ithomia salapia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia salapia derasa; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia diaphana",
+      "current_name": "Ithomia salapia diaphana",
+      "canonical_species": "Ithomia salapia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Ithomia epona",
+      "current_name": "Ithomia avella epona",
+      "canonical_species": "Ithomia avella",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia avella epona; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia galata",
+      "current_name": "Ithomia diasia galata",
+      "canonical_species": "Ithomia diasia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia diasia galata; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia galata jucunda",
+      "current_name": "Ithomia jucunda",
+      "canonical_species": "Ithomia jucunda",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: jucunda placed in Ithomia as species)"
+    },
+    {
+      "old_name": "Ithomia hippocrenis",
+      "current_name": "Ithomia diasia hippocrenis",
+      "canonical_species": "Ithomia diasia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia diasia hippocrenis; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia jacunda bolivari",
+      "current_name": "Ithomia jucunda bolivari",
+      "canonical_species": "Ithomia jucunda",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Ithomia lagusa hymettia",
+      "current_name": "Ithomia hymettia hymettia",
+      "canonical_species": "Ithomia hymettia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Ithomia leilae",
+      "current_name": "Ithomia leila",
+      "canonical_species": "Ithomia leila",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (unjustified emendation of Ithomia leila Hewitson, 1852)"
+    },
+    {
+      "old_name": "Ithomia ossuna",
+      "current_name": "Ithomia diasia ossuna",
+      "canonical_species": "Ithomia diasia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia diasia ossuna; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia pellucida",
+      "current_name": "Ithomia agnosia pellucida",
+      "canonical_species": "Ithomia agnosia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia agnosia pellucida; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia peruana",
+      "current_name": "Ithomia lagusa peruana",
+      "canonical_species": "Ithomia lagusa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia lagusa peruana; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia phanessa",
+      "current_name": "Ithomia iphianassa phanessa",
+      "canonical_species": "Ithomia iphianassa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Ithomia iphianassa phanessa; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Ithomia salapia aquina",
+      "current_name": "Ithomia salapia aquinia",
+      "canonical_species": "Ithomia salapia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024; Hopffer 1874; Lamas 2004 Checklist"
+    },
+    {
+      "old_name": "Ithomia terraEAST",
+      "current_name": "Ithomia terra",
+      "canonical_species": "Ithomia terra",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "dore_crosswalk",
+      "reference": "Doré et al. 2021/2022 geographic lineage split of I. terra; BoA 9-III-2024"
+    },
+    {
+      "old_name": "Laparus doris",
+      "current_name": "Heliconius doris",
+      "canonical_species": "Heliconius doris",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Kozak et al. 2015"
+    },
+    {
+      "old_name": "Laparus doris doris",
+      "current_name": "Heliconius doris doris",
+      "canonical_species": "Heliconius doris",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Kozak et al. 2015"
+    },
+    {
+      "old_name": "Lycorea cleobea",
+      "current_name": "Lycorea halia cleobaea",
+      "canonical_species": "Lycorea halia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "Lamas 2004; BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Lycorea_halia_cleobaea_a.htm: cleobaea Godart, 1819)"
+    },
+    {
+      "old_name": "Mcclungia salonina",
+      "current_name": "Mcclungia cymo salonina",
+      "canonical_species": "Mcclungia cymo",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Mcclungia cymo salonina; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Mechanitis doryssus",
+      "current_name": "Mechanitis menapis doryssus",
+      "canonical_species": "Mechanitis menapis",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Mechanitis menapis doryssus; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Mechanitis isthmia veritabilis",
+      "current_name": "Mechanitis polymnia veritabilis",
+      "canonical_species": "Mechanitis polymnia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025; BoA 9-III-2024"
+    },
+    {
+      "old_name": "Mechanitis isthmicus",
+      "current_name": "Mechanitis polymnia isthmia",
+      "canonical_species": "Mechanitis polymnia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (gender variant of Mechanitis polymnia isthmia)"
+    },
+    {
+      "old_name": "Mechanitis lycidice",
+      "current_name": "Mechanitis polymnia lycidice",
+      "canonical_species": "Mechanitis polymnia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Mechanitis lysimnia neseaea",
+      "current_name": "Mechanitis lysimnia nesaea",
+      "canonical_species": "Mechanitis lysimnia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024; Hubner [1820]; Butterflies of America; Wikispecies"
+    },
+    {
+      "old_name": "Mechanitis macrinus",
+      "current_name": "Mechanitis lysimnia macrinus",
+      "canonical_species": "Mechanitis lysimnia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_lysimnia_macrinus_a.htm); Lamas 2004"
+    },
+    {
+      "old_name": "Mechanitis mazaeus deceptus",
+      "current_name": "Mechanitis messenoides deceptus",
+      "canonical_species": "Mechanitis messenoides",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Mechanitis mazaeus holmgreni",
+      "current_name": "Mechanitis messenoides deceptus",
+      "canonical_species": "Mechanitis messenoides",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Mechanitis mazaeus messenoides",
+      "current_name": "Mechanitis messenoides messenoides",
+      "canonical_species": "Mechanitis messenoides",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Mechanitis messenoides holmgreni",
+      "current_name": "Mechanitis messenoides deceptus",
+      "canonical_species": "Mechanitis messenoides",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Mechanitis nessaea",
+      "current_name": "Mechanitis lysimnia nesaea",
+      "canonical_species": "Mechanitis lysimnia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (spelling variant of Mechanitis lysimnia nesaea)"
+    },
+    {
+      "old_name": "Mechanitis polymnia doryssides",
+      "current_name": "Mechanitis polymnia dorissides",
+      "canonical_species": "Mechanitis polymnia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024; Staudinger [1884]; funet (missp. note); Butterflies of America"
+    },
+    {
+      "old_name": "Mechanitis utemaia",
+      "current_name": "Mechanitis lysimnia utemaia",
+      "canonical_species": "Mechanitis lysimnia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Melinaea ethra cydon",
+      "current_name": "Melinaea satevis cydon",
+      "canonical_species": "Melinaea satevis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Melinaea ethra imitata",
+      "current_name": "Melinaea lilis imitata",
+      "canonical_species": "Melinaea lilis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Melinaea ethra lamasi",
+      "current_name": "Melinaea satevis lamasi",
+      "canonical_species": "Melinaea satevis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Melinaea ethra maelus",
+      "current_name": "Melinaea satevis maelus",
+      "canonical_species": "Melinaea satevis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Melinaea ethra messatis",
+      "current_name": "Melinaea lilis messatis",
+      "canonical_species": "Melinaea lilis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025"
+    },
+    {
+      "old_name": "Melinaea ethra scylax",
+      "current_name": "Melinaea scylax",
+      "canonical_species": "Melinaea scylax",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025; BoA 9-III-2024"
+    },
+    {
+      "old_name": "Melinaea lilis scylax",
+      "current_name": "Melinaea scylax",
+      "canonical_species": "Melinaea scylax",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025; BoA 9-III-2024; Fox 1960"
+    },
+    {
+      "old_name": "Melinaea ludovica parayia",
+      "current_name": "Melinaea ludovica paraiya",
+      "canonical_species": "Melinaea ludovica",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024; Reakirt 1866; Wikispecies; Lamas 2004"
+    },
+    {
+      "old_name": "Melinaea maenius",
+      "current_name": "Melinaea menophilus maenius",
+      "canonical_species": "Melinaea menophilus",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Melinaea menophilus maenius; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Melinaea maenius tarapotensis",
+      "current_name": "Melinaea satevis tarapotensis",
+      "canonical_species": "Melinaea satevis",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 & van der Heijden et al. 2025 (tarapotensis placed under Melinaea satevis)"
+    },
+    {
+      "old_name": "Melinaea marsaeus messenina",
+      "current_name": "Melinaea mothone messenina",
+      "canonical_species": "Melinaea mothone",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025; Doré et al. 2022; Fox 1960"
+    },
+    {
+      "old_name": "Melinaea marsaeus mothone",
+      "current_name": "Melinaea mothone mothone",
+      "canonical_species": "Melinaea mothone",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025; Doré et al. 2022"
+    },
+    {
+      "old_name": "Melinaea menophilus messenina",
+      "current_name": "Melinaea mothone messenina",
+      "canonical_species": "Melinaea mothone",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025; Doré et al. 2022"
+    },
+    {
+      "old_name": "Melinaea menophilus mothone",
+      "current_name": "Melinaea mothone mothone",
+      "canonical_species": "Melinaea mothone",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "van der Heijden et al. 2025; Doré et al. 2022"
+    },
+    {
+      "old_name": "Methona curvifascia curvifascia",
+      "current_name": "Methona curvifascia",
+      "canonical_species": "Methona curvifascia",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Miraleria cymothoe",
+      "current_name": "Pagyris cymothoe",
+      "canonical_species": "Pagyris cymothoe",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Miraleria cymothoe cymothoe",
+      "current_name": "Pagyris cymothoe cymothoe",
+      "canonical_species": "Pagyris cymothoe",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Miraleria cymothoe sylvella",
+      "current_name": "Pagyris cymothoe sylvella",
+      "canonical_species": "Pagyris cymothoe",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Napeogenes achaea",
+      "current_name": "Napeogenes rhezia achaea",
+      "canonical_species": "Napeogenes rhezia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Napeogenes rhezia achaea; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Napeogenes amara",
+      "current_name": "Napeogenes tolosa amara",
+      "canonical_species": "Napeogenes tolosa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Napeogenes cyrianassa",
+      "current_name": "Napeogenes rhezia cyrianassa",
+      "canonical_species": "Napeogenes rhezia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Napeogenes rhezia cyrianassa; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Napeogenes cyrianassa benigna",
+      "current_name": "Napeogenes benigna benigna",
+      "canonical_species": "Napeogenes benigna",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Napeogenes peridia hemimelanea",
+      "current_name": "Napeogenes peridia hemimelaena",
+      "canonical_species": "Napeogenes peridia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Napeogenes pheranthes",
+      "current_name": "Napeogenes pharo pheranthes",
+      "canonical_species": "Napeogenes pharo",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Napeogenes pharo pheranthes; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Napeogenes pyrrho",
+      "current_name": "Napeogenes zurippa pyrrho",
+      "canonical_species": "Napeogenes zurippa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Napeogenes stella duessa",
+      "current_name": "Napeogenes duessa duessa",
+      "canonical_species": "Napeogenes duessa",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Napeogenes sulphurina",
+      "current_name": "Napeogenes inachia sulphurina",
+      "canonical_species": "Napeogenes inachia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Neruda aoede",
+      "current_name": "Heliconius aoede",
+      "canonical_species": "Heliconius aoede",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "Kozak et al. 2015 (Mol. Phylogenet. Evol. 83:263-273); Rosser & Mallet 2024"
+    },
+    {
+      "old_name": "Neruda godmani",
+      "current_name": "Heliconius godmani",
+      "canonical_species": "Heliconius godmani",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "Kozak et al. 2015 (Mol. Phylogenet. Evol. 83:263-273); Rosser & Mallet 2024"
+    },
+    {
+      "old_name": "Neruda metharme",
+      "current_name": "Heliconius metharme",
+      "canonical_species": "Heliconius metharme",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "Kozak et al. 2015 (Mol. Phylogenet. Evol. 83:263-273); Rosser & Mallet 2024"
+    },
+    {
+      "old_name": "Neruda metis",
+      "current_name": "Heliconius metis",
+      "canonical_species": "Heliconius metis",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "Kozak et al. 2015"
+    },
+    {
+      "old_name": "Oleria amaldina",
+      "current_name": "Oleria amalda amaldina",
+      "canonical_species": "Oleria amalda",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria amalda amaldina; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria borilis",
+      "current_name": "Oleria gunilla borilis",
+      "canonical_species": "Oleria gunilla",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria gunilla borilis; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria caucana",
+      "current_name": "Oleria makrena caucana",
+      "canonical_species": "Oleria makrena",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria makrena caucana; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria clio",
+      "current_name": "Oleria aegle",
+      "canonical_species": "Oleria aegle",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "Lamas 2004; LepIndex (Papilio clio Cramer, 1782 is junior synonym of Oleria aegle; distinct from Eresia clio)"
+    },
+    {
+      "old_name": "Oleria cuneata",
+      "current_name": "Pteronymia cuneata",
+      "canonical_species": "Pteronymia cuneata",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Pteronymia)"
+    },
+    {
+      "old_name": "Oleria faunula",
+      "current_name": "Oleria amalda faunula",
+      "canonical_species": "Oleria amalda",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria amalda faunula; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria ilerda",
+      "current_name": "Oleria onega ilerda",
+      "canonical_species": "Oleria onega",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria onega ilerda; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria ilerdinoides",
+      "current_name": "Hyposcada illinissa ilerdinoides",
+      "canonical_species": "Hyposcada illinissa",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Hyposcada; subspecies of H. illinissa)"
+    },
+    {
+      "old_name": "Oleria lerda",
+      "current_name": "Oleria sexmaculata lerda",
+      "canonical_species": "Oleria sexmaculata",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria sexmaculata lerda; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria lerdina",
+      "current_name": "Oleria gunilla lerdina",
+      "canonical_species": "Oleria gunilla",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria gunilla lerdina; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria lota",
+      "current_name": "Oleria gunilla lota",
+      "canonical_species": "Oleria gunilla",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria gunilla lota; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria lubilerda",
+      "current_name": "Oleria gunilla lubilerda",
+      "canonical_species": "Oleria gunilla",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria gunilla lubilerda; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria manora",
+      "current_name": "Oleria victorine manora",
+      "canonical_species": "Oleria victorine",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria victorine manora; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria modesta",
+      "current_name": "Oleria amalda modesta",
+      "canonical_species": "Oleria amalda",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria amalda modesta; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria olerioides",
+      "current_name": "Ollantaya olerioides",
+      "canonical_species": "Ollantaya olerioides",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Ollantaya)"
+    },
+    {
+      "old_name": "Oleria onega jaranilla",
+      "current_name": "Oleria onega janarilla",
+      "canonical_species": "Oleria onega",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
+    },
+    {
+      "old_name": "Oleria phemonoe",
+      "current_name": "Oleria phenomoe",
+      "canonical_species": "Oleria phenomoe",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transposed-vowel variant of Oleria phenomoe Doubleday, 1847)"
+    },
+    {
+      "old_name": "Oleria placidina",
+      "current_name": "Oleria ilerdina",
+      "canonical_species": "Oleria ilerdina",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Oleria_i_ilerdina_a.htm: placidina d'Almeida 1964 HT Brazil (Am) under Oleria ilerdina ilerdina); Lamas 2004"
+    },
+    {
+      "old_name": "Oleria ramona",
+      "current_name": "Oleria didymaea ramona",
+      "canonical_species": "Oleria didymaea",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria didymaea ramona; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria sarilis",
+      "current_name": "Oleria victorine sarilis",
+      "canonical_species": "Oleria victorine",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria victorine sarilis; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria valida",
+      "current_name": "Oleria deronda valida",
+      "canonical_species": "Oleria deronda",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Oleria deronda valida; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Oleria virina",
+      "current_name": "Hyposcada kena virina",
+      "canonical_species": "Hyposcada kena",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Hyposcada; subspecies of H. kena)"
+    },
+    {
+      "old_name": "Oleria zarepha",
+      "current_name": "Hyposcada zarepha",
+      "canonical_species": "Hyposcada zarepha",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Hyposcada)"
+    },
+    {
+      "old_name": "Patricia olygyrtis",
+      "current_name": "Patricia oligyrtis",
+      "canonical_species": "Patricia oligyrtis",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (misspelling of Patricia oligyrtis Hewitson, 1877)"
+    },
+    {
+      "old_name": "Perrybris pamela",
+      "current_name": "Perrhybris pamela",
+      "canonical_species": "Perrhybris pamela",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Perrhybris_pamela_a.htm); CoL XR 4F8X7"
+    },
+    {
+      "old_name": "Pierella boliviana",
+      "current_name": "Pierella lamia boliviana",
+      "canonical_species": "Pierella lamia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Pierella brasiliensis",
+      "current_name": "Pierella lena brasiliensis",
+      "canonical_species": "Pierella lena",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (subspecies of Pierella lena; elevated in KW_Jun2018)"
+    },
+    {
+      "old_name": "Pierella chalybaea",
+      "current_name": "Pierella lamia chalybaea",
+      "canonical_species": "Pierella lamia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella dracontis",
+      "current_name": "Pierella hyalinus",
+      "canonical_species": "Pierella hyalinus",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Pierella_h_hyalinus_a.htm: dracontis Hübner [1819] NT Surinam under Pierella hyalinus hyalinus); Lamas 2004"
+    },
+    {
+      "old_name": "Pierella incanescens",
+      "current_name": "Pierella helvina incanescens",
+      "canonical_species": "Pierella helvina",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella incanescens hymettia",
+      "current_name": "Pierella helvina hymettia",
+      "canonical_species": "Pierella helvina",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella lesbia",
+      "current_name": "Pierella luna lesbia",
+      "canonical_species": "Pierella luna",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Pierella ocreata",
+      "current_name": "Pierella helvina ocreata",
+      "canonical_species": "Pierella helvina",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Pierella rhea",
+      "current_name": "Pierella lamia",
+      "canonical_species": "Pierella lamia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella rhea chalybeae",
+      "current_name": "Pierella lamia chalybaea",
+      "canonical_species": "Pierella lamia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024; Lamas 2004"
+    },
+    {
+      "old_name": "Pierella stollei",
+      "current_name": "Pierella astyoche stollei",
+      "canonical_species": "Pierella astyoche",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Lamas 2004 treat as Pierella astyoche stollei (Matos-Maraví et al. 2019 note cryptic divergence)"
+    },
+    {
+      "old_name": "Pierella stollei boliviana",
+      "current_name": "Pierella lamia boliviana",
+      "canonical_species": "Pierella lamia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: boliviana placed under Pierella lamia)"
+    },
+    {
+      "old_name": "Placidina euryanassa",
+      "current_name": "Pagyris euryanassa",
+      "canonical_species": "Pagyris euryanassa",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Placidina euryanassa (No subspecies described)",
+      "current_name": "Pagyris euryanassa",
+      "canonical_species": "Pagyris euryanassa",
+      "input_rank": "species_annotation",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Placidula euryanassa",
+      "current_name": "Pagyris euryanassa",
+      "canonical_species": "Pagyris euryanassa",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Podotricha euchroia",
+      "current_name": "Podotricha judith",
+      "canonical_species": "Podotricha judith",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Podotricha_j_judith_a.htm: euchroia Doubleday [1847] T Colombia under Podotricha judith judith); Lamas 2004"
+    },
+    {
+      "old_name": "Prittwitzia hymenaea",
+      "current_name": "Episcada hymenaea",
+      "canonical_species": "Episcada hymenaea",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Doré et al. 2022"
+    },
+    {
+      "old_name": "Pseudoscada aureola",
+      "current_name": "Pseudoscada florula aureola",
+      "canonical_species": "Pseudoscada florula",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pseudoscada florula aureola; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pseudoscada lavinia",
+      "current_name": "Hypoleria lavinia",
+      "canonical_species": "Hypoleria lavinia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Hypoleria)"
+    },
+    {
+      "old_name": "Pseudoscada quadrifasciata",
+      "current_name": "Pseudoscada acilla quadrifasciata",
+      "canonical_species": "Pseudoscada acilla",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pseudoscada acilla quadrifasciata; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pseudoscada timnaCOSTARICA",
+      "current_name": "Pseudoscada pusio",
+      "canonical_species": "Pseudoscada pusio",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "dore_crosswalk",
+      "reference": "Doré et al. 2021/2022 (Zenodo 5777463 Ithomiini_mimicry_classification.xlsx row 1265 & Zenodo 5777452 Ithomiini_grid_cell_records.xlsx: 18 rows strictly in Nicaragua, Costa Rica, and Panama; P. pusio absent from Doré species list); BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pseudoscada_pusio_a.htm: Pseudoscada pusio, Timna Clearwing, Nicaragua to Panama); CoL XR 5KQXF (Pseudoscada utilla pusio)"
+    },
+    {
+      "old_name": "Pseudoscada timnaEASTERN",
+      "current_name": "Pseudoscada timna",
+      "canonical_species": "Pseudoscada timna",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "dore_crosswalk",
+      "reference": "Doré et al. 2021/2022 geographic lineage split of P. timna; BoA 9-III-2024"
+    },
+    {
+      "old_name": "Pseudoscada timnaWESTERN",
+      "current_name": "Pseudoscada timna",
+      "canonical_species": "Pseudoscada timna",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "dore_crosswalk",
+      "reference": "Doré et al. 2021/2022 geographic lineage split of P. timna; BoA 9-III-2024"
+    },
+    {
+      "old_name": "Pseudoscada utilla",
+      "current_name": "Pseudoscada timna utilla",
+      "canonical_species": "Pseudoscada timna",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pseudoscada timna utilla; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pseudoscada utilla pusio",
+      "current_name": "Pseudoscada pusio",
+      "canonical_species": "Pseudoscada pusio",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: pusio placed in Pseudoscada as species)"
+    },
+    {
+      "old_name": "Pteronymia aetta",
+      "current_name": "Pteronymia aletta",
+      "canonical_species": "Pteronymia aletta",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (misspelling of Pteronymia aletta)"
+    },
+    {
+      "old_name": "Pteronymia agalla",
+      "current_name": "Pteronymia aletta agalla",
+      "canonical_species": "Pteronymia aletta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia aletta agalla; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia alope",
+      "current_name": "Pteronymia obscuratus",
+      "canonical_species": "Pteronymia obscuratus",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (junior synonym of Pteronymia obscuratus; avoids GBIF Backbone typo 'obsurata')"
+    },
+    {
+      "old_name": "Pteronymia antisao",
+      "current_name": "Pteronymia sao antisao",
+      "canonical_species": "Pteronymia sao",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia sao antisao; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia apia",
+      "current_name": "Episcada salvinia apia",
+      "canonical_species": "Episcada salvinia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Episcada; subspecies of E. salvinia)"
+    },
+    {
+      "old_name": "Pteronymia aselliata",
+      "current_name": "Pteronymia andreas",
+      "canonical_species": "Pteronymia andreas",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Pteronymia_andreas_a.htm: aselliata Haensch 1903 LT Ecuador under Pteronymia andreas andreas); Lamas 2004"
+    },
+    {
+      "old_name": "Pteronymia browni",
+      "current_name": "Pteronymia ozia browni",
+      "canonical_species": "Pteronymia ozia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia ozia browni; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia bueya",
+      "current_name": "Pteronymia tamina",
+      "canonical_species": "Pteronymia tamina",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Pteronymia_tamina_a.htm: bueya Haensch 1909 LT Bolivia under Pteronymia tamina tamina); Lamas 2004"
+    },
+    {
+      "old_name": "Pteronymia carlia carlia",
+      "current_name": "Pteronymia carlia",
+      "canonical_species": "Pteronymia carlia",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Pteronymia cleobulina",
+      "current_name": "Ollantaya aegineta cleobulina",
+      "canonical_species": "Ollantaya aegineta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Ollantaya; subspecies of O. aegineta)"
+    },
+    {
+      "old_name": "Pteronymia dispaena",
+      "current_name": "Pteronymia alida dispaena",
+      "canonical_species": "Pteronymia alida",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia alida dispaena; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia dispaena inania",
+      "current_name": "Pteronymia inania",
+      "canonical_species": "Pteronymia inania",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: inania placed in Pteronymia as species; historical combination P. dispaena inania)"
+    },
+    {
+      "old_name": "Pteronymia donata",
+      "current_name": "Pteronymia donella donata",
+      "canonical_species": "Pteronymia donella",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia donella donata; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia fulvescens",
+      "current_name": "Pteronymia latilla fulvescens",
+      "canonical_species": "Pteronymia latilla",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia latilla fulvescens; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia hemixanthe",
+      "current_name": "Episcada hemixanthe",
+      "canonical_species": "Episcada hemixanthe",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Episcada)"
+    },
+    {
+      "old_name": "Pteronymia huamba",
+      "current_name": "Pteronymia veia",
+      "canonical_species": "Pteronymia veia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (junior synonym of Pteronymia veia)"
+    },
+    {
+      "old_name": "Pteronymia linzera",
+      "current_name": "Pteronymia veia linzera",
+      "canonical_species": "Pteronymia veia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia veia linzera; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia modellina",
+      "current_name": "Pteronymia medellina",
+      "canonical_species": "Pteronymia medellina",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (misspelling of Pteronymia medellina Haensch, 1905)"
+    },
+    {
+      "old_name": "Pteronymia nepiscada",
+      "current_name": "Episcada hymenaea hymenaea",
+      "canonical_species": "Episcada hymenaea",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Episcada_h_hymenaea_a.htm: nepiscada Haensch 1905 HT [Bolivia] under Episcada hymenaea hymenaea); Lamas 2004"
+    },
+    {
+      "old_name": "Pteronymia nigricans",
+      "current_name": "Pteronymia latilla nigricans",
+      "canonical_species": "Pteronymia latilla",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Pteronymia notilla",
+      "current_name": "Pteronymia picta notilla",
+      "canonical_species": "Pteronymia picta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia picta notilla; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia obsurata",
+      "current_name": "Pteronymia obscuratus",
+      "canonical_species": "Pteronymia obscuratus",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "orthographic_variant",
+      "reference": "BoA 9-III-2024; Lamas 2004 (GBIF Backbone typo 'obsurata' for Pteronymia obscuratus; introduced when resolving P. alope)"
+    },
+    {
+      "old_name": "Pteronymia olyrilla",
+      "current_name": "Pteronymia picta notilla",
+      "canonical_species": "Pteronymia picta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Pteronymia_picta_notilla_a.htm: olyrilla Butler & Druce 1872 ST Costa Rica under Pteronymia picta notilla); Lamas 2004"
+    },
+    {
+      "old_name": "Pteronymia pronuba",
+      "current_name": "Pteronymia zerlina pronuba",
+      "canonical_species": "Pteronymia zerlina",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia zerlina pronuba; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia splendida",
+      "current_name": "Pteronymia picta picta",
+      "canonical_species": "Pteronymia picta",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "synonym",
+      "reference": "BoA type page (https://www.butterfliesofamerica.com/L/t/Pteronymia_p_picta_a.htm: splendida Haensch 1905 HT Colombia under Pteronymia picta picta); Lamas 2004"
+    },
+    {
+      "old_name": "Pteronymia sylvo",
+      "current_name": "Episcada sylvo",
+      "canonical_species": "Episcada sylvo",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (transferred to Episcada)"
+    },
+    {
+      "old_name": "Pteronymia sylvo carlia",
+      "current_name": "Pteronymia carlia",
+      "canonical_species": "Pteronymia carlia",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: carlia placed in Pteronymia as species; historical combination P. sylvo carlia)"
+    },
+    {
+      "old_name": "Pteronymia veiaEAST",
+      "current_name": "Pteronymia veia",
+      "canonical_species": "Pteronymia veia",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "dore_crosswalk",
+      "reference": "Doré et al. 2021/2022 geographic lineage split of P. veia; BoA 9-III-2024"
+    },
+    {
+      "old_name": "Pteronymia zabina",
+      "current_name": "Pteronymia alida zabina",
+      "canonical_species": "Pteronymia alida",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Pteronymia alida zabina; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Pteronymia zabina brunneata",
+      "current_name": "Pteronymia hara brunneata",
+      "canonical_species": "Pteronymia hara",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "trinomial_override",
+      "reference": "BoA 9-III-2024 (boa_taxa.json: brunneata placed under Pteronymia hara)"
+    },
+    {
+      "old_name": "Rhodussa cantobrica",
+      "current_name": "Hypothyris cantobrica",
+      "canonical_species": "Hypothyris cantobrica",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Rhodussa d'Almeida, 1939 is junior synonym of Hypothyris)"
+    },
+    {
+      "old_name": "Roswellia acrisione",
+      "current_name": "Athesis acrisione",
+      "canonical_species": "Athesis acrisione",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; Lamas 2004 (Roswellia Fox, 1948 is junior synonym of Athesis)"
+    },
+    {
+      "old_name": "Scada reckia labynntha",
+      "current_name": "Scada reckia labyrintha",
+      "canonical_species": "Scada reckia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Scada xanthina",
+      "current_name": "Scada zibia xanthina",
+      "canonical_species": "Scada zibia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Scada zibia xanthina; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Scada zemira zemira",
+      "current_name": "Scada zemira",
+      "canonical_species": "Scada zemira",
+      "input_rank": "subspecies",
+      "canonical_rank": "species",
+      "mapping_type": "monotypic_nominotypical_drop",
+      "reference": "BoA 9-III-2024"
+    },
+    {
+      "old_name": "Scada zibia xantina",
+      "current_name": "Scada zibia xanthina",
+      "canonical_species": "Scada zibia",
+      "input_rank": "subspecies",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_typo",
+      "reference": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+    },
+    {
+      "old_name": "Speyeria aphrodite",
+      "current_name": "Argynnis aphrodite",
+      "canonical_species": "Argynnis aphrodite",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; de Moya et al. 2017 (Argynnini; BoA folds Speyeria into Argynnis)"
+    },
+    {
+      "old_name": "Speyeria egleis",
+      "current_name": "Argynnis egleis",
+      "canonical_species": "Argynnis egleis",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; de Moya et al. 2017 (Argynnini; BoA folds Speyeria into Argynnis)"
+    },
+    {
+      "old_name": "Speyeria nokomis",
+      "current_name": "Argynnis nokomis",
+      "canonical_species": "Argynnis nokomis",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "obsolete_genus",
+      "reference": "BoA 9-III-2024; de Moya et al. 2017 (Argynnini; BoA folds Speyeria into Argynnis)"
+    },
+    {
+      "old_name": "Thyridia aedesia",
+      "current_name": "Thyridia psidii aedesia",
+      "canonical_species": "Thyridia psidii",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "Lamas 2004; BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Thyridia_psidii_aedesia_a.htm)"
+    },
+    {
+      "old_name": "Thyridia aedessa",
+      "current_name": "Thyridia psidii aedesia",
+      "canonical_species": "Thyridia psidii",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "orthographic_variant",
+      "reference": "Lamas 2004; BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Thyridia_psidii_aedesia_a.htm: aedesia Doubleday, 1847)"
+    },
+    {
+      "old_name": "Thyridia ceto",
+      "current_name": "Thyridia psidii",
+      "canonical_species": "Thyridia psidii",
+      "input_rank": "species",
+      "canonical_rank": "species",
+      "mapping_type": "synonym",
+      "reference": "BoA 9-III-2024; Lamas 2004 (junior synonym of Thyridia psidii)"
+    },
+    {
+      "old_name": "Thyridia melantho",
+      "current_name": "Thyridia psidii melantho",
+      "canonical_species": "Thyridia psidii",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024; Lamas 2004 (raw GBIF CoL DWCA subspecies elevated to species)"
+    },
+    {
+      "old_name": "Tithorea helicaon",
+      "current_name": "Tithorea harmonia helicaon",
+      "canonical_species": "Tithorea harmonia",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Tithorea harmonia helicaon; elevated to species in GBIF Backbone)"
+    },
+    {
+      "old_name": "Tithorea pinthias",
+      "current_name": "Tithorea tarricina pinthias",
+      "canonical_species": "Tithorea tarricina",
+      "input_rank": "species",
+      "canonical_rank": "subspecies",
+      "mapping_type": "subspecies_as_species",
+      "reference": "BoA 9-III-2024 & Doré 2021 (treated as subspecies Tithorea tarricina pinthias; elevated to species in GBIF Backbone)"
+    }
+  ]
+}
