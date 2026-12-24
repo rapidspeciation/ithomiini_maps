@@ -12,7 +12,9 @@ import {
   filterHostPlantEvidenceRows,
   groupHostPlantAssociations,
   hostDisplayTitle,
+  hostEvidenceCsvValue,
   hostPlantsByHostIdLevel,
+  hostRankLabel,
   nonOverlappingHostRows,
 } from '../hostPlantTable'
 
@@ -64,6 +66,18 @@ describe('host plant rows', () => {
       .toMatchObject({ gbif_records: 4160, mapped: true })
     expect(taxonRows([association('a', 'Solanum torvum')], [plant])[0].gbif_records).toBe(2000)
     expect(taxonRows([association('a', 'Solanum torvum')])[0]).toMatchObject({ gbif_records: 0, mapped: false })
+  })
+
+  it('says "Genus only" once and counts the points on a genus map', () => {
+    const genus = { slug: 'echites', canonical_name: 'Echites', rank: 'genus', occurrence_count: 2000, gbif_record_count: 2355 }
+    const [row] = taxonRows([association('a', 'Echites', { host_taxon_rank: 'genus', host_id_level: 'genus' })], [genus])
+    expect(row.gbif_records).toBe(2000)
+    expect(hostEvidenceCsvValue(row, 'host_rank')).toBe('Genus only')
+    const title = hostDisplayTitle({ ...row, rank: row.host_rank })
+    expect(title).toMatch(/^Genus only; /)
+    expect(title).toContain('2,000 map points')
+    expect(title).not.toContain('GBIF records')
+    expect([hostRankLabel('species', 'species'), hostRankLabel('species', 'genus')]).toEqual(['Species', 'species / genus'])
   })
 
   it('merges records of one butterfly, host and rank without losing a source', () => {

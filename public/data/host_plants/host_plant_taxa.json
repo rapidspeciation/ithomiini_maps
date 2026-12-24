@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-24T00:16:55+00:00",
+    "generated_at": "2026-12-24T00:42:30+00:00",
     "source_ledger": "scripts/host_plants/host_plant_ledger.json",
     "source_registry": "scripts/host_plants/source_registry.json",
     "tombstones": "scripts/host_plants/tombstones.json",
@@ -245,10 +245,10 @@
       },
       "gbif_taxon_key": 2928875,
       "gbif_status": "resolved",
-      "occurrence_count": 1559,
+      "occurrence_count": 1557,
       "occurrence_mode": "points_of_named_species",
       "gallery_count": 843,
-      "gallery_total_records": 1559
+      "gallery_total_records": 1557
     },
     {
       "canonical_name": "Asterogyne",
@@ -1656,10 +1656,10 @@
       },
       "gbif_taxon_key": 2932910,
       "gbif_status": "resolved",
-      "occurrence_count": 2225,
+      "occurrence_count": 2193,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 909,
-      "gallery_total_records": 2225
+      "gallery_count": 885,
+      "gallery_total_records": 2193
     },
     {
       "canonical_name": "Calathea",
@@ -1813,10 +1813,10 @@
       },
       "gbif_taxon_key": 2928784,
       "gbif_status": "resolved",
-      "occurrence_count": 13050,
+      "occurrence_count": 12697,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 4001,
-      "gallery_total_records": 13050
+      "gallery_count": 3663,
+      "gallery_total_records": 12697
     },
     {
       "canonical_name": "Croton",
@@ -1954,10 +1954,10 @@
       },
       "gbif_taxon_key": 2928849,
       "gbif_status": "resolved",
-      "occurrence_count": 2728,
+      "occurrence_count": 2724,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 1101,
-      "gallery_total_records": 2728
+      "gallery_count": 1098,
+      "gallery_total_records": 2724
     },
     {
       "canonical_name": "Dilkea",
@@ -2102,11 +2102,11 @@
       },
       "gbif_taxon_key": 3169766,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
+      "occurrence_count": 1882,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2355,
-      "gallery_count": 1286,
-      "gallery_total_records": 2000
+      "gbif_record_count": 1882,
+      "gallery_count": 977,
+      "gallery_total_records": 1882
     },
     {
       "canonical_name": "Euterpe",
@@ -2382,10 +2382,10 @@
       },
       "gbif_taxon_key": 7299873,
       "gbif_status": "resolved",
-      "occurrence_count": 760,
+      "occurrence_count": 755,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 204,
-      "gallery_total_records": 760
+      "gallery_count": 203,
+      "gallery_total_records": 755
     },
     {
       "canonical_name": "Lonicera",
@@ -2540,7 +2540,7 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 1272,
+      "gallery_count": 1042,
       "gallery_total_records": 2000
     },
     {
@@ -2887,10 +2887,10 @@
       },
       "gbif_taxon_key": 2874172,
       "gbif_status": "resolved",
-      "occurrence_count": 58557,
+      "occurrence_count": 50069,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 34359,
-      "gallery_total_records": 58557
+      "gallery_count": 26342,
+      "gallery_total_records": 50069
     },
     {
       "canonical_name": "Physalis",
@@ -3124,10 +3124,10 @@
       },
       "gbif_taxon_key": 2928987,
       "gbif_status": "resolved",
-      "occurrence_count": 272,
+      "occurrence_count": 266,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 63,
-      "gallery_total_records": 272
+      "gallery_count": 58,
+      "gallery_total_records": 266
     },
     {
       "canonical_name": "Solanum",
@@ -3226,10 +3226,10 @@
       },
       "gbif_taxon_key": 2928997,
       "gbif_status": "resolved",
-      "occurrence_count": 63970,
+      "occurrence_count": 61895,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 26298,
-      "gallery_total_records": 63970
+      "gallery_count": 24112,
+      "gallery_total_records": 61895
     },
     {
       "canonical_name": "Spathiphyllum",
@@ -3462,10 +3462,10 @@
       },
       "gbif_taxon_key": 5341755,
       "gbif_status": "resolved",
-      "occurrence_count": 2615,
+      "occurrence_count": 2613,
       "occurrence_mode": "points_of_named_species",
-      "gallery_count": 383,
-      "gallery_total_records": 2615
+      "gallery_count": 381,
+      "gallery_total_records": 2613
     },
     {
       "canonical_name": "Acnistus arborescens",
@@ -3519,11 +3519,11 @@
       },
       "gbif_taxon_key": 2928878,
       "gbif_status": "resolved",
-      "occurrence_count": 1559,
+      "occurrence_count": 1557,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1559,
+      "gbif_record_count": 1557,
       "gallery_count": 843,
-      "gallery_total_records": 1559
+      "gallery_total_records": 1557
     },
     {
       "canonical_name": "Anthurium clavigerum",
@@ -3567,11 +3567,11 @@
       },
       "gbif_taxon_key": 2872456,
       "gbif_status": "resolved",
-      "occurrence_count": 1383,
+      "occurrence_count": 1382,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1383,
+      "gbif_record_count": 1382,
       "gallery_count": 872,
-      "gallery_total_records": 1383
+      "gallery_total_records": 1382
     },
     {
       "canonical_name": "Anthurium pentaphyllum",
@@ -3615,11 +3615,11 @@
       },
       "gbif_taxon_key": 2873047,
       "gbif_status": "resolved",
-      "occurrence_count": 1634,
+      "occurrence_count": 1633,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1634,
+      "gbif_record_count": 1633,
       "gallery_count": 700,
-      "gallery_total_records": 1634
+      "gallery_total_records": 1633
     },
     {
       "canonical_name": "Asclepias nivea",
@@ -3663,11 +3663,11 @@
       },
       "gbif_taxon_key": 3170240,
       "gbif_status": "resolved",
-      "occurrence_count": 333,
+      "occurrence_count": 330,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 333,
+      "gbif_record_count": 330,
       "gallery_count": 300,
-      "gallery_total_records": 333
+      "gallery_total_records": 330
     },
     {
       "canonical_name": "Asplundia microphylla",
@@ -3808,11 +3808,11 @@
       },
       "gbif_taxon_key": 2738123,
       "gbif_status": "resolved",
-      "occurrence_count": 273,
+      "occurrence_count": 271,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 273,
-      "gallery_count": 233,
-      "gallery_total_records": 273
+      "gbif_record_count": 271,
+      "gallery_count": 231,
+      "gallery_total_records": 271
     },
     {
       "canonical_name": "Athenaea picta",
@@ -3915,11 +3915,11 @@
       },
       "gbif_taxon_key": 7300024,
       "gbif_status": "resolved",
-      "occurrence_count": 980,
+      "occurrence_count": 979,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 980,
+      "gbif_record_count": 979,
       "gallery_count": 274,
-      "gallery_total_records": 980
+      "gallery_total_records": 979
     },
     {
       "canonical_name": "Besleria aggregata",
@@ -4014,11 +4014,11 @@
       },
       "gbif_taxon_key": 3086303,
       "gbif_status": "resolved",
-      "occurrence_count": 1199,
+      "occurrence_count": 74,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1199,
-      "gallery_count": 853,
-      "gallery_total_records": 1199
+      "gbif_record_count": 74,
+      "gallery_count": 15,
+      "gallery_total_records": 74
     },
     {
       "canonical_name": "Brachistus stramoniifolius",
@@ -4062,11 +4062,11 @@
       },
       "gbif_taxon_key": 3800778,
       "gbif_status": "resolved",
-      "occurrence_count": 328,
+      "occurrence_count": 320,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 328,
-      "gallery_count": 51,
-      "gallery_total_records": 328
+      "gbif_record_count": 320,
+      "gallery_count": 49,
+      "gallery_total_records": 320
     },
     {
       "canonical_name": "Brugmansia arborea",
@@ -4112,11 +4112,11 @@
       },
       "gbif_taxon_key": 5341759,
       "gbif_status": "resolved",
-      "occurrence_count": 500,
+      "occurrence_count": 491,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 500,
-      "gallery_count": 317,
-      "gallery_total_records": 500
+      "gbif_record_count": 491,
+      "gallery_count": 309,
+      "gallery_total_records": 491
     },
     {
       "canonical_name": "Brugmansia candida",
@@ -4163,11 +4163,11 @@
       },
       "gbif_taxon_key": 9099468,
       "gbif_status": "resolved",
-      "occurrence_count": 558,
+      "occurrence_count": 551,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 558,
-      "gallery_count": 187,
-      "gallery_total_records": 558
+      "gbif_record_count": 551,
+      "gallery_count": 182,
+      "gallery_total_records": 551
     },
     {
       "canonical_name": "Brugmansia suaveolens",
@@ -4213,11 +4213,11 @@
       },
       "gbif_taxon_key": 5341758,
       "gbif_status": "resolved",
-      "occurrence_count": 997,
+      "occurrence_count": 985,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 997,
-      "gallery_count": 511,
-      "gallery_total_records": 997
+      "gbif_record_count": 985,
+      "gallery_count": 501,
+      "gallery_total_records": 985
     },
     {
       "canonical_name": "Brunfelsia amazonica",
@@ -4309,11 +4309,11 @@
       },
       "gbif_taxon_key": 2932919,
       "gbif_status": "resolved",
-      "occurrence_count": 116,
+      "occurrence_count": 111,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 116,
-      "gallery_count": 76,
-      "gallery_total_records": 116
+      "gbif_record_count": 111,
+      "gallery_count": 72,
+      "gallery_total_records": 111
     },
     {
       "canonical_name": "Brunfelsia australis",
@@ -4363,11 +4363,11 @@
       },
       "gbif_taxon_key": 3800200,
       "gbif_status": "resolved",
-      "occurrence_count": 237,
+      "occurrence_count": 233,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 237,
-      "gallery_count": 111,
-      "gallery_total_records": 237
+      "gbif_record_count": 233,
+      "gallery_count": 107,
+      "gallery_total_records": 233
     },
     {
       "canonical_name": "Brunfelsia calycina",
@@ -4416,11 +4416,11 @@
       },
       "gbif_taxon_key": 7299692,
       "gbif_status": "resolved",
-      "occurrence_count": 477,
+      "occurrence_count": 461,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 477,
-      "gallery_count": 247,
-      "gallery_total_records": 477
+      "gbif_record_count": 461,
+      "gallery_count": 236,
+      "gallery_total_records": 461
     },
     {
       "canonical_name": "Brunfelsia dwyeri",
@@ -4516,11 +4516,11 @@
       },
       "gbif_taxon_key": 2932917,
       "gbif_status": "resolved",
-      "occurrence_count": 532,
+      "occurrence_count": 527,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 532,
-      "gallery_count": 192,
-      "gallery_total_records": 532
+      "gbif_record_count": 527,
+      "gallery_count": 188,
+      "gallery_total_records": 527
     },
     {
       "canonical_name": "Brunfelsia hopeana",
@@ -4567,11 +4567,11 @@
       },
       "gbif_taxon_key": 2932914,
       "gbif_status": "resolved",
-      "occurrence_count": 704,
+      "occurrence_count": 703,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 704,
-      "gallery_count": 246,
-      "gallery_total_records": 704
+      "gbif_record_count": 703,
+      "gallery_count": 245,
+      "gallery_total_records": 703
     },
     {
       "canonical_name": "Brunfelsia pauciflora",
@@ -4620,11 +4620,11 @@
       },
       "gbif_taxon_key": 6402571,
       "gbif_status": "resolved",
-      "occurrence_count": 477,
+      "occurrence_count": 461,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 477,
-      "gallery_count": 247,
-      "gallery_total_records": 477
+      "gbif_record_count": 461,
+      "gallery_count": 236,
+      "gallery_total_records": 461
     },
     {
       "canonical_name": "Brunfelsia pilosa",
@@ -4668,11 +4668,11 @@
       },
       "gbif_taxon_key": 3799755,
       "gbif_status": "resolved",
-      "occurrence_count": 118,
+      "occurrence_count": 117,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 118,
+      "gbif_record_count": 117,
       "gallery_count": 23,
-      "gallery_total_records": 118
+      "gallery_total_records": 117
     },
     {
       "canonical_name": "Brunfelsia uniflora",
@@ -4722,11 +4722,11 @@
       },
       "gbif_taxon_key": 2932913,
       "gbif_status": "resolved",
-      "occurrence_count": 704,
+      "occurrence_count": 703,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 704,
-      "gallery_count": 246,
-      "gallery_total_records": 704
+      "gbif_record_count": 703,
+      "gallery_count": 245,
+      "gallery_total_records": 703
     },
     {
       "canonical_name": "Calathea crotalifera",
@@ -5072,11 +5072,11 @@
       },
       "gbif_taxon_key": 2761555,
       "gbif_status": "resolved",
-      "occurrence_count": 706,
+      "occurrence_count": 705,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 706,
-      "gallery_count": 361,
-      "gallery_total_records": 706
+      "gbif_record_count": 705,
+      "gallery_count": 360,
+      "gallery_total_records": 705
     },
     {
       "canonical_name": "Calathea panamensis",
@@ -5319,11 +5319,11 @@
       },
       "gbif_taxon_key": 3798167,
       "gbif_status": "resolved",
-      "occurrence_count": 1003,
+      "occurrence_count": 956,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1003,
-      "gallery_count": 485,
-      "gallery_total_records": 1003
+      "gbif_record_count": 956,
+      "gallery_count": 451,
+      "gallery_total_records": 956
     },
     {
       "canonical_name": "Cestrum amictum",
@@ -5422,11 +5422,11 @@
       },
       "gbif_taxon_key": 2928790,
       "gbif_status": "resolved",
-      "occurrence_count": 892,
+      "occurrence_count": 863,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 892,
-      "gallery_count": 222,
-      "gallery_total_records": 892
+      "gbif_record_count": 863,
+      "gallery_count": 200,
+      "gallery_total_records": 863
     },
     {
       "canonical_name": "Cestrum coelophlebium",
@@ -5518,11 +5518,11 @@
       },
       "gbif_taxon_key": 2928789,
       "gbif_status": "resolved",
-      "occurrence_count": 571,
+      "occurrence_count": 290,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 571,
-      "gallery_count": 417,
-      "gallery_total_records": 571
+      "gbif_record_count": 290,
+      "gallery_count": 160,
+      "gallery_total_records": 290
     },
     {
       "canonical_name": "Cestrum elegans",
@@ -5566,11 +5566,11 @@
       },
       "gbif_taxon_key": 6403186,
       "gbif_status": "resolved",
-      "occurrence_count": 306,
+      "occurrence_count": 299,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 306,
-      "gallery_count": 48,
-      "gallery_total_records": 306
+      "gbif_record_count": 299,
+      "gallery_count": 44,
+      "gallery_total_records": 299
     },
     {
       "canonical_name": "Cestrum fragile",
@@ -5778,11 +5778,11 @@
       },
       "gbif_taxon_key": 3802704,
       "gbif_status": "resolved",
-      "occurrence_count": 1080,
+      "occurrence_count": 1044,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1080,
-      "gallery_count": 237,
-      "gallery_total_records": 1080
+      "gbif_record_count": 1044,
+      "gallery_count": 229,
+      "gallery_total_records": 1044
     },
     {
       "canonical_name": "Cestrum latifolium",
@@ -6039,8 +6039,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2275,
-      "gallery_count": 607,
+      "gbif_record_count": 2176,
+      "gallery_count": 565,
       "gallery_total_records": 2000
     },
     {
@@ -6094,8 +6094,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 3021,
-      "gallery_count": 1255,
+      "gbif_record_count": 3001,
+      "gallery_count": 1250,
       "gallery_total_records": 2000
     },
     {
@@ -6421,11 +6421,11 @@
       },
       "gbif_taxon_key": 7972104,
       "gbif_status": "resolved",
-      "occurrence_count": 1080,
+      "occurrence_count": 1044,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1080,
-      "gallery_count": 237,
-      "gallery_total_records": 1080
+      "gbif_record_count": 1044,
+      "gallery_count": 229,
+      "gallery_total_records": 1044
     },
     {
       "canonical_name": "Columnea anisophylla",
@@ -6663,11 +6663,11 @@
       },
       "gbif_taxon_key": 3152083,
       "gbif_status": "resolved",
-      "occurrence_count": 800,
+      "occurrence_count": 748,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 800,
-      "gallery_count": 566,
-      "gallery_total_records": 800
+      "gbif_record_count": 748,
+      "gallery_count": 519,
+      "gallery_total_records": 748
     },
     {
       "canonical_name": "Cryptochloa concinna",
@@ -6818,11 +6818,8 @@
       },
       "gbif_taxon_key": 3170405,
       "gbif_status": "resolved",
-      "occurrence_count": 60,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 60,
-      "gallery_count": 40,
-      "gallery_total_records": 60
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Cyphomandra betacea",
@@ -6876,11 +6873,11 @@
       },
       "gbif_taxon_key": 2928852,
       "gbif_status": "resolved",
-      "occurrence_count": 1215,
+      "occurrence_count": 1213,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1215,
-      "gallery_count": 706,
-      "gallery_total_records": 1215
+      "gbif_record_count": 1213,
+      "gallery_count": 705,
+      "gallery_total_records": 1213
     },
     {
       "canonical_name": "Cyphomandra corymbiflora",
@@ -7080,11 +7077,11 @@
       },
       "gbif_taxon_key": 2931388,
       "gbif_status": "resolved",
-      "occurrence_count": 250,
+      "occurrence_count": 248,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 250,
-      "gallery_count": 66,
-      "gallery_total_records": 250
+      "gbif_record_count": 248,
+      "gallery_count": 64,
+      "gallery_total_records": 248
     },
     {
       "canonical_name": "Cyphomandra diversifolia",
@@ -7391,11 +7388,11 @@
       },
       "gbif_taxon_key": 2928747,
       "gbif_status": "resolved",
-      "occurrence_count": 393,
+      "occurrence_count": 305,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 393,
-      "gallery_count": 276,
-      "gallery_total_records": 393
+      "gbif_record_count": 305,
+      "gallery_count": 192,
+      "gallery_total_records": 305
     },
     {
       "canonical_name": "Datura stramonium",
@@ -7445,8 +7442,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 4497,
-      "gallery_count": 1243,
+      "gbif_record_count": 3839,
+      "gallery_count": 1129,
       "gallery_total_records": 2000
     },
     {
@@ -7491,11 +7488,11 @@
       },
       "gbif_taxon_key": 2967543,
       "gbif_status": "resolved",
-      "occurrence_count": 1894,
+      "occurrence_count": 28,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1894,
-      "gallery_count": 1694,
-      "gallery_total_records": 1894
+      "gbif_record_count": 28,
+      "gallery_count": 21,
+      "gallery_total_records": 28
     },
     {
       "canonical_name": "Dilkea parviflora",
@@ -7932,11 +7929,11 @@
       },
       "gbif_taxon_key": 7303780,
       "gbif_status": "resolved",
-      "occurrence_count": 297,
+      "occurrence_count": 296,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 297,
-      "gallery_count": 116,
-      "gallery_total_records": 297
+      "gbif_record_count": 296,
+      "gallery_count": 115,
+      "gallery_total_records": 296
     },
     {
       "canonical_name": "Euterpe precatoria",
@@ -8178,8 +8175,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 6061,
-      "gallery_count": 1366,
+      "gbif_record_count": 5487,
+      "gallery_count": 1310,
       "gallery_total_records": 2000
     },
     {
@@ -8277,8 +8274,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 3471,
-      "gallery_count": 1452,
+      "gbif_record_count": 3449,
+      "gallery_count": 1455,
       "gallery_total_records": 2000
     },
     {
@@ -8563,11 +8560,11 @@
       },
       "gbif_taxon_key": 3152555,
       "gbif_status": "resolved",
-      "occurrence_count": 612,
+      "occurrence_count": 259,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 612,
-      "gallery_count": 451,
-      "gallery_total_records": 612
+      "gbif_record_count": 259,
+      "gallery_count": 159,
+      "gallery_total_records": 259
     },
     {
       "canonical_name": "Hybanthus verticillatus",
@@ -8614,11 +8611,11 @@
       },
       "gbif_taxon_key": 2874226,
       "gbif_status": "resolved",
-      "occurrence_count": 1080,
+      "occurrence_count": 52,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1080,
-      "gallery_count": 952,
-      "gallery_total_records": 1080
+      "gbif_record_count": 52,
+      "gallery_count": 9,
+      "gallery_total_records": 52
     },
     {
       "canonical_name": "Hylaeanthe hoffmannii",
@@ -8712,8 +8709,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 11547,
-      "gallery_count": 1615,
+      "gbif_record_count": 6763,
+      "gallery_count": 1534,
       "gallery_total_records": 2000
     },
     {
@@ -8758,11 +8755,11 @@
       },
       "gbif_taxon_key": 2928805,
       "gbif_status": "resolved",
-      "occurrence_count": 1613,
+      "occurrence_count": 1523,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1613,
-      "gallery_count": 491,
-      "gallery_total_records": 1613
+      "gbif_record_count": 1523,
+      "gallery_count": 458,
+      "gallery_total_records": 1523
     },
     {
       "canonical_name": "Juanulloa mexicana",
@@ -8811,11 +8808,11 @@
       },
       "gbif_taxon_key": 3801259,
       "gbif_status": "resolved",
-      "occurrence_count": 371,
+      "occurrence_count": 366,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 371,
-      "gallery_count": 81,
-      "gallery_total_records": 371
+      "gbif_record_count": 366,
+      "gallery_count": 80,
+      "gallery_total_records": 366
     },
     {
       "canonical_name": "Juanulloa ochracea",
@@ -8965,8 +8962,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 15827,
-      "gallery_count": 1382,
+      "gbif_record_count": 14399,
+      "gallery_count": 1311,
       "gallery_total_records": 2000
     },
     {
@@ -9011,11 +9008,11 @@
       },
       "gbif_taxon_key": 2873928,
       "gbif_status": "resolved",
-      "occurrence_count": 149,
+      "occurrence_count": 25,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 149,
-      "gallery_count": 105,
-      "gallery_total_records": 149
+      "gbif_record_count": 25,
+      "gallery_count": 5,
+      "gallery_total_records": 25
     },
     {
       "canonical_name": "Linum rigidum",
@@ -9059,11 +9056,11 @@
       },
       "gbif_taxon_key": 2873856,
       "gbif_status": "resolved",
-      "occurrence_count": 1009,
+      "occurrence_count": 2,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1009,
-      "gallery_count": 928,
-      "gallery_total_records": 1009
+      "gbif_record_count": 2,
+      "gallery_count": 2,
+      "gallery_total_records": 2
     },
     {
       "canonical_name": "Linum sulcatum",
@@ -9107,11 +9104,8 @@
       },
       "gbif_taxon_key": 2873909,
       "gbif_status": "resolved",
-      "occurrence_count": 157,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 157,
-      "gallery_count": 124,
-      "gallery_total_records": 157
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Linum usitatissimum",
@@ -9155,11 +9149,11 @@
       },
       "gbif_taxon_key": 2873861,
       "gbif_status": "resolved",
-      "occurrence_count": 520,
+      "occurrence_count": 320,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 520,
-      "gallery_count": 320,
-      "gallery_total_records": 520
+      "gbif_record_count": 320,
+      "gallery_count": 155,
+      "gallery_total_records": 320
     },
     {
       "canonical_name": "Lonicera caprifolium",
@@ -9203,11 +9197,11 @@
       },
       "gbif_taxon_key": 5334227,
       "gbif_status": "resolved",
-      "occurrence_count": 8,
+      "occurrence_count": 7,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 8,
-      "gallery_count": 3,
-      "gallery_total_records": 8
+      "gbif_record_count": 7,
+      "gallery_count": 2,
+      "gallery_total_records": 7
     },
     {
       "canonical_name": "Lonicera semenovii",
@@ -9647,8 +9641,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 4926,
-      "gallery_count": 1272,
+      "gbif_record_count": 3486,
+      "gallery_count": 1042,
       "gallery_total_records": 2000
     },
     {
@@ -9741,11 +9735,11 @@
       },
       "gbif_taxon_key": 3617710,
       "gbif_status": "resolved",
-      "occurrence_count": 222,
+      "occurrence_count": 144,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 222,
-      "gallery_count": 61,
-      "gallery_total_records": 222
+      "gbif_record_count": 144,
+      "gallery_count": 17,
+      "gallery_total_records": 144
     },
     {
       "canonical_name": "Mandevilla villosa",
@@ -9838,11 +9832,11 @@
       },
       "gbif_taxon_key": 2761352,
       "gbif_status": "resolved",
-      "occurrence_count": 1646,
+      "occurrence_count": 1637,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1646,
-      "gallery_count": 400,
-      "gallery_total_records": 1646
+      "gbif_record_count": 1637,
+      "gallery_count": 394,
+      "gallery_total_records": 1637
     },
     {
       "canonical_name": "Markea coccinea",
@@ -10238,8 +10232,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2766,
-      "gallery_count": 1910,
+      "gbif_record_count": 2753,
+      "gallery_count": 1911,
       "gallery_total_records": 2000
     },
     {
@@ -10286,8 +10280,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 3408,
-      "gallery_count": 1068,
+      "gbif_record_count": 3296,
+      "gallery_count": 1042,
       "gallery_total_records": 2000
     },
     {
@@ -10332,11 +10326,11 @@
       },
       "gbif_taxon_key": 10525151,
       "gbif_status": "resolved",
-      "occurrence_count": 530,
+      "occurrence_count": 528,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 530,
-      "gallery_count": 341,
-      "gallery_total_records": 530
+      "gbif_record_count": 528,
+      "gallery_count": 339,
+      "gallery_total_records": 528
     },
     {
       "canonical_name": "Olyra caudata",
@@ -10430,8 +10424,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 3510,
-      "gallery_count": 555,
+      "gbif_record_count": 3509,
+      "gallery_count": 554,
       "gallery_total_records": 2000
     },
     {
@@ -10649,11 +10643,11 @@
       },
       "gbif_taxon_key": 7363074,
       "gbif_status": "resolved",
-      "occurrence_count": 1211,
+      "occurrence_count": 3,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1211,
-      "gallery_count": 1160,
-      "gallery_total_records": 1211
+      "gbif_record_count": 3,
+      "gallery_count": 1,
+      "gallery_total_records": 3
     },
     {
       "canonical_name": "Passiflora alata",
@@ -10713,11 +10707,11 @@
       },
       "gbif_taxon_key": 2874181,
       "gbif_status": "resolved",
-      "occurrence_count": 1235,
+      "occurrence_count": 1234,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1235,
+      "gbif_record_count": 1234,
       "gallery_count": 665,
-      "gallery_total_records": 1235
+      "gallery_total_records": 1234
     },
     {
       "canonical_name": "Passiflora alnifolia",
@@ -10929,11 +10923,11 @@
       },
       "gbif_taxon_key": 2874192,
       "gbif_status": "resolved",
-      "occurrence_count": 135,
+      "occurrence_count": 134,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 135,
+      "gbif_record_count": 134,
       "gallery_count": 70,
-      "gallery_total_records": 135
+      "gallery_total_records": 134
     },
     {
       "canonical_name": "Passiflora apetala",
@@ -11392,11 +11386,11 @@
       },
       "gbif_taxon_key": 2874204,
       "gbif_status": "resolved",
-      "occurrence_count": 1980,
+      "occurrence_count": 1939,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1980,
-      "gallery_count": 971,
-      "gallery_total_records": 1980
+      "gbif_record_count": 1939,
+      "gallery_count": 941,
+      "gallery_total_records": 1939
     },
     {
       "canonical_name": "Passiflora boenderi",
@@ -11504,8 +11498,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 5604,
-      "gallery_count": 1319,
+      "gbif_record_count": 5204,
+      "gallery_count": 1327,
       "gallery_total_records": 2000
     },
     {
@@ -12135,11 +12129,11 @@
       },
       "gbif_taxon_key": 3587717,
       "gbif_status": "resolved",
-      "occurrence_count": 57,
+      "occurrence_count": 56,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 57,
-      "gallery_count": 28,
-      "gallery_total_records": 57
+      "gbif_record_count": 56,
+      "gallery_count": 27,
+      "gallery_total_records": 56
     },
     {
       "canonical_name": "Passiflora clathrata",
@@ -12298,11 +12292,11 @@
       },
       "gbif_taxon_key": 2874176,
       "gbif_status": "resolved",
-      "occurrence_count": 907,
+      "occurrence_count": 900,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 907,
-      "gallery_count": 453,
-      "gallery_total_records": 907
+      "gbif_record_count": 900,
+      "gallery_count": 449,
+      "gallery_total_records": 900
     },
     {
       "canonical_name": "Passiflora coriacea",
@@ -12358,11 +12352,11 @@
       },
       "gbif_taxon_key": 7565198,
       "gbif_status": "resolved",
-      "occurrence_count": 705,
+      "occurrence_count": 700,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 705,
-      "gallery_count": 172,
-      "gallery_total_records": 705
+      "gbif_record_count": 700,
+      "gallery_count": 169,
+      "gallery_total_records": 700
     },
     {
       "canonical_name": "Passiflora cornuta",
@@ -12960,8 +12954,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 5026,
-      "gallery_count": 1245,
+      "gbif_record_count": 4721,
+      "gallery_count": 1212,
       "gallery_total_records": 2000
     },
     {
@@ -13315,11 +13309,11 @@
       },
       "gbif_taxon_key": 2874209,
       "gbif_status": "resolved",
-      "occurrence_count": 582,
+      "occurrence_count": 498,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 582,
-      "gallery_count": 322,
-      "gallery_total_records": 582
+      "gbif_record_count": 498,
+      "gallery_count": 245,
+      "gallery_total_records": 498
     },
     {
       "canonical_name": "Passiflora foetida",
@@ -13383,8 +13377,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 7188,
-      "gallery_count": 1115,
+      "gbif_record_count": 6324,
+      "gallery_count": 1066,
       "gallery_total_records": 2000
     },
     {
@@ -14217,11 +14211,11 @@
       },
       "gbif_taxon_key": 2874218,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
+      "occurrence_count": 8,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 14961,
-      "gallery_count": 1912,
-      "gallery_total_records": 2000
+      "gbif_record_count": 8,
+      "gallery_count": 1,
+      "gallery_total_records": 8
     },
     {
       "canonical_name": "Passiflora jileki",
@@ -15065,11 +15059,8 @@
       },
       "gbif_taxon_key": 2874220,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 10209,
-      "gallery_count": 1811,
-      "gallery_total_records": 2000
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Passiflora lyra",
@@ -15320,11 +15311,11 @@
       },
       "gbif_taxon_key": 2874185,
       "gbif_status": "resolved",
-      "occurrence_count": 496,
+      "occurrence_count": 495,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 496,
-      "gallery_count": 287,
-      "gallery_total_records": 496
+      "gbif_record_count": 495,
+      "gallery_count": 286,
+      "gallery_total_records": 495
     },
     {
       "canonical_name": "Passiflora mansoi",
@@ -15963,11 +15954,11 @@
       },
       "gbif_taxon_key": 2874201,
       "gbif_status": "resolved",
-      "occurrence_count": 530,
+      "occurrence_count": 526,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 530,
-      "gallery_count": 250,
-      "gallery_total_records": 530
+      "gbif_record_count": 526,
+      "gallery_count": 246,
+      "gallery_total_records": 526
     },
     {
       "canonical_name": "Passiflora mucronata",
@@ -16287,11 +16278,11 @@
       },
       "gbif_taxon_key": 3588069,
       "gbif_status": "resolved",
-      "occurrence_count": 705,
+      "occurrence_count": 700,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 705,
-      "gallery_count": 172,
-      "gallery_total_records": 705
+      "gbif_record_count": 700,
+      "gallery_count": 169,
+      "gallery_total_records": 700
     },
     {
       "canonical_name": "Passiflora ocanensis",
@@ -16407,11 +16398,11 @@
       },
       "gbif_taxon_key": 7313512,
       "gbif_status": "resolved",
-      "occurrence_count": 316,
+      "occurrence_count": 315,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 316,
+      "gbif_record_count": 315,
       "gallery_count": 157,
-      "gallery_total_records": 316
+      "gallery_total_records": 315
     },
     {
       "canonical_name": "Passiflora organensis",
@@ -16620,11 +16611,11 @@
       },
       "gbif_taxon_key": 8435196,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
+      "occurrence_count": 556,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 3648,
-      "gallery_count": 1846,
-      "gallery_total_records": 2000
+      "gbif_record_count": 556,
+      "gallery_count": 434,
+      "gallery_total_records": 556
     },
     {
       "canonical_name": "Passiflora palmeri",
@@ -16668,11 +16659,11 @@
       },
       "gbif_taxon_key": 7313468,
       "gbif_status": "resolved",
-      "occurrence_count": 396,
+      "occurrence_count": 39,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 396,
-      "gallery_count": 247,
-      "gallery_total_records": 396
+      "gbif_record_count": 39,
+      "gallery_count": 5,
+      "gallery_total_records": 39
     },
     {
       "canonical_name": "Passiflora panamensis",
@@ -17032,11 +17023,11 @@
       },
       "gbif_taxon_key": 3586772,
       "gbif_status": "resolved",
-      "occurrence_count": 109,
+      "occurrence_count": 108,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 109,
-      "gallery_count": 74,
-      "gallery_total_records": 109
+      "gbif_record_count": 108,
+      "gallery_count": 73,
+      "gallery_total_records": 108
     },
     {
       "canonical_name": "Passiflora platyloba",
@@ -17195,11 +17186,11 @@
       },
       "gbif_taxon_key": 3588315,
       "gbif_status": "resolved",
-      "occurrence_count": 316,
+      "occurrence_count": 315,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 316,
+      "gbif_record_count": 315,
       "gallery_count": 157,
-      "gallery_total_records": 316
+      "gallery_total_records": 315
     },
     {
       "canonical_name": "Passiflora pulchella",
@@ -17410,11 +17401,11 @@
       },
       "gbif_taxon_key": 2874183,
       "gbif_status": "resolved",
-      "occurrence_count": 912,
+      "occurrence_count": 902,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 912,
-      "gallery_count": 583,
-      "gallery_total_records": 912
+      "gbif_record_count": 902,
+      "gallery_count": 574,
+      "gallery_total_records": 902
     },
     {
       "canonical_name": "Passiflora quadriglandulosa",
@@ -17519,11 +17510,11 @@
       },
       "gbif_taxon_key": 2874195,
       "gbif_status": "resolved",
-      "occurrence_count": 101,
+      "occurrence_count": 100,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 101,
+      "gbif_record_count": 100,
       "gallery_count": 54,
-      "gallery_total_records": 101
+      "gallery_total_records": 100
     },
     {
       "canonical_name": "Passiflora recurva",
@@ -17839,11 +17830,11 @@
       },
       "gbif_taxon_key": 2874212,
       "gbif_status": "resolved",
-      "occurrence_count": 618,
+      "occurrence_count": 597,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 618,
-      "gallery_count": 334,
-      "gallery_total_records": 618
+      "gbif_record_count": 597,
+      "gallery_count": 326,
+      "gallery_total_records": 597
     },
     {
       "canonical_name": "Passiflora salvadorensis",
@@ -18097,11 +18088,11 @@
       },
       "gbif_taxon_key": 3586863,
       "gbif_status": "resolved",
-      "occurrence_count": 263,
+      "occurrence_count": 262,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 263,
-      "gallery_count": 185,
-      "gallery_total_records": 263
+      "gbif_record_count": 262,
+      "gallery_count": 184,
+      "gallery_total_records": 262
     },
     {
       "canonical_name": "Passiflora serratifolia",
@@ -18313,11 +18304,11 @@
       },
       "gbif_taxon_key": 2874188,
       "gbif_status": "resolved",
-      "occurrence_count": 1081,
+      "occurrence_count": 1044,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1081,
-      "gallery_count": 535,
-      "gallery_total_records": 1081
+      "gbif_record_count": 1044,
+      "gallery_count": 513,
+      "gallery_total_records": 1044
     },
     {
       "canonical_name": "Passiflora sexocellata",
@@ -18802,8 +18793,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2824,
-      "gallery_count": 875,
+      "gbif_record_count": 2650,
+      "gallery_count": 813,
       "gallery_total_records": 2000
     },
     {
@@ -18851,11 +18842,11 @@
       },
       "gbif_taxon_key": 2874219,
       "gbif_status": "resolved",
-      "occurrence_count": 949,
+      "occurrence_count": 948,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 949,
+      "gbif_record_count": 948,
       "gallery_count": 692,
-      "gallery_total_records": 949
+      "gallery_total_records": 948
     },
     {
       "canonical_name": "Passiflora tacsonioides",
@@ -19101,11 +19092,11 @@
       },
       "gbif_taxon_key": 3587686,
       "gbif_status": "resolved",
-      "occurrence_count": 338,
+      "occurrence_count": 336,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 338,
-      "gallery_count": 152,
-      "gallery_total_records": 338
+      "gbif_record_count": 336,
+      "gallery_count": 151,
+      "gallery_total_records": 336
     },
     {
       "canonical_name": "Passiflora tenuiloba",
@@ -19151,11 +19142,11 @@
       },
       "gbif_taxon_key": 8346401,
       "gbif_status": "resolved",
-      "occurrence_count": 1266,
+      "occurrence_count": 1,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1266,
-      "gallery_count": 1186,
-      "gallery_total_records": 1266
+      "gbif_record_count": 1,
+      "gallery_count": 1,
+      "gallery_total_records": 1
     },
     {
       "canonical_name": "Passiflora tica",
@@ -19306,11 +19297,11 @@
       },
       "gbif_taxon_key": 3587210,
       "gbif_status": "resolved",
-      "occurrence_count": 51,
+      "occurrence_count": 50,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 51,
-      "gallery_count": 25,
-      "gallery_total_records": 51
+      "gbif_record_count": 50,
+      "gallery_count": 24,
+      "gallery_total_records": 50
     },
     {
       "canonical_name": "Passiflora triloba",
@@ -19978,11 +19969,8 @@
       },
       "gbif_taxon_key": 7152266,
       "gbif_status": "resolved",
-      "occurrence_count": 1,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1,
-      "gallery_count": 0,
-      "gallery_total_records": 1
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Passiflora viridiflora",
@@ -20101,8 +20089,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2432,
-      "gallery_count": 1407,
+      "gbif_record_count": 2422,
+      "gallery_count": 1409,
       "gallery_total_records": 2000
     },
     {
@@ -20153,11 +20141,11 @@
       },
       "gbif_taxon_key": 2874202,
       "gbif_status": "resolved",
-      "occurrence_count": 530,
+      "occurrence_count": 526,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 530,
-      "gallery_count": 250,
-      "gallery_total_records": 530
+      "gbif_record_count": 526,
+      "gallery_count": 246,
+      "gallery_total_records": 526
     },
     {
       "canonical_name": "Passiflora watsoniana",
@@ -20505,8 +20493,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 5488,
-      "gallery_count": 1302,
+      "gbif_record_count": 2124,
+      "gallery_count": 912,
       "gallery_total_records": 2000
     },
     {
@@ -20599,11 +20587,11 @@
       },
       "gbif_taxon_key": 5341819,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
+      "occurrence_count": 1610,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2419,
-      "gallery_count": 871,
-      "gallery_total_records": 2000
+      "gbif_record_count": 1610,
+      "gallery_count": 392,
+      "gallery_total_records": 1610
     },
     {
       "canonical_name": "Pleiostachya leiostachya",
@@ -20744,11 +20732,8 @@
       },
       "gbif_taxon_key": 3033839,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 6132,
-      "gallery_count": 1724,
-      "gallery_total_records": 2000
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Pombalia attenuata",
@@ -20792,11 +20777,11 @@
       },
       "gbif_taxon_key": 8167634,
       "gbif_status": "resolved",
-      "occurrence_count": 927,
+      "occurrence_count": 859,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 927,
-      "gallery_count": 179,
-      "gallery_total_records": 927
+      "gbif_record_count": 859,
+      "gallery_count": 145,
+      "gallery_total_records": 859
     },
     {
       "canonical_name": "Portulaca oleracea",
@@ -20842,8 +20827,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 15745,
-      "gallery_count": 1335,
+      "gbif_record_count": 6602,
+      "gallery_count": 1025,
       "gallery_total_records": 2000
     },
     {
@@ -21668,11 +21653,8 @@
       },
       "gbif_taxon_key": 5362021,
       "gbif_status": "resolved",
-      "occurrence_count": 4,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 4,
-      "gallery_count": 4,
-      "gallery_total_records": 4
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Sedum pulchellum",
@@ -21716,11 +21698,8 @@
       },
       "gbif_taxon_key": 5361999,
       "gbif_status": "resolved",
-      "occurrence_count": 414,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 414,
-      "gallery_count": 391,
-      "gallery_total_records": 414
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Sedum telephium",
@@ -21767,11 +21746,11 @@
       },
       "gbif_taxon_key": 5361997,
       "gbif_status": "resolved",
-      "occurrence_count": 2,
+      "occurrence_count": 1,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2,
-      "gallery_count": 2,
-      "gallery_total_records": 2
+      "gbif_record_count": 1,
+      "gallery_count": 1,
+      "gallery_total_records": 1
     },
     {
       "canonical_name": "Sessea corymbiflora",
@@ -21864,11 +21843,11 @@
       },
       "gbif_taxon_key": 2702958,
       "gbif_status": "resolved",
-      "occurrence_count": 332,
+      "occurrence_count": 312,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 332,
-      "gallery_count": 88,
-      "gallery_total_records": 332
+      "gbif_record_count": 312,
+      "gallery_count": 76,
+      "gallery_total_records": 312
     },
     {
       "canonical_name": "Solandra grandiflora",
@@ -21916,11 +21895,11 @@
       },
       "gbif_taxon_key": 5341822,
       "gbif_status": "resolved",
-      "occurrence_count": 272,
+      "occurrence_count": 266,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 272,
-      "gallery_count": 63,
-      "gallery_total_records": 272
+      "gbif_record_count": 266,
+      "gallery_count": 58,
+      "gallery_total_records": 266
     },
     {
       "canonical_name": "Solanum accrescens",
@@ -22117,11 +22096,11 @@
       },
       "gbif_taxon_key": 2929394,
       "gbif_status": "resolved",
-      "occurrence_count": 231,
+      "occurrence_count": 228,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 231,
+      "gbif_record_count": 228,
       "gallery_count": 27,
-      "gallery_total_records": 231
+      "gallery_total_records": 228
     },
     {
       "canonical_name": "Solanum adenotrichum",
@@ -22627,11 +22606,11 @@
       },
       "gbif_taxon_key": 2929974,
       "gbif_status": "resolved",
-      "occurrence_count": 968,
+      "occurrence_count": 688,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 968,
-      "gallery_count": 659,
-      "gallery_total_records": 968
+      "gbif_record_count": 688,
+      "gallery_count": 413,
+      "gallery_total_records": 688
     },
     {
       "canonical_name": "Solanum asperum",
@@ -22728,11 +22707,11 @@
       },
       "gbif_taxon_key": 2930310,
       "gbif_status": "resolved",
-      "occurrence_count": 438,
+      "occurrence_count": 437,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 438,
-      "gallery_count": 174,
-      "gallery_total_records": 438
+      "gbif_record_count": 437,
+      "gallery_count": 173,
+      "gallery_total_records": 437
     },
     {
       "canonical_name": "Solanum aturense",
@@ -22883,11 +22862,11 @@
       },
       "gbif_taxon_key": 2930216,
       "gbif_status": "resolved",
-      "occurrence_count": 1215,
+      "occurrence_count": 1213,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1215,
-      "gallery_count": 706,
-      "gallery_total_records": 1215
+      "gbif_record_count": 1213,
+      "gallery_count": 705,
+      "gallery_total_records": 1213
     },
     {
       "canonical_name": "Solanum bicolor",
@@ -23141,11 +23120,11 @@
       },
       "gbif_taxon_key": 2931667,
       "gbif_status": "resolved",
-      "occurrence_count": 580,
+      "occurrence_count": 579,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 580,
-      "gallery_count": 172,
-      "gallery_total_records": 580
+      "gbif_record_count": 579,
+      "gallery_count": 171,
+      "gallery_total_records": 579
     },
     {
       "canonical_name": "Solanum candidum",
@@ -23190,11 +23169,11 @@
       },
       "gbif_taxon_key": 2931041,
       "gbif_status": "resolved",
-      "occurrence_count": 601,
+      "occurrence_count": 579,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 601,
-      "gallery_count": 282,
-      "gallery_total_records": 601
+      "gbif_record_count": 579,
+      "gallery_count": 271,
+      "gallery_total_records": 579
     },
     {
       "canonical_name": "Solanum capsicoides",
@@ -23240,11 +23219,11 @@
       },
       "gbif_taxon_key": 2929362,
       "gbif_status": "resolved",
-      "occurrence_count": 968,
+      "occurrence_count": 688,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 968,
-      "gallery_count": 659,
-      "gallery_total_records": 968
+      "gbif_record_count": 688,
+      "gallery_count": 413,
+      "gallery_total_records": 688
     },
     {
       "canonical_name": "Solanum cernuum",
@@ -23388,11 +23367,11 @@
       },
       "gbif_taxon_key": 2929617,
       "gbif_status": "resolved",
-      "occurrence_count": 894,
+      "occurrence_count": 886,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 894,
-      "gallery_count": 329,
-      "gallery_total_records": 894
+      "gbif_record_count": 886,
+      "gallery_count": 324,
+      "gallery_total_records": 886
     },
     {
       "canonical_name": "Solanum cinnamomeum",
@@ -23729,11 +23708,11 @@
       },
       "gbif_taxon_key": 2929566,
       "gbif_status": "resolved",
-      "occurrence_count": 1155,
+      "occurrence_count": 784,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1155,
-      "gallery_count": 649,
-      "gallery_total_records": 1155
+      "gbif_record_count": 784,
+      "gallery_count": 303,
+      "gallery_total_records": 784
     },
     {
       "canonical_name": "Solanum enchylozum",
@@ -23981,11 +23960,11 @@
       },
       "gbif_taxon_key": 2929852,
       "gbif_status": "resolved",
-      "occurrence_count": 79,
+      "occurrence_count": 74,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 79,
-      "gallery_count": 26,
-      "gallery_total_records": 79
+      "gbif_record_count": 74,
+      "gallery_count": 23,
+      "gallery_total_records": 74
     },
     {
       "canonical_name": "Solanum goodspeedii",
@@ -24658,11 +24637,11 @@
       },
       "gbif_taxon_key": 2929335,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
+      "occurrence_count": 1887,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2055,
-      "gallery_count": 817,
-      "gallery_total_records": 2000
+      "gbif_record_count": 1887,
+      "gallery_count": 684,
+      "gallery_total_records": 1887
     },
     {
       "canonical_name": "Solanum hayesii",
@@ -24771,11 +24750,11 @@
       },
       "gbif_taxon_key": 2932177,
       "gbif_status": "resolved",
-      "occurrence_count": 588,
+      "occurrence_count": 581,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 588,
+      "gbif_record_count": 581,
       "gallery_count": 126,
-      "gallery_total_records": 588
+      "gallery_total_records": 581
     },
     {
       "canonical_name": "Solanum hexandrum",
@@ -25182,11 +25161,11 @@
       },
       "gbif_taxon_key": 2929212,
       "gbif_status": "resolved",
-      "occurrence_count": 1000,
+      "occurrence_count": 991,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1000,
-      "gallery_count": 320,
-      "gallery_total_records": 1000
+      "gbif_record_count": 991,
+      "gallery_count": 318,
+      "gallery_total_records": 991
     },
     {
       "canonical_name": "Solanum hispidum",
@@ -25237,11 +25216,11 @@
       },
       "gbif_taxon_key": 2931635,
       "gbif_status": "resolved",
-      "occurrence_count": 1117,
+      "occurrence_count": 1114,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1117,
-      "gallery_count": 562,
-      "gallery_total_records": 1117
+      "gbif_record_count": 1114,
+      "gallery_count": 561,
+      "gallery_total_records": 1114
     },
     {
       "canonical_name": "Solanum incarceratum",
@@ -25391,11 +25370,11 @@
       },
       "gbif_taxon_key": 2931492,
       "gbif_status": "resolved",
-      "occurrence_count": 1264,
+      "occurrence_count": 1241,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1264,
-      "gallery_count": 433,
-      "gallery_total_records": 1264
+      "gbif_record_count": 1241,
+      "gallery_count": 413,
+      "gallery_total_records": 1241
     },
     {
       "canonical_name": "Solanum jatrophaefolium",
@@ -25543,11 +25522,11 @@
       },
       "gbif_taxon_key": 2929230,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
+      "occurrence_count": 1887,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2055,
-      "gallery_count": 817,
-      "gallery_total_records": 2000
+      "gbif_record_count": 1887,
+      "gallery_count": 684,
+      "gallery_total_records": 1887
     },
     {
       "canonical_name": "Solanum laurifolium",
@@ -26119,11 +26098,11 @@
       },
       "gbif_taxon_key": 2930569,
       "gbif_status": "resolved",
-      "occurrence_count": 582,
+      "occurrence_count": 576,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 582,
-      "gallery_count": 269,
-      "gallery_total_records": 582
+      "gbif_record_count": 576,
+      "gallery_count": 264,
+      "gallery_total_records": 576
     },
     {
       "canonical_name": "Solanum mauritianum",
@@ -26176,11 +26155,11 @@
       },
       "gbif_taxon_key": 2931469,
       "gbif_status": "resolved",
-      "occurrence_count": 1958,
+      "occurrence_count": 1764,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1958,
-      "gallery_count": 860,
-      "gallery_total_records": 1958
+      "gbif_record_count": 1764,
+      "gallery_count": 710,
+      "gallery_total_records": 1764
     },
     {
       "canonical_name": "Solanum megalochiton",
@@ -26275,11 +26254,11 @@
       },
       "gbif_taxon_key": 2930617,
       "gbif_status": "resolved",
-      "occurrence_count": 210,
+      "occurrence_count": 176,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 210,
-      "gallery_count": 91,
-      "gallery_total_records": 210
+      "gbif_record_count": 176,
+      "gallery_count": 69,
+      "gallery_total_records": 176
     },
     {
       "canonical_name": "Solanum microcalyx",
@@ -26327,11 +26306,11 @@
       },
       "gbif_taxon_key": 2931668,
       "gbif_status": "resolved",
-      "occurrence_count": 580,
+      "occurrence_count": 579,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 580,
-      "gallery_count": 172,
-      "gallery_total_records": 580
+      "gbif_record_count": 579,
+      "gallery_count": 171,
+      "gallery_total_records": 579
     },
     {
       "canonical_name": "Solanum mite",
@@ -26571,11 +26550,11 @@
       },
       "gbif_taxon_key": 2932223,
       "gbif_status": "resolved",
-      "occurrence_count": 518,
+      "occurrence_count": 516,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 518,
-      "gallery_count": 188,
-      "gallery_total_records": 518
+      "gbif_record_count": 516,
+      "gallery_count": 187,
+      "gallery_total_records": 516
     },
     {
       "canonical_name": "Solanum nudum",
@@ -27289,8 +27268,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 3594,
-      "gallery_count": 1125,
+      "gbif_record_count": 2581,
+      "gallery_count": 974,
       "gallery_total_records": 2000
     },
     {
@@ -27335,11 +27314,11 @@
       },
       "gbif_taxon_key": 2930827,
       "gbif_status": "resolved",
-      "occurrence_count": 73,
+      "occurrence_count": 72,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 73,
-      "gallery_count": 18,
-      "gallery_total_records": 73
+      "gbif_record_count": 72,
+      "gallery_count": 17,
+      "gallery_total_records": 72
     },
     {
       "canonical_name": "Solanum pseudoquina",
@@ -27444,11 +27423,11 @@
       },
       "gbif_taxon_key": 6403105,
       "gbif_status": "resolved",
-      "occurrence_count": 1725,
+      "occurrence_count": 1722,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1725,
-      "gallery_count": 1312,
-      "gallery_total_records": 1725
+      "gbif_record_count": 1722,
+      "gallery_count": 1310,
+      "gallery_total_records": 1722
     },
     {
       "canonical_name": "Solanum racemiflorum",
@@ -27495,11 +27474,11 @@
       },
       "gbif_taxon_key": 2929870,
       "gbif_status": "resolved",
-      "occurrence_count": 79,
+      "occurrence_count": 74,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 79,
-      "gallery_count": 26,
-      "gallery_total_records": 79
+      "gbif_record_count": 74,
+      "gallery_count": 23,
+      "gallery_total_records": 74
     },
     {
       "canonical_name": "Solanum ramonense",
@@ -27817,11 +27796,11 @@
       },
       "gbif_taxon_key": 3802204,
       "gbif_status": "resolved",
-      "occurrence_count": 1122,
+      "occurrence_count": 1121,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1122,
-      "gallery_count": 172,
-      "gallery_total_records": 1122
+      "gbif_record_count": 1121,
+      "gallery_count": 171,
+      "gallery_total_records": 1121
     },
     {
       "canonical_name": "Solanum rugosum",
@@ -27982,11 +27961,11 @@
       },
       "gbif_taxon_key": 2932884,
       "gbif_status": "resolved",
-      "occurrence_count": 1285,
+      "occurrence_count": 1284,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1285,
+      "gbif_record_count": 1284,
       "gallery_count": 379,
-      "gallery_total_records": 1285
+      "gallery_total_records": 1284
     },
     {
       "canonical_name": "Solanum scuticum",
@@ -28087,11 +28066,11 @@
       },
       "gbif_taxon_key": 2930435,
       "gbif_status": "resolved",
-      "occurrence_count": 484,
+      "occurrence_count": 483,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 484,
+      "gbif_record_count": 483,
       "gallery_count": 272,
-      "gallery_total_records": 484
+      "gallery_total_records": 483
     },
     {
       "canonical_name": "Solanum sieberi",
@@ -28192,8 +28171,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 5310,
-      "gallery_count": 1259,
+      "gbif_record_count": 4760,
+      "gallery_count": 1231,
       "gallery_total_records": 2000
     },
     {
@@ -28550,8 +28529,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 3803,
-      "gallery_count": 969,
+      "gbif_record_count": 3683,
+      "gallery_count": 932,
       "gallery_total_records": 2000
     },
     {
@@ -28697,11 +28676,11 @@
       },
       "gbif_taxon_key": 2930262,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
+      "occurrence_count": 1767,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2259,
-      "gallery_count": 716,
-      "gallery_total_records": 2000
+      "gbif_record_count": 1767,
+      "gallery_count": 433,
+      "gallery_total_records": 1767
     },
     {
       "canonical_name": "Solanum tuerckheimii",
@@ -28803,11 +28782,11 @@
       },
       "gbif_taxon_key": 2929008,
       "gbif_status": "resolved",
-      "occurrence_count": 1293,
+      "occurrence_count": 1246,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1293,
-      "gallery_count": 351,
-      "gallery_total_records": 1293
+      "gbif_record_count": 1246,
+      "gallery_count": 340,
+      "gallery_total_records": 1246
     },
     {
       "canonical_name": "Solanum vaillantii",
@@ -29001,11 +28980,11 @@
       },
       "gbif_taxon_key": 2931914,
       "gbif_status": "resolved",
-      "occurrence_count": 2000,
+      "occurrence_count": 1305,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 2718,
-      "gallery_count": 1585,
-      "gallery_total_records": 2000
+      "gbif_record_count": 1305,
+      "gallery_count": 863,
+      "gallery_total_records": 1305
     },
     {
       "canonical_name": "Solanum wendlandii",
@@ -29049,11 +29028,11 @@
       },
       "gbif_taxon_key": 2932035,
       "gbif_status": "resolved",
-      "occurrence_count": 519,
+      "occurrence_count": 510,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 519,
-      "gallery_count": 172,
-      "gallery_total_records": 519
+      "gbif_record_count": 510,
+      "gallery_count": 170,
+      "gallery_total_records": 510
     },
     {
       "canonical_name": "Spathiphyllum wallisii",
@@ -29097,11 +29076,11 @@
       },
       "gbif_taxon_key": 2869680,
       "gbif_status": "resolved",
-      "occurrence_count": 253,
+      "occurrence_count": 251,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 253,
-      "gallery_count": 198,
-      "gallery_total_records": 253
+      "gbif_record_count": 251,
+      "gallery_count": 196,
+      "gallery_total_records": 251
     },
     {
       "canonical_name": "Synechanthus warscewiczianus",
@@ -29384,11 +29363,11 @@
       },
       "gbif_taxon_key": 7795888,
       "gbif_status": "resolved",
-      "occurrence_count": 1404,
+      "occurrence_count": 433,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1404,
-      "gallery_count": 844,
-      "gallery_total_records": 1404
+      "gbif_record_count": 433,
+      "gallery_count": 106,
+      "gallery_total_records": 433
     },
     {
       "canonical_name": "Turnera scabra",
@@ -29485,8 +29464,8 @@
       "gbif_status": "resolved",
       "occurrence_count": 2000,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 4606,
-      "gallery_count": 1505,
+      "gbif_record_count": 3102,
+      "gallery_count": 1375,
       "gallery_total_records": 2000
     },
     {
@@ -29886,11 +29865,8 @@
       },
       "gbif_taxon_key": 7628663,
       "gbif_status": "resolved",
-      "occurrence_count": 6,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 6,
-      "gallery_count": 6,
-      "gallery_total_records": 6
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Viola maculata",
@@ -29934,11 +29910,11 @@
       },
       "gbif_taxon_key": 7296441,
       "gbif_status": "resolved",
-      "occurrence_count": 180,
+      "occurrence_count": 24,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 180,
-      "gallery_count": 111,
-      "gallery_total_records": 180
+      "gbif_record_count": 24,
+      "gallery_count": 12,
+      "gallery_total_records": 24
     },
     {
       "canonical_name": "Viola odorata",
@@ -29982,11 +29958,11 @@
       },
       "gbif_taxon_key": 5331181,
       "gbif_status": "resolved",
-      "occurrence_count": 336,
+      "occurrence_count": 267,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 336,
-      "gallery_count": 130,
-      "gallery_total_records": 336
+      "gbif_record_count": 267,
+      "gallery_count": 82,
+      "gallery_total_records": 267
     },
     {
       "canonical_name": "Viola sagittata",
@@ -30030,11 +30006,8 @@
       },
       "gbif_taxon_key": 5331364,
       "gbif_status": "resolved",
-      "occurrence_count": 266,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 266,
-      "gallery_count": 249,
-      "gallery_total_records": 266
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Viola sororia",
@@ -30078,11 +30051,11 @@
       },
       "gbif_taxon_key": 5331238,
       "gbif_status": "resolved",
-      "occurrence_count": 709,
+      "occurrence_count": 6,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 709,
-      "gallery_count": 586,
-      "gallery_total_records": 709
+      "gbif_record_count": 6,
+      "gallery_count": 2,
+      "gallery_total_records": 6
     },
     {
       "canonical_name": "Viola tricolor",
@@ -30126,11 +30099,11 @@
       },
       "gbif_taxon_key": 5331347,
       "gbif_status": "resolved",
-      "occurrence_count": 168,
+      "occurrence_count": 107,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 168,
-      "gallery_count": 72,
-      "gallery_total_records": 168
+      "gbif_record_count": 107,
+      "gallery_count": 24,
+      "gallery_total_records": 107
     },
     {
       "canonical_name": "Welfia regia",
@@ -30438,11 +30411,11 @@
       },
       "gbif_taxon_key": 8625966,
       "gbif_status": "resolved",
-      "occurrence_count": 1845,
+      "occurrence_count": 1843,
       "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 1845,
-      "gallery_count": 312,
-      "gallery_total_records": 1845
+      "gbif_record_count": 1843,
+      "gallery_count": 310,
+      "gallery_total_records": 1843
     }
   ]
 }

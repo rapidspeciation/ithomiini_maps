@@ -1,6 +1,6 @@
 <script setup>
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
-import { confidenceClass } from '../../utils/hostPlantTable'
+import { confidenceClass, hostRankLabel } from '../../utils/hostPlantTable'
 import SortableHeaderCell from '../SortableHeaderCell.vue'
 
 defineProps({
@@ -108,7 +108,10 @@ const { columnFilters, setFilter } = useTableColumnFilters()
           <em v-if="row.reported_as">{{ row.reported_as }}</em>
           <span v-else class="text-muted">—</span>
         </td>
-        <td v-if="visibleColumns.host_rank">{{ row.host_rank }} / {{ row.host_id_level }}</td>
+        <td v-if="visibleColumns.host_rank">
+          <span v-if="row.host_rank === 'genus'" class="confidence-pill genus genus-only">{{ hostRankLabel(row.host_rank, row.host_id_level) }}</span>
+          <template v-else>{{ hostRankLabel(row.host_rank, row.host_id_level) }}</template>
+        </td>
         <td v-if="visibleColumns.family">{{ row.family }}</td>
         <td v-if="visibleColumns.evidence_level">
           <span class="confidence-pill" :class="confidenceClass(row.evidence_level)">
@@ -131,7 +134,10 @@ const { columnFilters, setFilter } = useTableColumnFilters()
             <template v-else>{{ link.label }}</template>
           </p>
         </td>
-        <td v-if="visibleColumns.gbif_records" class="cell-records">{{ row.gbif_records.toLocaleString() }}</td>
+        <td v-if="visibleColumns.gbif_records" class="cell-records">
+          {{ row.gbif_records.toLocaleString() }}
+          <span v-if="row.host_rank === 'genus' && row.mapped" class="count-unit">map points</span>
+        </td>
         <td v-if="visibleColumns.mapped">
           <span class="mapped-badge" :class="{ mapped: row.mapped }">
             {{ row.mapped ? 'Yes' : 'No' }}
@@ -206,6 +212,19 @@ const { columnFilters, setFilter } = useTableColumnFilters()
   border: 1px solid var(--color-border-control);
   border-radius: 999px;
   color: var(--color-text-secondary);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+/* "Genus only" keeps its lower-case second word. */
+.data-table .confidence-pill.genus-only {
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.count-unit {
+  display: block;
+  color: var(--color-text-muted);
   font-size: 0.68rem;
   white-space: nowrap;
 }

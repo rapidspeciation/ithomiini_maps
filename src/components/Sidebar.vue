@@ -467,6 +467,8 @@ const hostPlantOptions = computed(() =>
         color: colors[0] || null,
         colorStyle: optionColorStyle(colors),
         tagBadge: taxon?.occurrence_count || null,
+        tagRank: taxon?.rank === 'genus' ? 'genus' : null,
+        badges: taxon?.rank === 'genus' ? [{ key: 'genus', label: 'Genus only' }] : [],
         evidence: segments.length === 1 ? segments[0].evidence : null,
       }
     })

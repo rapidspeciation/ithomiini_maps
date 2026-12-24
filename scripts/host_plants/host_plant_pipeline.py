@@ -54,11 +54,20 @@ GBIF_MATCHES_WITHHELD = {
         "so the plant is not certain and no map is shown."
     ),
 }
+# The area asked from GBIF. Keep it as it is: it describes the published download and its DOI.
 STUDY_EXTENT = {
     "min_lon": -120,
     "max_lon": -30,
     "min_lat": -60,
     "max_lat": 35,
+}
+# The area shown on the maps: the same grid as the butterfly records and the habitat models. It lies inside
+# STUDY_EXTENT, and the records are cut to it before each species is thinned.
+MAP_EXTENT = {
+    "min_lon": -120,
+    "max_lon": -30,
+    "min_lat": -40,
+    "max_lat": 25,
 }
 
 CONFIDENCE_BY_EVIDENCE = {"direct": "high", "literature": "medium", "needs_check": "low"}
@@ -545,7 +554,8 @@ def build_manifest(
     return {
         "metadata": {
             **input_metadata(args),
-            "study_extent": STUDY_EXTENT,
+            "study_extent": MAP_EXTENT,
+            "gbif_download_extent": STUDY_EXTENT,
             "confidence_policy": {
                 "association_metadata": "Observed, reported and needs-check records are published; excluded records are not.",
                 "ui_thresholds": (

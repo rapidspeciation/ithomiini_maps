@@ -146,6 +146,7 @@ const segmentStyle = (segment) => ({
             />
           </span>
           <span class="tag-label">{{ customLabel(option) }}</span>
+          <span v-if="typeof option === 'object' && option.tagRank" class="tag-rank">· {{ option.tagRank }}</span>
           <span v-if="typeof option === 'object' && option.tagBadge" class="tag-count">
             {{ Number(option.tagBadge).toLocaleString() }}
           </span>
@@ -317,6 +318,8 @@ const segmentStyle = (segment) => ({
 
 :deep(.multiselect__option--selected.multiselect__option--highlight) {
   background: rgb(var(--color-accent-rgb) / 0.25);
+  /* The library's white is unreadable on this pale green in light mode. */
+  color: var(--color-accent-text);
 }
 
 /* Species headers in grouped lists are labels, not choices. */
@@ -473,6 +476,7 @@ const segmentStyle = (segment) => ({
 }
 
 .tag-label,
+.tag-rank,
 .tag-count,
 .custom-filter-tag .multiselect__tag-icon {
   position: relative;
@@ -485,6 +489,13 @@ const segmentStyle = (segment) => ({
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: bottom;
+}
+
+.tag-rank {
+  display: inline-block;
+  vertical-align: bottom;
+  margin-left: 4px;
+  font-weight: 700;
 }
 
 .tag-count {
@@ -517,6 +528,11 @@ const segmentStyle = (segment) => ({
   font-weight: 600;
   background: rgb(var(--color-text-primary-rgb) / 0.08);
   color: var(--color-text-secondary);
+}
+
+.option-badge-genus {
+  background: rgb(var(--color-warning-rgb) / 0.15);
+  color: var(--color-warning-text);
 }
 
 .option-badge-high {
