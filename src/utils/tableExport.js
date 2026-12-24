@@ -45,7 +45,7 @@ export function downloadCsv(filename, csv, { bom = true } = {}) {
 }
 
 export function downloadTableCsv(name, columns, rows, valueFor) {
-  const headers = columns.map(({ key, label }) => ({ label, value: row => valueFor(row, key) }))
+  const headers = columns.map(({ key, label, csvLabel = label }) => ({ label: csvLabel, value: row => valueFor(row, key) }))
   const stamp = new Date().toISOString().slice(0, 10)
   downloadCsv(`ithomiini_${name}_${stamp}.csv`, rowsToCsv(headers, rows))
 }

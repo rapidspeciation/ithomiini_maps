@@ -22,7 +22,13 @@ export const HOST_EVIDENCE_COLUMNS = [
   { key: 'evidence_level', label: 'Evidence', width: '110px' },
   { key: 'evidence', label: 'Evidence basis', width: '280px' },
   { key: 'source', label: 'Source', width: '280px' },
-  { key: 'gbif_records', label: 'GBIF records', width: '110px', title: 'Places with GBIF records of the plant. For a genus-only host: points on its map' },
+  {
+    key: 'gbif_records',
+    label: 'GBIF records',
+    csvLabel: 'GBIF places in map area (genus: map points)',
+    width: '110px',
+    title: 'Places with GBIF records of the plant inside the map area (40° S to 25° N); for genus-only rows, thinned map points.',
+  },
   { key: 'mapped', label: 'On map', width: '80px', title: 'Whether GBIF map points exist for this host plant taxon' },
   { key: 'notes', label: 'Notes', width: '320px' },
 ]

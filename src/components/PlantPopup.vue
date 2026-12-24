@@ -62,7 +62,16 @@ const isGenus = computed(() => props.taxon.rank === 'genus')
 const displayName = computed(() => (isGenus.value ? props.taxon.canonical_name : recordName.value))
 const showsNamedSpecies = computed(() => props.taxon.occurrence_mode === 'points_of_named_species')
 
+// GBIF can file a plant under another genus than the source: Cyphomandra species are in Solanum.
+const otherGenus = computed(() => {
+  const genus = String(recordName.value || '').trim().split(/\s+/)[0]
+  return isGenus.value && genus && genus !== props.taxon.canonical_name ? genus : null
+})
+
 const plantPhoto = computed(() => hostPlantStore.getPhotoForOccurrence(activeOccurrence.value))
+const photoAlt = computed(() => (isGenus.value && plantPhoto.value && !plantPhoto.value.sameOccurrence
+  ? `Representative photograph of ${props.taxon.canonical_name} (same genus)`
+  : recordName.value))
 
 const plantImageCandidates = computed(() =>
   plantPhoto.value?.url ? getImageUrlCandidates(plantPhoto.value.url, { width: 400 }) : []
@@ -112,7 +121,7 @@ const openGallery = (fromPhoto = false) => {
           <FallbackImage
             v-if="hasPhoto"
             :candidates="plantImageCandidates"
-            :alt="recordName"
+            :alt="photoAlt"
             loading="lazy"
             @error="photoFailed = true"
           />
@@ -199,9 +208,11 @@ const openGallery = (fromPhoto = false) => {
             <p class="genus-record">This record: <em>{{ recordName }}</em></p>
             <p v-if="showsNamedSpecies" class="genus-note">
               The source names only the genus. This map shows <em>{{ taxon.canonical_name }}</em> species recorded as hosts of any butterfly in the atlas, so this species may not be a host of the butterfly you selected.
+              <template v-if="otherGenus">GBIF files this plant under <em>{{ otherGenus }}</em>.</template>
             </p>
             <p v-else class="genus-note">
               The source names only the genus. This map shows records from the whole genus.
+              <template v-if="otherGenus">GBIF files this plant under <em>{{ otherGenus }}</em>.</template>
             </p>
           </template>
         </div>

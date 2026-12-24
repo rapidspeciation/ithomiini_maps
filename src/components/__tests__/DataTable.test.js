@@ -281,6 +281,9 @@ it('switches host plants between deduplicated and all source records, in the tab
     expect(csv.name).toMatch(/_host_plants_source_records_/)
     expect(csv.lines).toHaveLength(4)
     expect(csv.lines[0]).not.toContain('Records,')
+    expect(csv.lines[0].split(',')).toContain('GBIF places in map area (genus: map points)')
+    expect(host.querySelector('.evidence-table th[title*="GBIF"][title*="40° S"]').title)
+      .toBe('Places with GBIF records of the plant inside the map area (40° S to 25° N); for genus-only rows, thinned map points.')
     expect(csv.lines[0]).toMatch(/,Notes$/)
 
     await press('Deduplicated')
