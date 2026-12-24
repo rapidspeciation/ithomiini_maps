@@ -261,3 +261,130 @@ def test_attach_focal_assembly_chromosomes_pools_subspecies_and_caches(tmp_path)
     assert (mars["min"], mars["max"]) == (13, 14)
     assert [a["autosomes"] for a in mars["assemblies"]] == [13, 14]
     assert all(a["subspecies"] == "Melinaea marsaeus rileyi" for a in mars["assemblies"])
+
+
+def test_empty_http_200_and_cached_zero_preserve_prior_assemblies(tmp_path):
+    prior_asm = {
+        "min": 14,
+        "max": 16,
+        "assemblies": [
+            {
+                "accession": "GCA_965197365.1",
+                "biosample": "SAMEA112290178",
+                "haplotype": "hap1",
+                "subspecies": None,
+                "autosomes": 14,
+                "sex_chromosomes": ["W", "Z"],
+            },
+            {
+                "accession": "GCA_986269885.1",
+                "biosample": "SAMEA114395567",
+                "haplotype": "hap1",
+                "subspecies": None,
+                "autosomes": 16,
+                "sex_chromosomes": ["W", "Z"],
+            },
+        ],
+    }
+    existing_species = {"Mechanitis polymnia": {"taxon_id": "127245", "assembly_chromosomes": prior_asm}}
+
+    # 1. GoaT returns HTTP 200 with {"results": []} or {} -> fallback preserves prior snapshot
+    for empty_goat_body in ({"results": []}, {}):
+        session_empty_goat = MagicMock()
+        session_empty_goat.get.return_value = MagicMock(status_code=200, json=MagicMock(return_value=empty_goat_body))
+        sp_data_1 = {"Mechanitis polymnia": {"taxon_id": "127245"}}
+        assert fgd.attach_focal_assembly_chromosomes(
+            sp_data_1, existing_species=existing_species, cache_path=tmp_path / "c1.json", session=session_empty_goat
+        ) == (0, 0)
+        assert sp_data_1["Mechanitis polymnia"]["assembly_chromosomes"] == prior_asm
+
+    # 2. NCBI returns {} or {"total_count": 193} (no reports) and cache has stale 0 -> never writes or caches 0!
+    goat_mech = {
+        "results": [
+            {
+                "result": {
+                    "assembly_id": "GCA_965197365.1",
+                    "scientific_name": "Mechanitis polymnia",
+                    "lineage": [{"taxon_rank": "species", "scientific_name": "Mechanitis polymnia"}],
+                    "identifiers": [{"class": "assembly_name", "identifier": "ilMecPoly1.hap1.1"}],
+                    "fields": {"biosample": {"value": "SAMEA112290178"}},
+                }
+            },
+            {
+                "result": {
+                    "assembly_id": "GCA_986269885.1",
+                    "scientific_name": "Mechanitis polymnia",
+                    "lineage": [{"taxon_rank": "species", "scientific_name": "Mechanitis polymnia"}],
+                    "identifiers": [{"class": "assembly_name", "identifier": "ilMecPoly75.hap1.1"}],
+                    "fields": {"biosample": {"value": "SAMEA114395567"}},
+                }
+            },
+        ]
+    }
+    goat_meli = {
+        "results": [
+            {
+                "result": {
+                    "assembly_id": "GCA_965234865.1",
+                    "scientific_name": "Melinaea ludovica",
+                    "lineage": [{"taxon_rank": "species", "scientific_name": "Melinaea ludovica"}],
+                    "identifiers": [{"class": "assembly_name", "identifier": "ilMelLudo1.1"}],
+                    "fields": {"biosample": {"value": "SAMEA112291297"}},
+                }
+            }
+        ]
+    }
+
+    cache_path = tmp_path / "stale_zero_cache.json"
+    cache_path.write_text(
+        json.dumps({
+            "GCA_965197365.1": {"autosomes": 0, "sex_chromosomes": []},
+            "GCA_965234865.1": {"autosomes": 0, "sex_chromosomes": []},
+        }),
+        encoding="utf-8",
+    )
+
+    ncbi_calls = []
+
+    def fake_get_empty_ncbi(url, timeout=60):
+        resp = MagicMock(status_code=200)
+        if "tax_tree%28Mechanitis%29" in url:
+            resp.json.return_value = goat_mech
+        elif "tax_tree%28Melinaea%29" in url:
+            resp.json.return_value = goat_meli
+        elif "GCA_965197365.1" in url:
+            ncbi_calls.append("GCA_965197365.1")
+            resp.json.return_value = {}
+        elif "GCA_986269885.1" in url:
+            ncbi_calls.append("GCA_986269885.1")
+            resp.json.return_value = {"total_count": 193}
+        elif "GCA_965234865.1" in url:
+            ncbi_calls.append("GCA_965234865.1")
+            resp.json.return_value = {"reports": _mk_seq_reports([str(i) for i in range(1, 22)], ["Z"])}
+        return resp
+
+    session_empty_ncbi = MagicMock()
+    session_empty_ncbi.get.side_effect = fake_get_empty_ncbi
+
+    sp_data_2 = {
+        "Mechanitis polymnia": {"taxon_id": "127245"},
+        "Melinaea ludovica": {"taxon_id": "331329"},
+    }
+    sp_count, asm_count = fgd.attach_focal_assembly_chromosomes(
+        sp_data_2, existing_species=existing_species, cache_path=cache_path, session=session_empty_ncbi
+    )
+    assert (sp_count, asm_count) == (2, 3)
+    # Cached 0 entries MUST have been refetched
+    assert "GCA_965197365.1" in ncbi_calls
+    assert "GCA_965234865.1" in ncbi_calls
+    # Prior counts preserved for empty {} and {"total_count": 193}; never 0!
+    poly = sp_data_2["Mechanitis polymnia"]["assembly_chromosomes"]
+    assert (poly["min"], poly["max"]) == (14, 16)
+    assert [a["autosomes"] for a in poly["assemblies"]] == [14, 16]
+    # Valid refetch overwrote cached 0 for Melinaea ludovica
+    ludo = sp_data_2["Melinaea ludovica"]["assembly_chromosomes"]
+    assert (ludo["min"], ludo["max"]) == (21, 21)
+    saved_cache = json.loads(cache_path.read_text(encoding="utf-8"))
+    assert saved_cache["GCA_965234865.1"] == {"autosomes": 21, "sex_chromosomes": ["Z"]}
+    assert "GCA_986269885.1" not in saved_cache
+

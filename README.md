@@ -30,7 +30,7 @@ Explore Neotropical Ithomiini, Heliconiini and Haeterini alongside the full mapp
 ### 🔬 Filter System
 - **Taxonomic Cascade**: Family → Tribe → Genus → Species → Subspecies
 - **Multi-Select Filters**: Select multiple species/subspecies at once (fuzzy search)
-- **Sequencing Status**: Filter Sanger specimens by Sequenced, Manifest only, Tissue only or Unverified. Other sources retain their record types.
+- **Sequencing Status**: Filter Sanger specimens by Sequenced, Manifest only, Tissue only (including wet-preserved material) or No tube tissue logged (kept as internal key `Unverified` in raw ExportPanel CSV/GeoJSON exports and URL links). Other sources retain their record types.
 - **Mimicry Rings**: 44 unique mimicry patterns from Dore et al. (2022)
 - **Mimicry Ring Propagation**: Automatically applied to Sanger and GBIF records based on species/subspecies matching
 - **Date Range Filter**: Filter by collection/preservation date
@@ -218,7 +218,7 @@ Use **Other filters → Status** in the sidebar or phone menu to choose one or m
 
 **Sequenced** means a Sanger ToLQC run reports positive yield for the collection row’s exact ToLID and species. The specimen links to the species or platform report via `sequencing_url`. Look up `sequencing_tolid` in that report. Positive yield does not establish that a run passed quality control or that a genome was assembled.
 
-**Manifest only** and **Tissue only** record the strongest available evidence when sequencing is unverified. **Unverified** means none of these sources provided a match. A missing report cannot establish that a specimen was never sequenced. The sheet’s rack field is not used.
+**Manifest only** and **Tissue only** (tissue recorded in tube fields or as wet-preserved material, with no sequencing submission recorded) record the strongest available evidence when sequencing is unverified. **No tube tissue logged** (kept as internal key `Unverified` in raw ExportPanel CSV/GeoJSON exports and URL links) means none of these sources provided a match. A missing report cannot establish that a specimen was never sequenced. The sheet’s rack field is not used.
 
 The pipeline reads `scripts/sequencing_evidence.json` offline. To refresh it, run `python scripts/refresh_sequencing_evidence.py REVIEW_DIR Collection_data.csv NEW_CACHE_DIR` with the Meier review files (`keycheck.json`, `manifest-review.csv`, `meier-runs.json`, `tolqc-mechanitis.csv`) and a fresh cache directory. The script checks the unmatched manifest subset against the reference lists, then combines platform reports with positive yields from individual Meier insect reports. Keep raw inputs and the cache outside the published directory. The public evidence file includes only ToLIDs with public yield reports. Other manifest evidence comes from collection tube references or previously mapped specimen IDs. For a full local refresh set `SANGER_KEYCHECK` to the corresponding private `keycheck.json` path so new records without tube references can also match the complete manifest.
 

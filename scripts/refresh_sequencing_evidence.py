@@ -352,40 +352,6 @@ def load_collection_rows(source, *, save_path=None, session=None):
     return rows
 
 
-DEFAULT_COVERAGE_PATH = Path(__file__).resolve().parents[1] / 'src' / 'data' / 'sequencingCoverage.json'
-
-
-def load_coverage_report_taxa(coverage_path=DEFAULT_COVERAGE_PATH):
-    """Return valid Genus species names with ToLQC reports recorded in sequencingCoverage.json.
-
-    Ensures public refresh probes synonym / manifest-only ToLQC report slugs (such as
-    `Neruda aoede` for `ilNerAoed3`, recorded as `Heliconius aoede` in Collection_data)
-    so `sequencing_evidence.json` and `sequencingCoverage.json` share identical ToLQC
-    conflict coverage.
-    """
-    if not coverage_path:
-        return set()
-    path = Path(coverage_path)
-    if not path.exists():
-        return set()
-    try:
-        data = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
-        return set()
-    taxa = data.get('taxa')
-    if not isinstance(taxa, dict):
-        return set()
-    out = set()
-    for taxon, info in taxa.items():
-        if not isinstance(info, dict):
-            continue
-        if info.get('report'):
-            name = str(taxon).strip()
-            if SLUG_RE.fullmatch(name.replace(' ', '_')):
-                out.add(name)
-    return out
-
-
 def refresh_public_snapshot(
     collection_rows,
     existing_evidence,
@@ -395,7 +361,6 @@ def refresh_public_snapshot(
     prune_withdrawn=False,
     session=None,
     fetch_fn=None,
-    extra_taxa=None,
 ):
     """Deterministically refresh `sequencing_evidence.json` from public ToLQC reports.
 
@@ -454,8 +419,7 @@ def refresh_public_snapshot(
                     existing_species.add(slug_from_url.replace('_', ' '))
 
     sheet_species = {sp for sps in tolid_species.values() for sp in sps}
-    extra_species = {str(sp).strip() for sp in (extra_taxa or ()) if str(sp).strip()}
-    target_names = sorted(sheet_species | existing_species | extra_species)
+    target_names = sorted(sheet_species | existing_species)
     target_slugs = sorted({
         name.replace(' ', '_')
         for name in target_names
@@ -806,7 +770,6 @@ def main(argv=None):
             cache_dir,
             workers=args.workers,
             prune_withdrawn=args.prune_withdrawn,
-            extra_taxa=load_coverage_report_taxa(),
         )
         elapsed = time.monotonic() - t0
 

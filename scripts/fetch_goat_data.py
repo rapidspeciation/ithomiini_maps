@@ -370,6 +370,7 @@ def fetch_focal_assembly_accessions(genera=FOCAL_ASSEMBLY_GENERA, session=None):
             print(f"   WARNING: Failed to fetch GoaT focal assemblies for {genus}")
             return None
 
+        genus_assemblies = []
         for entry in data.get("results", []):
             res = entry.get("result", {})
             accession = res.get("assembly_id")
@@ -395,7 +396,7 @@ def fetch_focal_assembly_accessions(genera=FOCAL_ASSEMBLY_GENERA, session=None):
                 None,
             )
             biosample = res.get("fields", {}).get("biosample", {}).get("value")
-            assemblies.append(
+            genus_assemblies.append(
                 {
                     "accession": str(accession).strip(),
                     "species": species_name,
@@ -404,6 +405,11 @@ def fetch_focal_assembly_accessions(genera=FOCAL_ASSEMBLY_GENERA, session=None):
                     "haplotype": extract_haplotype_label(asm_name),
                 }
             )
+
+        if not genus_assemblies:
+            print(f"   WARNING: GoaT returned no usable focal assemblies for {genus}")
+            return None
+        assemblies.extend(genus_assemblies)
 
     return assemblies
 
@@ -502,10 +508,11 @@ def attach_focal_assembly_chromosomes(
         for meta in focal_assemblies:
             acc = meta["accession"]
             parsed = cache.get(acc)
-            if not (isinstance(parsed, dict) and isinstance(parsed.get("autosomes"), int)):
+            if not (isinstance(parsed, dict) and isinstance(parsed.get("autosomes"), int) and parsed["autosomes"] > 0):
                 reports = fetch_ncbi_sequence_reports(acc, session=session)
-                if reports is not None:
-                    parsed = parse_ncbi_sequence_reports(reports)
+                candidate = parse_ncbi_sequence_reports(reports) if reports else None
+                if candidate is not None and candidate["autosomes"] > 0:
+                    parsed = candidate
                     cache[acc] = parsed
                     cache_dirty = True
                 elif acc in existing_by_accession:
@@ -514,9 +521,9 @@ def attach_focal_assembly_chromosomes(
                         "autosomes": prev_asm["autosomes"],
                         "sex_chromosomes": prev_asm.get("sex_chromosomes", []),
                     }
-                    print(f"   WARNING: NCBI fetch failed for {acc}; preserved prior autosome count.")
+                    print(f"   WARNING: NCBI fetch failed or returned 0 autosomes for {acc}; preserved prior autosome count.")
                 else:
-                    print(f"   WARNING: Skipping {acc}; NCBI fetch failed and no cached/prior value.")
+                    print(f"   WARNING: Skipping {acc}; NCBI fetch failed or returned 0 autosomes and no cached/prior value.")
                     continue
 
             sp_name = meta["species"]

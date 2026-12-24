@@ -27,10 +27,18 @@ defineProps({ record: Object })
 </template>
 
 <style scoped>
-.status-badge {
+.detail-value {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.status-badge {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .status-dot {
@@ -44,5 +52,6 @@ a {
   color: var(--color-accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
+  white-space: nowrap;
 }
 </style>

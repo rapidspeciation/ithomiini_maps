@@ -152,6 +152,7 @@ const onChromosomeInput = (key, value) => {
         <td>
           <span v-if="sp.haploid_number != null">
             {{ sp.haploid_number }}
+            <span v-if="sp.haploid_source === 'ancestor'" class="chr-est">(est.)</span>
           </span>
           <span v-else class="text-muted">—</span>
         </td>

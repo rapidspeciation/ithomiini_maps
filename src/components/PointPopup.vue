@@ -601,7 +601,7 @@ const bioprojects = computed(() => {
           </div>
 
           <!-- Sequencing / Record type -->
-          <div class="detail-row">
+          <div class="detail-row detail-row-wrap">
             <span class="detail-label">{{ currentIndividual?.source === SANGER ? 'Sequencing:' : 'Record type:' }}</span>
             <SpecimenStatus :record="currentIndividual" />
           </div>
@@ -808,7 +808,7 @@ const bioprojects = computed(() => {
           </span>
         </div>
 
-        <div v-if="goatInfo.haploid_number" class="goat-field">
+        <div v-if="goatInfo.haploid_number && normalizedChr?.source !== 'direct'" class="goat-field">
           <span class="goat-label">n</span>
           <span class="goat-value" :class="{ estimated: isEstimated(goatInfo.haploid_number) }">
             {{ formatChromosomeCount(goatInfo.haploid_number) }}
@@ -853,7 +853,7 @@ const bioprojects = computed(() => {
             <ul class="assembly-sex-list">
               <li v-for="asm in goatInfo.assembly_chromosomes.assemblies" :key="asm.accession">
                 <code>{{ asm.accession }}</code><template v-if="asm.haplotype"> ({{ asm.haplotype }})</template>:
-                {{ asm.autosomes }} autosomes · sex: {{ asm.sex_chromosomes?.length ? asm.sex_chromosomes.join(', ') : 'none' }}<template v-if="asm.subspecies"> · <em>{{ asm.subspecies }}</em></template>
+                {{ asm.autosomes }} autosomes · sex: {{ asm.sex_chromosomes?.length ? asm.sex_chromosomes.join(', ') : 'none in this assembly' }}<template v-if="asm.subspecies"> · <em>{{ asm.subspecies }}</em></template>
               </li>
             </ul>
           </details>
@@ -1237,6 +1237,11 @@ const bioprojects = computed(() => {
   align-items: flex-start;
   gap: 6px;
   font-size: 0.75rem;
+}
+
+.detail-row-wrap {
+  flex-wrap: wrap;
+  row-gap: 2px;
 }
 
 .ring-options { flex-direction: column; gap: 2px; }

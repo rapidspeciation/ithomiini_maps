@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import {
   RECORD_COLUMNS,
   SPECIES_COLUMNS,
@@ -9,6 +11,7 @@ import {
   getChrTooltip,
   getGenomeSummary,
   recordCsvValue,
+  speciesCsvValue,
 } from '../recordsTable'
 import {
   chromosomeOverlapsRange,
@@ -17,6 +20,8 @@ import {
   formatChromosomeCount,
   normalizeChromosomeRecord,
 } from '../goatHelpers'
+import SpeciesTable from '../../components/table/SpeciesTable.vue'
+import { provideTableColumnFilters, provideTableColumnResize } from '../../composables/useTableContext'
 
 describe('GoaT chromosome counts', () => {
   it('uses a neutral label in both tables and keeps the separate haploid field', () => {
@@ -27,7 +32,7 @@ describe('GoaT chromosome counts', () => {
     expect(SPECIES_COLUMNS.find(col => col.key === 'haploid_number').label).toBe('n')
   })
 
-  it('preserves the reported count in the summary and CSV', () => {
+  it('preserves the reported count in the summary and CSV and formats sequencing_status display labels', () => {
     const species = 'Mechanitis polymnia'
     const count = { value: 18, source: 'direct', count: 1 }
     const store = {
@@ -37,6 +42,9 @@ describe('GoaT chromosome counts', () => {
     }
     expect(getGenomeSummary(species, store, {}).detail).toBe('Chr 18 (1 source)')
     expect(recordCsvValue({ scientific_name: species }, 'goat_chromosome', store, {})).toBe(18)
+    expect(recordCsvValue({ sequencing_status: 'Unverified' }, 'sequencing_status', store, {})).toBe('No tube tissue logged')
+    expect(recordCsvValue({ sequencing_status: 'Tissue only' }, 'sequencing_status', store, {})).toBe('Tissue only')
+    expect(recordCsvValue({}, 'sequencing_status', store, {})).toBe('')
   })
 
   it('describes genus estimates without assuming ploidy', () => {
@@ -52,14 +60,22 @@ describe('GoaT chromosome counts', () => {
       'Dryas iulia': {
         chromosome_number: { value: 62, min: 31, max: 62, source: 'direct', count: 2 },
         haploid_number: { value: 31, source: 'direct', count: 1 },
+        haploid_range: { value: 31, min: 31, max: 31, source: 'direct', basis: 'haploid_number', count: 1 },
       },
       'Argynnis aphrodite': {
         chromosome_number: { value: 54, min: 27, max: 58, source: 'direct', count: 2 },
         haploid_number: { value: 27, min: 27, max: 29, source: 'direct', count: 1 },
+        haploid_range: { value: 27, min: 27, max: 29, source: 'direct', basis: 'haploid_number', count: 1 },
+      },
+      // Direct-count fixture intentionally omitting haploid_range to exercise the JS fallback branch
+      'Brenthis daphne': {
+        chromosome_number: { value: 26, min: 13, max: 28, source: 'direct', count: 2 },
+        haploid_number: { value: 13, min: 13, max: 14, source: 'direct', count: 1 },
       },
       'Melinaea ludovica': {
         chromosome_number: { value: 17, min: 17, max: 23, source: 'direct', count: 1 },
         haploid_number: { value: 29, min: 29, max: 39, source: 'ancestor', aggregation_rank: 'subfamily' },
+        haploid_range: { value: 17, min: 17, max: 23, source: 'direct', basis: 'chromosome_number', count: 1 },
         assembly_chromosomes: {
           min: 21,
           max: 23,
@@ -71,6 +87,7 @@ describe('GoaT chromosome counts', () => {
       },
       'Mechanitis mazaeus': {
         chromosome_number: { value: 18, source: 'ancestor', aggregation_rank: 'genus' },
+        haploid_number: { value: 29, min: 29, max: 39, source: 'ancestor', aggregation_rank: 'subfamily' },
         assembly_chromosomes: {
           min: 12,
           max: 12,
@@ -91,6 +108,7 @@ describe('GoaT chromosome counts', () => {
 
     expect(formatChromosomeCount(store.getChromosomeNumber('Dryas iulia'))).toBe('31')
     expect(formatChromosomeCount(store.getChromosomeNumber('Argynnis aphrodite'))).toBe('27–29')
+    expect(formatChromosomeCount(store.getChromosomeNumber('Brenthis daphne'))).toBe('13–14')
     expect(formatChromosomeCount(store.getChromosomeNumber('Melinaea ludovica'))).toBe('17–23')
     expect(formatChromosomeCount(store.getChromosomeNumber('Mechanitis mazaeus'))).toBe('18')
 
@@ -117,6 +135,43 @@ describe('GoaT chromosome counts', () => {
       .toEqual(['Melinaea ludovica'])
     expect(filterSpeciesRows(spRows, [['goat_chromosome', '11-13']])).toEqual([])
 
+    // T1: direct species derives n from normalized direct count (no competing ancestor 29);
+    // ancestor-only species keeps ancestor n with haploid_source='ancestor' and CSV "(est.)".
+    const ludovicaRow = spRows.find(r => r.scientific_name === 'Melinaea ludovica')
+    const mazaeusRow = spRows.find(r => r.scientific_name === 'Mechanitis mazaeus')
+    expect(ludovicaRow.haploid_number).toBe('17–23')
+    expect(ludovicaRow.haploid_source).toBe('direct')
+    expect(speciesCsvValue(ludovicaRow, 'haploid_number', store)).toBe('17–23')
+
+    expect(mazaeusRow.haploid_number).toBe('29')
+    expect(mazaeusRow.haploid_source).toBe('ancestor')
+    expect(speciesCsvValue(mazaeusRow, 'haploid_number', store)).toBe('29 (est.)')
+
+    // Verify SpeciesTable renders (est.) on ancestor n and omits it on direct n
+    const host = document.createElement('div')
+    const app = createApp({
+      components: { SpeciesTable },
+      setup() {
+        provideTableColumnResize({ colStyle: () => ({}), startColResize: () => {} })
+        provideTableColumnFilters({ columnFilters: {}, setFilter: () => {}, syncChromosomeFilter: () => {} })
+        return { rows: [ludovicaRow, mazaeusRow], columns: SPECIES_COLUMNS }
+      },
+      template: '<SpeciesTable :rows="rows" :columns="columns" :unique-assembly-levels="[]" />',
+    }).use(createPinia())
+    app.mount(host)
+    try {
+      const trs = [...host.querySelectorAll('tbody tr')]
+      const ludovicaCells = [...trs[0].querySelectorAll('td')].map(td => td.textContent.replace(/\s+/g, ' ').trim())
+      const mazaeusCells = [...trs[1].querySelectorAll('td')].map(td => td.textContent.replace(/\s+/g, ' ').trim())
+      expect(ludovicaCells[3]).toBe('17–23')
+      expect(ludovicaCells[4]).toBe('17–23')
+      expect(ludovicaCells[4]).not.toContain('29')
+      expect(mazaeusCells[3]).toBe('18 (est.)')
+      expect(mazaeusCells[4]).toBe('29 (est.)')
+    } finally {
+      app.unmount()
+    }
+
     // Separate assembly autosome formatting (range vs constant + per-assembly tooltip)
     expect(formatAssemblyAutosomes(speciesDb['Melinaea ludovica'].assembly_chromosomes)).toBe(
       'Assembled autosomes: 21–23 (2 assemblies; sex chromosomes listed separately)'
@@ -124,8 +179,8 @@ describe('GoaT chromosome counts', () => {
     expect(formatAssemblyAutosomes(speciesDb['Mechanitis mazaeus'].assembly_chromosomes)).toBe(
       'Assembled autosomes: 12 (2 assemblies; sex chromosomes listed separately)'
     )
-    expect(formatAssemblyAutosomesTooltip(speciesDb['Mechanitis mazaeus'].assembly_chromosomes)).toContain(
-      'GCA_959347395.2 (hap1): 12 autosomes; sex: W, W2, Z, Z2'
-    )
+    const tooltip = formatAssemblyAutosomesTooltip(speciesDb['Mechanitis mazaeus'].assembly_chromosomes)
+    expect(tooltip).toContain('GCA_959347395.2 (hap1): 12 autosomes; sex: W, W2, Z, Z2')
+    expect(tooltip).toContain('GCA_959347365.2 (hap2): 12 autosomes; sex: none in this assembly')
   })
 })

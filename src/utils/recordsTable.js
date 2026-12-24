@@ -1,5 +1,6 @@
 import { isSpeciesLevelRecord } from './taxonRank'
 import { mimicryLabel } from './mimicry'
+import { displayStatusLabel } from './constants'
 import { dateOverlaps, parseDate, startOfYear } from './dateHelpers'
 import {
   chromosomeOverlapsRange,
@@ -207,6 +208,7 @@ export function buildSpeciesRows(rawData, store) {
     const goat = store.getGoatForSpecies(name)
     const chr = store.getChromosomeNumber(name)
     const chrBounds = getChromosomeBounds(chr)
+    const haploidRecord = chr?.source === 'direct' ? chr : goat?.haploid_number ?? null
     const hasDirect = store.hasDirectGoatData(name)
     const hasData = store.hasGoatData(name)
 
@@ -220,7 +222,8 @@ export function buildSpeciesRows(rawData, store) {
       chr_source: chr?.source ?? null,
       genome_size: goat?.genome_size?.value ?? null,
       genome_size_source: goat?.genome_size?.source ?? null,
-      haploid_number: goat?.haploid_number ? formatChromosomeCount(goat.haploid_number) : null,
+      haploid_number: haploidRecord ? formatChromosomeCount(haploidRecord) : null,
+      haploid_source: haploidRecord?.source ?? null,
       assembly_level: goat?.assembly_level?.value ?? null,
       assembly_chromosomes: goat?.assembly_chromosomes ?? null,
       bioproject: goat?.bioproject?.value ?? null,
@@ -397,6 +400,7 @@ export function recordCsvValue(row, key, store, genusDirectRanges) {
     }
     case 'goat_genome': return getGenomeSummary(row.scientific_name, store, genusDirectRanges)?.label ?? ''
     case 'mimicry_ring': return mimicryLabel(row)
+    case 'sequencing_status': return row.sequencing_status ? displayStatusLabel(row.sequencing_status) : ''
     case 'spatial_check': return getSpatialCheck(row)
     case 'curated': return getCorrectionInfo(row)?.type ?? ''
     case 'lat': return row.lat ?? ''
@@ -408,5 +412,9 @@ export function recordCsvValue(row, key, store, genusDirectRanges) {
 export function speciesCsvValue(sp, key, store) {
   if (key === 'genome_size') return sp.genome_size != null ? store.formatGenomeSize(sp.genome_size) : ''
   if (key === 'chromosome_number') return sp.chromosome_display ?? sp.chromosome_number ?? ''
+  if (key === 'haploid_number') {
+    if (sp.haploid_number == null) return ''
+    return sp.haploid_source === 'ancestor' ? `${sp.haploid_number} (est.)` : sp.haploid_number
+  }
   return sp[key] ?? ''
 }

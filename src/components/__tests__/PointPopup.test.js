@@ -546,6 +546,7 @@ describe('PointPopup', () => {
       'Mechanitis polymnia': {
         taxon_id: '127245',
         chromosome_number: { value: 18, source: 'direct', count: 1 },
+        haploid_number: { value: 29, min: 29, max: 39, source: 'ancestor', aggregation_rank: 'subfamily' },
         haploid_range: { value: 18, min: 18, max: 18, source: 'direct', basis: 'chromosome_number', count: 1 },
         assembly_level: { value: 'Chromosome', source: 'direct', count: 1 },
         assembly_chromosomes: {
@@ -559,13 +560,33 @@ describe('PointPopup', () => {
           ],
         },
       },
+      'Mechanitis mazaeus': {
+        taxon_id: '471061',
+        chromosome_number: { value: 18, source: 'ancestor', aggregation_rank: 'genus' },
+        haploid_number: { value: 29, min: 29, max: 39, source: 'ancestor', aggregation_rank: 'subfamily' },
+      },
     }
     await nextTick()
     expect(host.querySelector('.goat-brief').textContent).toContain('Chr 18')
+    // Competing ancestor haploid_number (29) must NOT appear when direct count (18) is present
+    expect(host.querySelector('.goat-grid').textContent).not.toContain('29')
     expect(host.querySelector('.goat-autosome-summary').textContent.trim()).toBe(
       'Assembled autosomes: 14–16 (4 assemblies; sex chromosomes listed separately)'
     )
     expect(host.querySelector('.assembly-sex-list').textContent).toContain('GCA_965197365.1')
     expect(host.querySelector('.assembly-sex-list').textContent).toContain('W, Z')
+    expect(host.querySelector('.assembly-sex-list').textContent).toContain('none in this assembly')
+
+    // Ancestor-only species still displays the estimated n tile with (est.)
+    const estHost = mount({
+      coordinates: { lat: -1, lng: -77.6 },
+      points: [{ ...points[0], scientific_name: 'Mechanitis mazaeus', subspecies: 'mazaeus' }],
+    })
+    const estDataset = useDatasetStore()
+    estDataset.goatLoaded = true
+    estDataset.goatSpecies = dataset.goatSpecies
+    await nextTick()
+    expect(estHost.querySelector('.goat-grid').textContent).toContain('29')
+    expect(estHost.querySelector('.goat-grid').textContent).toContain('(est.)')
   })
 })

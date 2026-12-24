@@ -159,7 +159,7 @@ export function formatAssemblyAutosomesTooltip(asm) {
     .map(item => {
       const meta = [item.haplotype, item.subspecies].filter(Boolean).join(', ')
       const header = meta ? `${item.accession} (${meta})` : item.accession
-      const sex = item.sex_chromosomes?.length ? item.sex_chromosomes.join(', ') : 'none'
+      const sex = item.sex_chromosomes?.length ? item.sex_chromosomes.join(', ') : 'none in this assembly'
       return `${header}: ${item.autosomes} autosomes; sex: ${sex}`
     })
     .join('\n')
