@@ -49,7 +49,7 @@ const mapsUrl = ([longitude, latitude]) =>
 .locality-map-choices { flex: none; width: 32px; }
 .locality-map-choices[open] { width: 155px; }
 .locality-map-choices summary { margin-left: auto; }
-.locality-map-options { box-sizing: border-box; width: 100%; max-height: 180px; overflow-y: auto; padding: 4px; border: 1px solid var(--color-border); border-radius: 5px; background: var(--color-bg-primary); box-shadow: 0 4px 12px var(--color-shadow-color); }
-.locality-map-options a { display: block; padding: 5px 7px; border-radius: 3px; color: var(--color-text-primary); font-size: .72rem; white-space: nowrap; font-variant-numeric: tabular-nums; text-decoration: none; }
+.locality-map-options { box-sizing: border-box; width: 100%; max-height: 180px; overflow-y: auto; padding: 4px; border: 1px solid var(--color-border-control); border-radius: 6px; background: var(--color-bg-primary); box-shadow: 0 4px 12px var(--color-shadow-color); }
+.locality-map-options a { display: block; padding: 5px 7px; border-radius: 3px; color: var(--color-text-primary); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; text-decoration: none; }
 .locality-map-options a:hover { background: var(--color-bg-tertiary); }
 </style>

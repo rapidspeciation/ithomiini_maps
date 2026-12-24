@@ -1,17 +1,25 @@
 <script setup>
 // A record's ID in its outlined box. A real ID is a button that copies it; a record without a CAM ID shows "No ID" as
-// plain text (its synthetic key stays in the tooltip).
+// plain text (its synthetic key stays in the tooltip). `label` is shown instead of the bare ID; with `concealed`, the ID
+// itself appears only once it has been copied.
 // Feedback never changes the box's size: a check icon when a copy method reported success, and when both failed the
 // ID turns into selected text (a read-only field) with a warning icon, so it can be copied by hand. The words go to
 // the tooltip and a polite live region.
-import { nextTick, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onUnmounted, ref } from 'vue'
 import { AlertCircle, Check, Copy } from 'lucide-vue-next'
 import { displayRecordId, isSyntheticId, recordIdTitle } from '../utils/recordId'
 
-const props = defineProps({ id: { type: [String, Number], default: null } })
+const props = defineProps({
+  id: { type: [String, Number], default: null },
+  label: { type: String, default: null },
+  concealed: Boolean,
+})
 
 const state = ref('idle') // idle | copied | failed
 const field = ref(null)
+const revealed = ref(false)
+const text = computed(() => (props.label && !(props.concealed && revealed.value) ? props.label : displayRecordId(props.id)))
+const name = computed(() => (props.concealed ? 'Copy specimen ID' : `Copy record ID ${props.id}`))
 let timer = null
 
 /** Copies with the Clipboard API, else the selection fallback; true only when one of them reports success. */
@@ -40,6 +48,7 @@ async function copy() {
   clearTimeout(timer)
   if (await writeClipboard(String(props.id))) {
     state.value = 'copied'
+    revealed.value = true
     timer = setTimeout(() => { state.value = 'idle' }, 1500)
     return
   }
@@ -74,11 +83,11 @@ onUnmounted(() => clearTimeout(timer))
     type="button"
     class="record-id-copy"
     :class="{ 'is-copied': state === 'copied' }"
-    :title="state === 'copied' ? 'Copied' : 'Copy record ID'"
-    :aria-label="`Copy record ID ${id}`"
+    :title="state === 'copied' ? 'Copied' : (concealed ? name : 'Copy record ID')"
+    :aria-label="name"
     @click.stop="copy"
   >
-    <span class="record-id-text">{{ displayRecordId(id) }}</span>
+    <span class="record-id-text">{{ text }}</span>
     <span class="record-id-action" aria-hidden="true">
       <component :is="state === 'copied' ? Check : Copy" :size="14" />
     </span>

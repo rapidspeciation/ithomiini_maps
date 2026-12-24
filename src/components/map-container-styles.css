@@ -911,6 +911,10 @@
 :deep(.enhanced-popup .maplibregl-popup-tip) {
   border-top-color: var(--color-bg-primary) !important;
 }
+/* Below or beside its marker, the card's tip points the other way. */
+:deep(.enhanced-popup:is(.maplibregl-popup-anchor-top, .maplibregl-popup-anchor-top-left, .maplibregl-popup-anchor-top-right) .maplibregl-popup-tip) { border-top-color: transparent !important; border-bottom-color: var(--color-bg-primary) !important; }
+:deep(.enhanced-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip) { border-top-color: transparent !important; border-right-color: var(--color-bg-primary) !important; }
+:deep(.enhanced-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip) { border-top-color: transparent !important; border-left-color: var(--color-bg-primary) !important; }
 
 /* Keep credits below the ruler, independent of MapLibre control insertion order. */
 :deep(.maplibregl-ctrl-bottom-right) {

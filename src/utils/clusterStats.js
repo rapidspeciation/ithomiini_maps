@@ -65,6 +65,9 @@ export const getCountryCode = (countryName) => {
   return COUNTRY_CODES[countryName] || countryName.substring(0, 2).toUpperCase()
 }
 
+/** The ISO code of a country the app knows, else null. */
+export const countryIsoCode = name => (name === 'Unknown' ? null : COUNTRY_CODES[name] ?? null)
+
 /**
  * Normalize a country value: convert ISO 2-letter codes to full names.
  * Returns the full name if the code is recognized, otherwise returns the original value.
@@ -139,26 +142,11 @@ export const dedupePointsByIndividual = (points = []) => {
   return [...keyed.values(), ...unkeyed]
 }
 
-/**
- * Format countries with codes and truncation
- * e.g., "2 (EC, CO)" or "4 (EC, CO, PE, +1)"
- */
-export const formatCountries = (countries, maxDisplay = 3) => {
-  if (!countries || countries.length === 0) return null
-
-  const codes = countries.map(c => getCountryCode(c)).filter(Boolean)
-  const count = codes.length
-
-  if (count === 0) return null
-  if (count === 1) return codes[0]
-
-  if (count <= maxDisplay) {
-    return `${count} (${codes.join(', ')})`
-  }
-
-  const displayed = codes.slice(0, maxDisplay - 1)
-  const remaining = count - displayed.length
-  return `${count} (${displayed.join(', ')}, +${remaining})`
+/** Country names as text: "Brazil", "Brazil, Peru", "Brazil, Peru +2". */
+export const formatCountries = countries => {
+  if (!countries?.length) return null
+  const more = countries.length > 3 ? countries.length - 2 : 0
+  return countries.slice(0, more ? 2 : 3).join(', ') + (more ? ` +${more}` : '')
 }
 
 /**
