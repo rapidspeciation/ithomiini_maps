@@ -556,7 +556,8 @@
   flex-direction: column;
   gap: 4px;
   min-height: 94px;
-  padding: 8px 7px;
+  /* The bottom space holds the coloured line, so long texts stop above it. */
+  padding: 8px 7px 14px;
   background: var(--color-bg-tertiary);
   border: 1px solid var(--color-border);
   border-radius: 5px;

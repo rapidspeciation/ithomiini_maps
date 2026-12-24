@@ -10,6 +10,14 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 HOST_PLANT_DIR = PROJECT_ROOT / "public" / "data" / "host_plants"
+# The butterfly grid. Written out here, not imported, so a change in the builder cannot pass unnoticed.
+MAP_BOUNDS = {"min_lon": -120, "max_lon": -30, "min_lat": -40, "max_lat": 25}
+
+
+def in_map_bounds(lon, lat) -> bool:
+    return (isinstance(lon, (int, float)) and isinstance(lat, (int, float))
+            and MAP_BOUNDS["min_lon"] <= lon <= MAP_BOUNDS["max_lon"]
+            and MAP_BOUNDS["min_lat"] <= lat <= MAP_BOUNDS["max_lat"])
 
 
 def load_json(path: Path):
@@ -65,14 +73,20 @@ def validate_v2(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[s
         errors.append("Manifest v2 lacks occurrence_refs_by_taxon.")
     if not chunks:
         errors.append("Manifest v2 lacks occurrence_chunks.")
+    if metadata.get("study_extent") != MAP_BOUNDS:
+        errors.append(f"Manifest map extent is {metadata.get('study_extent')}, not {MAP_BOUNDS}.")
 
-    # Many plants share a chunk, so read each chunk once and keep only its record count.
+    # Many plants share a chunk, so read and check each chunk once and keep only its record count.
     chunk_sizes: dict[str, int | None] = {}
 
     def chunk_size(name: str) -> int | None:
         if name not in chunk_sizes:
             path = output_dir / name
-            chunk_sizes[name] = len(load_json(path).get("records", [])) if path.exists() else None
+            records = load_json(path).get("records", []) if path.exists() else None
+            chunk_sizes[name] = None if records is None else len(records)
+            outside = [r.get("gbifID") for r in records or [] if not in_map_bounds(r.get("lng"), r.get("lat"))]
+            if outside:
+                errors.append(f"{path} has {len(outside)} points outside the map extent: {outside[:5]}")
         return chunk_sizes[name]
 
     occurrence_counts: dict[str, int] = {}
@@ -125,6 +139,8 @@ def validate_v2(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[s
                     errors.append(f"{page_path} item {item_index} has wrong host taxon slug.")
                 if not item.get("image_url"):
                     errors.append(f"{page_path} item {item_index} lacks image_url.")
+                if not in_map_bounds(item.get("lng"), item.get("lat")):
+                    errors.append(f"{page_path} item {item_index} is outside the map extent.")
 
 
 def validate_legacy(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[str], errors: list[str]) -> None:
@@ -158,8 +174,8 @@ def validate_legacy(output_dir: Path, metadata: dict, taxa: list[dict], slugs: s
             errors.append(f"{occurrence_dataset_path} feature {index} lacks point coordinates.")
             continue
         lon, lat = coords
-        if not (-120 <= lon <= -30 and -60 <= lat <= 35):
-            errors.append(f"{occurrence_dataset_path} feature {index} is outside study extent: {coords}")
+        if not in_map_bounds(lon, lat):
+            errors.append(f"{occurrence_dataset_path} feature {index} is outside the map extent: {coords}")
 
     for taxon in taxa:
         occurrence_count = taxon.get("occurrence_count", 0)

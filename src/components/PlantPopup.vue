@@ -51,13 +51,27 @@ const gbifUrl = computed(() => {
   return `https://www.gbif.org/occurrence/${activeOccurrence.value.gbifID}`
 })
 
-const displayName = computed(() =>
+const recordName = computed(() =>
   activeOccurrence.value.scientificName
   || activeOccurrence.value.species
   || props.taxon.canonical_name
 )
 
+// The source named only the genus, so the clicked record's species is not itself a reported host.
+const isGenus = computed(() => props.taxon.rank === 'genus')
+const displayName = computed(() => (isGenus.value ? props.taxon.canonical_name : recordName.value))
+const showsNamedSpecies = computed(() => props.taxon.occurrence_mode === 'points_of_named_species')
+
+// GBIF can file a plant under another genus than the source: Cyphomandra species are in Solanum.
+const otherGenus = computed(() => {
+  const genus = String(recordName.value || '').trim().split(/\s+/)[0]
+  return isGenus.value && genus && genus !== props.taxon.canonical_name ? genus : null
+})
+
 const plantPhoto = computed(() => hostPlantStore.getPhotoForOccurrence(activeOccurrence.value))
+const photoAlt = computed(() => (isGenus.value && plantPhoto.value && !plantPhoto.value.sameOccurrence
+  ? `Representative photograph of ${props.taxon.canonical_name} (same genus)`
+  : recordName.value))
 
 const plantImageCandidates = computed(() =>
   plantPhoto.value?.url ? getImageUrlCandidates(plantPhoto.value.url, { width: 400 }) : []
@@ -107,7 +121,7 @@ const openGallery = (fromPhoto = false) => {
           <FallbackImage
             v-if="hasPhoto"
             :candidates="plantImageCandidates"
-            :alt="displayName"
+            :alt="photoAlt"
             loading="lazy"
             @error="photoFailed = true"
           />
@@ -118,7 +132,7 @@ const openGallery = (fromPhoto = false) => {
           <span>Host plant occurrence</span>
           </template>
           <div v-if="hasPhoto && !plantPhoto.sameOccurrence" class="photo-indicator">
-            Same host plant
+            {{ isGenus ? 'Same genus' : 'Same host plant' }}
           </div>
           <button
             ref="galleryBtn"
@@ -184,11 +198,23 @@ const openGallery = (fromPhoto = false) => {
       <div class="popup-right-section">
         <div class="taxonomy-section">
           <div class="section-header">
-            <span class="section-label">Host {{ rankLabel }}</span>
+            <span class="section-label">Host {{ isGenus ? 'plant' : rankLabel }}</span>
           </div>
-          <div class="taxonomy-select taxonomy-display">
-            {{ displayName }}
+          <div class="taxonomy-select taxonomy-display" :class="{ 'genus-display': isGenus }">
+            <span class="host-name">{{ displayName }}</span>
+            <span v-if="isGenus" class="genus-only-badge">Genus only</span>
           </div>
+          <template v-if="isGenus">
+            <p class="genus-record">This record: <em>{{ recordName }}</em></p>
+            <p v-if="showsNamedSpecies" class="genus-note">
+              The source names only the genus. This map shows <em>{{ taxon.canonical_name }}</em> species recorded as hosts of any butterfly in the atlas, so this species may not be a host of the butterfly you selected.
+              <template v-if="otherGenus">GBIF files this plant under <em>{{ otherGenus }}</em>.</template>
+            </p>
+            <p v-else class="genus-note">
+              The source names only the genus. This map shows records from the whole genus.
+              <template v-if="otherGenus">GBIF files this plant under <em>{{ otherGenus }}</em>.</template>
+            </p>
+          </template>
         </div>
 
         <div class="divider"></div>
@@ -429,6 +455,41 @@ const openGallery = (fromPhoto = false) => {
 
 .taxonomy-display {
   font-style: italic;
+}
+
+.genus-display {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* The amber of a genus in the host plant table. */
+.genus-only-badge {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(var(--color-warning-rgb) / 0.15);
+  color: var(--color-warning-text);
+  font-size: 0.68rem;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.genus-record,
+.genus-note {
+  margin: 6px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.genus-record {
+  color: var(--color-text-primary);
+}
+
+.genus-note {
+  color: var(--color-text-secondary);
 }
 
 .details-section {

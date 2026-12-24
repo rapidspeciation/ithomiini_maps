@@ -22,7 +22,13 @@ export const HOST_EVIDENCE_COLUMNS = [
   { key: 'evidence_level', label: 'Evidence', width: '110px' },
   { key: 'evidence', label: 'Evidence basis', width: '280px' },
   { key: 'source', label: 'Source', width: '280px' },
-  { key: 'gbif_records', label: 'GBIF records', width: '110px' },
+  {
+    key: 'gbif_records',
+    label: 'GBIF records',
+    csvLabel: 'GBIF places in map area (genus: map points)',
+    width: '110px',
+    title: 'Places with GBIF records of the plant inside the map area (40° S to 25° N); for genus-only rows, thinned map points.',
+  },
   { key: 'mapped', label: 'On map', width: '80px', title: 'Whether GBIF map points exist for this host plant taxon' },
   { key: 'notes', label: 'Notes', width: '320px' },
 ]
@@ -129,13 +135,20 @@ export function groupHostPlantAssociations(associations, taxaBySlug = new Map())
   })
 }
 
+/** The plant's rank in words: "Genus only", or both ranks in the rare case that they differ. */
+export function hostRankLabel(rank, level = rank) {
+  if (rank !== level) return [rank, level].filter(Boolean).join(' / ')
+  if (rank === 'genus') return 'Genus only'
+  return rank ? rank[0].toUpperCase() + rank.slice(1) : '—'
+}
+
 export const hostDisplayTitle = (plant) => [
-  `${plant.rank} / ${plant.host_id_level}`,
+  hostRankLabel(plant.rank, plant.host_id_level),
   plant.accepted_name ? `Accepted: ${plant.accepted_name}` : null,
   plant.family,
   plant.evidence_display,
   plant.evidence_detail,
-  `${Number(plant.gbif_records || 0).toLocaleString()} GBIF records`,
+  `${Number(plant.gbif_records || 0).toLocaleString()} ${plant.rank === 'genus' ? 'map points' : 'GBIF records'}`,
   plant.source_record_count > 1 ? `${plant.source_record_count} source records` : null,
   plant.overlap ? `Already covered by a named ${plant.overlap} in this ${plant.host_id_level}` : null,
 ].filter(Boolean).join('; ')
@@ -226,8 +239,9 @@ function hostPlantRow(group, associations, hostPlantStore, labelFor) {
     evidenceItems,
     source,
     sourceLinks,
-    // The map shows at most 2,000 points per species; this is how many places GBIF has.
-    gbif_records: taxon?.gbif_record_count ?? taxon?.occurrence_count ?? 0,
+    // The map shows at most 2,000 points per species; this is how many places GBIF has in the map area.
+    // A genus map joins the thinned points of its species, so for a genus this counts the points on the map.
+    gbif_records: (association.host_taxon_rank === 'genus' ? null : taxon?.gbif_record_count) ?? taxon?.occurrence_count ?? 0,
     mapped: (taxon?.occurrence_count || 0) > 0,
     notes: noteItems.join('; '),
     noteItems,
@@ -458,7 +472,7 @@ export function hostButterflyCsvValue(row, key) {
 export function hostEvidenceCsvValue(row, key) {
   switch (key) {
     case 'host': return row.accepted_host ? `${row.host} -> ${row.accepted_host}` : row.host
-    case 'host_rank': return `${row.host_rank} / ${row.host_id_level}`
+    case 'host_rank': return hostRankLabel(row.host_rank, row.host_id_level)
     case 'evidence_level': return row.evidence_display
     case 'mapped': return row.mapped ? 'Yes' : 'No'
     default: return row[key] ?? ''

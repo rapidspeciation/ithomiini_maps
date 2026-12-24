@@ -259,11 +259,11 @@ def build_maps(
     output_dir: Path,
 ) -> dict[str, Any]:
     """Write all map and photo files, set the counts on `taxa`, and return the manifest's map metadata."""
-    from scripts.host_plants.host_plant_pipeline import STUDY_EXTENT, gbif_key
+    from scripts.host_plants.host_plant_pipeline import MAP_EXTENT, gbif_key
 
     key_of = {taxon["slug"]: str(gbif_key(taxon)) for taxon in targets}
     with zipfile.ZipFile(archive_path) as archive:
-        by_key, read_counts = read_records(archive, set(key_of.values()), STUDY_EXTENT)
+        by_key, read_counts = read_records(archive, set(key_of.values()), MAP_EXTENT)
         photos = read_photos(archive, {record["gbifID"] for records in by_key.values() for record in records})
     if read_counts["read"] != download["totalRecords"]:
         raise SystemExit(f"The archive has {read_counts['read']} records, GBIF reports {download['totalRecords']}.")
@@ -363,10 +363,12 @@ def build_maps(
         "map_point_rules": {
             "records": dict(sorted(read_counts.items())),
             "text": (
-                f"GBIF records with coordinates and no geospatial issue, uncertainty up to 100 km when given. One record "
-                f"per plant and place ({COORDINATE_DECIMALS} decimals), at most {MAX_POINTS_PER_SPECIES:,} per species, "
-                "spread over its whole range; records with photos, precise positions and recent dates come first. "
-                "A genus map shows the points of its named host species."
+                "GBIF records with coordinates and no geospatial issue, uncertainty up to 100 km when given, "
+                f"{-MAP_EXTENT['min_lat']}° S to {MAP_EXTENT['max_lat']}° N and {-MAP_EXTENT['min_lon']}° W to "
+                f"{-MAP_EXTENT['max_lon']}° W, the area of the butterfly maps. One record per plant and place "
+                f"({COORDINATE_DECIMALS} decimals), at most {MAX_POINTS_PER_SPECIES:,} per species, "
+                "spread over its range in that area; records with photos, precise positions and recent dates come first. "
+                "A genus map shows the points of its named host species, or the whole genus when no species of it is named."
             ),
         },
         "occurrence_limit_per_taxon": MAX_POINTS_PER_SPECIES,

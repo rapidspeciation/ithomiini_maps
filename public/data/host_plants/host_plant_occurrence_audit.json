@@ -5,16 +5,17 @@
     "map_point_rules": {
       "records": {
         "no_matching_plant": 42,
+        "outside_extent": 89263,
         "read": 518845,
-        "uncertainty_over_100_km": 1285,
-        "usable": 517518
+        "uncertainty_over_100_km": 1147,
+        "usable": 428393
       },
-      "text": "GBIF records with coordinates and no geospatial issue, uncertainty up to 100 km when given. One record per plant and place (4 decimals), at most 2,000 per species, spread over its whole range; records with photos, precise positions and recent dates come first. A genus map shows the points of its named host species."
+      "text": "GBIF records with coordinates and no geospatial issue, uncertainty up to 100 km when given, 40° S to 25° N and 120° W to 30° W, the area of the butterfly maps. One record per plant and place (4 decimals), at most 2,000 per species, spread over its range in that area; records with photos, precise positions and recent dates come first. A genus map shows the points of its named host species, or the whole genus when no species of it is named."
     },
     "association_count": 2549,
     "host_taxon_count": 544,
-    "mapped_taxon_count": 505,
-    "mapped_occurrence_count": 231408
+    "mapped_taxon_count": 496,
+    "mapped_occurrence_count": 208813
   },
   "associations_by_rank_confidence": {
     "family:high": 2,
@@ -32,7 +33,7 @@
       "slug": "genus_solanum",
       "name": "Solanum",
       "rank": "genus",
-      "occurrence_count": 63970,
+      "occurrence_count": 61895,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
     },
@@ -40,7 +41,7 @@
       "slug": "genus_passiflora",
       "name": "Passiflora",
       "rank": "genus",
-      "occurrence_count": 58557,
+      "occurrence_count": 50069,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
     },
@@ -48,7 +49,7 @@
       "slug": "genus_cestrum",
       "name": "Cestrum",
       "rank": "genus",
-      "occurrence_count": 13050,
+      "occurrence_count": 12697,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
     },
@@ -64,7 +65,7 @@
       "slug": "genus_cyphomandra",
       "name": "Cyphomandra",
       "rank": "genus",
-      "occurrence_count": 2728,
+      "occurrence_count": 2724,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
     },
@@ -72,7 +73,7 @@
       "slug": "genus_witheringia",
       "name": "Witheringia",
       "rank": "genus",
-      "occurrence_count": 2615,
+      "occurrence_count": 2613,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
     },
@@ -80,7 +81,7 @@
       "slug": "genus_brunfelsia",
       "name": "Brunfelsia",
       "rank": "genus",
-      "occurrence_count": 2225,
+      "occurrence_count": 2193,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
     },
@@ -91,14 +92,6 @@
       "occurrence_count": 2190,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
-    },
-    {
-      "slug": "genus_echites",
-      "name": "Echites",
-      "rank": "genus",
-      "occurrence_count": 2000,
-      "gbif_record_count": 2355,
-      "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "genus_lycopersicon",
@@ -113,7 +106,7 @@
       "name": "Cestrum nocturnum",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 2275,
+      "gbif_record_count": 2176,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -121,7 +114,7 @@
       "name": "Cestrum parqui",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 3021,
+      "gbif_record_count": 3001,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -129,7 +122,7 @@
       "name": "Datura stramonium",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 4497,
+      "gbif_record_count": 3839,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -145,7 +138,7 @@
       "name": "Hedychium coronarium",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 6061,
+      "gbif_record_count": 5487,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -153,7 +146,7 @@
       "name": "Heliconia latispatha",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 3471,
+      "gbif_record_count": 3449,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -161,7 +154,7 @@
       "name": "Ipomoea pes-caprae",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 11547,
+      "gbif_record_count": 6763,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -169,7 +162,7 @@
       "name": "Lantana camara",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 15827,
+      "gbif_record_count": 14399,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -177,7 +170,7 @@
       "name": "Lycopersicon esculentum",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 4926,
+      "gbif_record_count": 3486,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -185,7 +178,7 @@
       "name": "Musa velutina",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 2766,
+      "gbif_record_count": 2753,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -193,7 +186,7 @@
       "name": "Nicandra physalodes",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 3408,
+      "gbif_record_count": 3296,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -201,7 +194,7 @@
       "name": "Olyra latifolia",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 3510,
+      "gbif_record_count": 3509,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -209,7 +202,7 @@
       "name": "Passiflora caerulea",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 5604,
+      "gbif_record_count": 5204,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -217,7 +210,7 @@
       "name": "Passiflora edulis",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 5026,
+      "gbif_record_count": 4721,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -225,31 +218,7 @@
       "name": "Passiflora foetida",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 7188,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_incarnata",
-      "name": "Passiflora incarnata",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 14961,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_lutea",
-      "name": "Passiflora lutea",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 10209,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_pallida",
-      "name": "Passiflora pallida",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 3648,
+      "gbif_record_count": 6324,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -257,7 +226,7 @@
       "name": "Passiflora suberosa",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 2824,
+      "gbif_record_count": 2650,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -265,7 +234,7 @@
       "name": "Passiflora vitifolia",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 2432,
+      "gbif_record_count": 2422,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -273,23 +242,7 @@
       "name": "Physalis angulata",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 5488,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_physalis_pubescens",
-      "name": "Physalis pubescens",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 2419,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_podophyllum_peltatum",
-      "name": "Podophyllum peltatum",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 6132,
+      "gbif_record_count": 2124,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -297,23 +250,7 @@
       "name": "Portulaca oleracea",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 15745,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_hartwegii",
-      "name": "Solanum hartwegii",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 2055,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_lanceolatum",
-      "name": "Solanum lanceolatum",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 2055,
+      "gbif_record_count": 6602,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -329,7 +266,7 @@
       "name": "Solanum pseudocapsicum",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 3594,
+      "gbif_record_count": 2581,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -337,7 +274,7 @@
       "name": "Solanum sisymbriifolium",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 5310,
+      "gbif_record_count": 4760,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -345,23 +282,7 @@
       "name": "Solanum torvum",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 3803,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_tuberosum",
-      "name": "Solanum tuberosum",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 2259,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_viarum",
-      "name": "Solanum viarum",
-      "rank": "species",
-      "occurrence_count": 2000,
-      "gbif_record_count": 2718,
+      "gbif_record_count": 3683,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -369,23 +290,15 @@
       "name": "Turnera ulmifolia",
       "rank": "species",
       "occurrence_count": 2000,
-      "gbif_record_count": 4606,
+      "gbif_record_count": 3102,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_biflora",
       "name": "Passiflora biflora",
       "rank": "species",
-      "occurrence_count": 1980,
-      "gbif_record_count": 1980,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_mauritianum",
-      "name": "Solanum mauritianum",
-      "rank": "species",
-      "occurrence_count": 1958,
-      "gbif_record_count": 1958,
+      "occurrence_count": 1939,
+      "gbif_record_count": 1939,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -397,19 +310,35 @@
       "occurrence_mode": "points_of_named_species"
     },
     {
-      "slug": "species_desmodium_paniculatum",
-      "name": "Desmodium paniculatum",
+      "slug": "species_solanum_hartwegii",
+      "name": "Solanum hartwegii",
       "rank": "species",
-      "occurrence_count": 1894,
-      "gbif_record_count": 1894,
+      "occurrence_count": 1887,
+      "gbif_record_count": 1887,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_lanceolatum",
+      "name": "Solanum lanceolatum",
+      "rank": "species",
+      "occurrence_count": 1887,
+      "gbif_record_count": 1887,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "genus_echites",
+      "name": "Echites",
+      "rank": "genus",
+      "occurrence_count": 1882,
+      "gbif_record_count": 1882,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_witheringia_solanacea",
       "name": "Witheringia solanacea",
       "rank": "species",
-      "occurrence_count": 1845,
-      "gbif_record_count": 1845,
+      "occurrence_count": 1843,
+      "gbif_record_count": 1843,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -421,11 +350,27 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_solanum_tuberosum",
+      "name": "Solanum tuberosum",
+      "rank": "species",
+      "occurrence_count": 1767,
+      "gbif_record_count": 1767,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_mauritianum",
+      "name": "Solanum mauritianum",
+      "rank": "species",
+      "occurrence_count": 1764,
+      "gbif_record_count": 1764,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_solanum_quitoense",
       "name": "Solanum quitoense",
       "rank": "species",
-      "occurrence_count": 1725,
-      "gbif_record_count": 1725,
+      "occurrence_count": 1722,
+      "gbif_record_count": 1722,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -448,24 +393,24 @@
       "slug": "species_maranta_arundinacea",
       "name": "Maranta arundinacea",
       "rank": "species",
-      "occurrence_count": 1646,
-      "gbif_record_count": 1646,
+      "occurrence_count": 1637,
+      "gbif_record_count": 1637,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_anthurium_pentaphyllum",
       "name": "Anthurium pentaphyllum",
       "rank": "species",
-      "occurrence_count": 1634,
-      "gbif_record_count": 1634,
+      "occurrence_count": 1633,
+      "gbif_record_count": 1633,
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_jaltomata_procumbens",
-      "name": "Jaltomata procumbens",
+      "slug": "species_physalis_pubescens",
+      "name": "Physalis pubescens",
       "rank": "species",
-      "occurrence_count": 1613,
-      "gbif_record_count": 1613,
+      "occurrence_count": 1610,
+      "gbif_record_count": 1610,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -488,7 +433,7 @@
       "slug": "genus_acnistus",
       "name": "Acnistus",
       "rank": "genus",
-      "occurrence_count": 1559,
+      "occurrence_count": 1557,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
     },
@@ -496,8 +441,8 @@
       "slug": "species_acnistus_arborescens",
       "name": "Acnistus arborescens",
       "rank": "species",
-      "occurrence_count": 1559,
-      "gbif_record_count": 1559,
+      "occurrence_count": 1557,
+      "gbif_record_count": 1557,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -506,6 +451,14 @@
       "rank": "species",
       "occurrence_count": 1536,
       "gbif_record_count": 1536,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_jaltomata_procumbens",
+      "name": "Jaltomata procumbens",
+      "rank": "species",
+      "occurrence_count": 1523,
+      "gbif_record_count": 1523,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -533,19 +486,11 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_triticum_aestivum",
-      "name": "Triticum aestivum",
-      "rank": "species",
-      "occurrence_count": 1404,
-      "gbif_record_count": 1404,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_anthurium_clavigerum",
       "name": "Anthurium clavigerum",
       "rank": "species",
-      "occurrence_count": 1383,
-      "gbif_record_count": 1383,
+      "occurrence_count": 1382,
+      "gbif_record_count": 1382,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -573,19 +518,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_umbellatum",
-      "name": "Solanum umbellatum",
+      "slug": "species_solanum_viarum",
+      "name": "Solanum viarum",
       "rank": "species",
-      "occurrence_count": 1293,
-      "gbif_record_count": 1293,
+      "occurrence_count": 1305,
+      "gbif_record_count": 1305,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_solanum_schlechtendalianum",
       "name": "Solanum schlechtendalianum",
       "rank": "species",
-      "occurrence_count": 1285,
-      "gbif_record_count": 1285,
+      "occurrence_count": 1284,
+      "gbif_record_count": 1284,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -597,43 +542,27 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_tenuiloba",
-      "name": "Passiflora tenuiloba",
+      "slug": "species_solanum_umbellatum",
+      "name": "Solanum umbellatum",
       "rank": "species",
-      "occurrence_count": 1266,
-      "gbif_record_count": 1266,
+      "occurrence_count": 1246,
+      "gbif_record_count": 1246,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_solanum_jamaicense",
       "name": "Solanum jamaicense",
       "rank": "species",
-      "occurrence_count": 1264,
-      "gbif_record_count": 1264,
+      "occurrence_count": 1241,
+      "gbif_record_count": 1241,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_alata",
       "name": "Passiflora alata",
       "rank": "species",
-      "occurrence_count": 1235,
-      "gbif_record_count": 1235,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_cyphomandra_betacea",
-      "name": "Cyphomandra betacea",
-      "rank": "species",
-      "occurrence_count": 1215,
-      "gbif_record_count": 1215,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_betaceum",
-      "name": "Solanum betaceum",
-      "rank": "species",
-      "occurrence_count": 1215,
-      "gbif_record_count": 1215,
+      "occurrence_count": 1234,
+      "gbif_record_count": 1234,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -645,11 +574,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_affinis",
-      "name": "Passiflora affinis",
+      "slug": "species_cyphomandra_betacea",
+      "name": "Cyphomandra betacea",
       "rank": "species",
-      "occurrence_count": 1211,
-      "gbif_record_count": 1211,
+      "occurrence_count": 1213,
+      "gbif_record_count": 1213,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_betaceum",
+      "name": "Solanum betaceum",
+      "rank": "species",
+      "occurrence_count": 1213,
+      "gbif_record_count": 1213,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -661,14 +598,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_boerhavia_intermedia",
-      "name": "Boerhavia intermedia",
-      "rank": "species",
-      "occurrence_count": 1199,
-      "gbif_record_count": 1199,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_scleria_latifolia",
       "name": "Scleria latifolia",
       "rank": "species",
@@ -677,27 +606,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_donianum",
-      "name": "Solanum donianum",
-      "rank": "species",
-      "occurrence_count": 1155,
-      "gbif_record_count": 1155,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_solanum_rudepannum",
       "name": "Solanum rudepannum",
       "rank": "species",
-      "occurrence_count": 1122,
-      "gbif_record_count": 1122,
+      "occurrence_count": 1121,
+      "gbif_record_count": 1121,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_solanum_hispidum",
       "name": "Solanum hispidum",
       "rank": "species",
-      "occurrence_count": 1117,
-      "gbif_record_count": 1117,
+      "occurrence_count": 1114,
+      "gbif_record_count": 1114,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -706,38 +627,6 @@
       "rank": "species",
       "occurrence_count": 1088,
       "gbif_record_count": 1088,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_sexflora",
-      "name": "Passiflora sexflora",
-      "rank": "species",
-      "occurrence_count": 1081,
-      "gbif_record_count": 1081,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_cestrum_lanatum",
-      "name": "Cestrum lanatum",
-      "rank": "species",
-      "occurrence_count": 1080,
-      "gbif_record_count": 1080,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_cestrum_tomentosum",
-      "name": "Cestrum tomentosum",
-      "rank": "species",
-      "occurrence_count": 1080,
-      "gbif_record_count": 1080,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_hybanthus_verticillatus",
-      "name": "Hybanthus verticillatus",
-      "rank": "species",
-      "occurrence_count": 1080,
-      "gbif_record_count": 1080,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -781,6 +670,30 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_cestrum_lanatum",
+      "name": "Cestrum lanatum",
+      "rank": "species",
+      "occurrence_count": 1044,
+      "gbif_record_count": 1044,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_cestrum_tomentosum",
+      "name": "Cestrum tomentosum",
+      "rank": "species",
+      "occurrence_count": 1044,
+      "gbif_record_count": 1044,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_passiflora_sexflora",
+      "name": "Passiflora sexflora",
+      "rank": "species",
+      "occurrence_count": 1044,
+      "gbif_record_count": 1044,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_passiflora_capsularis",
       "name": "Passiflora capsularis",
       "rank": "species",
@@ -789,35 +702,11 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_linum_rigidum",
-      "name": "Linum rigidum",
-      "rank": "species",
-      "occurrence_count": 1009,
-      "gbif_record_count": 1009,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_capsicum_rhomboideum",
-      "name": "Capsicum rhomboideum",
-      "rank": "species",
-      "occurrence_count": 1003,
-      "gbif_record_count": 1003,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_solanum_hirtum",
       "name": "Solanum hirtum",
       "rank": "species",
-      "occurrence_count": 1000,
-      "gbif_record_count": 1000,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_brugmansia_suaveolens",
-      "name": "Brugmansia suaveolens",
-      "rank": "species",
-      "occurrence_count": 997,
-      "gbif_record_count": 997,
+      "occurrence_count": 991,
+      "gbif_record_count": 991,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -826,6 +715,14 @@
       "rank": "species",
       "occurrence_count": 987,
       "gbif_record_count": 987,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_brugmansia_suaveolens",
+      "name": "Brugmansia suaveolens",
+      "rank": "species",
+      "occurrence_count": 985,
+      "gbif_record_count": 985,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -840,56 +737,32 @@
       "slug": "species_aureliana_lucida",
       "name": "Aureliana lucida",
       "rank": "species",
-      "occurrence_count": 980,
-      "gbif_record_count": 980,
+      "occurrence_count": 979,
+      "gbif_record_count": 979,
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_arrebenta",
-      "name": "Solanum arrebenta",
+      "slug": "species_capsicum_rhomboideum",
+      "name": "Capsicum rhomboideum",
       "rank": "species",
-      "occurrence_count": 968,
-      "gbif_record_count": 968,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_capsicoides",
-      "name": "Solanum capsicoides",
-      "rank": "species",
-      "occurrence_count": 968,
-      "gbif_record_count": 968,
+      "occurrence_count": 956,
+      "gbif_record_count": 956,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_subpeltata",
       "name": "Passiflora subpeltata",
       "rank": "species",
-      "occurrence_count": 949,
-      "gbif_record_count": 949,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_pombalia_attenuata",
-      "name": "Pombalia attenuata",
-      "rank": "species",
-      "occurrence_count": 927,
-      "gbif_record_count": 927,
+      "occurrence_count": 948,
+      "gbif_record_count": 948,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_quadrangularis",
       "name": "Passiflora quadrangularis",
       "rank": "species",
-      "occurrence_count": 912,
-      "gbif_record_count": 912,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_coccinea",
-      "name": "Passiflora coccinea",
-      "rank": "species",
-      "occurrence_count": 907,
-      "gbif_record_count": 907,
+      "occurrence_count": 902,
+      "gbif_record_count": 902,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -901,27 +774,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_ligularis",
-      "name": "Passiflora ligularis",
+      "slug": "species_passiflora_coccinea",
+      "name": "Passiflora coccinea",
       "rank": "species",
       "occurrence_count": 900,
       "gbif_record_count": 900,
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_chrysotrichum",
-      "name": "Solanum chrysotrichum",
+      "slug": "species_passiflora_ligularis",
+      "name": "Passiflora ligularis",
       "rank": "species",
-      "occurrence_count": 894,
-      "gbif_record_count": 894,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_cestrum_aurantiacum",
-      "name": "Cestrum aurantiacum",
-      "rank": "species",
-      "occurrence_count": 892,
-      "gbif_record_count": 892,
+      "occurrence_count": 900,
+      "gbif_record_count": 900,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -941,11 +806,35 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_solanum_chrysotrichum",
+      "name": "Solanum chrysotrichum",
+      "rank": "species",
+      "occurrence_count": 886,
+      "gbif_record_count": 886,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_vassobia_breviflora",
       "name": "Vassobia breviflora",
       "rank": "species",
       "occurrence_count": 874,
       "gbif_record_count": 874,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_cestrum_aurantiacum",
+      "name": "Cestrum aurantiacum",
+      "rank": "species",
+      "occurrence_count": 863,
+      "gbif_record_count": 863,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_pombalia_attenuata",
+      "name": "Pombalia attenuata",
+      "rank": "species",
+      "occurrence_count": 859,
+      "gbif_record_count": 859,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -997,19 +886,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_corchorus_hirsutus",
-      "name": "Corchorus hirsutus",
-      "rank": "species",
-      "occurrence_count": 800,
-      "gbif_record_count": 800,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_renealmia_alpinia",
       "name": "Renealmia alpinia",
       "rank": "species",
       "occurrence_count": 797,
       "gbif_record_count": 797,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_donianum",
+      "name": "Solanum donianum",
+      "rank": "species",
+      "occurrence_count": 784,
+      "gbif_record_count": 784,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1032,9 +921,17 @@
       "slug": "genus_juanulloa",
       "name": "Juanulloa",
       "rank": "genus",
-      "occurrence_count": 760,
+      "occurrence_count": 755,
       "gbif_record_count": null,
       "occurrence_mode": "points_of_named_species"
+    },
+    {
+      "slug": "species_corchorus_hirsutus",
+      "name": "Corchorus hirsutus",
+      "rank": "species",
+      "occurrence_count": 748,
+      "gbif_record_count": 748,
+      "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_solanum_acerifolium",
@@ -1077,32 +974,8 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_viola_sororia",
-      "name": "Viola sororia",
-      "rank": "species",
-      "occurrence_count": 709,
-      "gbif_record_count": 709,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_calathea_marantifolia",
       "name": "Calathea marantifolia",
-      "rank": "species",
-      "occurrence_count": 706,
-      "gbif_record_count": 706,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_coriacea",
-      "name": "Passiflora coriacea",
-      "rank": "species",
-      "occurrence_count": 705,
-      "gbif_record_count": 705,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_obtusifolia",
-      "name": "Passiflora obtusifolia",
       "rank": "species",
       "occurrence_count": 705,
       "gbif_record_count": 705,
@@ -1112,16 +985,32 @@
       "slug": "species_brunfelsia_hopeana",
       "name": "Brunfelsia hopeana",
       "rank": "species",
-      "occurrence_count": 704,
-      "gbif_record_count": 704,
+      "occurrence_count": 703,
+      "gbif_record_count": 703,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_brunfelsia_uniflora",
       "name": "Brunfelsia uniflora",
       "rank": "species",
-      "occurrence_count": 704,
-      "gbif_record_count": 704,
+      "occurrence_count": 703,
+      "gbif_record_count": 703,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_passiflora_coriacea",
+      "name": "Passiflora coriacea",
+      "rank": "species",
+      "occurrence_count": 700,
+      "gbif_record_count": 700,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_passiflora_obtusifolia",
+      "name": "Passiflora obtusifolia",
+      "rank": "species",
+      "occurrence_count": 700,
+      "gbif_record_count": 700,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1130,6 +1019,22 @@
       "rank": "species",
       "occurrence_count": 692,
       "gbif_record_count": 692,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_arrebenta",
+      "name": "Solanum arrebenta",
+      "rank": "species",
+      "occurrence_count": 688,
+      "gbif_record_count": 688,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_capsicoides",
+      "name": "Solanum capsicoides",
+      "rank": "species",
+      "occurrence_count": 688,
+      "gbif_record_count": 688,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1197,22 +1102,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_rubra",
-      "name": "Passiflora rubra",
-      "rank": "species",
-      "occurrence_count": 618,
-      "gbif_record_count": 618,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_hibiscus_mutabilis",
-      "name": "Hibiscus mutabilis",
-      "rank": "species",
-      "occurrence_count": 612,
-      "gbif_record_count": 612,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_asterogyne_martiana",
       "name": "Asterogyne martiana",
       "rank": "species",
@@ -1221,19 +1110,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_candidum",
-      "name": "Solanum candidum",
-      "rank": "species",
-      "occurrence_count": 601,
-      "gbif_record_count": 601,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_solanum_lanceifolium",
       "name": "Solanum lanceifolium",
       "rank": "species",
       "occurrence_count": 598,
       "gbif_record_count": 598,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_passiflora_rubra",
+      "name": "Passiflora rubra",
+      "rank": "species",
+      "occurrence_count": 597,
+      "gbif_record_count": 597,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1256,40 +1145,40 @@
       "slug": "species_solanum_hazenii",
       "name": "Solanum hazenii",
       "rank": "species",
-      "occurrence_count": 588,
-      "gbif_record_count": 588,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_filipes",
-      "name": "Passiflora filipes",
-      "rank": "species",
-      "occurrence_count": 582,
-      "gbif_record_count": 582,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_mammosum",
-      "name": "Solanum mammosum",
-      "rank": "species",
-      "occurrence_count": 582,
-      "gbif_record_count": 582,
+      "occurrence_count": 581,
+      "gbif_record_count": 581,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_solanum_campaniforme",
       "name": "Solanum campaniforme",
       "rank": "species",
-      "occurrence_count": 580,
-      "gbif_record_count": 580,
+      "occurrence_count": 579,
+      "gbif_record_count": 579,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_candidum",
+      "name": "Solanum candidum",
+      "rank": "species",
+      "occurrence_count": 579,
+      "gbif_record_count": 579,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_solanum_microcalyx",
       "name": "Solanum microcalyx",
       "rank": "species",
-      "occurrence_count": 580,
-      "gbif_record_count": 580,
+      "occurrence_count": 579,
+      "gbif_record_count": 579,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_mammosum",
+      "name": "Solanum mammosum",
+      "rank": "species",
+      "occurrence_count": 576,
+      "gbif_record_count": 576,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1298,14 +1187,6 @@
       "rank": "species",
       "occurrence_count": 573,
       "gbif_record_count": 573,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_cestrum_diurnum",
-      "name": "Cestrum diurnum",
-      "rank": "species",
-      "occurrence_count": 571,
-      "gbif_record_count": 571,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1333,19 +1214,27 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_brugmansia_candida",
-      "name": "Brugmansia candida",
+      "slug": "species_passiflora_serratifolia",
+      "name": "Passiflora serratifolia",
       "rank": "species",
       "occurrence_count": 558,
       "gbif_record_count": 558,
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_serratifolia",
-      "name": "Passiflora serratifolia",
+      "slug": "species_passiflora_pallida",
+      "name": "Passiflora pallida",
       "rank": "species",
-      "occurrence_count": 558,
-      "gbif_record_count": 558,
+      "occurrence_count": 556,
+      "gbif_record_count": 556,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_brugmansia_candida",
+      "name": "Brugmansia candida",
+      "rank": "species",
+      "occurrence_count": 551,
+      "gbif_record_count": 551,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1365,59 +1254,51 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_brunfelsia_grandiflora",
-      "name": "Brunfelsia grandiflora",
-      "rank": "species",
-      "occurrence_count": 532,
-      "gbif_record_count": 532,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_odontadenia_semidigyna",
       "name": "Odontadenia semidigyna",
       "rank": "species",
-      "occurrence_count": 530,
-      "gbif_record_count": 530,
+      "occurrence_count": 528,
+      "gbif_record_count": 528,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_brunfelsia_grandiflora",
+      "name": "Brunfelsia grandiflora",
+      "rank": "species",
+      "occurrence_count": 527,
+      "gbif_record_count": 527,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_morifolia",
       "name": "Passiflora morifolia",
       "rank": "species",
-      "occurrence_count": 530,
-      "gbif_record_count": 530,
+      "occurrence_count": 526,
+      "gbif_record_count": 526,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_warmingii",
       "name": "Passiflora warmingii",
       "rank": "species",
-      "occurrence_count": 530,
-      "gbif_record_count": 530,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_linum_usitatissimum",
-      "name": "Linum usitatissimum",
-      "rank": "species",
-      "occurrence_count": 520,
-      "gbif_record_count": 520,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_wendlandii",
-      "name": "Solanum wendlandii",
-      "rank": "species",
-      "occurrence_count": 519,
-      "gbif_record_count": 519,
+      "occurrence_count": 526,
+      "gbif_record_count": 526,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_solanum_myriacanthum",
       "name": "Solanum myriacanthum",
       "rank": "species",
-      "occurrence_count": 518,
-      "gbif_record_count": 518,
+      "occurrence_count": 516,
+      "gbif_record_count": 516,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_wendlandii",
+      "name": "Solanum wendlandii",
+      "rank": "species",
+      "occurrence_count": 510,
+      "gbif_record_count": 510,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1437,19 +1318,27 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_brugmansia_arborea",
-      "name": "Brugmansia arborea",
+      "slug": "species_passiflora_filipes",
+      "name": "Passiflora filipes",
       "rank": "species",
-      "occurrence_count": 500,
-      "gbif_record_count": 500,
+      "occurrence_count": 498,
+      "gbif_record_count": 498,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_manicata",
       "name": "Passiflora manicata",
       "rank": "species",
-      "occurrence_count": 496,
-      "gbif_record_count": 496,
+      "occurrence_count": 495,
+      "gbif_record_count": 495,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_brugmansia_arborea",
+      "name": "Brugmansia arborea",
+      "rank": "species",
+      "occurrence_count": 491,
+      "gbif_record_count": 491,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1469,14 +1358,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_sessiliflorum",
-      "name": "Solanum sessiliflorum",
-      "rank": "species",
-      "occurrence_count": 484,
-      "gbif_record_count": 484,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_cestrum_sendtnerianum",
       "name": "Cestrum sendtnerianum",
       "rank": "species",
@@ -1487,6 +1368,14 @@
     {
       "slug": "species_passiflora_vespertilio",
       "name": "Passiflora vespertilio",
+      "rank": "species",
+      "occurrence_count": 483,
+      "gbif_record_count": 483,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_sessiliflorum",
+      "name": "Solanum sessiliflorum",
       "rank": "species",
       "occurrence_count": 483,
       "gbif_record_count": 483,
@@ -1525,22 +1414,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_brunfelsia_calycina",
-      "name": "Brunfelsia calycina",
-      "rank": "species",
-      "occurrence_count": 477,
-      "gbif_record_count": 477,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_brunfelsia_pauciflora",
-      "name": "Brunfelsia pauciflora",
-      "rank": "species",
-      "occurrence_count": 477,
-      "gbif_record_count": 477,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_temnadenia_violacea",
       "name": "Temnadenia violacea",
       "rank": "species",
@@ -1570,6 +1443,22 @@
       "rank": "species",
       "occurrence_count": 466,
       "gbif_record_count": 466,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_brunfelsia_calycina",
+      "name": "Brunfelsia calycina",
+      "rank": "species",
+      "occurrence_count": 461,
+      "gbif_record_count": 461,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_brunfelsia_pauciflora",
+      "name": "Brunfelsia pauciflora",
+      "rank": "species",
+      "occurrence_count": 461,
+      "gbif_record_count": 461,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1608,8 +1497,8 @@
       "slug": "species_solanum_atropurpureum",
       "name": "Solanum atropurpureum",
       "rank": "species",
-      "occurrence_count": 438,
-      "gbif_record_count": 438,
+      "occurrence_count": 437,
+      "gbif_record_count": 437,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1626,6 +1515,14 @@
       "rank": "species",
       "occurrence_count": 434,
       "gbif_record_count": 434,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_triticum_aestivum",
+      "name": "Triticum aestivum",
+      "rank": "species",
+      "occurrence_count": 433,
+      "gbif_record_count": 433,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1677,14 +1574,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_sedum_pulchellum",
-      "name": "Sedum pulchellum",
-      "rank": "species",
-      "occurrence_count": 414,
-      "gbif_record_count": 414,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_cestrum_newelli",
       "name": "Cestrum newelli",
       "rank": "species",
@@ -1706,22 +1595,6 @@
       "rank": "species",
       "occurrence_count": 398,
       "gbif_record_count": 398,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_passiflora_palmeri",
-      "name": "Passiflora palmeri",
-      "rank": "species",
-      "occurrence_count": 396,
-      "gbif_record_count": 396,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_datura_metel",
-      "name": "Datura metel",
-      "rank": "species",
-      "occurrence_count": 393,
-      "gbif_record_count": 393,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1773,14 +1646,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_juanulloa_mexicana",
-      "name": "Juanulloa mexicana",
-      "rank": "species",
-      "occurrence_count": 371,
-      "gbif_record_count": 371,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_calathea_macrosepala",
       "name": "Calathea macrosepala",
       "rank": "species",
@@ -1794,6 +1659,14 @@
       "rank": "species",
       "occurrence_count": 368,
       "gbif_record_count": 368,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_juanulloa_mexicana",
+      "name": "Juanulloa mexicana",
+      "rank": "species",
+      "occurrence_count": 366,
+      "gbif_record_count": 366,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1845,14 +1718,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_tenuifila",
-      "name": "Passiflora tenuifila",
-      "rank": "species",
-      "occurrence_count": 338,
-      "gbif_record_count": 338,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_fernaldia_pandurata",
       "name": "Fernaldia pandurata",
       "rank": "species",
@@ -1861,8 +1726,8 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_viola_odorata",
-      "name": "Viola odorata",
+      "slug": "species_passiflora_tenuifila",
+      "name": "Passiflora tenuifila",
       "rank": "species",
       "occurrence_count": 336,
       "gbif_record_count": 336,
@@ -1872,24 +1737,8 @@
       "slug": "species_asclepias_nivea",
       "name": "Asclepias nivea",
       "rank": "species",
-      "occurrence_count": 333,
-      "gbif_record_count": 333,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_setaria_palmifolia",
-      "name": "Setaria palmifolia",
-      "rank": "species",
-      "occurrence_count": 332,
-      "gbif_record_count": 332,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_brachistus_stramoniifolius",
-      "name": "Brachistus stramoniifolius",
-      "rank": "species",
-      "occurrence_count": 328,
-      "gbif_record_count": 328,
+      "occurrence_count": 330,
+      "gbif_record_count": 330,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1909,8 +1758,24 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_brachistus_stramoniifolius",
+      "name": "Brachistus stramoniifolius",
+      "rank": "species",
+      "occurrence_count": 320,
+      "gbif_record_count": 320,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_hawkesiophyton_ulei",
       "name": "Hawkesiophyton ulei",
+      "rank": "species",
+      "occurrence_count": 320,
+      "gbif_record_count": 320,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_linum_usitatissimum",
+      "name": "Linum usitatissimum",
       "rank": "species",
       "occurrence_count": 320,
       "gbif_record_count": 320,
@@ -1920,16 +1785,16 @@
       "slug": "species_passiflora_oerstedii",
       "name": "Passiflora oerstedii",
       "rank": "species",
-      "occurrence_count": 316,
-      "gbif_record_count": 316,
+      "occurrence_count": 315,
+      "gbif_record_count": 315,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_praeacuta",
       "name": "Passiflora praeacuta",
       "rank": "species",
-      "occurrence_count": 316,
-      "gbif_record_count": 316,
+      "occurrence_count": 315,
+      "gbif_record_count": 315,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1938,6 +1803,14 @@
       "rank": "species",
       "occurrence_count": 313,
       "gbif_record_count": 313,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_setaria_palmifolia",
+      "name": "Setaria palmifolia",
+      "rank": "species",
+      "occurrence_count": 312,
+      "gbif_record_count": 312,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1957,11 +1830,11 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_cestrum_elegans",
-      "name": "Cestrum elegans",
+      "slug": "species_datura_metel",
+      "name": "Datura metel",
       "rank": "species",
-      "occurrence_count": 306,
-      "gbif_record_count": 306,
+      "occurrence_count": 305,
+      "gbif_record_count": 305,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1970,6 +1843,14 @@
       "rank": "species",
       "occurrence_count": 303,
       "gbif_record_count": 303,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_cestrum_elegans",
+      "name": "Cestrum elegans",
+      "rank": "species",
+      "occurrence_count": 299,
+      "gbif_record_count": 299,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -1984,8 +1865,8 @@
       "slug": "species_erblichia_odorata",
       "name": "Erblichia odorata",
       "rank": "species",
-      "occurrence_count": 297,
-      "gbif_record_count": 297,
+      "occurrence_count": 296,
+      "gbif_record_count": 296,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2010,6 +1891,14 @@
       "rank": "species",
       "occurrence_count": 292,
       "gbif_record_count": 292,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_cestrum_diurnum",
+      "name": "Cestrum diurnum",
+      "rank": "species",
+      "occurrence_count": 290,
+      "gbif_record_count": 290,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2093,35 +1982,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_astrocaryum_alatum",
-      "name": "Astrocaryum alatum",
-      "rank": "species",
-      "occurrence_count": 273,
-      "gbif_record_count": 273,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "genus_solandra",
-      "name": "Solandra",
-      "rank": "genus",
-      "occurrence_count": 272,
-      "gbif_record_count": null,
-      "occurrence_mode": "points_of_named_species"
-    },
-    {
-      "slug": "species_solandra_grandiflora",
-      "name": "Solandra grandiflora",
-      "rank": "species",
-      "occurrence_count": 272,
-      "gbif_record_count": 272,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_solanum_barbeyanum",
       "name": "Solanum barbeyanum",
       "rank": "species",
       "occurrence_count": 272,
       "gbif_record_count": 272,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_astrocaryum_alatum",
+      "name": "Astrocaryum alatum",
+      "rank": "species",
+      "occurrence_count": 271,
+      "gbif_record_count": 271,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2173,6 +2046,22 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_viola_odorata",
+      "name": "Viola odorata",
+      "rank": "species",
+      "occurrence_count": 267,
+      "gbif_record_count": 267,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "genus_solandra",
+      "name": "Solandra",
+      "rank": "genus",
+      "occurrence_count": 266,
+      "gbif_record_count": null,
+      "occurrence_mode": "points_of_named_species"
+    },
+    {
       "slug": "species_passiflora_hahnii",
       "name": "Passiflora hahnii",
       "rank": "species",
@@ -2181,8 +2070,8 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_viola_sagittata",
-      "name": "Viola sagittata",
+      "slug": "species_solandra_grandiflora",
+      "name": "Solandra grandiflora",
       "rank": "species",
       "occurrence_count": 266,
       "gbif_record_count": 266,
@@ -2200,8 +2089,8 @@
       "slug": "species_passiflora_seemannii",
       "name": "Passiflora seemannii",
       "rank": "species",
-      "occurrence_count": 263,
-      "gbif_record_count": 263,
+      "occurrence_count": 262,
+      "gbif_record_count": 262,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2213,19 +2102,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_hibiscus_mutabilis",
+      "name": "Hibiscus mutabilis",
+      "rank": "species",
+      "occurrence_count": 259,
+      "gbif_record_count": 259,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_passiflora_setacea",
       "name": "Passiflora setacea",
       "rank": "species",
       "occurrence_count": 254,
       "gbif_record_count": 254,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_spathiphyllum_wallisii",
-      "name": "Spathiphyllum wallisii",
-      "rank": "species",
-      "occurrence_count": 253,
-      "gbif_record_count": 253,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2245,11 +2134,11 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_cyphomandra_divaricata",
-      "name": "Cyphomandra divaricata",
+      "slug": "species_spathiphyllum_wallisii",
+      "name": "Spathiphyllum wallisii",
       "rank": "species",
-      "occurrence_count": 250,
-      "gbif_record_count": 250,
+      "occurrence_count": 251,
+      "gbif_record_count": 251,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2258,6 +2147,14 @@
       "rank": "species",
       "occurrence_count": 250,
       "gbif_record_count": 250,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_cyphomandra_divaricata",
+      "name": "Cyphomandra divaricata",
+      "rank": "species",
+      "occurrence_count": 248,
+      "gbif_record_count": 248,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2301,14 +2198,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_brunfelsia_australis",
-      "name": "Brunfelsia australis",
-      "rank": "species",
-      "occurrence_count": 237,
-      "gbif_record_count": 237,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_cestrum_glanduliferum",
       "name": "Cestrum glanduliferum",
       "rank": "species",
@@ -2333,6 +2222,14 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_brunfelsia_australis",
+      "name": "Brunfelsia australis",
+      "rank": "species",
+      "occurrence_count": 233,
+      "gbif_record_count": 233,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_juanulloa_ochracea",
       "name": "Juanulloa ochracea",
       "rank": "species",
@@ -2344,8 +2241,8 @@
       "slug": "species_solanum_aculeatissimum",
       "name": "Solanum aculeatissimum",
       "rank": "species",
-      "occurrence_count": 231,
-      "gbif_record_count": 231,
+      "occurrence_count": 228,
+      "gbif_record_count": 228,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2378,14 +2275,6 @@
       "rank": "species",
       "occurrence_count": 223,
       "gbif_record_count": 223,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_mandevilla_karwinskii",
-      "name": "Mandevilla karwinskii",
-      "rank": "species",
-      "occurrence_count": 222,
-      "gbif_record_count": 222,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2439,14 +2328,6 @@
     {
       "slug": "species_solanum_cinnamomeum",
       "name": "Solanum cinnamomeum",
-      "rank": "species",
-      "occurrence_count": 210,
-      "gbif_record_count": 210,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_melongena",
-      "name": "Solanum melongena",
       "rank": "species",
       "occurrence_count": 210,
       "gbif_record_count": 210,
@@ -2557,19 +2438,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_viola_maculata",
-      "name": "Viola maculata",
-      "rank": "species",
-      "occurrence_count": 180,
-      "gbif_record_count": 180,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_solanum_thelopodium",
       "name": "Solanum thelopodium",
       "rank": "species",
       "occurrence_count": 178,
       "gbif_record_count": 178,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_melongena",
+      "name": "Solanum melongena",
+      "rank": "species",
+      "occurrence_count": 176,
+      "gbif_record_count": 176,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2599,14 +2480,6 @@
     {
       "slug": "species_solanum_flaccidum",
       "name": "Solanum flaccidum",
-      "rank": "species",
-      "occurrence_count": 168,
-      "gbif_record_count": 168,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_viola_tricolor",
-      "name": "Viola tricolor",
       "rank": "species",
       "occurrence_count": 168,
       "gbif_record_count": 168,
@@ -2645,14 +2518,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_linum_sulcatum",
-      "name": "Linum sulcatum",
-      "rank": "species",
-      "occurrence_count": 157,
-      "gbif_record_count": 157,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_solanum_pedemontanum",
       "name": "Solanum pedemontanum",
       "rank": "species",
@@ -2685,14 +2550,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_linum_australe",
-      "name": "Linum australe",
-      "rank": "species",
-      "occurrence_count": 149,
-      "gbif_record_count": 149,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_dunalia_solanacea",
       "name": "Dunalia solanacea",
       "rank": "species",
@@ -2706,6 +2563,14 @@
       "rank": "species",
       "occurrence_count": 146,
       "gbif_record_count": 146,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_mandevilla_karwinskii",
+      "name": "Mandevilla karwinskii",
+      "rank": "species",
+      "occurrence_count": 144,
+      "gbif_record_count": 144,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2792,8 +2657,8 @@
       "slug": "species_passiflora_antioquiensis",
       "name": "Passiflora antioquiensis",
       "rank": "species",
-      "occurrence_count": 135,
-      "gbif_record_count": 135,
+      "occurrence_count": 134,
+      "gbif_record_count": 134,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2917,14 +2782,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_brunfelsia_pilosa",
-      "name": "Brunfelsia pilosa",
-      "rank": "species",
-      "occurrence_count": 118,
-      "gbif_record_count": 118,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_prestonia_longifolia",
       "name": "Prestonia longifolia",
       "rank": "species",
@@ -2933,19 +2790,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_goodspeedii",
-      "name": "Solanum goodspeedii",
+      "slug": "species_brunfelsia_pilosa",
+      "name": "Brunfelsia pilosa",
       "rank": "species",
       "occurrence_count": 117,
       "gbif_record_count": 117,
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_brunfelsia_americana",
-      "name": "Brunfelsia americana",
+      "slug": "species_solanum_goodspeedii",
+      "name": "Solanum goodspeedii",
       "rank": "species",
-      "occurrence_count": 116,
-      "gbif_record_count": 116,
+      "occurrence_count": 117,
+      "gbif_record_count": 117,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -2981,6 +2838,14 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_brunfelsia_americana",
+      "name": "Brunfelsia americana",
+      "rank": "species",
+      "occurrence_count": 111,
+      "gbif_record_count": 111,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_passiflora_standleyi",
       "name": "Passiflora standleyi",
       "rank": "species",
@@ -3008,13 +2873,21 @@
       "slug": "species_passiflora_pittieri",
       "name": "Passiflora pittieri",
       "rank": "species",
-      "occurrence_count": 109,
-      "gbif_record_count": 109,
+      "occurrence_count": 108,
+      "gbif_record_count": 108,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_eglandulosa",
       "name": "Passiflora eglandulosa",
+      "rank": "species",
+      "occurrence_count": 107,
+      "gbif_record_count": 107,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_viola_tricolor",
+      "name": "Viola tricolor",
       "rank": "species",
       "occurrence_count": 107,
       "gbif_record_count": 107,
@@ -3045,14 +2918,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_racemosa",
-      "name": "Passiflora racemosa",
-      "rank": "species",
-      "occurrence_count": 101,
-      "gbif_record_count": 101,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_solanum_morellifolium",
       "name": "Solanum morellifolium",
       "rank": "species",
@@ -3063,6 +2928,14 @@
     {
       "slug": "species_athenaea_picta",
       "name": "Athenaea picta",
+      "rank": "species",
+      "occurrence_count": 100,
+      "gbif_record_count": 100,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_passiflora_racemosa",
+      "name": "Passiflora racemosa",
       "rank": "species",
       "occurrence_count": 100,
       "gbif_record_count": 100,
@@ -3221,22 +3094,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_gilo",
-      "name": "Solanum gilo",
-      "rank": "species",
-      "occurrence_count": 79,
-      "gbif_record_count": 79,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
-      "slug": "species_solanum_racemiflorum",
-      "name": "Solanum racemiflorum",
-      "rank": "species",
-      "occurrence_count": 79,
-      "gbif_record_count": 79,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_passiflora_sprucei",
       "name": "Passiflora sprucei",
       "rank": "species",
@@ -3261,6 +3118,22 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_boerhavia_intermedia",
+      "name": "Boerhavia intermedia",
+      "rank": "species",
+      "occurrence_count": 74,
+      "gbif_record_count": 74,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_gilo",
+      "name": "Solanum gilo",
+      "rank": "species",
+      "occurrence_count": 74,
+      "gbif_record_count": 74,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_solanum_piluliferum",
       "name": "Solanum piluliferum",
       "rank": "species",
@@ -3269,16 +3142,24 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_solanum_pseudolulo",
-      "name": "Solanum pseudolulo",
+      "slug": "species_solanum_racemiflorum",
+      "name": "Solanum racemiflorum",
       "rank": "species",
-      "occurrence_count": 73,
-      "gbif_record_count": 73,
+      "occurrence_count": 74,
+      "gbif_record_count": 74,
       "occurrence_mode": "chunked_refs"
     },
     {
       "slug": "species_passiflora_triloba",
       "name": "Passiflora triloba",
+      "rank": "species",
+      "occurrence_count": 72,
+      "gbif_record_count": 72,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_solanum_pseudolulo",
+      "name": "Solanum pseudolulo",
       "rank": "species",
       "occurrence_count": 72,
       "gbif_record_count": 72,
@@ -3357,14 +3238,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_cynanchum_arizonicum",
-      "name": "Cynanchum arizonicum",
-      "rank": "species",
-      "occurrence_count": 60,
-      "gbif_record_count": 60,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_passiflora_kalbreyeri",
       "name": "Passiflora kalbreyeri",
       "rank": "species",
@@ -3381,19 +3254,19 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_citrina",
-      "name": "Passiflora citrina",
+      "slug": "species_passiflora_juliana",
+      "name": "Passiflora juliana",
       "rank": "species",
       "occurrence_count": 57,
       "gbif_record_count": 57,
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_juliana",
-      "name": "Passiflora juliana",
+      "slug": "species_passiflora_citrina",
+      "name": "Passiflora citrina",
       "rank": "species",
-      "occurrence_count": 57,
-      "gbif_record_count": 57,
+      "occurrence_count": 56,
+      "gbif_record_count": 56,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -3461,11 +3334,11 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_trifasciata",
-      "name": "Passiflora trifasciata",
+      "slug": "species_hybanthus_verticillatus",
+      "name": "Hybanthus verticillatus",
       "rank": "species",
-      "occurrence_count": 51,
-      "gbif_record_count": 51,
+      "occurrence_count": 52,
+      "gbif_record_count": 52,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -3479,6 +3352,14 @@
     {
       "slug": "species_passiflora_mayarum",
       "name": "Passiflora mayarum",
+      "rank": "species",
+      "occurrence_count": 50,
+      "gbif_record_count": 50,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_passiflora_trifasciata",
+      "name": "Passiflora trifasciata",
       "rank": "species",
       "occurrence_count": 50,
       "gbif_record_count": 50,
@@ -3581,6 +3462,14 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_passiflora_palmeri",
+      "name": "Passiflora palmeri",
+      "rank": "species",
+      "occurrence_count": 39,
+      "gbif_record_count": 39,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_cyphomandra_velutina",
       "name": "Cyphomandra velutina",
       "rank": "species",
@@ -3669,6 +3558,14 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_desmodium_paniculatum",
+      "name": "Desmodium paniculatum",
+      "rank": "species",
+      "occurrence_count": 28,
+      "gbif_record_count": 28,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_passiflora_discophora",
       "name": "Passiflora discophora",
       "rank": "species",
@@ -3709,6 +3606,14 @@
       "occurrence_mode": "chunked_refs"
     },
     {
+      "slug": "species_linum_australe",
+      "name": "Linum australe",
+      "rank": "species",
+      "occurrence_count": 25,
+      "gbif_record_count": 25,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
       "slug": "species_drymonia_oxysepala",
       "name": "Drymonia oxysepala",
       "rank": "species",
@@ -3743,6 +3648,14 @@
     {
       "slug": "species_solanum_triste",
       "name": "Solanum triste",
+      "rank": "species",
+      "occurrence_count": 24,
+      "gbif_record_count": 24,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_viola_maculata",
+      "name": "Viola maculata",
       "rank": "species",
       "occurrence_count": 24,
       "gbif_record_count": 24,
@@ -3957,19 +3870,27 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_lonicera_caprifolium",
-      "name": "Lonicera caprifolium",
+      "slug": "species_passiflora_filamentosa",
+      "name": "Passiflora filamentosa",
       "rank": "species",
       "occurrence_count": 8,
       "gbif_record_count": 8,
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_filamentosa",
-      "name": "Passiflora filamentosa",
+      "slug": "species_passiflora_incarnata",
+      "name": "Passiflora incarnata",
       "rank": "species",
       "occurrence_count": 8,
       "gbif_record_count": 8,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_lonicera_caprifolium",
+      "name": "Lonicera caprifolium",
+      "rank": "species",
+      "occurrence_count": 7,
+      "gbif_record_count": 7,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -3981,8 +3902,8 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_viola_cornuta",
-      "name": "Viola cornuta",
+      "slug": "species_viola_sororia",
+      "name": "Viola sororia",
       "rank": "species",
       "occurrence_count": 6,
       "gbif_record_count": 6,
@@ -4029,11 +3950,11 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_sedum_lanceolatum",
-      "name": "Sedum lanceolatum",
+      "slug": "species_passiflora_affinis",
+      "name": "Passiflora affinis",
       "rank": "species",
-      "occurrence_count": 4,
-      "gbif_record_count": 4,
+      "occurrence_count": 3,
+      "gbif_record_count": 3,
       "occurrence_mode": "chunked_refs"
     },
     {
@@ -4045,8 +3966,8 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_sedum_telephium",
-      "name": "Sedum telephium",
+      "slug": "species_linum_rigidum",
+      "name": "Linum rigidum",
       "rank": "species",
       "occurrence_count": 2,
       "gbif_record_count": 2,
@@ -4061,8 +3982,16 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_passiflora_violacea",
-      "name": "Passiflora violacea",
+      "slug": "species_passiflora_tenuiloba",
+      "name": "Passiflora tenuiloba",
+      "rank": "species",
+      "occurrence_count": 1,
+      "gbif_record_count": 1,
+      "occurrence_mode": "chunked_refs"
+    },
+    {
+      "slug": "species_sedum_telephium",
+      "name": "Sedum telephium",
       "rank": "species",
       "occurrence_count": 1,
       "gbif_record_count": 1,
@@ -4128,9 +4057,18 @@
     }
   ],
   "resolved_species_without_map_points": [
+    "Cynanchum arizonicum",
     "Cyphomandra crassicaulis",
+    "Linum sulcatum",
     "Lonicera semenovii",
     "Passiflora araguensis",
-    "Passiflora herbertiana"
+    "Passiflora herbertiana",
+    "Passiflora lutea",
+    "Passiflora violacea",
+    "Podophyllum peltatum",
+    "Sedum lanceolatum",
+    "Sedum pulchellum",
+    "Viola cornuta",
+    "Viola sagittata"
   ]
 }

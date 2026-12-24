@@ -135,19 +135,19 @@ describe('useHostPlantStore', () => {
       {
         label: 'Prestonia coalita',
         value: 'species_prestonia_coalita',
-        meta: 'species · Apocynaceae · Observed · 2 records',
+        meta: 'species · Apocynaceae · Observed · 2 map points',
       },
     ])
     expect(store.getOccurrenceTaxonOptionsForButterflies([], { hostIdLevels: ['species', 'genus'], evidenceLevels: ['direct', 'literature', 'needs_check'] })).toMatchObject([
       {
         label: 'Prestonia coalita',
         value: 'species_prestonia_coalita',
-        meta: 'species · Apocynaceae · 2 records',
+        meta: 'species · Apocynaceae · 2 map points',
       },
       {
         label: 'Solanum',
         value: 'genus_solanum',
-        meta: 'genus · Solanaceae · 4 records',
+        meta: 'genus · Solanaceae · 4 map points',
       },
     ])
   })
@@ -177,8 +177,13 @@ describe('useHostPlantStore', () => {
 
   it('explains captive records under Needs check, where they are classified', () => {
     const text = Object.fromEntries(useHostPlantStore().evidenceLevels.map(level => [level.key, level.description]))
-    expect(text.needs_check).toMatch(/captive or laboratory/)
+    expect(text.needs_check).toBe('The source names the plant, but natural use in the Neotropics is not confirmed: for example captive rearing only, uncertain plant identity, or no locality given.')
     expect(text.direct + text.literature).not.toMatch(/captive|lab/i)
+  })
+
+  it('says what a genus map shows', () => {
+    const { description } = useHostPlantStore().hostIdLevels.find(level => level.key === 'genus')
+    expect(description).toMatch(/names only the genus.*hosts of any butterfly in the atlas.*Echites, the whole genus/)
   })
 
   it('applies evidence selections to butterfly-expanded host taxa', async () => {

@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 from scripts.host_plants.build_host_plant_taxon_shards import build_maps, cell, pack_chunks, thin
 from scripts.host_plants.host_plant_pipeline import (
+    MAP_EXTENT,
+    STUDY_EXTENT,
     build_association_outputs,
     confidence_allows_default_download,
     download_request,
@@ -18,7 +20,7 @@ from scripts.host_plants.host_plant_pipeline import (
     resolve_taxon,
     taxa_to_download,
 )
-from scripts.host_plants.validate_host_plant_outputs import validate
+from scripts.host_plants.validate_host_plant_outputs import MAP_BOUNDS, validate
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -350,6 +352,52 @@ class MapPointTests(unittest.TestCase):
         self.assertEqual(shown["species_solanum_crinitum"][0]["country"], "Ecuador")
         self.assertEqual((taxa[0]["occurrence_count"], taxa[0]["gbif_record_count"]), (2, 2))
         self.assertEqual(metadata["gbif_download_doi"], "10.15468/dl.test")
+
+    def test_records_are_cut_to_the_butterfly_grid_before_thinning(self):
+        edges = {"south": "-40", "north": "25", "too_south": "-40.0001", "too_north": "25.0001"}
+        rows = [{"gbifID": str(i), "speciesKey": "2", "decimalLatitude": lat, "decimalLongitude": "-70"}
+                for i, lat in enumerate(edges.values(), 1)]
+        # Many places in the United States used to take the places of Neotropical records.
+        rows += [{"gbifID": str(100 + i), "speciesKey": "2", "decimalLatitude": f"{26 + i * 0.2:.1f}"} for i in range(40)]
+        rows += [{"gbifID": str(200 + i), "speciesKey": "2", "decimalLatitude": f"-{i}"} for i in range(8)]
+        rows += [{"gbifID": "300", "speciesKey": "3", "decimalLatitude": "30"}]
+        taxa = [self.plant("species", "Solanum crinitum", 2), self.plant("species", "Solanum boreale", 3)]
+        with TemporaryDirectory() as folder, \
+                patch("scripts.host_plants.build_host_plant_taxon_shards.MAX_POINTS_PER_SPECIES", 10):
+            metadata, shown, _out = self.build(folder, rows, [], taxa)
+
+        self.assertEqual([r["gbifID"] for r in shown["species_solanum_crinitum"]],
+                         ["1", "2"] + [str(200 + i) for i in range(8)])
+        self.assertEqual(taxa[0]["gbif_record_count"], 10)
+        self.assertEqual((taxa[1]["occurrence_count"], taxa[1]["occurrence_mode"]), (0, "not_mapped"))
+        self.assertNotIn("species_solanum_boreale", shown)
+        self.assertEqual(metadata["map_point_rules"]["records"]["outside_extent"], 43)
+
+    def test_the_published_maps_use_the_butterfly_grid_and_the_download_keeps_its_own_area(self):
+        metadata = json.loads((LIVE / "host_plant_layers_manifest.json").read_text())["metadata"]
+
+        self.assertEqual(MAP_EXTENT, {"min_lon": -120, "max_lon": -30, "min_lat": -40, "max_lat": 25})
+        self.assertEqual(MAP_BOUNDS, MAP_EXTENT)
+        self.assertEqual(metadata["study_extent"], MAP_EXTENT)
+        self.assertEqual(metadata["gbif_download_extent"], STUDY_EXTENT)
+        self.assertEqual(metadata["gbif_download_doi"], "10.15468/dl.vjs4np")
+
+    def test_the_validator_refuses_a_point_or_a_manifest_outside_the_butterfly_grid(self):
+        taxa = [self.plant("species", "Solanum crinitum", 2)]
+        with TemporaryDirectory() as folder:
+            metadata, _shown, out = self.build(folder, [{"gbifID": "1", "speciesKey": "2"}], [], taxa)
+
+            def errors(extent):
+                for name, data in {"host_plant_layers_manifest.json": {"metadata": {**metadata, "study_extent": extent}, "taxa": taxa},
+                                   "host_plant_taxa.json": {"taxa": taxa}, "host_plant_associations.json": {}}.items():
+                    (out / name).write_text(json.dumps(data))
+                return validate(out)
+
+            self.assertEqual(errors(MAP_EXTENT), [])
+            self.assertIn("Manifest map extent", errors(STUDY_EXTENT)[0])
+            chunk = out / "occurrence_chunks" / "chunk_001.json"
+            chunk.write_text(json.dumps({"records": [{"gbifID": "1", "lat": 30.0, "lng": -78.0}]}))
+            self.assertIn("1 points outside the map extent", errors(MAP_EXTENT)[0])
 
     def test_a_kept_genus_map_shows_only_its_named_species_and_others_have_none(self):
         rows = [{"gbifID": "1", "speciesKey": "2", "genusKey": "1"},

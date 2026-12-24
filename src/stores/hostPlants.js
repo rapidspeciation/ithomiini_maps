@@ -60,14 +60,14 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
 
   const hostIdLevels = [
     { key: 'species', label: 'Species', description: 'Exact host plant species reported.' },
-    { key: 'genus', label: 'Genus', description: 'Host reported only to genus; useful clue, not exact plant.' },
+    { key: 'genus', label: 'Genus', description: 'The source names only the genus. The map shows species of that genus recorded as hosts of any butterfly in the atlas (for Echites, the whole genus).' },
     { key: 'family', label: 'Family', description: 'Broad host family only; mainly context/table use.' },
   ]
 
   const evidenceLevels = [
     { key: 'direct', label: 'Observed', description: 'Observed host use: eggs, larvae, feeding, oviposition, or rearing.' },
     { key: 'literature', label: 'Reported', description: 'Host use reported by a catalogue, paper or expert source, without checked direct-use details.' },
-    { key: 'needs_check', label: 'Needs check', description: 'Doubtful or unresolved records, and those known only from captive or laboratory rearing.' },
+    { key: 'needs_check', label: 'Needs check', description: 'The source names the plant, but natural use in the Neotropics is not confirmed: for example captive rearing only, uncertain plant identity, or no locality given.' },
   ]
 
   const galleryPhotoContextOptions = [
@@ -259,7 +259,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
           meta: `${evidenceCounts.direct} observed · ${evidenceCounts.literature} reported · ${evidenceCounts.needs_check} needs check`,
           badges: [
             { key: 'species', label: `${hostIdCounts.species} species` },
-            { key: 'genus', label: `${hostIdCounts.genus} genus` },
+            { key: 'genus-count', label: `${hostIdCounts.genus} genus` },
             { key: 'family', label: `${hostIdCounts.family} family` },
           ],
           counts: { ...hostIdCounts, ...evidenceCounts },
@@ -336,7 +336,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
           taxon.rank,
           taxon.family,
           evidence,
-          `${taxon.occurrence_count} records`,
+          `${taxon.occurrence_count.toLocaleString()} ${taxon.occurrence_count === 1 ? 'map point' : 'map points'}`,
         ].filter(Boolean)
         return {
           label: taxon.canonical_name,
