@@ -47,6 +47,13 @@ REQUEST_DELAY_SECONDS = 0.2
 UNCERTAIN_NAME = re.compile(r"(?<![\w-])(nr|cf|aff|sp|spp)\b", re.IGNORECASE)
 # Names GBIF cannot match by themselves, with the accepted name to look up instead.
 GBIF_NAME_OVERRIDES = {"Lycopersicon esculentum": "Solanum lycopersicum"}
+# Names GBIF does match, but to a plant that is probably not the one the source means. They get no map.
+GBIF_MATCHES_WITHHELD = {
+    "Trifolium rubrum": (
+        "GBIF reads this as the name by Larrañaga, a synonym of Trifolium polymorphum. The source names no author, "
+        "so the plant is not certain and no map is shown."
+    ),
+}
 STUDY_EXTENT = {
     "min_lon": -120,
     "max_lon": -30,
@@ -357,6 +364,11 @@ def resolve_taxon(taxon: dict[str, Any], cache: dict[str, Any], *, refresh: bool
         return {"query": taxon["canonical_name"], "rank": taxon["rank"], "status": "not_resolved",
                 "note": "Uncertain or unnamed plant; not looked up as a species."}
     cache_key = f"{taxon['rank']}:{taxon['canonical_name'].lower()}"
+    withheld = GBIF_MATCHES_WITHHELD.get(taxon["canonical_name"])
+    if withheld:
+        resolution = {"query": taxon["canonical_name"], "rank": taxon["rank"], "status": "not_resolved", "note": withheld}
+        cache.setdefault("taxa", {})[cache_key] = resolution
+        return resolution
     if not refresh and cache_key in cache.get("taxa", {}):
         cached = cache["taxa"][cache_key]
         requested_rank = (clean_text(taxon.get("rank")) or "").lower()

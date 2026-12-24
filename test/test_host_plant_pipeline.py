@@ -233,6 +233,21 @@ class HostPlantPipelineTests(unittest.TestCase):
                 self.assertEqual(resolution["status"], "not_resolved", name)
         get.assert_not_called()
 
+    def test_a_doubtful_gbif_match_is_withheld_even_when_it_is_in_the_cache(self):
+        name = "Trifolium rubrum"
+        cache = {"taxa": {"species:trifolium rubrum": {
+            "status": "resolved", "gbif_rank": "SPECIES", "gbif_taxon_key": 5613115, "accepted_usage_key": 7275743}}}
+        with patch("scripts.host_plants.host_plant_pipeline.requests.get") as get:
+            resolution = resolve_taxon({"canonical_name": name, "rank": "species", "resolvable_to_gbif": True}, cache)
+        get.assert_not_called()
+        self.assertEqual(resolution["status"], "not_resolved")
+        self.assertEqual(cache["taxa"]["species:trifolium rubrum"], resolution)
+        self.assertIsNone(gbif_key({"gbif_resolution": resolution, "gbif_taxon_key": resolution.get("gbif_taxon_key")}))
+        manifest = json.loads((LIVE / "host_plant_layers_manifest.json").read_text(encoding="utf-8"))
+        [plant] = [taxon for taxon in manifest["taxa"] if taxon["canonical_name"] == name]
+        self.assertEqual((plant["occurrence_count"], plant["gbif_taxon_key"]), (0, None))
+        self.assertNotIn(plant["slug"], manifest["metadata"]["occurrence_refs_by_taxon"])
+
     def test_every_species_is_downloaded_even_when_its_genus_is_in_the_data(self):
         def plant(rank, name, key):
             return {"slug": f"{rank}_{name}".lower().replace(" ", "_"), "rank": rank, "canonical_name": name,

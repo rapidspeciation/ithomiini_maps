@@ -143,7 +143,24 @@ def test_museum_subspecies_are_filed_under_the_species_the_checklist_gives():
             else:
                 assert "butterfly_subspecies_verbatim" not in record
     assert dict(found) == {"Pteronymia obscurata agalla": 1, "Ithomia iphianassa heraldica": 5,
-                           "Oleria ilerda agarista": 3, "Ceratinia tutia poecila": 1}
+                           "Oleria ilerda agarista": 3, "Ceratinia tutia poecila": 1, "Greta diaphana cubana": 2}
+
+
+def test_the_cuban_butterfly_is_covered_only_by_its_record_from_cuba():
+    by_number = {number: record for record in records_of("nhm_hosts") for number in record["source_record_ids"]}
+    cuba, elsewhere = by_number["83895"], by_number["83894"]
+    live = json.loads((ROOT / "public/data/host_plants/host_plant_associations.json").read_text(encoding="utf-8"))
+    shown = {row["id"]: row for row in live["associations"] if row["butterfly_taxon"] == "Greta cubana"}
+    assert set(shown) == {cuba["record_id"], elsewhere["record_id"]} == {"hosts_0297", "hosts_0298"}
+    for record in (cuba, elsewhere):
+        assert record["butterfly_taxon"] == "Greta cubana" and record["country_or_region"] == "Neotropics"
+        assert shown[record["record_id"]]["butterfly_name_verbatim"] == "Greta diaphana cubana"
+    assert (cuba["host_taxon_name"], cuba["evidence_level"], cuba["confidence"], cuba["source_location_verbatim"]) == (
+        "Cestrum diurnum", "literature", "medium", "Cuba")
+    assert (elsewhere["host_taxon_name"], elsewhere["evidence_level"], elsewhere["confidence"],
+            elsewhere["source_location_verbatim"]) == ("Cestrum", "needs_check", "low", "Ecuador")
+    assert "a country other than Cuba" in elsewhere["evidence_detail"]
+    assert "a country other than Cuba" not in cuba["evidence_detail"]
 
 
 def test_museum_country_names_stay_in_the_ledger():

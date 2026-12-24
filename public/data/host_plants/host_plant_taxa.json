@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-23T23:53:45+00:00",
+    "generated_at": "2026-12-24T00:16:55+00:00",
     "source_ledger": "scripts/host_plants/host_plant_ledger.json",
     "source_registry": "scripts/host_plants/source_registry.json",
     "tombstones": "scripts/host_plants/tombstones.json",
@@ -1770,7 +1770,7 @@
         "Godyris nero",
         "Godyris zavaleta",
         "Greta andromica",
-        "Greta diaphanus",
+        "Greta cubana",
         "Greta morgane",
         "Heterosais edessa",
         "Heterosais giulia",
@@ -1781,14 +1781,16 @@
         "Pseudoscada timna"
       ],
       "confidence_counts": {
-        "medium": 13,
+        "medium": 12,
+        "low": 1,
         "high": 1
       },
       "host_id_level_counts": {
         "genus": 14
       },
       "evidence_counts": {
-        "literature": 13,
+        "literature": 12,
+        "needs_check": 1,
         "direct": 1
       },
       "occurrence_file": null,
@@ -5485,7 +5487,7 @@
       "use_for_default_download": true,
       "association_count": 1,
       "butterfly_taxa": [
-        "Greta diaphanus"
+        "Greta cubana"
       ],
       "confidence_counts": {
         "medium": 1
@@ -29332,30 +29334,13 @@
       "gbif_resolution": {
         "query": "Trifolium rubrum",
         "rank": "species",
-        "status": "resolved",
-        "gbif_taxon_key": 5613115,
-        "accepted_usage_key": 7275743,
-        "scientific_name": "Trifolium rubrum Larrañaga",
-        "canonical_name": "Trifolium rubrum",
-        "gbif_rank": "SPECIES",
-        "taxonomic_status": "SYNONYM",
-        "match_type": "EXACT",
-        "confidence": 100,
-        "kingdom": "Plantae",
-        "family": "Fabaceae",
-        "genus": "Trifolium",
-        "resolved_at": "2026-12-23T22:45:21+00:00",
-        "accepted_scientific_name": "Trifolium polymorphum var. polymorphum",
-        "accepted_canonical_name": "Trifolium polymorphum polymorphum",
-        "accepted_rank": "VARIETY"
+        "status": "not_resolved",
+        "note": "GBIF reads this as the name by Larrañaga, a synonym of Trifolium polymorphum. The source names no author, so the plant is not certain and no map is shown."
       },
-      "gbif_taxon_key": 5613115,
-      "gbif_status": "resolved",
-      "occurrence_count": 38,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 38,
-      "gallery_count": 2,
-      "gallery_total_records": 38
+      "gbif_taxon_key": null,
+      "gbif_status": "not_resolved",
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Triticum aestivum",

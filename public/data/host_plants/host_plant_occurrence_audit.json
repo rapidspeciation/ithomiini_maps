@@ -4,24 +4,25 @@
     "gbif_download_doi": "10.15468/dl.vjs4np",
     "map_point_rules": {
       "records": {
+        "no_matching_plant": 42,
         "read": 518845,
         "uncertainty_over_100_km": 1285,
-        "usable": 517560
+        "usable": 517518
       },
       "text": "GBIF records with coordinates and no geospatial issue, uncertainty up to 100 km when given. One record per plant and place (4 decimals), at most 2,000 per species, spread over its whole range; records with photos, precise positions and recent dates come first. A genus map shows the points of its named host species."
     },
     "association_count": 2549,
     "host_taxon_count": 544,
-    "mapped_taxon_count": 506,
-    "mapped_occurrence_count": 231446
+    "mapped_taxon_count": 505,
+    "mapped_occurrence_count": 231408
   },
   "associations_by_rank_confidence": {
     "family:high": 2,
     "family:low": 5,
     "family:medium": 56,
     "genus:high": 8,
-    "genus:low": 46,
-    "genus:medium": 162,
+    "genus:low": 47,
+    "genus:medium": 161,
     "species:high": 294,
     "species:low": 557,
     "species:medium": 1419
@@ -3588,14 +3589,6 @@
       "occurrence_mode": "chunked_refs"
     },
     {
-      "slug": "species_trifolium_rubrum",
-      "name": "Trifolium rubrum",
-      "rank": "species",
-      "occurrence_count": 38,
-      "gbif_record_count": 38,
-      "occurrence_mode": "chunked_refs"
-    },
-    {
       "slug": "species_passiflora_ocanensis",
       "name": "Passiflora ocanensis",
       "rank": "species",
@@ -4118,6 +4111,13 @@
       "rank": "species",
       "gbif_status": "not_resolved",
       "note": "GBIF matched Solanum parcebarbatum to GENUS (Solanum L.); refusing higher-rank occurrence layer."
+    },
+    {
+      "slug": "species_trifolium_rubrum",
+      "name": "Trifolium rubrum",
+      "rank": "species",
+      "gbif_status": "not_resolved",
+      "note": "GBIF reads this as the name by Larrañaga, a synonym of Trifolium polymorphum. The source names no author, so the plant is not certain and no map is shown."
     },
     {
       "slug": "species_viola_bicolor",

@@ -26,6 +26,7 @@ SOURCE_ID = "nhm_hosts"
 EXPORT, EXPORT_SHA256 = "nhm_hosts_3tribes_raw.json", "ba7b13a44d6119ae48b9fbc5f5703f4b571a3ff5a465ec7ad479e5862cc6e9c9"
 DOI = "10.5519/havt50xw"
 BROAD = {"New World"}
+OUT_OF_RANGE = "HOSTS gives a country where this butterfly is not known."
 CATALOGUE = "beccaloni_2008"
 
 # Family names used by HOSTS and their current (APG IV) names.
@@ -36,6 +37,8 @@ FAMILY = {
 }
 # The old Flacourtiaceae were divided, so the genus decides.
 FLACOURTIACEAE = {"Flacourtia": "Salicaceae", "Homalium": "Salicaceae", "Xylosma": "Salicaceae"}
+# Butterflies the Butterflies of America checklist gives for one country only. HOSTS records from elsewhere need checking.
+ENDEMIC = {"Greta cubana": "Cuba"}
 
 
 def family_of(row: dict) -> str:
@@ -93,6 +96,8 @@ def main() -> None:
             doubts.append("HOSTS marks the plant name as uncertain.")
         if family not in USUAL_FAMILIES[ingest.inventory[butterfly]["clade"]]:
             doubts.append(f"{family} is an unusual plant family for this butterfly group.")
+        if location not in BROAD and ENDEMIC.get(butterfly, location) != location:
+            doubts.append(OUT_OF_RANGE)
         listed = catalogue_entries(ingest, catalogue, name, host)
         if listed and all(record["evidence_level"] not in {"direct", "literature"} for record in listed):
             doubts.append("The Beccaloni et al. (2008) catalogue has this pair only as a captive or doubtful record.")
@@ -107,6 +112,9 @@ def main() -> None:
         if ingest.aliases.get(name, {}).get("provisional"):
             detail += (f", under the name {name}. That name is not in the Butterflies of America checklist, so filing it "
                        f"under {butterfly} is provisional")
+        if OUT_OF_RANGE in doubts:
+            detail += (f". HOSTS gives a country other than {ENDEMIC[butterfly]}, the only place the Butterflies of America "
+                       f"checklist gives for {butterfly}, so the butterfly or the place is probably wrong")
         ingest.add(
             butterfly=butterfly, verbatim_butterfly=f"{genus} {epithet}", subspecies=" ".join(subspecies) or None,
             host=host, rank=rank, family=family, verbatim_host=plant,

@@ -1,10 +1,12 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useDataStore } from '../stores/data'
+import { useHostPlantStore } from '../stores/hostPlants'
 import { downloadCsv, rowsToCsv } from '../utils/tableExport'
 import { log } from '../utils/logger'
 
 const store = useDataStore()
+const hostPlantStore = useHostPlantStore()
 
 const emit = defineEmits(['close', 'figure'])
 
@@ -150,6 +152,24 @@ const copyCitation = (type = 'plain') => {
 
 // Active tab - use prop as initial value
 const activeTab = ref(props.initialTab || 'export')
+
+// The host plant maps come from their own GBIF download, cited beside the butterfly one.
+const hostPlantDownload = computed(() => {
+  const metadata = hostPlantStore.manifest?.metadata
+  if (!metadata?.gbif_download_doi) return null
+  return {
+    doi: metadata.gbif_download_doi,
+    url: metadata.gbif_download_doi_url || `https://doi.org/${metadata.gbif_download_doi}`,
+    date: metadata.gbif_download_created?.slice(0, 10),
+    records: metadata.gbif_download_records,
+    nonCommercial: /licenses\/by-nc\/4\.0/.test(metadata.gbif_download_license || ''),
+  }
+})
+watch(activeTab, tab => {
+  if (tab === 'citation') {
+    hostPlantStore.loadMetadata().catch(error => log.export.error('Host plant citation could not be loaded:', error))
+  }
+}, { immediate: true })
 </script>
 
 <template>
@@ -376,6 +396,32 @@ const activeTab = ref(props.initialTab || 'export')
                 <span class="stat-label">Other GBIF</span>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Host plant GBIF download -->
+        <div v-if="hostPlantDownload" class="gbif-citation-section host-plant-citation-section">
+          <label class="citation-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+            GBIF download for the host plant maps
+          </label>
+          <div class="gbif-citation-box">
+            <p class="gbif-citation-text">
+              Host plant points and photos · GBIF Occurrence Download {{ hostPlantDownload.url }}<template v-if="hostPlantDownload.date">
+              created on {{ hostPlantDownload.date }}</template><template v-if="hostPlantDownload.records">
+              ({{ hostPlantDownload.records.toLocaleString() }} records before filtering)</template>.
+              <template v-if="hostPlantDownload.nonCommercial">
+                Licensed under
+                <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>.
+              </template>
+            </p>
+            <a :href="hostPlantDownload.url" target="_blank" rel="noopener noreferrer" class="gbif-link">
+              Host plant records (doi:{{ hostPlantDownload.doi }})
+            </a>
           </div>
         </div>
 

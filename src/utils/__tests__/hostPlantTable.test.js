@@ -154,14 +154,14 @@ describe('host plant rows on the published data', () => {
     expect(associations).toHaveLength(2549)
     expect(rows).toHaveLength(1783)
     expect(records(rows)).toBe(2549)
-    expect(new Set(rows.map(row => row.butterfly)).size).toBe(207)
+    expect(new Set(rows.map(row => row.butterfly)).size).toBe(208)
     const tribeOf = new Map(associations.map(a => [a.butterfly_taxon, { tribe: a.butterfly_tribe }]))
-    expect(countBy([...tribeOf.values()], 'tribe')).toEqual({ Ithomiini: 132, Heliconiini: 69, Haeterini: 6 })
+    expect(countBy([...tribeOf.values()], 'tribe')).toEqual({ Ithomiini: 133, Heliconiini: 69, Haeterini: 6 })
     expect([covered('genus').length, records(covered('genus'))]).toEqual([127, 154])
     expect([covered('family').length, records(covered('family'))]).toEqual([48, 61])
     expect(kept).toHaveLength(1608)
     expect(countBy(kept, 'host_id_level')).toEqual({ species: 1555, genus: 51, family: 2 })
-    expect(countBy(rows, 'evidence_level')).toEqual({ direct: 298, literature: 1130, needs_check: 355 })
+    expect(countBy(rows, 'evidence_level')).toEqual({ direct: 298, literature: 1129, needs_check: 356 })
 
     const polymnia = rowsFor(kept, 'Mechanitis polymnia')
     expect(records(rowsFor(rows, 'Mechanitis polymnia'))).toBe(98)
@@ -196,7 +196,7 @@ describe('host plant rows on the published data', () => {
 
   it.each([false, true])('counts exactly the host plants it lists (with covered ones: %s)', (includeOverlapping) => {
     const rows = buildHostPlantButterflyRows(taxonRows(associations, taxa), { includeOverlapping })
-    expect(rows).toHaveLength(207)
+    expect(rows).toHaveLength(208)
     for (const row of rows) {
       const drawer = hostPlantsByHostIdLevel(row.hostPlants)
       expect(row.counts).toEqual({ species: drawer.species.length, genus: drawer.genus.length, family: drawer.family.length })
@@ -241,7 +241,7 @@ describe('host plant rows on the published data', () => {
   it('gives the sidebar picker the same counts as the default table', () => {
     const table = buildHostPlantButterflyRows(taxonRows(associations, taxa))
     const options = new Map(store.getButterflyOptionsForHostPlants().map(option => [option.value, option]))
-    expect(options.size).toBe(207)
+    expect(options.size).toBe(208)
     for (const row of table) expect(options.get(row.butterfly).hostIdCounts).toEqual(row.counts)
     expect(options.get('Mechanitis polymnia').meta)
       .toBe('18 observed · 35 reported · 3 needs check')

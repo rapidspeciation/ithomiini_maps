@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-23T23:53:45+00:00",
+    "generated_at": "2026-12-24T00:16:55+00:00",
     "source_ledger": "scripts/host_plants/host_plant_ledger.json",
     "source_registry": "scripts/host_plants/source_registry.json",
     "tombstones": "scripts/host_plants/tombstones.json",
@@ -16,7 +16,7 @@
       "default_occurrence_downloads": "Every named species is mapped. A genus has no map of its own when species of it are named."
     },
     "scientific_caveat": "Host-plant GBIF layers are optional context overlays. They are not SDM predictors and do not demonstrate local host use.",
-    "map_metadata_generated_at": "2026-12-23T23:53:45+00:00",
+    "map_metadata_generated_at": "2026-12-24T00:16:54+00:00",
     "gbif_method": "download-api",
     "gbif_download_key": "0015367-261214114630708",
     "gbif_download_doi": "10.15468/dl.vjs4np",
@@ -26,9 +26,10 @@
     "gbif_download_license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
     "map_point_rules": {
       "records": {
+        "no_matching_plant": 42,
         "read": 518845,
         "uncertainty_over_100_km": 1285,
-        "usable": 517560
+        "usable": 517518
       },
       "text": "GBIF records with coordinates and no geospatial issue, uncertainty up to 100 km when given. One record per plant and place (4 decimals), at most 2,000 per species, spread over its whole range; records with photos, precise positions and recent dates come first. A genus map shows the points of its named host species."
     },
@@ -53,7 +54,7 @@
         "records": 4560
       },
       "occurrence_chunks/chunk_006.json": {
-        "records": 4974
+        "records": 4936
       },
       "occurrence_chunks/chunk_007.json": {
         "records": 4117
@@ -687,7 +688,6 @@
       "species_temnadenia_violacea": "taxon_occurrence_refs/species_temnadenia_violacea.json",
       "species_tetrastylis_ovalis": "taxon_occurrence_refs/species_tetrastylis_ovalis.json",
       "species_trianaea_speciosa": "taxon_occurrence_refs/species_trianaea_speciosa.json",
-      "species_trifolium_rubrum": "taxon_occurrence_refs/species_trifolium_rubrum.json",
       "species_triticum_aestivum": "taxon_occurrence_refs/species_triticum_aestivum.json",
       "species_turnera_scabra": "taxon_occurrence_refs/species_turnera_scabra.json",
       "species_turnera_ulmifolia": "taxon_occurrence_refs/species_turnera_ulmifolia.json",
@@ -705,8 +705,8 @@
       "species_witheringia_morii": "taxon_occurrence_refs/species_witheringia_morii.json",
       "species_witheringia_solanacea": "taxon_occurrence_refs/species_witheringia_solanacea.json"
     },
-    "occurrence_ref_count": 506,
-    "unique_occurrence_count": 231446,
+    "occurrence_ref_count": 505,
+    "unique_occurrence_count": 231408,
     "gallery_page_size": 40,
     "gallery_initial_limit": 10,
     "gallery_preview_dataset": "host_plant_gallery_preview.json",
@@ -1214,7 +1214,6 @@
       "species_temnadenia_violacea": "gallery_taxa/species_temnadenia_violacea/index.json",
       "species_tetrastylis_ovalis": "gallery_taxa/species_tetrastylis_ovalis/index.json",
       "species_trianaea_speciosa": "gallery_taxa/species_trianaea_speciosa/index.json",
-      "species_trifolium_rubrum": "gallery_taxa/species_trifolium_rubrum/index.json",
       "species_triticum_aestivum": "gallery_taxa/species_triticum_aestivum/index.json",
       "species_turnera_scabra": "gallery_taxa/species_turnera_scabra/index.json",
       "species_turnera_ulmifolia": "gallery_taxa/species_turnera_ulmifolia/index.json",
@@ -1232,7 +1231,7 @@
       "species_witheringia_morii": "gallery_taxa/species_witheringia_morii/index.json",
       "species_witheringia_solanacea": "gallery_taxa/species_witheringia_solanacea/index.json"
     },
-    "gallery_index_count": 503
+    "gallery_index_count": 502
   },
   "taxa": [
     {
@@ -2998,7 +2997,7 @@
         "Godyris nero",
         "Godyris zavaleta",
         "Greta andromica",
-        "Greta diaphanus",
+        "Greta cubana",
         "Greta morgane",
         "Heterosais edessa",
         "Heterosais giulia",
@@ -3009,14 +3008,16 @@
         "Pseudoscada timna"
       ],
       "confidence_counts": {
-        "medium": 13,
+        "medium": 12,
+        "low": 1,
         "high": 1
       },
       "host_id_level_counts": {
         "genus": 14
       },
       "evidence_counts": {
-        "literature": 13,
+        "literature": 12,
+        "needs_check": 1,
         "direct": 1
       },
       "occurrence_file": null,
@@ -6713,7 +6714,7 @@
       "use_for_default_download": true,
       "association_count": 1,
       "butterfly_taxa": [
-        "Greta diaphanus"
+        "Greta cubana"
       ],
       "confidence_counts": {
         "medium": 1
@@ -30560,30 +30561,13 @@
       "gbif_resolution": {
         "query": "Trifolium rubrum",
         "rank": "species",
-        "status": "resolved",
-        "gbif_taxon_key": 5613115,
-        "accepted_usage_key": 7275743,
-        "scientific_name": "Trifolium rubrum Larrañaga",
-        "canonical_name": "Trifolium rubrum",
-        "gbif_rank": "SPECIES",
-        "taxonomic_status": "SYNONYM",
-        "match_type": "EXACT",
-        "confidence": 100,
-        "kingdom": "Plantae",
-        "family": "Fabaceae",
-        "genus": "Trifolium",
-        "resolved_at": "2026-12-23T22:45:21+00:00",
-        "accepted_scientific_name": "Trifolium polymorphum var. polymorphum",
-        "accepted_canonical_name": "Trifolium polymorphum polymorphum",
-        "accepted_rank": "VARIETY"
+        "status": "not_resolved",
+        "note": "GBIF reads this as the name by Larrañaga, a synonym of Trifolium polymorphum. The source names no author, so the plant is not certain and no map is shown."
       },
-      "gbif_taxon_key": 5613115,
-      "gbif_status": "resolved",
-      "occurrence_count": 38,
-      "occurrence_mode": "chunked_refs",
-      "gbif_record_count": 38,
-      "gallery_count": 2,
-      "gallery_total_records": 38
+      "gbif_taxon_key": null,
+      "gbif_status": "not_resolved",
+      "occurrence_count": 0,
+      "occurrence_mode": "not_mapped"
     },
     {
       "canonical_name": "Triticum aestivum",

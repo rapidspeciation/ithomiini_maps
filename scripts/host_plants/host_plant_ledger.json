@@ -55169,7 +55169,7 @@
     "nhm_hosts"
    ],
    "also_reported_by": [],
-   "butterfly_taxon": "Greta diaphanus",
+   "butterfly_taxon": "Greta cubana",
    "butterfly_name_verbatim": "Greta diaphana",
    "butterfly_tribe": "Ithomiini",
    "host_taxon_name": "Cestrum",
@@ -55180,9 +55180,9 @@
    "host_plant_species": null,
    "host_plant_family": "Solanaceae",
    "interaction_type": "larval_host",
-   "evidence_level": "literature",
-   "confidence": "medium",
-   "notes_for_web_app": "Recorded as Greta diaphana.",
+   "evidence_level": "needs_check",
+   "confidence": "low",
+   "notes_for_web_app": "Recorded as Greta diaphana cubana. HOSTS gives a country where this butterfly is not known.",
    "beccaloni_marker": null,
    "page_or_table": null,
    "verbatim_quote": null,
@@ -55193,12 +55193,13 @@
    "source_location_verbatim": "Ecuador",
    "life_stage": "unspecified",
    "record_setting": "unknown",
-   "evidence_detail": "Listed as a caterpillar host plant in the HOSTS database of the Natural History Museum, London.",
+   "evidence_detail": "Listed as a caterpillar host plant in the HOSTS database of the Natural History Museum, London. HOSTS gives a country other than Cuba, the only place the Butterflies of America checklist gives for Greta cubana, so the butterfly or the place is probably wrong.",
    "source_refs": "HOSTS record 83894.",
    "claim_check": "source_table",
    "source_record_ids": [
     "83894"
-   ]
+   ],
+   "butterfly_subspecies_verbatim": "cubana"
   },
   {
    "record_id": "hosts_0298",
@@ -55207,7 +55208,7 @@
     "nhm_hosts"
    ],
    "also_reported_by": [],
-   "butterfly_taxon": "Greta diaphanus",
+   "butterfly_taxon": "Greta cubana",
    "butterfly_name_verbatim": "Greta diaphana",
    "butterfly_tribe": "Ithomiini",
    "host_taxon_name": "Cestrum diurnum",
@@ -55220,7 +55221,7 @@
    "interaction_type": "larval_host",
    "evidence_level": "literature",
    "confidence": "medium",
-   "notes_for_web_app": "Recorded as Greta diaphana.",
+   "notes_for_web_app": "Recorded as Greta diaphana cubana.",
    "beccaloni_marker": null,
    "page_or_table": null,
    "verbatim_quote": null,
@@ -55236,7 +55237,8 @@
    "claim_check": "source_table",
    "source_record_ids": [
     "83895"
-   ]
+   ],
+   "butterfly_subspecies_verbatim": "cubana"
   },
   {
    "record_id": "hosts_0299",
