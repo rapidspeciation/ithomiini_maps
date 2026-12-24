@@ -29,7 +29,7 @@ A cell outside the 3° hull is novel when its MESS (Elith et al., 2010) is negat
 - `ext_pct_mess_neg`: extension cells with negative MESS.
 - `ext_pct_mahal_p999_only`: extension cells flagged by Mahalanobis distance alone.
 - `ext_pct_novel`: extension cells flagged by either rule.
-- `ext_pct_displayed_novel_ge005`: flagged share of the extension cells the atlas draws (decoded suitability of at least 0.05).
+- `ext_pct_displayed_novel_ge005`: flagged share of the extension cells with decoded suitability of at least 0.05. It is not the hatched share of the map: the atlas hatches every novel cell, whatever its suitability.
 
 Percentages count 0.05° cells without area weighting.
 

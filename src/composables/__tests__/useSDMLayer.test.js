@@ -456,12 +456,12 @@ describe('useSDMLayer', () => {
     store.metadata = { ...store.metadata, raster_encoding: { ext_novelty_bit7: true } }
     await layer.updateLayer()
     const at = column => layer.getSuitabilityAt(-79.5 + column, 1.5)?.[0] ?? null
-    expect(at(0)).toEqual({ species: 'Bit Seven', value: 1, zone: 1 })
+    expect(at(0)).toEqual({ species: 'Bit Seven', speciesIndex: 0, value: 1, zone: 1 })
     expect(at(1)).toBeNull() // analogous, below the display cut
-    expect(at(2)).toEqual({ species: 'Bit Seven', value: 1, zone: 2 })
+    expect(at(2)).toEqual({ species: 'Bit Seven', speciesIndex: 0, value: 1, zone: 2 })
     expect(at(3)).toBeNull()
-    expect(at(4)).toEqual({ species: 'Bit Seven', value: 0, zone: 3 })
-    expect(at(5)).toEqual({ species: 'Bit Seven', value: 1, zone: 3 })
+    expect(at(4)).toEqual({ species: 'Bit Seven', speciesIndex: 0, value: 0, zone: 3 })
+    expect(at(5)).toEqual({ species: 'Bit Seven', speciesIndex: 0, value: 1, zone: 3 })
     expect(at(6)).toBeNull()
 
     const { data } = imageByUrl.get(map.getSource('sdm-source-0').url)
@@ -478,6 +478,49 @@ describe('useSDMLayer', () => {
     await settle()
     expect(at(2)).toBeNull()
     expect(at(5)).toBeNull()
+  })
+
+  it('keeps the second ramp for the second species where the first has nothing to show', async () => {
+    const row = values => makeGeoTiffBuffer({ values, width: 2, height: 1, origin: [-80, 1] })
+    vi.stubGlobal('fetch', mockTiffFetch({
+      'first_sp_ensemble_core.tif': await row([5, 254]), // 0.02: below the display cut
+      'second_sp_ensemble_core.tif': await row([132, 254]),
+    }))
+    const { layer } = setup(['First sp', 'Second sp'], { showFullExtent: false })
+    await layer.updateLayer()
+    expect(layer.getSuitabilityAt(-79.5, 0.5)).toEqual([
+      { species: 'Second sp', speciesIndex: 1, value: expect.closeTo(132 / 254, 5), zone: 1 },
+    ])
+    expect(layer.getSuitabilityAt(-78.5, 0.5).map(item => item.speciesIndex)).toEqual([0, 1])
+  })
+
+  it('redraws the first species from a cross to a single diagonal when a second one joins, and back', async () => {
+    const size = 24
+    const tiff = value => makeGeoTiffBuffer({ values: new Array(size * size).fill(value), width: size, height: size, origin: [-80, 2] })
+    const urls = {}
+    for (const name of ['first_sp', 'second_sp']) {
+      urls[`${name}_ensemble_core.tif`] = await tiff(255)
+      urls[`${name}_ensemble_extension.tif`] = await tiff(200)
+    }
+    vi.stubGlobal('fetch', mockTiffFetch(urls))
+    const { store, map, layer } = setup(['First sp', 'Second sp'])
+    store.metadata = { ...store.metadata, raster_encoding: { ext_novelty_bit7: true } }
+    const lines = slot => {
+      const { data } = imageByUrl.get(map.getSource(`sdm-source-${slot}`).url)
+      const isLine = (x, y) => data[(y * size + x) * 4 + 3] > 128
+      // Row 3: '/' passes x = 9 (x + y = 12); '\\' passes x = 3 (x = y).
+      return { slash: isLine(9, 3), backslash: isLine(3, 3) }
+    }
+    store.selectedSpecies = ['First sp']
+    await layer.updateLayer()
+    expect(lines(0)).toEqual({ slash: true, backslash: true })
+    store.selectedSpecies = ['First sp', 'Second sp']
+    await layer.updateLayer()
+    expect(lines(0)).toEqual({ slash: true, backslash: false })
+    expect(lines(1)).toEqual({ slash: false, backslash: true })
+    store.selectedSpecies = ['First sp']
+    await layer.updateLayer()
+    expect(lines(0)).toEqual({ slash: true, backslash: true })
   })
 
   it('reads every extension byte, and the older scale when the flag is absent', () => {
@@ -599,14 +642,14 @@ describe('useSDMLayer', () => {
     // Overlapping cell col 0 returns both species with exact values
     const overlap = layer.getSuitabilityAt(-79.5, 0.5)
     expect(overlap).toHaveLength(2)
-    expect(overlap[0]).toEqual({ species: 'Species Alpha', value: expect.closeTo(1.0, 5), zone: 1 })
-    expect(overlap[1]).toEqual({ species: 'Species Beta', value: expect.closeTo(1.0, 5), zone: 1 })
+    expect(overlap[0]).toEqual({ species: 'Species Alpha', speciesIndex: 0, value: expect.closeTo(1.0, 5), zone: 1 })
+    expect(overlap[1]).toEqual({ species: 'Species Beta', speciesIndex: 1, value: expect.closeTo(1.0, 5), zone: 1 })
     // col 1 only Species Beta (Species Alpha is 255 nodata)
     const betaOnly = layer.getSuitabilityAt(-78.5, 0.5)
-    expect(betaOnly).toEqual([{ species: 'Species Beta', value: expect.closeTo(0.5, 5), zone: 1 }])
+    expect(betaOnly).toEqual([{ species: 'Species Beta', speciesIndex: 1, value: expect.closeTo(0.5, 5), zone: 1 }])
     // col 2 only Species Alpha (Species Beta is -9999 nodata)
     const alphaOnly = layer.getSuitabilityAt(-77.5, 0.5)
-    expect(alphaOnly).toEqual([{ species: 'Species Alpha', value: expect.closeTo(0.5, 5), zone: 1 }])
+    expect(alphaOnly).toEqual([{ species: 'Species Alpha', speciesIndex: 0, value: expect.closeTo(0.5, 5), zone: 1 }])
   })
 
   it('preserves full float32 (-9999 and NaN) backward compatibility with core + extension', async () => {

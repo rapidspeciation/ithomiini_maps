@@ -21,7 +21,7 @@ import {
   useBoundingBoxSelection
 } from '../composables/useMapEngine'
 import { useSDMLayer } from '../composables/useSDMLayer'
-import { SDM_ZONE, suitabilityLabel } from '../utils/suitabilityRamp'
+import { SDM_ZONE, SUITABILITY_RAMPS, suitabilityLabel } from '../utils/suitabilityRamp'
 import { useHostPlantLayer } from '../composables/useHostPlantLayer'
 import { useAreaCircle } from '../composables/useAreaCircle'
 import { recoverEarlyContextLoss } from '../utils/mapContextRecovery'
@@ -1749,10 +1749,10 @@ defineExpose({
       :style="sdmTooltipStyle"
     >
       <div
-        v-for="(item, index) in sdmCursorValue"
+        v-for="item in sdmCursorValue"
         :key="item.species"
         class="sdm-cursor-row"
-        :class="index === 0 ? 'warm' : 'cool'"
+        :class="SUITABILITY_RAMPS[item.speciesIndex]"
       >
         <span class="sdm-cursor-dot"></span>
         <span class="sdm-cursor-species">{{ item.species }}</span>

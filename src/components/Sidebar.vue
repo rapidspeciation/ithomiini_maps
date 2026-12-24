@@ -14,7 +14,7 @@ import SidebarMapSettings from './SidebarMapSettings.vue'
 import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
 import { displayStatusLabel, displayTribeLabel, getStatusTooltip } from '../utils/constants'
-import { SUITABILITY_RAMPS, colorbarGradient, zoneKeyColors } from '../utils/suitabilityRamp'
+import { SUITABILITY_RAMPS, colorbarGradient, novelHatch, zoneKeyColors } from '../utils/suitabilityRamp'
 import { statusFilters, statusFilterFor, selectedStatuses, replaceStatuses } from '../utils/statusFilters'
 import config from '../config'
 
@@ -38,17 +38,22 @@ const suitabilityGradient = index => colorbarGradient(SUITABILITY_RAMPS[index],
   { dark: sdmStore.darkBasemap, opacity: sdmStore.opacity })
 // Key of the three zones, shown with "Show full Neotropics".
 const sdmZoneKey = computed(() => {
-  const { core, analog, novel } = zoneKeyColors(sdmStore.activeSpecies.length, { dark: sdmStore.darkBasemap, opacity: sdmStore.opacity })
+  const species = sdmStore.activeSpecies
+  const { core, analog, novel } = zoneKeyColors(species.length, { dark: sdmStore.darkBasemap, opacity: sdmStore.opacity })
   const halves = colors => (colors.length > 1 ? `linear-gradient(to right, ${colors[0]} 50%, ${colors[1]} 50%)` : colors[0])
-  const hatch = angle => `repeating-linear-gradient(${angle}deg, ${novel.line} 0 1px, transparent 1px 4px)`
+  // CSS stripes run across the gradient's direction: 135deg draws '/' and 45deg draws '\\'.
+  const stripes = angle => `repeating-linear-gradient(${angle}deg, ${novel.line} 0 1px, transparent 1px 4px)`
+  const hatches = { '/': stripes(135), '\\': stripes(45), x: `${stripes(135)}, ${stripes(45)}` }
+  const two = species.length > 1
   return [
     { id: 'core', label: 'Core (3\u00b0 range)', background: halves(core) },
     sdmStore.hasNoveltyFlag
       ? { id: 'analog', label: 'Outside 3\u00b0 (analog climate, muted)', background: halves(analog) }
       : { id: 'analog', label: 'Outside 3\u00b0 (muted)', background: halves(analog) },
-    ...(sdmStore.hasNoveltyFlag ? [{ id: 'novel', label: 'Novel climate (extrapolation, hatched)',
+    ...(sdmStore.hasNoveltyFlag ? species.map((name, i) => ({ id: `novel-${i}`,
+      label: two ? 'Novel climate: ' : 'Novel climate (extrapolation, hatched)', species: two ? name : null,
       title: 'MESS < 0, or Mahalanobis distance above the 99.9th percentile of the 3\u00b0 range',
-      background: `${hatch(45)}, ${hatch(-45)}, ${novel.tint}` }] : []),
+      background: `${hatches[novelHatch(i, species.length)]}, ${novel.tint}` })) : []),
   ]
 })
 const hostPlantStore = useHostPlantStore()
@@ -1194,7 +1199,7 @@ hostPlantStore.loadMetadata().catch(() => {})
             </label>
             <ul v-if="sdmStore.showFullExtent && sdmStore.activeSpecies.length > 0" class="sdm-zone-key" aria-label="Prediction zones">
               <li v-for="zone in sdmZoneKey" :key="zone.id" :title="zone.title">
-                <span class="sdm-zone-swatch" :style="{ background: zone.background }"></span>{{ zone.label }}
+                <span class="sdm-zone-swatch" :style="{ background: zone.background }"></span><span>{{ zone.label }}<i v-if="zone.species">{{ zone.species }}</i></span>
               </li>
             </ul>
 

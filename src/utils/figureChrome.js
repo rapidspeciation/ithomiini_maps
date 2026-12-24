@@ -1,5 +1,5 @@
 // Shared geometry of the figure (paper margins, map frame and chrome) for the live preview, PNG, Hybrid SVG and grid in R.
-import { SUITABILITY_MIN, SUITABILITY_RAMPS, colorbarStops, zoneKeyColors } from './suitabilityRamp'
+import { SUITABILITY_MIN, SUITABILITY_RAMPS, colorbarStops, novelHatch, zoneKeyColors } from './suitabilityRamp'
 
 function clipLine(a, b, width, height) {
   let start = 0
@@ -314,15 +314,25 @@ function suitabilityGroup(suitability, { pt, text: figureText }, dark, place) {
   const pad = 4 * pt
   const title = 'Habitat suitability'
   // By default the map leaves out predictions far from the records, so blank land is not always unsuitable.
-  const notes = fullExtent ? [`<${SUITABILITY_MIN} not shown`] : [`Blank land: <${SUITABILITY_MIN} or`, 'outside model area']
+  // Novel climate is hatched whatever its suitability, so a hatched cell may also be below the cut.
+  const notes = !fullExtent ? [`Blank land: <${SUITABILITY_MIN} or`, 'outside model area']
+    : novelty ? [`Blank land: <${SUITABILITY_MIN} (analog);`, 'all novel hatched'] : [`Blank land: <${SUITABILITY_MIN}`]
   // With the full Neotropics drawn, a swatch per zone: solid, muted and hatched, as on the map.
-  const zones = !fullExtent ? [] : ['Core (3\u00b0 range)', novelty ? 'Outside 3\u00b0 (analog climate)' : 'Outside 3\u00b0 range',
-    ...(novelty ? ['Novel climate (extrapolation)'] : [])]
+  const colors = zoneKeyColors(species.length, { dark, opacity })
+  // Two species have a novel row each, by short name; the full names stand over their ramps.
+  const short = species.map(name => name.replace(/^([A-Z])[a-z]+ /, '$1. '))
+  const names = new Set(short).size === species.length ? short : species
+  const zones = !fullExtent ? [] : [
+    { label: 'Core (3\u00b0 range)', fills: colors.core },
+    { label: novelty ? 'Outside 3\u00b0 (analog climate)' : 'Outside 3\u00b0 range', fills: colors.analog },
+    ...(novelty ? species.map((_, i) => ({ fills: [colors.novel.tint], hatch: novelHatch(i, species.length),
+      ...(species.length > 1 ? { label: 'Novel climate: ', name: names[i] } : { label: 'Novel climate (extrapolation)' }) })) : []),
+  ]
   const lineH = text(6) * 1.2
   const swatch = { width: 1.6 * text(6), height: 0.85 * text(6), gap: 3 * pt }
   const barH = 5 * pt
   const inner = Math.max(textEm(title) * text(7) * 1.08, ...notes.map(note => textEm(note) * text(6)), 72 * pt,
-    ...zones.map(label => swatch.width + swatch.gap + textEm(label) * text(6)),
+    ...zones.map(({ label, name = '' }) => swatch.width + swatch.gap + textEm(label + name) * text(6)),
     ...(showNames ? species.map(name => textEm(name) * text(7)) : []))
   const zoneH = zones.length ? zones.length * lineH + 1.5 * pt : 0
   const rowH = barH + 2.5 * pt + (showNames ? text(7) + 2 * pt : 0)
@@ -353,24 +363,26 @@ function suitabilityGroup(suitability, { pt, text: figureText }, dark, place) {
   write('0.5', x + barW / 2, y, text(6), { 'text-anchor': 'middle' })
   write('1', x + barW, y, text(6), { 'text-anchor': 'end' })
   if (zones.length) {
-    const colors = zoneKeyColors(species.length, { dark, opacity })
-    zones.forEach((label, i) => {
+    zones.forEach(({ label, name, fills, hatch }, i) => {
       const base = y + lineH * (i + 1) + 1.5 * pt
       const top = base - swatch.height + 0.05 * text(6)
-      const fills = [colors.core, colors.analog, [colors.novel.tint]][i]
       const w = swatch.width / fills.length
       fills.forEach((fill, k) => marks.push({ tag: 'rect', attrs: { x: x + k * w, y: top, width: w, height: swatch.height, fill } }))
-      if (i === 2) {
+      if (hatch) {
         const { width, height: h } = swatch
         for (let at = -h; at < width; at += h / 2) {
-          for (const line of [clipLine({ x: at, y: 0 }, { x: at + h, y: h }, width, h), clipLine({ x: at, y: h }, { x: at + h, y: 0 }, width, h)]) {
+          const lines = [hatch !== '/' && clipLine({ x: at, y: 0 }, { x: at + h, y: h }, width, h),
+            hatch !== '\\' && clipLine({ x: at, y: h }, { x: at + h, y: 0 }, width, h)]
+          for (const line of lines) {
             if (line) marks.push({ tag: 'polyline', attrs: { points: line.map(([px, py]) => `${+(x + px).toFixed(2)},${+(top + py).toFixed(2)}`).join(' '),
               fill: 'none', stroke: colors.novel.line, 'stroke-width': 0.5 * pt } })
           }
         }
       }
       marks.push({ tag: 'rect', attrs: { x, y: top, width: swatch.width, height: swatch.height, fill: 'none', stroke: ink, 'stroke-width': 0.35 * pt } })
-      write(label, x + swatch.width + swatch.gap, base, text(6))
+      const labelX = x + swatch.width + swatch.gap
+      write(label.trim(), labelX, base, text(6))
+      if (name) write(name, labelX + textEm(label) * text(6), base, text(6), { 'font-style': 'italic' })
     })
     y += zoneH
   }

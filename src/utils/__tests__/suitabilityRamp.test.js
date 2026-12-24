@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SDM_ZONE, SUITABILITY_MIN, SUITABILITY_RAMPS, colorbarStops, compositedColor, novelClimateColor, suitabilityColor, suitabilityLabel, zoneColor, zoneKeyColors } from '../suitabilityRamp'
+import { SDM_ZONE, SUITABILITY_MIN, SUITABILITY_RAMPS, colorbarStops, compositedColor, novelClimateColor, novelHatch, suitabilityColor, suitabilityLabel, zoneColor, zoneKeyColors } from '../suitabilityRamp'
 
 const luminance = rgb => rgb.map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
@@ -28,6 +28,21 @@ describe('prediction zones', () => {
     }
     expect(isLine(6, 0)).toBe(false)
     expect(isLine(0, 6)).toBe(false)
+  })
+
+  it('gives two species opposite diagonals that together make the cross', () => {
+    expect([novelHatch(0, 1), novelHatch(0, 2), novelHatch(1, 2)]).toEqual(['x', '/', '\\'])
+    const isLine = (x, y, hatch) => novelClimateColor(x, y, false, hatch)[3] > 0.5
+    for (let y = 0; y < 24; y++) {
+      for (let x = 0; x < 24; x++) {
+        expect(isLine(x, y, '/') || isLine(x, y, '\\')).toBe(isLine(x, y, 'x'))
+      }
+      // Rows run down: '/' moves left and '\\' moves right.
+      expect(isLine(60 - y, y, '/')).toBe(true)
+      expect(isLine(60 + y, y, '\\')).toBe(true)
+    }
+    expect(isLine(5, 5, '/')).toBe(false)
+    expect(isLine(7, 5, '\\')).toBe(false)
   })
 
   it('labels the hover by zone, without a percentage for novel climate', () => {

@@ -62,7 +62,7 @@ Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeteri
 ### 🌍 Species Distribution Models
 - The atlas provides frozen v4 Balanced Random Forest distribution models for 325 species across Ithomiini (231), Heliconiini *s.l.* (70: 63 Heliconiini *s.s.* + 7 Argynnini), and Haeterini (24), evaluated on the Neotropical grid up to 25° N (temperate-extending species reflect their Neotropical range only).
 - **Interactive visualization**: Toggle predicted distributions on the map with suitability heatmaps, response curves, and confidence ratings
-- **Full methodology**: See [`sdm/SDM_METHODS.md`](sdm/SDM_METHODS.md) for detailed pipeline documentation
+- **Full methodology**: See [`sdm/v4/README.md`](sdm/v4/README.md) for detailed pipeline documentation
 
 ## Tech Stack
 
@@ -70,7 +70,7 @@ Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeteri
 - **Mapping**: MapLibre GL JS
 - **State Management**: Pinia
 - **Data Processing**: Python (Pandas)
-- **SDM Pipeline**: Python (elapid, scikit-learn, XGBoost, rasterio)
+- **SDM Pipeline**: Python (scikit-learn, rasterio)
 - **Hosting**: GitHub Pages
 - **CI/CD**: GitHub Actions
 

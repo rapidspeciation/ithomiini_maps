@@ -9,7 +9,7 @@ import { watch, computed, ref } from 'vue'
 import { useSDMStore } from '../stores/sdm'
 import { removeLayerAndSource } from '../utils/mapHelpers'
 import { log } from '../utils/logger'
-import { SDM_ZONE, SUITABILITY_MIN, SUITABILITY_RAMPS, zoneColor } from '../utils/suitabilityRamp'
+import { SDM_ZONE, SUITABILITY_MIN, SUITABILITY_RAMPS, novelHatch, zoneColor } from '../utils/suitabilityRamp'
 
 export * from '../utils/suitabilityRamp'
 
@@ -224,7 +224,7 @@ export function useSDMLayer(map) {
     }
   }
 
-  async function prepareGeoTIFF(speciesName, ramp, showFullExtent, dark) {
+  async function prepareGeoTIFF(speciesName, ramp, showFullExtent, dark, hatch) {
     try {
       const basePath = import.meta.env.BASE_URL || '/'
       const safeName = speciesName.replace(/ /g, '_').toLowerCase()
@@ -285,7 +285,7 @@ export function useSDMLayer(map) {
           const zone = zones[srcRowOffset + x]
           if (zone === SDM_ZONE.NODATA) continue
           // The hatch follows canvas rows, so its lines stay straight at every latitude.
-          const [r, g, b, a] = zoneColor(ramp, values[srcRowOffset + x], zone, x, outY, dark)
+          const [r, g, b, a] = zoneColor(ramp, values[srcRowOffset + x], zone, x, outY, dark, hatch ?? undefined)
           if (a === 0) continue
           const dstIdx = (dstRowOffset + x) * 4
           dst[dstIdx] = r
@@ -313,13 +313,15 @@ export function useSDMLayer(map) {
 
     const { showFullExtent, darkBasemap: dark } = sdmStore
     const pending = []
+    // The hatch depends on how many species are drawn, so a raster showing one is redrawn when that changes.
+    const hatchOf = index => (showFullExtent && sdmStore.hasNoveltyFlag ? novelHatch(index, species.length) : null)
     for (let index = 0; index < 2; index++) {
       const layerId = `${SDM_LAYER_PREFIX}-${index}`
       const sourceId = `${SDM_SOURCE_PREFIX}-${index}`
       const current = displayedSlots[index]
       try {
         if (species[index] && current?.speciesName === species[index] &&
-            current.showFullExtent === showFullExtent && current.dark === dark &&
+            current.showFullExtent === showFullExtent && current.dark === dark && current.hatch === hatchOf(index) &&
             targetMap.getLayer(layerId) && targetMap.getSource(sourceId)) continue
       } catch { return } // A style swap can briefly remove MapLibre's style object.
 
@@ -329,7 +331,7 @@ export function useSDMLayer(map) {
       if (species[index]) {
         pending.push({
           index,
-          raster: prepareGeoTIFF(species[index], SUITABILITY_RAMPS[index], showFullExtent, dark)
+          raster: prepareGeoTIFF(species[index], SUITABILITY_RAMPS[index], showFullExtent, dark, hatchOf(index))
         })
       }
     }
@@ -354,7 +356,7 @@ export function useSDMLayer(map) {
           paint: { 'raster-opacity': sdmStore.opacity, 'raster-fade-duration': 300 }
         }, beforeLayer)
         loadedRasters.set(speciesName, { values, zones, width, height, bbox })
-        displayedSlots[index] = { speciesName, showFullExtent, dark }
+        displayedSlots[index] = { speciesName, showFullExtent, dark, hatch: hatchOf(index) }
         log.map.info(`SDM: Loaded ${speciesName} (${width}x${height})`)
       } catch (error) {
         log.map.error('SDM: Error adding raster layer:', error)
@@ -385,7 +387,7 @@ export function useSDMLayer(map) {
     if (species.length === 0) return null
 
     const results = []
-    for (const sp of species) {
+    for (const [speciesIndex, sp] of species.entries()) {
       const raster = loadedRasters.get(sp)
       if (!raster) continue
 
@@ -399,7 +401,8 @@ export function useSDMLayer(map) {
       const zone = zones[row * width + col]
       // Novel climate is hatched whatever its value; elsewhere nothing is drawn below the display cut.
       if (zone === SDM_ZONE.NODATA || (zone !== SDM_ZONE.NOVEL && !(value >= SUITABILITY_MIN))) continue
-      results.push({ species: sp, value, zone })
+      // Species without a value here are left out, so each result keeps the index of its own ramp.
+      results.push({ species: sp, speciesIndex, value, zone })
     }
 
     return results.length > 0 ? results : null

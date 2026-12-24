@@ -78,17 +78,25 @@ const NOVEL_COLORS = {
 const HATCH_PERIOD = 12
 const HATCH_WIDTH = 2
 
-/** Grey cross-hatch of novel climate at column x, row y. It carries no suitability. */
-export function novelClimateColor(x, y, dark = false) {
+/**
+ * Hatch of a species' novel climate: a cross alone, or '/' for species 1 and '\\' for species 2 when two are drawn,
+ * so each stays readable and land novel to both shows the cross.
+ */
+export const novelHatch = (speciesIndex, speciesCount) => (speciesCount < 2 ? 'x' : speciesIndex ? '\\' : '/')
+
+/** Grey hatch of novel climate at column x, row y (rows run down). It carries no suitability. */
+export function novelClimateColor(x, y, dark = false, hatch = 'x') {
   const { line, tint } = NOVEL_COLORS[tone(dark)]
   const down = (((x - y) % HATCH_PERIOD) + HATCH_PERIOD) % HATCH_PERIOD
-  return (x + y) % HATCH_PERIOD < HATCH_WIDTH || down < HATCH_WIDTH ? line : tint
+  const slash = hatch !== '\\' && (x + y) % HATCH_PERIOD < HATCH_WIDTH
+  const backslash = hatch !== '/' && down < HATCH_WIDTH
+  return slash || backslash ? line : tint
 }
 
 /** [r, g, b, alpha 0..1] of a raster cell, before the layer opacity. */
-export function zoneColor(ramp, value, zone, x, y, dark = false) {
+export function zoneColor(ramp, value, zone, x, y, dark = false, hatch = 'x') {
   if (zone === SDM_ZONE.NODATA) return [0, 0, 0, 0]
-  if (zone === SDM_ZONE.NOVEL) return novelClimateColor(x, y, dark)
+  if (zone === SDM_ZONE.NOVEL) return novelClimateColor(x, y, dark, hatch)
   const [r, g, b, alpha] = suitabilityColor(ramp, value, dark)
   return [r, g, b, zone === SDM_ZONE.ANALOG ? alpha * ANALOG_OPACITY : alpha]
 }

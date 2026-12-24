@@ -198,13 +198,16 @@ describe('figure paper', () => {
   })
 
   it('explains core, muted and hatched areas when the full Neotropics are drawn', () => {
-    const zones = ['Core (3\u00b0 range)', 'Outside 3\u00b0 (analog climate)', 'Novel climate (extrapolation)']
+    const zones = ['Core (3\u00b0 range)', 'Outside 3\u00b0 (analog climate)']
+    const footnote = ['Blank land: <0.05 (analog);', 'all novel hatched']
     for (const [aspectRatio, paperWidth] of [['two-column', 970], ['one-column', 825], ['one-column', 374]]) {
       for (const species of [['Mechanitis polymnia'], ['Mechanitis polymnia', 'Oleria onega']]) {
         const { texts, group } = figure({ aspectRatio }, paperWidth,
           { suitability: { ...sdm.suitability, species, fullExtent: true, novelty: true } })
         const notes = texts('suitability-scale').slice(4)
-        expect(notes.map(({ text }) => text)).toEqual([...zones, '<0.05 not shown'])
+        const two = species.length > 1
+        expect(notes.map(({ text }) => text)).toEqual([...zones,
+          ...(two ? ['Novel climate:', 'M. polymnia', 'Novel climate:', 'O. onega'] : ['Novel climate (extrapolation)']), ...footnote])
         const { marks } = group('suitability-scale')
         const box = marks[0].attrs
         for (const { text, attrs } of notes) {
@@ -213,16 +216,21 @@ describe('figure paper', () => {
         }
         const hatch = marks.filter(({ tag }) => tag === 'polyline')
         expect(hatch.length).toBeGreaterThan(4)
+        const rows = two ? [notes[2], notes[4]] : [notes[2]]
+        const slopes = rows.map(() => new Set())
         for (const { attrs } of hatch) {
-          for (const [x, y] of attrs.points.split(' ').map(point => point.split(',').map(Number))) {
-            expect(x > box.x && x < notes[2].attrs.x && y > notes[1].attrs.y && y < notes[3].attrs.y).toBe(true)
-          }
+          const [[x1, y1], [x2, y2]] = attrs.points.split(' ').map(point => point.split(',').map(Number))
+          const row = rows.findIndex(({ attrs: a }) => Math.max(y1, y2) < a.y + 0.1 * a['font-size'] && Math.min(y1, y2) > a.y - a['font-size'])
+          expect(row).toBeGreaterThanOrEqual(0)
+          expect(Math.min(x1, x2) > box.x && Math.max(x1, x2) < rows[row].attrs.x).toBe(true)
+          slopes[row].add((x2 - x1) * (y2 - y1) < 0 ? '/' : '\\')
         }
+        expect(slopes.map(set => [...set].sort().join(''))).toEqual(two ? ['/', '\\'] : ['/\\'])
       }
     }
     // Rasters without the flag cannot tell analogous from novel climate.
     const { texts } = figure({}, 970, { suitability: { ...sdm.suitability, fullExtent: true } })
-    expect(texts('suitability-scale').slice(4).map(({ text }) => text)).toEqual([zones[0], 'Outside 3\u00b0 range', '<0.05 not shown'])
+    expect(texts('suitability-scale').slice(4).map(({ text }) => text)).toEqual([zones[0], 'Outside 3\u00b0 range', 'Blank land: <0.05'])
   })
 
   it('leaves the legend out with the occurrences, in figures only', () => {
