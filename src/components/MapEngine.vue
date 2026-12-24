@@ -22,6 +22,7 @@ import {
 } from '../composables/useMapEngine'
 import { useSDMLayer } from '../composables/useSDMLayer'
 import { useHostPlantLayer } from '../composables/useHostPlantLayer'
+import { useAreaCircle } from '../composables/useAreaCircle'
 import { recoverEarlyContextLoss } from '../utils/mapContextRecovery'
 import { usePlanningStore } from '../stores/planning'
 import { trackNorthUp } from '../utils/mapHelpers'
@@ -37,12 +38,14 @@ import { useClusterComposition } from '../composables/useClusterComposition'
 import { figureBaseRadius, HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from '../composables/useDataLayer'
 import { computeLogTicks } from '../utils/hexGrid'
 import SiteComparison from './SiteComparison.vue'
+import AreaSummary from './AreaSummary.vue'
+import { useAreaSummaryStore } from '../stores/areaSummary'
 import { useThemeStore } from '../stores/theme'
 import { useSDMStore } from '../stores/sdm'
 import ThemeMenu from './ThemeMenu.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
 import MapModeSwitch from './MapModeSwitch.vue'
-import { Layers, MapPin, Scan, X } from 'lucide-vue-next'
+import { CircleDot, Layers, MapPin, Scan, X } from 'lucide-vue-next'
 import { onClickOutside, useMediaQuery } from '@vueuse/core'
 
 const store = useDataStore()
@@ -61,6 +64,7 @@ function closeTools() {
 
 const legendStore = useLegendStore()
 const planning = usePlanningStore()
+const area = useAreaSummaryStore()
 const themeStore = useThemeStore()
 const sdmStore = useSDMStore()
 // The export preview (not the fixed ?export=1 picture).
@@ -115,9 +119,24 @@ const activeDock = computed(() => {
   if (store.exportSettings.enabled) return null
   if (planning.showComparison && !planning.comparisonMinimized) return 'comparison'
   if (popupDocked.value && showEnhancedPopup.value) return 'detail'
+  // On a phone the summary makes room while its centre is chosen on the map.
+  if (area.centre && !(isPhoneLayout.value && area.picking)) return 'area'
   return null
 })
 watch(activeDock, () => nextTick(() => map.value?.resize()))
+const areaCircle = useAreaCircle(map, {
+  isDarkBasemap: () => isDarkBasemap(), visible: () => !store.exportSettings.enabled, phone: () => isPhoneLayout.value,
+})
+// A link that says where the map was keeps it there; later choices frame the circle.
+let areaFramed = frameFromLink
+watch([() => area.centre, () => area.radius], ([centre]) => {
+  if (!centre) return
+  closeEnhancedPopup()
+  if (planning.showComparison) planning.comparisonMinimized = true
+  if (!mapLoaded) return
+  if (areaFramed) areaFramed = false
+  else nextTick(() => { map.value.resize(); areaCircle.fit() })
+})
 watch([isPhoneLayout, activeDock, showEnhancedPopup], () => { toolsOpen.value = false })
 const enhancedPopupData = ref({
   popupType: 'point',
@@ -742,8 +761,11 @@ const initMap = () => {
     // Shape images are generated on-demand in addDataLayer
     localityLayer.attach()
     clusterComposition.attach()
-    addDataLayer({ skipZoom: frameFromLink })
+    addDataLayer({ skipZoom: frameFromLink || !!area.centre })
     mapLoaded = true
+    areaCircle.attach()
+    if (area.centre && !areaFramed) areaCircle.fit()
+    areaFramed = false
     updateHostPlantLayer()
     updateSDMLayer()
     emit('map-ready', map.value)
@@ -838,7 +860,7 @@ watch(
     const dataLengthChanged = newLength !== previousDataLength
     previousDataLength = newLength
 
-    const shouldSkipZoom = frameFromLink || !dataLengthChanged || clusteringJustToggled
+    const shouldSkipZoom = frameFromLink || !!area.centre || !dataLengthChanged || clusteringJustToggled
 
     // Reset the clustering flag after we've used it
     if (clusteringJustToggled) {
@@ -1450,7 +1472,7 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="mapWrapper" class="map-wrapper" :class="{ 'export-mode': store.exportSettings.enabled, 'figure-mode': figureMode, 'panel-docked': !!activeDock, 'comparison-docked': activeDock === 'comparison', 'popup-open': showEnhancedPopup && !popupDocked }">
+  <div ref="mapWrapper" class="map-wrapper" :class="{ 'export-mode': store.exportSettings.enabled, 'figure-mode': figureMode, 'panel-docked': !!activeDock, 'comparison-docked': activeDock === 'comparison', 'area-docked': activeDock === 'area', 'area-picking': area.picking, 'popup-open': showEnhancedPopup && !popupDocked }">
     <!-- The paper of an exported figure: the map plus the margin that holds its axes, title and credit. -->
     <div class="figure-paper" :style="figurePaperStyle">
     <div
@@ -1589,6 +1611,15 @@ defineExpose({
 
 
 
+
+    <Transition name="panel-slide">
+      <AreaSummary v-if="activeDock === 'area'" />
+    </Transition>
+    <div v-if="area.picking && !store.exportSettings.enabled" class="area-pick-notice" role="status">
+      {{ isPhoneLayout ? 'Tap' : 'Click' }} the map to summarise the area around a point
+      <button type="button" aria-label="Stop choosing a point" @click="area.picking = false"><X :size="16" aria-hidden="true" /></button>
+    </div>
+
     <!-- Location Search -->
     <div v-show="!store.exportSettings.enabled" ref="searchInputRef" class="location-search" :class="{ 'has-results': showSearchResults && searchResults.length > 0 }">
       <div class="search-input-wrapper">
@@ -1680,6 +1711,11 @@ defineExpose({
         </svg>
         <span>Clear Area</span>
       </button>
+      <button
+        type="button" class="bbox-draw-btn" :class="{ drawing: area.picking }" :aria-pressed="area.picking"
+        title="Summarise the area around a point" aria-label="Summarise the area around a point"
+        @click="area.picking = !area.picking"
+      ><CircleDot :size="18" aria-hidden="true" /></button>
     </div>
 
     <!-- SDM cursor value tooltip -->
@@ -1844,6 +1880,9 @@ defineExpose({
           </button>
           <button v-else @click="enableBboxDrawing(); closeTools()">
             <Scan :size="18" aria-hidden="true" /> Select area
+          </button>
+          <button @click="area.picking = true; closeTools()">
+            <CircleDot :size="18" aria-hidden="true" /> Summarise an area
           </button>
         </section>
       </div>

@@ -30,6 +30,13 @@
 
 .map-wrapper.comparison-docked { --dock-width: 380px; }
 .map-wrapper.panel-docked:not(.comparison-docked) { --dock-width: 340px; }
+.map-wrapper.area-docked:not(.comparison-docked) { --dock-width: 400px; }
+.area-picking :deep(.maplibregl-canvas-container), .area-picking :deep(.maplibregl-canvas) { cursor: crosshair !important; }
+.area-pick-notice { position: absolute; top: 156px; left: calc((100% - var(--dock-width, 0px)) / 2); z-index: 24; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 6px 6px 6px 14px; border: 1px solid var(--color-accent); border-radius: 10px; background: var(--color-bg-primary); color: var(--color-text-primary); font-size: 14px; box-shadow: 0 4px 16px var(--color-shadow-color); transform: translateX(-50%); }
+.area-pick-notice button { display: grid; flex: none; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.area-pick-notice button:hover { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+@media (pointer: coarse), (max-width: 768px) { .area-pick-notice button { width: 44px; height: 44px; } }
+@media (max-width: 768px) { .area-pick-notice { top: auto; bottom: 132px; } }
 
 /* Export preview: map resizes to aspect ratio */
 /* Width/height set dynamically via inline style based on aspect ratio comparison */
@@ -690,6 +697,8 @@
 
 /* Bounding Box Controls */
 .bbox-controls {
+  display: flex;
+  gap: 6px;
   position: absolute;
   top: 10px;
   /* An 8 px gap from the zoom group, so the two read as separate controls. */

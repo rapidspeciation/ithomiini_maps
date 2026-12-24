@@ -7,6 +7,7 @@ import { useLegendStore } from './legend'
 import { useFilterStore } from './filterStore'
 import { usePlanningStore } from './planning'
 import { useHostPlantStore } from './hostPlants'
+import { useAreaSummaryStore } from './areaSummary'
 import { useSDMStore } from './sdm'
 import { MAP_STYLES } from '../utils/mapStyles'
 import { isMapMode } from '../utils/mapModes'
@@ -303,6 +304,7 @@ export const useViewStore = defineStore('view', () => {
     // The layer is on by default; an explicit sites=1 in the link stays while it is on.
     if (existing.get('sites') === '1' && planning.localitySettings.enabled && !params.has('sites')) params.set('sites', '1')
     useHostPlantStore().appendURLParams(params)
+    useAreaSummaryStore().appendURLParams(params)
 
     const newURL = params.toString()
       ? `${window.location.pathname}?${params}`
@@ -318,6 +320,7 @@ export const useViewStore = defineStore('view', () => {
       if (linkedColorBy) setColorBy(linkedColorBy, { fromLink: true })
       usePlanningStore().restoreFromURL(params)
       useHostPlantStore().restoreFromURL(params)
+      useAreaSummaryStore().restoreFromURL(params)
       if (params.get('cluster_style') === 'plain') clusterSettings.value.compositionRings = false
       else if (params.get('cluster_style') === 'composition') clusterSettings.value.compositionRings = true
 

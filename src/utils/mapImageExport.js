@@ -124,6 +124,19 @@ async function captureImage(map, settings, { capture = toPng, settle = settleLay
   return { blob: output, width, height, format }
 }
 
+/** A panel as a PNG that prints at its screen size at `dpi`. `data-capturing` marks it while the picture is taken. */
+export async function elementPng(element, dpi) {
+  element.dataset.capturing = ''
+  try {
+    await settleLayout()
+    const backgroundColor = getComputedStyle(element).backgroundColor
+    const dataUrl = await toPng(element, { pixelRatio: dpi / 96, backgroundColor, width: element.offsetWidth, height: element.offsetHeight })
+    return withPrintDensity(await (await fetch(dataUrl)).blob(), dpi)
+  } finally {
+    delete element.dataset.capturing
+  }
+}
+
 // Browser canvas encoders default to 96 DPI. Replace the PNG pHYs chunk
 // before IDAT so print software opens the image at the requested size.
 export async function withPrintDensity(blob, dpi) {

@@ -4,6 +4,7 @@ import { createApp, nextTick } from 'vue'
 import { createPinia } from 'pinia'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useDataStore } from '../../stores/data'
+import { useAreaSummaryStore } from '../../stores/areaSummary'
 import PointPopup from '../PointPopup.vue'
 import { getProxyState, resetProxyStateForTest } from '../../utils/imageProxy'
 import { resetWingBoxesForTest, resetWingSplitMetaForTest } from '../../composables/useWingBoxes'
@@ -121,10 +122,17 @@ describe('PointPopup', () => {
   it('shows the place, date and coordinates of one record in one group', () => {
     const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[0]] })
     expect(host.querySelector('.photo-container')).not.toBeNull()
-    expect(host.querySelector('.location-summary').textContent).toBe('Suchipakari, Ecuador18 Jan 2022-1.0000, -77.6000')
+    expect([...host.querySelectorAll('.location-name, .record-date, .location-summary .coords')].map(element => element.textContent))
+      .toEqual(['Suchipakari, Ecuador', '18 Jan 2022', '-1.0000, -77.6000'])
     expect(new URL(host.querySelector('.location-summary .locality-map-link').href).searchParams.get('query')).toBe('-1,-77.6')
     expect(host.querySelector('.cluster-sites')).toBeNull()
     expect(host.querySelector('.cluster-sites-toggle')).toBeNull()
+  })
+
+  it('opens the area summary around the record', () => {
+    const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [points[1]] })
+    host.querySelector('.summarise-btn').click()
+    expect(useAreaSummaryStore().centre).toEqual({ lat: points[1].lat, lng: points[1].lng })
   })
 
   it('labels a borrowed photo and opens the pictured specimen', async () => {

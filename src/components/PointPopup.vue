@@ -8,7 +8,7 @@ const genomeExpandedPreference = moduleRef(false)
 import { mimicryLabel } from '../utils/mimicry'
 import { computed, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
-import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, CircleDot, ExternalLink } from 'lucide-vue-next'
 import { useDataStore } from '../stores/data'
 import { formatRecordDate } from '../utils/dateHelpers'
 import SpecimenStatus from './SpecimenStatus.vue'
@@ -29,6 +29,7 @@ import { evaluatePairSplitEligibility } from '../utils/wingComposite'
 import { extractGoogleDriveFileId } from '../utils/imageProxy'
 import PopupRecordNav from './PopupRecordNav.vue'
 import PopupTaxon from './PopupTaxon.vue'
+import { useAreaSummaryStore } from '../stores/areaSummary'
 import { genomeFactLabel, photoCredit, placeLabel } from '../utils/popupFacts'
 
 const props = defineProps({
@@ -66,6 +67,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'open-gallery', 'toggle-dock', 'focus-site', 'layout-change'])
 
 const store = useDataStore()
+const area = useAreaSummaryStore()
 const showAllClusterSites = ref(false)
 const summaryStats = computed(() => props.clusterStats || computeClusterStats(props.points, props.coordinates.lat, props.coordinates.lng, { gridKm: store.siteGridKm }))
 const effectiveSpreadKm = computed(() => {
@@ -388,6 +390,7 @@ const bioprojects = computed(() => {
             <span v-if="gridCellBadge" class="grid-cell-badge" :title="gridCellBadgeTitle"> · {{ gridCellBadge }}</span>
           </template>
         </div>
+        <button v-if="!isCluster" type="button" class="summarise-btn" @click="area.open(coordinates)"><CircleDot :size="14" aria-hidden="true" /> Summarise this area</button>
       </header>
 
       <div class="location-stats summary-stats">
@@ -581,6 +584,7 @@ const bioprojects = computed(() => {
         <div class="location-meta">
           <span v-if="currentIndividual?.observation_date" class="record-date" :title="currentIndividual.observation_date">{{ formatRecordDate(currentIndividual.observation_date) }}</span>
           <span class="coords">{{ recordCoordinates.lat.toFixed(4) }}, {{ recordCoordinates.lng.toFixed(4) }}</span>
+          <button type="button" class="summarise-btn" @click="area.open(recordCoordinates)"><CircleDot :size="14" aria-hidden="true" /> Summarise this area</button>
         </div>
         <!-- One species with several records: what the overview would say about the site. -->
         <div v-if="!hasSummary && points.length > 1 && (maleCount > 0 || femaleCount > 0)" class="sex-stats">
@@ -878,6 +882,9 @@ figcaption { display: flex; justify-content: space-between; gap: 12px; margin-to
 .location-meta, .goat-brief { display: flex; flex-wrap: wrap; overflow: hidden; }
 .location-meta > *, .goat-brief > span { margin: 0 21px 0 -11px; padding-left: 10px; border-left: 1px solid var(--color-border-control); }
 .coords { font-variant-numeric: tabular-nums; }
+.summarise-btn { display: inline-flex; align-items: center; justify-self: start; align-self: flex-start; gap: 5px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--color-accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+.summarise-btn:hover { text-decoration: underline; }
+.location-meta > .summarise-btn { margin: 0 0 0 auto; padding: 0; border: 0; }
 .grid-cell-badge { white-space: nowrap; }
 
 .sex-stats { display: flex; gap: 12px; }
@@ -1075,10 +1082,11 @@ figcaption { display: flex; justify-content: space-between; gap: 12px; margin-to
 
 /* Fingers need 44 px. */
 @media (pointer: coarse), (max-width: 639px) {
-  .species-row, .popup-back, .cluster-site-label > button { min-height: 44px; }
+  .species-row, .popup-back, .cluster-site-label > button, .summarise-btn { min-height: 44px; }
   .photo-sides button { min-width: 44px; height: 44px; }
   .species-summary { max-height: none; }
   .observation-link::before { content: ''; position: absolute; inset: -14px -4px; }
+  .location-summary { padding-bottom: 0; }
   .goat-header { min-height: 44px; }
   .goat-header-link { min-height: 44px; margin-block: -8px; }
   .goat-bioprojects { gap: 0 16px; }
