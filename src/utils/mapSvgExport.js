@@ -1,11 +1,12 @@
-import { figureChrome, figureColors, figureFrame, isFigure, showsLegend } from './figureChrome'
+import { figureChrome, figureColors, figureFrame, figureMillimetres, isFigure, showsLegend } from './figureChrome'
 import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { useSDMStore } from '../stores/sdm'
 import { usePlanningStore } from '../stores/planning'
 import { withMapExport } from './mapExportQueue'
-import { imageExportDimensions, journalSizes } from './mapImageExport'
+import { imageExportDimensions } from './mapImageExport'
+import { figureShapeHalf } from './figurePies'
 import { buildHybridSvg } from './mapSvgBuilder'
 import { parseCssColor } from './svgHelpers'
 import {
@@ -401,7 +402,7 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
     const contentEl = legendEl.querySelector('.legend-content') || legendEl
     const contentBox = relativeRect(contentEl.getBoundingClientRect(), canvasRect)
     const rows = []
-    const rowNodes = legendEl.querySelectorAll('.legend-title, .legend-group-header, .legend-item, .legend-more')
+    const rowNodes = legendEl.querySelectorAll('.legend-title, .legend-group-header, .legend-item, .legend-more, .legend-size')
     for (const el of rowNodes) {
       if (!isElementVisible(el)) continue
       const rowBox = relativeRect(el.getBoundingClientRect(), canvasRect)
@@ -431,6 +432,7 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
       const shapeSvg = el.querySelector('.legend-shape')
       const shapeMark = shapeSvg?.querySelector('circle, rect, polygon')
       const moreDot = el.querySelector('.more-dot')
+      const sizeMark = el.querySelector('.legend-size-mark')
       const collapsedSwatch = el.querySelector('.collapsed-swatch')
       const speciesIndicator = el.querySelector('.species-indicator')
 
@@ -452,6 +454,11 @@ function snapshotChrome(container, canvasRect, settings, { mode, isDark, hexMaxC
         shapeStroke = shapeMark?.getAttribute('stroke') || null
         const rawSw = parseFloat(shapeMark?.getAttribute('stroke-width') || '0')
         shapeStrokeWidth = rawSw * (Math.min(shapeBox.width, shapeBox.height) / 32)
+      } else if (sizeMark && isElementVisible(sizeMark)) {
+        shapeBox = relativeRect(sizeMark.getBoundingClientRect(), canvasRect)
+        shapeType = 'ring'
+        shapeStroke = sizeMark.querySelector('circle').getAttribute('stroke')
+        shapeStrokeWidth = parseFloat(sizeMark.querySelector('circle').getAttribute('stroke-width')) * renderedScale
       } else if (moreDot && isElementVisible(moreDot)) {
         const dotStyle = window.getComputedStyle(moreDot)
         shapeBox = relativeRect(moreDot.getBoundingClientRect(), canvasRect)
@@ -873,7 +880,32 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
     const mergedColors = [...(plan?.colored || []).map(group => group.color), OTHER_COLOR]
     const groupCount = mergedColors.length
 
-    if (hasPointsLayer) {
+    if (hasPointsLayer && store.figurePies) {
+      // A figure draws the shared markers of the preview, at the same places, sizes and shares.
+      const { pies, pt: perPoint, strokePt } = store.figurePies
+      for (const pie of pies) {
+        const radius = pie.rPt * perPoint
+        const strokeWidth = strokePt * perPoint
+        for (const k of worldOffsetsForLngSpan(pie.lng, pie.lng, viewLngRange, renderWorldCopies)) {
+          const point = map.project([pie.lng + 360 * k, pie.lat])
+          if (!pointIntersectsViewport(point, widthCss, heightCss, radius)) continue
+          occurrenceMarkers.push({
+            kind: pie.slices.length > 1 ? 'pie' : 'point',
+            shape: pie.shape,
+            x: point.x,
+            y: point.y,
+            radius: radius - strokeWidth / 2,
+            halfSize: figureShapeHalf(pie.shape, radius - strokeWidth / 2),
+            strokeWidth,
+            fillColor: pie.slices[0].color,
+            segments: pie.slices,
+            strokeColor: pie.stroke,
+            individuals: pie.records,
+            sortKey: -pie.records,
+          })
+        }
+      }
+    } else if (hasPointsLayer) {
       const rendered = map.queryRenderedFeatures({ layers: ['points-layer'] })
       const seenKeys = new Set()
       for (const feature of rendered) {
@@ -1457,7 +1489,7 @@ async function exportMapSvgLocked(map, settings = {}, options = {}) {
       height: heightCss,
       paper: isFigure(settings) ? { ...frame, color: figureColors(isDark).paper } : null,
       output: settings.enabled ? imageExportDimensions(settings) : null,
-      printSize: settings.enabled ? journalSizes[settings.aspectRatio] : null,
+      printSize: settings.enabled ? figureMillimetres(settings) : null,
       bearing,
       basemapDataUrl,
       layerOrder,

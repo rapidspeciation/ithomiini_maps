@@ -8,6 +8,7 @@ import PointPopup from './PointPopup.vue'
 import PlantPopup from './PlantPopup.vue'
 import { Legend } from './Legend'
 import { CORNERS, figureChrome, figureColors, figureMargin, figureMetrics, frameInsets, groupBox, hidesOccurrences, isFigure, journalSizes, measureInsetContent, showsLegend } from '../utils/figureChrome'
+import { markerSizeTiers, pagePies } from '../utils/figurePies'
 import { anyOverlap, coversLess, legendColumn, legendCover } from '../utils/figurePlacement'
 import {
   MAP_STYLES,
@@ -27,12 +28,13 @@ import { trackNorthUp } from '../utils/mapHelpers'
 import { parseSharedMapView } from '../utils/sharedMapView'
 import { EXPORT_BBOX_MAX_ZOOM, EXPORT_BBOX_PADDING, EXPORT_FRAME, exportSites, exportTitle, occlusionScore, overlayRects, parseBbox } from '../utils/exportMetadata'
 import { clusterCircleRadius } from '../utils/clusterComposition'
+import { COMBINED_GROUP } from '../utils/colorPlan'
 import { MERGED_SIZE_CAP, markerSizeFactor, siteKeyFor } from '../utils/sites'
 import { imageExportDimensions, waitForMapIdle } from '../utils/mapImageExport'
 import { readClusterLeaves } from '../utils/clusterLeaves'
 import { useLocalityLayer } from '../composables/useLocalityLayer'
 import { useClusterComposition } from '../composables/useClusterComposition'
-import { figureMergeRadius, HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from '../composables/useDataLayer'
+import { figureBaseRadius, HEX_RAMP, resolveHeatmapRamp, resolveHexRamp, visibleSiteRadius } from '../composables/useDataLayer'
 import { computeLogTicks } from '../utils/hexGrid'
 import SiteComparison from './SiteComparison.vue'
 import { useThemeStore } from '../stores/theme'
@@ -95,7 +97,6 @@ const legendRef = ref(null)
 let legendChoice = null
 let siteRegistry = null
 let drawnRecords = []
-const piesDrawn = ref(false)
 let layerUpdates = 0
 
 // Wrapper size (the available space) for accurate export preview calculations
@@ -292,10 +293,9 @@ const toggleDock = () => {
   }
 }
 
-const { addDataLayer, fitBoundsToData, hexMaxCount, clearClusterExtentCircle, recreateClusterExtentCircle, updateClusterExtentColors, setStyleChanging } = useDataLayer(map, { onShowPopup: handleShowPopup, isDarkBasemap, onDataChanged: (data, sites) => {
+const { addDataLayer, refreshFigurePies, fitBoundsToData, hexMaxCount, clearClusterExtentCircle, recreateClusterExtentCircle, updateClusterExtentColors, setStyleChanging } = useDataLayer(map, { onShowPopup: handleShowPopup, isDarkBasemap, figurePt: () => figureLayout.value?.pt ?? null, onDataChanged: (data, sites) => {
   siteRegistry = sites
   drawnRecords = data?.features || []
-  piesDrawn.value = Boolean(sites?.list().some(site => site.segments?.length > 1))
   layerUpdates++
   localityLayer.invalidate(data, sites)
   clusterComposition.invalidate(data, sites)
@@ -460,12 +460,17 @@ function updateFigure() {
     }
   }
   marks.value = figureChrome(map.value, store.exportSettings, isDarkBasemap(), store.figureContext)
+  const still = figureLayout.value && !map.value.isMoving()
+  if (still) refreshFigurePies()
   updateWarning()
-  if (figureLayout.value && !map.value.isMoving()) {
-    store.markerMergeRadius = figureMergeRadius(map.value.getZoom(), figureLayout.value.width / REFERENCE_WIDTH)
-    emit('figure-outside', recordsOutside())
-  }
+  if (still) emit('figure-outside', recordsOutside())
 }
+/** The figure's markers that reach into the map frame, in map pixels. */
+const drawnPies = computed(() => {
+  const figure = store.figurePies
+  if (!figure) return []
+  return pagePies(figure.pies, figure).map(pie => ({ ...pie, x: pie.x * figure.pt, y: pie.y * figure.pt, radius: pie.rPt * figure.pt }))
+})
 /** Whether the frame leaves out some of the records drawn. */
 function recordsOutside() {
   const { clientWidth, clientHeight } = mapContainer.value
@@ -482,6 +487,9 @@ function updateWarning() {
   if (!map.value || !store.exportSettings.enabled) return
   const warnings = []
   if (showsLegend(store.exportSettings) && legendTruncated(mapContainer.value)) warnings.push('Legend is cut off: try Auto-place Legend, or a lower Text & legend size')
+  const covered = figureMode.value && !map.value.isMoving()
+    ? legendCover(figureBoxes().legend, { markers: drawnPies.value.map(pie => ({ ...pie, records: { length: pie.records } })) }).sites : 0
+  if (covered) warnings.push(`The legend covers ${covered} ${covered === 1 ? 'marker' : 'markers'}: try Auto-place Legend`)
   if (Math.abs(map.value.getPitch()) > 0.01) warnings.push('Reset the map tilt to export SVG')
   if (figureMode.value && showBoundaries.value && boundariesFailed.value) warnings.push('Borders could not load')
   if (figureMode.value && MAP_STYLES[currentStyle.value]?.labelsInImage) warnings.push('This basemap has its place names in the image: choose Journal Light to leave them out')
@@ -617,13 +625,21 @@ const figureLegend = computed(() => {
   const layout = figureLayout.value
   if (!layout) return null
   const bar = groupBox(marks.value, 'scale-bar')
+  // Text never goes below 6 pt, also when auto-placement asks for less.
+  const scale = Math.max(6 * layout.pt, layout.text(7) * legendLayout.value.scale) / 13
+  const figure = store.figurePies
+  const pies = drawnPies.value
   return {
-    // Text never goes below 6 pt, also when auto-placement asks for less.
-    scale: Math.max(6 * layout.pt, layout.text(7) * legendLayout.value.scale) / 13,
+    scale,
     columns: legendLayout.value.columns,
     margin: figureMargin(layout.pt),
     reserve: bar && { width: bar.width + 8 * layout.pt, height: bar.height + 3 * layout.pt },
-    pies: piesDrawn.value && store.visualizationMode === 'points',
+    outline: figure && { color: figure.outline, width: figure.strokePt * layout.pt / scale },
+    merged: pies.some(pie => pie.siteKeys.length > 1),
+    combined: pies.some(pie => pie.slices.some(slice => slice.key === COMBINED_GROUP.key)),
+    // Drawn at the size the markers have on the map, whatever the size of the legend's text.
+    sizes: figure && store.exportSettings.includeMarkerSizes && store.sizeByIndividuals
+      ? markerSizeTiers(pies, figure.radiusOf).map(tier => ({ ...tier, radius: tier.rPt * layout.pt / scale })) : [],
   }
 })
 
@@ -1139,7 +1155,7 @@ function figureCover(markers, suitability) {
 }
 
 /**
- * Figure legend: complete if it can be, in the corner that hides the fewest records, then sites, then
+ * Figure legend: complete if it can be, in the corner that hides the fewest markers, then records, then
  * predicted habitat, together with the suitability scale placed around it.
  */
 async function placeFigureLegend() {
@@ -1211,8 +1227,10 @@ async function fitToRecords() {
   const fit = sides => m.cameraForBounds(bounds, { padding: { ...padding, ...sides }, maxZoom: 10, bearing: m.getBearing() })
   // Marker size depends on the zoom being computed; three rounds settle it.
   for (let i = 0; i < 3; i++) {
+    const style = { pointSize: 10, borderWidth: 0, ...store.markerStyle }
     const radius = store.visualizationMode === 'clusters' ? drawnMarkerRadius('cluster', { individuals: 1e6 })
-      : visibleSiteRadius({ pointSize: 10, borderWidth: 0, ...store.markerStyle }, zoom, MERGED_SIZE_CAP) + 1.5
+      : figureLayout.value ? figureBaseRadius(style, zoom, figureLayout.value.pt) * MERGED_SIZE_CAP * figureLayout.value.pt
+        : visibleSiteRadius(style, zoom, MERGED_SIZE_CAP) + 1.5
     pad = radius + spare
     // The scale bar keeps the bottom strip.
     padding = { top: pad, left: pad, right: pad, bottom: pad + (figureLegend.value?.reserve?.height || 0) }
@@ -1344,11 +1362,14 @@ async function collectExportState() {
     fit: { padding: EXPORT_BBOX_PADDING, max_zoom: EXPORT_BBOX_MAX_ZOOM },
     bbox_requested: linkedBbox,
   }
-  const layers = ['points-layer', 'clusters'].filter(id => m.getLayer(id))
+  const figure = figureMode.value ? store.figurePies : null
+  const layers = figure ? [] : ['points-layer', 'clusters'].filter(id => m.getLayer(id))
   const rendered = layers.length ? m.queryRenderedFeatures({ layers }) : []
   const source = m.getSource('points-source')
   const seen = new Set()
-  const markers = []
+  const markers = figure ? drawnPies.value.map(({ id, siteKeys, lng, lat, x, y, radius }) => ({
+    kind: siteKeys.length > 1 ? 'merged' : 'site', id: siteKeys.length > 1 ? id : siteKeys[0], lng, lat, x, y, radius,
+    records: siteKeys.flatMap(key => siteRegistry.get(key).records) })) : []
   for (const feature of rendered) {
     const props = feature.properties || {}
     const isCluster = Boolean(props.cluster)
@@ -1398,6 +1419,7 @@ async function waitForVisualReady({ timeoutMs = 15000 } = {}) {
   await waitUntil(() => mapLoaded && isMapReady() && map.value.isStyleLoaded() && !addDataLayerTimer,
     deadline, 'The map layers did not finish loading for export.')
   await waitUntil(() => !map.value.isMoving(), deadline, 'The map did not stop moving for export.')
+  refreshFigurePies()
   await waitForMapIdle(map.value, Math.max(1000, deadline - performance.now()))
   await within(deadline, async () => {
     await clusterComposition.refresh()

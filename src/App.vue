@@ -308,6 +308,7 @@ onMounted(async () => {
       :download="downloadFigure"
       :place-legend="() => mapEngineRef.autoPlaceLegend()"
       :fit-records="() => mapEngineRef.fitToRecords()"
+      :marker-sizes="Boolean(store.figurePies) && store.sizeByIndividuals"
       :suitability="Boolean(store.figureContext.suitability)"
       @close="store.exportSettings.enabled = false"
     />

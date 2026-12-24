@@ -16,15 +16,17 @@ import LegendToolbar from './LegendToolbar.vue'
 import LegendGroupHeader from './LegendGroupHeader.vue'
 import LegendGroupStylePopup from './LegendGroupStylePopup.vue'
 import { unknownLegendLabel } from '../../utils/exportMetadata'
-import { OTHER_COLOR } from '../../utils/colorPlan'
+import ShapeIcon from './ShapeIcon.vue'
+import { COMBINED_GROUP, OTHER_COLOR } from '../../utils/colorPlan'
 
 const props = defineProps({
   containerRef: {
     type: Object,
     default: null
   },
-  // Export figure (MapEngine): { scale, columns, margin, reserve: { width, height } | null, pies }. The legend is then
-  // sized by its content and by print points, whatever its size and scale on the live map.
+  // Export figure (MapEngine): { scale, columns, margin, reserve: { width, height } | null, outline: { color, width } | null,
+  // merged, combined, sizes: [{ records, label, radius }] }. The legend is then sized by its content and by print points,
+  // whatever its size and scale on the live map.
   figure: { type: Object, default: null }
 })
 
@@ -385,6 +387,14 @@ watch(() => props.figure && [props.figure.scale, props.figure.columns, container
 
 const dotSize = computed(() => props.figure ? 12 : Math.max(10, Math.min(20, dataStore.mapStyle.pointSize * 1.4)))
 const fontSize = computed(() => props.figure ? 13 : Math.round((isExportMode.value ? 13 : 14) * legendStore.textScale))
+// A figure's swatches have the outline of its markers (ShapeIcon draws on a 32-unit box, at twice the width).
+const swatchBorder = computed(() => {
+  const outline = props.figure?.outline
+  if (outline) return { color: outline.color, width: outline.width * 16 / dotSize.value }
+  return { color: dataStore.mapStyle.borderColor, width: isExportMode.value ? 0.75 : dataStore.mapStyle.borderWidth }
+})
+// Rows named by a taxon are italic; sources, record types and mimicry rings are not.
+const isTaxonRow = label => ['species', 'subspecies', 'genus'].includes(dataStore.colorBy) && !/^(other|unknown|unidentified)\b/i.test(label)
 const toolbarBelow = computed(() => corner.value.startsWith('top') || (posY.value ?? 100) < 60)
 const toolbarRight = computed(() => stickyEdge.value.right || posX.value > containerBounds.value.width / 2)
 const positionStyle = computed(() => {
@@ -785,7 +795,7 @@ defineExpose({
           v-for="item in groupedLegendData.items"
           v-show="item.visible !== false || showEditUI"
           :key="item.label"
-          :class="{ scientific: ['species', 'subspecies', 'genus'].includes(dataStore.colorBy) && !/^(other|unknown|unidentified)\b/i.test(item.label) }"
+          :class="{ scientific: isTaxonRow(item.label) }"
           :label="item.displayLabel || item.label"
           :color="item.color"
           :default-color="item.defaultColor"
@@ -796,8 +806,8 @@ defineExpose({
           :is-export-mode="isExportMode"
           :dot-size="dotSize"
           :font-size="fontSize"
-          :border-color="dataStore.mapStyle.borderColor"
-          :border-width="isExportMode ? 0.75 : dataStore.mapStyle.borderWidth"
+          :border-color="swatchBorder.color"
+          :border-width="swatchBorder.width"
           :wrap-label="legendStore.wrapLabels"
           :count="legendStore.showCounts ? (legendCounts[item.label] || 0) : null"
           @update:custom-label="(val) => handleLabelUpdate(item.label, val)"
@@ -854,7 +864,7 @@ defineExpose({
               v-for="item in group.items"
               v-show="item.visible !== false || showEditUI"
               :key="item.label"
-              :class="{ scientific: !/^(other|unknown|unidentified)\b/i.test(item.label) }"
+              :class="{ scientific: isTaxonRow(item.label) }"
               :label="item.displayLabel || item.label"
               :color="item.color"
               :default-color="item.defaultColor"
@@ -865,8 +875,8 @@ defineExpose({
               :is-export-mode="isExportMode"
               :dot-size="dotSize"
               :font-size="fontSize"
-              :border-color="group.borderColor"
-              :border-width="isExportMode ? 0.75 : dataStore.mapStyle.borderWidth"
+              :border-color="figure?.outline && group.borderColor === dataStore.mapStyle.borderColor ? swatchBorder.color : group.borderColor"
+              :border-width="swatchBorder.width"
               :indented="legendStore.groupingSettings.showHeaders || legendStore.isNonTaxonomyGroupBy"
               :shape="group.shape"
               :wrap-label="legendStore.wrapLabels"
@@ -931,7 +941,24 @@ defineExpose({
         Show less
       </button>
 
-      <div v-if="figure?.pies" class="legend-more legend-other legend-note" :style="{ fontSize: fontSize + 'px' }">Pies group nearby sites</div>
+      <div v-if="figure?.combined" class="legend-more legend-other" :style="{ fontSize: fontSize + 'px' }">
+        <ShapeIcon class="legend-shape" shape="circle" :color="COMBINED_GROUP.color" :size="dotSize" :border-color="swatchBorder.color" :border-width="swatchBorder.width" />
+        {{ COMBINED_GROUP.label }}
+      </div>
+
+      <div v-if="figure?.sizes?.length" class="legend-sizes legend-other" :style="{ fontSize: fontSize + 'px' }">
+        <div class="legend-more legend-size-title">Records per marker</div>
+        <div class="legend-size-row">
+          <span v-for="tier in figure.sizes" :key="tier.records" class="legend-size">
+            <svg class="legend-size-mark" :width="2 * tier.radius" :height="2 * tier.radius">
+              <circle :cx="tier.radius" :cy="tier.radius" :r="tier.radius - figure.outline.width / 2" fill="none" :stroke="figure.outline.color" :stroke-width="figure.outline.width" />
+            </svg>
+            <span class="legend-label">{{ tier.label }}</span>
+          </span>
+        </div>
+      </div>
+
+      <div v-if="figure?.merged" class="legend-more legend-other legend-note" :style="{ fontSize: fontSize + 'px' }">Pies combine nearby sites</div>
     </div>
 
     <!-- Multi-directional resize zones (shown on hover) -->

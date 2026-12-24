@@ -165,7 +165,7 @@ function toggleVisibility() {
       v-if="count !== null"
       class="legend-count"
       :style="{ fontSize: (fontSize - 2) + 'px' }"
-    >{{ count }}</span>
+    >{{ count.toLocaleString() }}</span>
 
     <!-- Visibility toggle (only in edit mode) -->
     <button
@@ -210,6 +210,11 @@ function toggleVisibility() {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-text-primary);
+}
+
+/* Only taxon names are italic; the legend marks those rows. */
+.legend-item.scientific .legend-label,
+.legend-item.scientific .legend-editable-label {
   font-style: italic;
 }
 

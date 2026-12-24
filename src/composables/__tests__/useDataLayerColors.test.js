@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildClusterOutlineExpression, buildPointColorExpression, buildRangePointCirclePaint,
-  buildSiteIconSize, figureMergeRadius, iconBorderWidth, mergeRadius, mergedPieNameExpression, mergedSizeFactorExpression,
+  buildSiteIconSize, figureBaseRadius, iconBorderWidth, mergeRadius, mergedPieNameExpression, mergedSizeFactorExpression,
   resolveSiteMarkerStyle, siteFeatureCollection, visibleSiteRadius,
 } from '../useDataLayer'
 import { resolveExportSiteStyling } from '../../utils/rExport'
@@ -157,14 +157,14 @@ describe('figure markers on different screens', () => {
   // The same picture on a phone (374 px of paper) and a laptop (970 px): the zoom differs by the width ratio.
   const screens = [970, 374, 825].map(width => ({ scale: width / 970, shift: Math.log2(width / 970) }))
 
-  it('groups the same ground distance on every screen, at any zoom', () => {
-    for (const zoom of [2.6, 3.1, 3.93, 5.2]) {
-      // Sites group by their distance at the whole zoom level below the map's.
-      const ground = screens.map(({ scale, shift }) => figureMergeRadius(zoom + shift, scale) / 2 ** Math.floor(zoom + shift))
-      for (const value of ground) expect(value / ground[0]).toBeCloseTo(1, 3)
-    }
+  it('gives a marker the same printed radius on every screen, never under 2.4 mm across', () => {
+    const radius = zoom => screens.map(({ scale, shift }) => figureBaseRadius({
+      ...style, pointSize: 10 * scale, borderWidth: 2 * scale, zoomShift: shift,
+    }, zoom + shift, 1.9 * scale))
+    for (const value of radius(2.6)) expect(value * 2 * 25.4 / 72).toBeGreaterThanOrEqual(2.4)
+    for (const value of radius(8)) expect(value).toBeCloseTo(radius(8)[0], 6)
+    expect(radius(8)[0]).toBeGreaterThan(radius(2.6)[0])
     expect(mergeRadius({ pointSize: 10 })).toBe(20)
-    expect(mergeRadius({ pointSize: 10, mergeRadius: 31.5 })).toBe(31.5)
   })
 
   it('draws a marker at the same share of the paper', () => {

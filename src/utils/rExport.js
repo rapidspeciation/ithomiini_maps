@@ -6,7 +6,7 @@ import { useDataStore } from '../stores/data'
 import { useLegendStore } from '../stores/legend'
 import { generateRScript } from './rExport/rScriptGenerator'
 import { generateReadme } from './rExport/htmlReadmeGenerators'
-import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, snapshotDensityLegend, snapshotLegend, snapshotControls } from './rExport/snapshot'
+import { resolveFigureFeatures, resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, snapshotDensityLegend, snapshotLegend, snapshotControls } from './rExport/snapshot'
 import { resolveHexRamp } from './heatmap'
 import { groupRecordsBySite, mergeSiteSummaries, summarizeSites } from './sites'
 import { getSingleSpeciesName } from './taxonRank'
@@ -130,6 +130,11 @@ function pointStyle(map, store, legendStore, mapZoom, mode) {
       strokeColor: '#ffffff', strokeOpacity: hex ? 0 : 0.3,
       useShapes: false
     }
+  }
+  if (store.figurePies) {
+    const { pt, strokePt, outline } = store.figurePies
+    return { radius: store.figurePies.radiusOf(1) * pt, fillOpacity: 1, strokeWidth: strokePt * pt, singleOutline: true,
+      strokeColor: outline, strokeOpacity: 1, halo: null, useShapes: legendStore.shapeSettings.enabled }
   }
   // Site markers share one radius rule; each site multiplies it by its size factor.
   const base = style.pointSize * 0.9
@@ -286,7 +291,7 @@ async function exportForRLocked(map) {
       plan: store.colorPlan,
       sizeByIndividuals: store.sizeByIndividuals,
     }).sites
-    if (mode === 'points') {
+    if (mode === 'points' && !store.figurePies) {
       siteMarkers = await mergeRenderedSites(map, siteMarkers, {
         order: new Map(store.colorPlan.groups.map((group, index) => [group.key, index])),
         sizeByIndividuals: store.sizeByIndividuals,
@@ -294,6 +299,7 @@ async function exportForRLocked(map) {
       assertStable()
     }
   }
+  const sitesByKey = new Map(siteMarkers.map(site => [site.key, site]))
   const { shapeFor, strokeFor } = resolveExportSiteStyling({
     shapesEnabled,
     getGroupShape: sp => legendStore.getGroupShape(sp),
@@ -309,6 +315,8 @@ async function exportForRLocked(map) {
         hiddenItems: legendStore.hiddenItems,
         project
       }).map(feature => ({ ...feature, properties: { ...feature.properties, display_shape: 'circle' } }))
+    : store.figurePies && mode === 'points'
+      ? resolveFigureFeatures(store.figurePies, key => sitesByKey.get(key))
     : resolveSiteFeatures(siteMarkers, {
         project,
         shapeFor,

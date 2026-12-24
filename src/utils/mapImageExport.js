@@ -2,14 +2,12 @@ import { withMapExport } from './mapExportQueue'
 import { toPng } from 'html-to-image'
 import { ASPECT_RATIOS } from './constants'
 import { loadImage } from './canvasHelpers'
-import { figureColors, isFigure, journalSizes, showsLegend } from './figureChrome'
-
-export { journalSizes }
+import { figureColors, figureMillimetres, isFigure, showsLegend } from './figureChrome'
 
 export function imageExportDimensions(settings) {
-  const mm = journalSizes[settings.aspectRatio]
+  const mm = figureMillimetres(settings)
   const size = settings.aspectRatio === 'custom'
-    ? { width: settings.customWidth, height: settings.customHeight }
+    ? settings.customUnit === 'mm' ? {} : { width: settings.customWidth, height: settings.customHeight }
     : ASPECT_RATIOS[settings.aspectRatio] || ASPECT_RATIOS['16:9']
   const scale = Number(settings.dpi) / (mm ? 25.4 : 100)
   const width = Math.round((mm || size).width * scale)

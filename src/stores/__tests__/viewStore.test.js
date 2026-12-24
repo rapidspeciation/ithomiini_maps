@@ -73,18 +73,13 @@ describe('useViewStore', () => {
     expect(useViewStore().exportSettings.showCoordinates).toBe(false)
   })
 
-  it('draws figure markers in proportion to the paper, opaque over a prediction, and leaves the map style alone', () => {
+  it('draws figure markers in proportion to the paper and opaque, and leaves the map style alone', () => {
     const store = useViewStore()
     const { pointSize, fillOpacity } = store.mapStyle
     store.markerScale = 0.5
     expect(store.markerStyle).toEqual(store.mapStyle)
     store.exportSettings.enabled = true
-    expect(store.markerStyle).toMatchObject({ pointSize: pointSize / 2, fillOpacity })
-    const sdm = useSDMStore()
-    sdm.metadata = { n_species: 1, species: [{ species: 'Mechanitis polymnia' }] }
-    sdm.enabled = true
-    sdm.selectedSpecies = ['Mechanitis polymnia']
-    expect(store.markerStyle).toMatchObject({ fillOpacity: 1, borderOpacity: 1 })
+    expect(store.markerStyle).toMatchObject({ pointSize: pointSize / 2, fillOpacity: 1, borderOpacity: 1 })
     expect(store.mapStyle).toMatchObject({ pointSize, fillOpacity })
   })
 

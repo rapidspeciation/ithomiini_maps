@@ -29,7 +29,7 @@ export const SOURCE_COLORS = {
   'iNaturalist': '#009E73',
   'GBIF': '#999999',
   'GBIF (UNAM)': '#CC79A7',
-  'GBIF (Other Institutions)': '#999999',
+  'GBIF (Other Institutions)': '#59BDF2',
 }
 
 // Colorblind-safe palette for dynamic categories (Okabe-Ito base + Paul Tol extended)
@@ -43,6 +43,10 @@ export const DYNAMIC_COLORS = [
 // Display labels for internal source and tribe keys (preserve raw keys in data/URLs)
 export const SOURCE_DISPLAY_LABELS = {
   'Sanger Institute': 'Meier Group',
+  'Dore et al.': 'Doré et al.',
+  'Dore et al. (2022)': 'Doré et al. (2022)',
+  'GBIF (UNAM)': 'UNAM (GBIF)',
+  'GBIF (Other Institutions)': 'Other GBIF institutions',
 }
 
 export const displaySourceLabel = (source) => SOURCE_DISPLAY_LABELS[source] || source || 'Unknown'

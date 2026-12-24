@@ -691,6 +691,16 @@ function renderLegendSwatch(row) {
         'stroke-linejoin': stroke ? 'round' : undefined,
       })}/>`
     }
+    case 'ring':
+      // An open circle as wide as its box, outline included (marker-size legend).
+      return `<circle${formatAttrs({
+        cx: round2(cx),
+        cy: round2(cy),
+        r: round2(box.width / 2 - sw / 2),
+        fill: 'none',
+        stroke: stroke ? stroke.hex : 'none',
+        'stroke-width': sw,
+      })}/>`
     case 'dot': {
       const r = Math.min(box.width, box.height) / 2
       return `<circle${formatAttrs({

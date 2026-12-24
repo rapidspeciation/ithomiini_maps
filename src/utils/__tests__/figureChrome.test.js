@@ -83,7 +83,7 @@ describe('figureChrome cross-slice & mobile geometry', () => {
 function figure(settings, paperWidth, context, dark = false) {
   const all = { enabled: true, aspectRatio: 'two-column', uiScale: 1, showCoordinates: true, showNeatline: true,
     includeScaleBar: true, includeAttribution: true, ...settings }
-  const paperHeight = Math.round(paperWidth * (all.aspectRatio === 'one-column' ? 75 / 85 : 120 / 180))
+  const paperHeight = Math.round(paperWidth * ({ 'one-column': 75 / 85, 'half-page': 73 / 88 }[all.aspectRatio] ?? 120 / 180))
   const { left, right, top, bottom } = frameInsets(all, paperWidth)
   const size = { width: paperWidth - left - right, height: paperHeight - top - bottom }
   const map = makeMockMap({ ...size, scaleWidth: size.width * 0.27, scaleLabel: '1000\u00a0km',
@@ -116,6 +116,14 @@ describe('figure paper', () => {
     // Labels have no boxes; ticks point outwards.
     expect(group('graticule').marks.some(({ tag }) => tag === 'rect')).toBe(false)
     expect(group('neatline').marks[0].attrs.width).toBeLessThanOrEqual(width)
+  })
+
+  it('gives each axis of a compact figure at least three ticks', () => {
+    for (const aspectRatio of ['one-column', 'half-page']) {
+      const labels = figure({ aspectRatio }, 700).texts('graticule').map(({ text }) => text)
+      expect(labels.filter(text => /[WE]$/.test(text)).length, aspectRatio).toBeGreaterThanOrEqual(3)
+      expect(labels.filter(text => /[NS]$|^0\u00b0$/.test(text)).length, aspectRatio).toBeGreaterThanOrEqual(3)
+    }
   })
 
   it('keeps the credit, title and panel letter off the map, with a top margin only when used', () => {

@@ -266,7 +266,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         if (seen.has(key)) continue
         seen.add(key)
         const point = m.project(coordinates)
-        const radius = feature.properties?.cluster
+        const radius = feature.properties?.cluster || feature.properties?.marker_radius
           ? clusterMarkerRadius(feature) : pointRadius(feature.properties?.size_factor)
         if (point.x < -radius || point.x > width + radius ||
           point.y < -radius || point.y > height + radius) continue
@@ -336,6 +336,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
 
   /** Clusters are dark count circles; merged sites in point view are pies sized like sites. */
   function clusterMarkerRadius(feature) {
+    if (feature.properties.marker_radius) return Number(feature.properties.marker_radius) + 5
     if (!sites?.merged) return clusterCircleRadius(clusterIndividuals(feature)) + 4
     return pointRadius(store.sizeByIndividuals === false ? 1 : markerSizeFactor(clusterIndividuals(feature), MERGED_SIZE_CAP))
   }
@@ -451,7 +452,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         const cacheKey = `${feature.properties.cluster_id}:${feature.properties.point_count}`
         let summary = clusterSummaries.get(cacheKey)
         if (!summary) {
-          const members = await readClusterLeaves(source, feature.properties.cluster_id, feature.properties.point_count)
+          const members = sites?.figureLeaves?.(feature.properties.cluster_id) || await readClusterLeaves(source, feature.properties.cluster_id, feature.properties.point_count)
           summary = summarizeCluster(members)
           clusterSummaries.set(cacheKey, summary)
           if (clusterSummaries.size > 80) clusterSummaries.delete(clusterSummaries.keys().next().value)

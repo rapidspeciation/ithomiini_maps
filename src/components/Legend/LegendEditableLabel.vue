@@ -155,7 +155,6 @@ function handleBlur() {
   padding: 2px 0;
   border-radius: 2px;
   transition: background-color 0.15s ease;
-  font-style: italic;
 }
 
 .legend-editable-label:hover .label-text {
@@ -171,7 +170,7 @@ function handleBlur() {
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-family: inherit;
-  font-style: italic;
+  font-style: inherit;
   outline: none;
 }
 

@@ -3,6 +3,8 @@ import { DYNAMIC_COLORS } from './constants'
 /** Categorical palettes stop being distinguishable beyond about ten hues. */
 export const MAX_CATEGORY_COLORS = 10
 export const OTHER_COLOR = '#6b7280'
+/** Shares too small to draw in a figure's pie: a warm light grey, apart from the "Other" grey and every category. */
+export const COMBINED_GROUP = Object.freeze({ key: 'combined', label: 'Smaller shares combined', color: '#A89F94' })
 const OTHER_GROUP = Object.freeze({ key: 'other', label: 'Other', color: OTHER_COLOR })
 
 const MISSING = new Set(['', 'NA', 'null', 'NOT_FOUND'])

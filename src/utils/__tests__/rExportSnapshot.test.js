@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, screenGeometry, snapshotDensityLegend, snapshotLegend } from '../rExport/snapshot'
+import { resolveFigureFeatures, resolveHeatmapHexFeatures, resolvePointFeatures, resolveRangeFeatures, resolveSiteFeatures, screenGeometry, snapshotDensityLegend, snapshotLegend } from '../rExport/snapshot'
 import { generateRScript } from '../rExport/rScriptGenerator'
 
 const feature = (properties, coordinates = [-70, -5]) => ({
@@ -58,6 +58,21 @@ describe('R export snapshot', () => {
     expect(out[1].properties).toMatchObject({
       display_color: '#111111', display_segments: null, display_label: 'a', display_shape: 'triangle', species: 'Sp small',
     })
+  })
+
+  it('exports the markers of a figure exactly as the preview draws them', () => {
+    const site = (individuals, locality) => ({ individuals, locality, country: 'Ecuador', records: [feature({ scientific_name: `Sp ${locality}` })] })
+    const sites = { a: site(1, 'one'), b: site(8, 'two') }
+    const slices = [{ key: 'x', label: 'X', color: '#111111', count: 6, fraction: 2 / 3 }, { key: 'y', label: 'Y', color: '#222222', count: 3, fraction: 1 / 3 }]
+    const out = resolveFigureFeatures({ pt: 2, pies: [
+      { id: 'a', siteKeys: ['a'], lng: -70, lat: 0, x: 5, y: 6, rPt: 3.5, records: 1, slices: [slices[0]], stroke: '#1e293b', shape: 'circle' },
+      { id: 'a+b', siteKeys: ['a', 'b'], lng: -71, lat: 1, x: 50, y: 60, rPt: 4.5, records: 9, slices, stroke: '#1e293b', shape: 'circle' },
+    ] }, key => sites[key])
+    expect(out.map(({ properties }) => [properties.record_count, properties.display_radius, properties.screen_x, properties.screen_y]))
+      .toEqual([[9, 9, 100, 120], [1, 7, 10, 12]])
+    expect(out[0].properties).toMatchObject({ collection_location: 'two', individuals: 9, display_site_count: 2, species_count: 2, display_segments: slices.map(({ key, ...slice }) => slice) })
+    expect(out[1].properties).toMatchObject({ display_segments: null, display_color: '#111111', display_label: 'X' })
+    expect(generateRScript({ title: 't' })).toContain('p$display_radius')
   })
 
   it('preserves the exact polygon geometry and resolved range colors in screen coordinates', () => {

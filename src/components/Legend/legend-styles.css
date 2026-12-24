@@ -150,6 +150,13 @@
 .legend-container.is-figure .legend-more { padding-top: 4px; margin-top: 4px; }
 .legend-container.is-figure .legend-more + .legend-more { border-top: 0; padding-top: 0; margin-top: 1px; }
 .legend-container.is-figure .legend-note { color: var(--print-muted); }
+/* Same size and column as the outlined swatches above them. */
+.legend-container.is-figure .more-dot { width: 9px; height: 9px; margin: 0 1.5px; }
+.legend-container.is-figure .legend-size-title { font-style: normal; }
+.is-figure :deep(.legend-item.is-wrap .legend-shape) { margin-top: 1.5px; }
+.legend-size-row { display: flex; align-items: flex-end; gap: 12px; padding-top: 3px; }
+.legend-size { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--print-ink); font-variant-numeric: tabular-nums; }
+.legend-size-mark { display: block; overflow: visible; }
 
 .legend-title {
   display: flex;
