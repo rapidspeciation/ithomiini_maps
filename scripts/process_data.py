@@ -28,10 +28,22 @@ import os
 import json
 import sys
 from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 from scripts.curation.config import DORE_GENUS2_SUBSPECIES
 from scripts.fetch_dore_public_zenodo import ensure_dore_public_data
 from scripts.sheet_config import GOOGLE_SHEET_ID, SHEET_GIDS, get_google_export_url
-from scripts.spatial_qc import DORE_SOURCE, GBIF_SOURCES, SANGER_SOURCE, compute_gbif_quality_flags, compute_spatial_qc
+from scripts.spatial_qc import (
+    DORE_SOURCE,
+    GBIF_SOURCES,
+    MAX_UNCERTAINTY_M,
+    SANGER_SOURCE,
+    compute_gbif_quality_flags,
+    compute_spatial_qc,
+)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # CONFIGURATION
@@ -1777,6 +1789,40 @@ def main(argv=None):
     df_merged = df_merged[~gbif_flagged].copy()
     removed = initial_count - len(df_merged)
     print(f">> Coordinate quality result: {initial_count:,} → {len(df_merged):,} ({removed:,} removed)")
+
+    # Persist input-keyed GBIF spatial QC counts so taxonomic_curation.py reproduces
+    # exact QC & deduplication metadata on every normal pipeline run without stale leaks.
+    gbif_input_count = int(gbif_mask.sum())
+    gbif_removed_spatial = int((gbif_mask & (bad_locality | out_of_bbox | in_ocean)).sum())
+    gbif_after_spatial = gbif_input_count - gbif_removed_spatial
+    gbif_removed_over_10km = int((gbif_mask & (~(bad_locality | out_of_bbox | in_ocean)) & high_uncert).sum())
+    gbif_retained_final = int(df_merged['source'].isin(GBIF_SOURCES).sum())
+
+    audit_path = Path(OUTPUT_DIR) / "gbif_qc_audit.json"
+    audit_payload = {}
+    if audit_path.exists():
+        try:
+            existing_audit = json.loads(audit_path.read_text(encoding='utf-8'))
+            if existing_audit.get("input_key", {}).get("gbif_after_verified_dedup") == gbif_input_count:
+                audit_payload = existing_audit
+        except Exception:
+            audit_payload = {}
+
+    spatial_qc_meta = dict(audit_payload.get("spatial_qc") or {})
+    spatial_qc_meta.update({
+        "max_uncertainty_m": MAX_UNCERTAINTY_M,
+        "missing_uncertainty_retained": True,
+        "ocean_mask_label": spatial["ocean_mask_label"],
+        "gbif_input_records": gbif_input_count,
+        "gbif_removed_ocean_or_bbox": gbif_removed_spatial,
+        "gbif_after_spatial_filter": gbif_after_spatial,
+        "gbif_removed_over_10km": gbif_removed_over_10km,
+        "gbif_retained_final": gbif_retained_final,
+    })
+    audit_payload["spatial_qc"] = spatial_qc_meta
+    audit_payload["map_points_gbif_count"] = gbif_retained_final
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
+    audit_path.write_text(json.dumps(audit_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     # ═══════════════════════════════════════════════════════════════════════
     # SAVE OUTPUT

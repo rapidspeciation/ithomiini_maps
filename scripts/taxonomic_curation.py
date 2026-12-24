@@ -30,8 +30,9 @@ if str(_REPO_ROOT) not in sys.path:
 
 from scripts.curation.apply import curate_records_backbone, load_data
 from scripts.curation.classify import extract_unique_names
-from scripts.curation.config import CURATION_REPORT, TAXONOMY_DIR
+from scripts.curation.config import CURATION_REPORT, DATA_FILE, GBIF_QC_AUDIT_FILE, TAXONOMY_DIR
 from scripts.curation.report import assess_data_quality, print_quality_report
+from scripts.spatial_qc import GBIF_SOURCES
 from scripts.taxonomy.resolver import TaxonomyResolver
 
 logging.basicConfig(
@@ -40,6 +41,37 @@ logging.basicConfig(
     datefmt="%H:%M:%S",
 )
 log = logging.getLogger(__name__)
+
+
+def load_matching_gbif_audit(records, audit_path=None):
+    """Return GBIF download/QC/dedup audit metadata only when keyed to the current records."""
+    path = Path(audit_path) if audit_path else GBIF_QC_AUDIT_FILE
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        log.warning(f"Ignoring unreadable GBIF QC audit {path}: {exc}")
+        return None
+
+    actual_gbif = sum(1 for r in records if r.get("source") in GBIF_SOURCES)
+    expected_gbif = (
+        payload.get("map_points_gbif_count")
+        if payload.get("map_points_gbif_count") is not None
+        else (payload.get("spatial_qc") or {}).get("gbif_retained_final")
+    )
+    if expected_gbif is None or int(expected_gbif) != actual_gbif:
+        log.info(
+            f"Skipping stale GBIF QC audit {path.name}: expected {expected_gbif} GBIF rows, "
+            f"found {actual_gbif}"
+        )
+        return None
+
+    extra = {}
+    for key in ("gbif_replay_path", "spatial_qc", "duplicate_audit_c082"):
+        if key in payload and payload[key] is not None:
+            extra[key] = payload[key]
+    return extra or None
 
 
 def build_backbone_report(quality, unique_results, resolver, extra_metadata=None):
@@ -53,7 +85,8 @@ def build_backbone_report(quality, unique_results, resolver, extra_metadata=None
         "backbone_taxa_count": len(resolver.backbone),
         "synonym_rules_count": len(resolver.synonyms),
         "provisional_taxa_count": len(resolver.provisional),
-        "retained_color_forms_count": len(resolver.color_forms),
+        "retained_color_forms_rows": resolver.color_form_rows_count,
+        "retained_color_forms_lookup_keys": len(resolver.color_forms),
         "api_fallback_calls": 0,
     }
     if extra_metadata:
@@ -140,7 +173,11 @@ def main(argv=None):
     elapsed = time.time() - start_time
     log.info(f"Resolved {len(unique_results)} unique combinations in {elapsed:.2f}s (0 API calls)")
 
-    report = build_backbone_report(quality, unique_results, resolver)
+    extra_metadata = None
+    if input_path.resolve() == DATA_FILE.resolve():
+        extra_metadata = load_matching_gbif_audit(records)
+
+    report = build_backbone_report(quality, unique_results, resolver, extra_metadata=extra_metadata)
     CURATION_REPORT.parent.mkdir(parents=True, exist_ok=True)
     CURATION_REPORT.write_text(json.dumps(report, indent=2, default=str, ensure_ascii=False) + "\n", encoding="utf-8")
     log.info(f"Report saved to {CURATION_REPORT}")

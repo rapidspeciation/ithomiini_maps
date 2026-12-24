@@ -26,6 +26,7 @@ NO_SSP_RE = re.compile(r"^\(?\s*no subspecies described\s*\)?$", re.IGNORECASE)
 HIGHER_RANK_RE = re.compile(
     r"(\bsp\.$|\((family|tribe|subfamily|genus)\)$|^Unknown species$)", re.IGNORECASE
 )
+HIGHER_RANK_SUFFIX_RE = re.compile(r"(ini|idae|inae|oidea)$", re.IGNORECASE)
 COUNT_SUFFIX_RE = re.compile(r"\s*\(\d+\)\s*$")
 
 
@@ -46,11 +47,12 @@ class ResolutionResult:
     reference: str = ""
     tribe: str = ""
     family: str = ""
+    recorded_as: str = ""
 
     def name_correction_payload(self) -> dict[str, str] | None:
         if not self.changed:
             return None
-        recorded = (
+        recorded = self.recorded_as or (
             f"{self.scientific_name_original} {self.subspecies_original}".strip()
             if self.subspecies_original
             else self.scientific_name_original
@@ -76,13 +78,15 @@ def _split_binomial(name: str) -> tuple[str, str]:
     return "", ""
 
 
-def _parse_color_form_names(retained_csv: Path) -> dict[str, dict[str, str]]:
+def _parse_color_form_names(retained_csv: Path) -> tuple[dict[str, dict[str, str]], int]:
     """Build exact-name lookup for retained color forms (both displayed and original labels)."""
     forms: dict[str, dict[str, str]] = {}
+    row_count = 0
     if not retained_csv.exists():
-        return forms
+        return forms, row_count
     with retained_csv.open("r", encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
+            row_count += 1
             info = {
                 "form_group": row.get("form_group", "").strip(),
                 "source_citation": row.get("source_citation", "").strip(),
@@ -104,7 +108,7 @@ def _parse_color_form_names(retained_csv: Path) -> dict[str, dict[str, str]]:
                         forms[f"{lead_species} {cleaned}".lower()] = info
                     elif cleaned:
                         forms[cleaned.lower()] = info
-    return forms
+    return forms, row_count
 
 
 class TaxonomyResolver:
@@ -114,6 +118,7 @@ class TaxonomyResolver:
         self.synonyms: dict[str, dict[str, str]] = {}
         self.provisional: dict[str, dict[str, str]] = {}
         self.color_forms: dict[str, dict[str, str]] = {}
+        self.color_form_rows_count: int = 0
         self._load()
 
     def _load(self) -> None:
@@ -129,7 +134,9 @@ class TaxonomyResolver:
             for row in csv.DictReader(fh):
                 self.provisional[row["input_name"].strip()] = row
 
-        self.color_forms = _parse_color_form_names(self.taxonomy_dir / "retained_color_forms.csv")
+        self.color_forms, self.color_form_rows_count = _parse_color_form_names(
+            self.taxonomy_dir / "retained_color_forms.csv"
+        )
 
     def _is_in_backbone(self, name: str) -> bool:
         return name in self.backbone
@@ -292,10 +299,13 @@ class TaxonomyResolver:
 
         # Fallback: Higher-rank / unidentified vs unresolved
         genus, sp_ep = _split_binomial(in_sp)
-        if not in_sp or len(in_sp.split()) == 1 or HIGHER_RANK_RE.search(in_sp):
+        is_higher_rank = bool(HIGHER_RANK_RE.search(in_sp)) or (
+            len(in_sp.split()) == 1 and bool(HIGHER_RANK_SUFFIX_RE.search(in_sp))
+        )
+        if not in_sp or len(in_sp.split()) == 1 or is_higher_rank:
             return ResolutionResult(
                 scientific_name=in_sp,
-                genus=genus if not HIGHER_RANK_RE.search(in_sp) else "",
+                genus="" if is_higher_rank else genus,
                 species="",
                 subspecies=in_ssp,
                 scientific_name_original="",
@@ -338,6 +348,7 @@ class TaxonomyResolver:
         tribe, family, _ = self._backbone_meta(canon, target_sp)
 
         changed = (target_sp != in_sp) or (target_ssp != in_ssp)
+        recorded_input = f"{in_sp} {in_ssp}".strip() if in_ssp else in_sp
         status = "synonym_resolved"
         if mtype in ("orthographic_variant", "subspecies_typo"):
             status = "spelling_corrected"
@@ -360,6 +371,7 @@ class TaxonomyResolver:
             reference=ref,
             tribe=tribe,
             family=family,
+            recorded_as=recorded_input if changed else "",
         )
 
     def _apply_binomial_rule(
@@ -372,6 +384,7 @@ class TaxonomyResolver:
         canon_rank = rule["canonical_rank"]
         mtype = rule["mapping_type"]
         ref = rule["mapping_authority_citation"]
+        recorded_input = f"{in_sp} {in_ssp}".strip() if in_ssp else in_sp
 
         old_parts = in_sp.split()
         old_sp_ep = old_parts[1] if len(old_parts) >= 2 else ""
@@ -407,6 +420,7 @@ class TaxonomyResolver:
                 reference=ref,
                 tribe=tribe,
                 family=family,
+                recorded_as=recorded_input,
             )
 
         # Case A: Nominotypical spelling correction (orthographic_variant + old_ssp == old_species_epithet)
@@ -439,6 +453,7 @@ class TaxonomyResolver:
                 reference=ref,
                 tribe=tribe,
                 family=family,
+                recorded_as=recorded_input,
             )
 
         # Case B: Species-only synonymy repeating the old species epithet
@@ -465,6 +480,7 @@ class TaxonomyResolver:
                     reference=ref,
                     tribe=tribe,
                     family=family,
+                    recorded_as=recorded_input,
                 )
             if self._is_color_form(cand):
                 return ResolutionResult(
@@ -483,6 +499,7 @@ class TaxonomyResolver:
                     reference=ref,
                     tribe=tribe,
                     family=family,
+                    recorded_as=recorded_input,
                 )
             # Drop unsupported nominotypical epithet; preserve it in subspecies_original
             return ResolutionResult(
@@ -501,6 +518,7 @@ class TaxonomyResolver:
                 reference=ref,
                 tribe=tribe,
                 family=family,
+                recorded_as=recorded_input,
             )
 
         # Case C: Subspecies-rank rule with repeated/matching epithet -> canonical trinomial
@@ -521,6 +539,7 @@ class TaxonomyResolver:
                 reference=ref,
                 tribe=tribe,
                 family=family,
+                recorded_as=recorded_input,
             )
 
         # Case C (general): Preserve other subspecies epithets verbatim under target_species
@@ -551,6 +570,7 @@ class TaxonomyResolver:
             reference=ref,
             tribe=tribe,
             family=family,
+            recorded_as=recorded_input,
         )
 
     def resolve_record(self, record: dict) -> ResolutionResult:

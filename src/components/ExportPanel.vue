@@ -86,7 +86,13 @@ const exportCSV = () => {
 
     const headers = columns.map(col => ({
       label: col,
-      value: row => (col === 'source' ? displaySourceLabel(row.source) : row[col]),
+      value: row => {
+        if (col === 'source') return displaySourceLabel(row.source)
+        if (col === 'subspecies') {
+          return row.subspecies === row.scientific_name ? '' : (row.subspecies ?? '')
+        }
+        return row[col]
+      },
     }))
     // Omit UTF-8 BOM and keep LF line endings so R read.csv and pandas.read_csv read clean headers.
     const csv = rowsToCsv(headers, data, { newline: '\n' })
@@ -128,6 +134,9 @@ const exportGeoJSON = () => {
         properties: {
           ...f.properties,
           source: displaySourceLabel(f.properties?.source),
+          subspecies: f.properties?.subspecies === f.properties?.scientific_name
+            ? null
+            : (f.properties?.subspecies ?? null),
         },
       }))
     }

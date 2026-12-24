@@ -199,7 +199,7 @@ Each record in `map_points.json` contains:
   "lng": -77.8123,
   "mimicry_ring": "Tiger",
   "sequencing_status": "Sequenced",
-  "source": "Meier Group",
+  "source": "Sanger Institute",
   "country": "Ecuador",
   "image_url": "https://wsrv.nl/?url=...",
   "date": "2023-05-15"
@@ -226,23 +226,19 @@ The pipeline reads `scripts/sequencing_evidence.json` offline. To refresh it, ru
 
 ## Taxonomic Curation
 
-All occurrence records pass through an automated taxonomic curation pipeline (`scripts/curation/`) that validates and corrects scientific names. Each curated record includes a `curation_basis` field indicating how the name was resolved:
+All occurrence records pass through a deterministic, 100% offline prep-time taxonomic curation pipeline (`scripts/taxonomy/` and `scripts/curation/`) backed by the self-contained versioned taxonomy tables in `data/taxonomy/` (`backbone_taxa.csv`, `synonym_map.csv`, `provisional_taxa.csv`, `retained_color_forms.csv`, built from Butterflies of America `9-III-2024` plus cited specialist taxonomic revisions; zero live GBIF Backbone API fallback calls and zero load-time frontend mutations).
 
-| `curation_basis` | Meaning |
+Each curated record carries citation-backed provenance fields:
+
+| Field | Meaning |
 |---|---|
-| **GBIF** | Exact match in the GBIF backbone taxonomy (cached) |
-| **GBIF Synonym** | Name recognized as a synonym and resolved to its accepted name via GBIF |
-| **GBIF API** | Resolved via a live query to the GBIF species match API (when not in cache) |
-| **Ref. Taxonomy** | Verified against a compiled reference taxonomy (Butterflies of America / nymphalidae.net) |
-| **Literature** | Corrected or verified based on specialist literature review |
-| **Typo Detection** | Subspecies spelling auto-corrected (edit-distance detection confirmed by known subspecies list) |
-| *(empty)* | Name could not be resolved (not found, API error, or higher-rank match only) |
-
-Additional output fields:
-
-- `curation_status` — outcome of the curation process (e.g. `verified`, `synonym_resolved`, `not_found`)
-- `curated_name` — the final recommended scientific name after all corrections
-- `scientific_name_original` — preserved when the name was changed by synonym resolution
+| `curation_basis` | Primary taxonomic authority citation (e.g. `BoA 9-III-2024 (https://...)`, specialist revision such as `van der Heijden et al. 2025`, `Penz et al. 2014`, `Penz 2021`, `Kozak et al. 2015`, `Lamas 2004`, or `higher_rank_or_unidentified`) |
+| `curation_status` | Deterministic resolution outcome (`verified`, `verified_nominotypical`, `synonym_resolved`, `spelling_corrected`, `dore_crosswalk_resolved`, `retained_color_form`, `subspecies_unresolved`, `provisional`, `not_curated`, or `not_found`) |
+| `taxon_status` | Canonical taxon classification (`accepted`, `accepted_species_subspecies_unresolved`, `retained_color_form`, `undescribed_morphospecies`, `unresolved_genus_placeholder`, `hybrid`, `geographic_outlier`, `higher_rank_or_unidentified`, or `unresolved`) |
+| `curated_name` | Final canonical scientific name (trinomial when a subspecies or retained color form is present, else binomial) |
+| `scientific_name_original` | Original species binomial preserved when renamed by synonymy or spelling correction |
+| `subspecies_original` | Original subspecies epithet preserved when corrected, dropped (monotypic nominotypical), or normalized |
+| `name_correction` | Prep-time provenance object (`{ "recorded_as": "...", "reference": "..." }`) surfaced directly in UI tooltips without mutating loaded records |
 
 ## Credits
 

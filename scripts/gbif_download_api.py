@@ -6,6 +6,7 @@ Use --force to request a new DOI. --keys-only prints the exact query.
 """
 
 import requests
+import hashlib
 import json
 import sys
 import time
@@ -33,6 +34,7 @@ TEMP_DIR = PROJECT_ROOT / "temp_gbif_download"
 OUTPUT_FILE = OUTPUT_DIR / "gbif_occurrences.json"
 CITATION_FILE = OUTPUT_DIR / "gbif_citation.json"
 TAXON_KEY_VALIDATION_FILE = OUTPUT_DIR / "gbif_taxon_key_validation.json"
+GBIF_QC_AUDIT_FILE = OUTPUT_DIR / "gbif_qc_audit.json"
 
 # Polling interval for download status
 POLL_INTERVAL_SECONDS = 30
@@ -1084,6 +1086,52 @@ def save_citation(download_info, source_counts, total_records):
     print(f"  Citation: {citation['citation_text']}")
 
 
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def save_gbif_qc_audit(download_info, raw_count, dedup_records, dropped_dups, dwca_zip=None):
+    """Persist input-keyed GBIF download & deduplication audit for downstream curation reports."""
+    dwca_sha256 = _sha256_file(dwca_zip) if dwca_zip and Path(dwca_zip).exists() else None
+    dl_key = (download_info or {}).get('key')
+    doi = (download_info or {}).get('doi')
+    if dwca_zip:
+        replay_path = (
+            f"Path A (immutable DWCA {Path(dwca_zip).name}, "
+            f"DOI {doi or 'unknown'}, SHA-256 {dwca_sha256})"
+        )
+    else:
+        replay_path = f"GBIF Download API (key {dl_key or 'unknown'}, DOI {doi or 'unknown'})"
+
+    payload = {
+        "updated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "input_key": {
+            "download_key": dl_key,
+            "doi": doi,
+            "dwca_zip": Path(dwca_zip).name if dwca_zip else None,
+            "dwca_sha256": dwca_sha256,
+            "gbif_raw_dwca_records": raw_count,
+            "gbif_after_verified_dedup": len(dedup_records),
+        },
+        "gbif_replay_path": replay_path,
+        "spatial_qc": {
+            "gbif_raw_dwca_records": raw_count,
+            "gbif_after_verified_dedup": len(dedup_records),
+        },
+        "duplicate_audit_c082": {
+            "verified_inat_duplicates_dropped_count": len(dropped_dups),
+            "verified_inat_duplicates_dropped": dropped_dups,
+        },
+    }
+    GBIF_QC_AUDIT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    GBIF_QC_AUDIT_FILE.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"GBIF QC audit saved to {GBIF_QC_AUDIT_FILE}")
+
+
 def cleanup_temp():
     """Clean up temporary files."""
     import shutil
@@ -1200,6 +1248,15 @@ def main():
     # Save citation (total_records remains raw DWCA total; dataset_breakdown reflects deduplicated 2-layer split)
     if download_info:
         save_citation(download_info, source_counts, len(raw_records))
+
+    # Persist input-keyed download & deduplication audit for process_data.py and taxonomic_curation.py
+    save_gbif_qc_audit(
+        download_info,
+        raw_count=len(raw_records),
+        dedup_records=records,
+        dropped_dups=dropped_dups,
+        dwca_zip=args.dwca_zip.resolve() if args.dwca_zip else None,
+    )
 
     # Statistics
     print("\n" + "=" * 70)

@@ -12,6 +12,7 @@ SCRIPTS_DIR = Path(__file__).parent.parent
 DATA_FILE = PROJECT_ROOT / "public" / "data" / "map_points.json"
 OUTPUT_DIR = PROJECT_ROOT / "public" / "data"
 CURATION_REPORT = OUTPUT_DIR / "taxonomic_curation_report.json"
+GBIF_QC_AUDIT_FILE = OUTPUT_DIR / "gbif_qc_audit.json"
 TAXONOMY_CACHE_FILE = OUTPUT_DIR / "gbif_taxonomy_cache.json"
 TAXON_KEYS_FILE = OUTPUT_DIR / "gbif_taxon_keys.json"
 CORRECTIONS_FILE = SCRIPTS_DIR / "taxonomic_corrections.json"

@@ -267,3 +267,159 @@ def test_color_form_retention(resolver: TaxonomyResolver):
     r2 = resolver.resolve("Heliconius doris", "f. azul")
     assert r2.curation_status == "retained_color_form"
     assert r2.subspecies == "f. azul"
+
+
+def test_higher_rank_names_never_populate_genus(resolver: TaxonomyResolver):
+    from scripts.curation.apply import curate_records_backbone
+
+    higher_ranks = [
+        "Ithomiini",
+        "Heliconiini",
+        "Haeterini",
+        "Riodinidae",
+        "Nymphalidae",
+        "Lycaenidae",
+        "Danainae",
+        "Papilionoidea",
+    ]
+    for name in higher_ranks:
+        res = resolver.resolve(name)
+        assert res.genus == "", f"Higher-rank {name} leaked into genus: {res.genus!r}"
+        assert res.taxon_status == "higher_rank_or_unidentified"
+
+    # Real single-word genus still preserves its genus name
+    real_genus = resolver.resolve("Ithomia")
+    assert real_genus.genus == "Ithomia"
+    assert real_genus.species == ""
+
+    # End-to-end curate_records_backbone writes "Unknown" even if input had tribe in genus
+    recs = [{"id": "1", "scientific_name": "Ithomiini", "genus": "Ithomiini", "species": "sp.", "subspecies": None}]
+    curated, _, _ = curate_records_backbone(recs, taxonomy_dir=TAXONOMY_DIR, write_outputs=False)
+    assert curated[0]["genus"] == "Unknown"
+    assert curated[0]["species"] == "sp."
+
+
+def test_manifest_has_zero_higher_rank_genera():
+    import re
+
+    manifest_path = REPO_ROOT / "public" / "data" / "data_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    bad = []
+    suffix_re = re.compile(r"(ini|idae|inae|oidea)$", re.IGNORECASE)
+    for tribe, tinfo in manifest.get("taxa", {}).items():
+        for g in tinfo.get("genus", []):
+            if suffix_re.search(g):
+                bad.append((tribe, g))
+    assert bad == [], f"Higher-rank names found in data_manifest.json genus filter: {bad}"
+
+
+def test_fix2_trapped_species_overrides_and_ambiguous_exclusions(resolver: TaxonomyResolver):
+    elevated = {
+        ("Heliconius sapho", "hewitsoni"): "Heliconius hewitsoni",
+        ("Heliconius cydno", "pachinus"): "Heliconius pachinus",
+        ("Ceratinia tutia", "poecila"): "Ceratinia poecila",
+        ("Olyras crathis", "theon"): "Olyras theon",
+        ("Pseudoscada timna", "pusio"): "Pseudoscada pusio",
+        ("Pteronymia oneida", "asopo"): "Pteronymia asopo",
+        ("Pteronymia alissa", "andreas"): "Pteronymia andreas",
+        ("Cithaerias pireta", "aurorina"): "Cithaerias aurorina",
+        ("Episcada sulphurea", "arcadia"): "Episcada arcadia",
+    }
+    for (sp, ssp), exp_sp in elevated.items():
+        res = resolver.resolve(sp, ssp)
+        assert res.scientific_name == exp_sp
+        assert res.subspecies == ""
+        assert res.taxon_status == "accepted"
+        assert res.changed is True
+        assert res.name_correction_payload()["recorded_as"] == f"{sp} {ssp}"
+
+    # Ambiguous / likely mislabeled combinations remain unmoved as subspecies_unresolved
+    for sp, ssp in [
+        ("Heliconius melpomene", "numata"),
+        ("Heliconius melpomene", "cydno"),
+        ("Heliconius melpomene", "heurippa"),
+        ("Melinaea ethra", "mnemopsis"),
+        ("Heliconius timareta", "tristero"),
+    ]:
+        res = resolver.resolve(sp, ssp)
+        assert res.scientific_name == sp
+        assert res.subspecies == ssp
+        assert res.curation_status == "subspecies_unresolved"
+        assert res.changed is False
+
+
+def test_fix3_cited_subspecies_typos(resolver: TaxonomyResolver):
+    typos = {
+        ("Dione juno", "huascama"): ("Dione juno", "huascuma"),
+        ("Pierella luna", "palida"): ("Pierella luna", "pallida"),
+        ("Dione moneta", "poeyi"): ("Dione moneta", "poeyii"),
+        ("Heliconius hecalesia", "logarena"): ("Heliconius hecalesia", "longarena"),
+        ("Heliconius burneyi", "lindingii"): ("Heliconius burneyi", "lindigii"),
+        ("Scada zibia", "quotodiana"): ("Scada zibia", "quotidiana"),
+        ("Melinaea mnasias", "erastosthenes"): ("Melinaea mnasias", "eratosthenes"),
+        ("Episcada polita", "cabensis"): ("Episcada polita", "cabenis"),
+        ("Pierella lena", "hrasiliensis"): ("Pierella lena", "brasiliensis"),
+        ("Heliconius clysonymus", "hygiona"): ("Heliconius clysonymus", "hygiana"),
+        ("Heliconius burneyi", "nuebneri"): ("Heliconius burneyi", "huebneri"),
+        ("Heliconius erato", "demaphoon"): ("Heliconius erato", "demophoon"),
+        ("Ceratinia tutia", "tufia"): ("Ceratinia tutia", "tutia"),
+    }
+    for (sp, bad_ssp), (exp_sp, exp_ssp) in typos.items():
+        res = resolver.resolve(sp, bad_ssp)
+        assert (res.scientific_name, res.subspecies) == (exp_sp, exp_ssp)
+        assert res.curation_status == "spelling_corrected"
+        assert res.taxon_status == "accepted"
+        assert res.name_correction_payload()["recorded_as"] == f"{sp} {bad_ssp}"
+
+    # Valid BoA spellings that legacy matcher wrongly inverted stay untouched
+    assert resolver.resolve("Pierella luna", "pallida").curation_status == "verified"
+    assert resolver.resolve("Hypoleria lavinia", "vaniliana").curation_status == "verified"
+
+
+def test_fix4_recorded_as_preserves_unchanged_epithet_and_never_invents(resolver: TaxonomyResolver):
+    r1 = resolver.resolve("Ithomia derasa", "travella")
+    assert r1.scientific_name == "Ithomia salapia"
+    assert r1.subspecies == "travella"
+    assert r1.name_correction_payload()["recorded_as"] == "Ithomia derasa travella"
+
+    r2 = resolver.resolve("Hypoleria cidonia", "iquitina")
+    assert r2.scientific_name == "Hypoleria sarepta"
+    assert r2.subspecies == "iquitina"
+    assert r2.name_correction_payload()["recorded_as"] == "Hypoleria cidonia iquitina"
+
+    # Never invent a subspecies that was not in the input
+    r3 = resolver.resolve("Greta oto", None)
+    assert r3.scientific_name == "Greta morgane"
+    assert r3.subspecies == "oto"
+    assert r3.name_correction_payload()["recorded_as"] == "Greta oto"
+
+
+def test_fix5_backbone_report_color_form_counts_and_keyed_gbif_audit(resolver: TaxonomyResolver, tmp_path: Path):
+    from scripts.taxonomic_curation import build_backbone_report, load_matching_gbif_audit
+
+    report = build_backbone_report({"issues": {}}, [], resolver)
+    assert report["metadata"]["retained_color_forms_rows"] == 40
+    assert report["metadata"]["retained_color_forms_lookup_keys"] == 45
+    assert "retained_color_forms_count" not in report["metadata"]
+
+    audit_file = tmp_path / "gbif_qc_audit.json"
+    audit_file.write_text(json.dumps({
+        "map_points_gbif_count": 2,
+        "gbif_replay_path": "Path A test",
+        "spatial_qc": {"gbif_retained_final": 2},
+        "duplicate_audit_c082": {"verified_inat_duplicates_dropped_count": 8},
+    }), encoding="utf-8")
+
+    # Matching GBIF record count loads audit
+    recs_match = [
+        {"source": "iNaturalist"},
+        {"source": "GBIF (Museums & other)"},
+        {"source": "Sanger Institute"},
+    ]
+    loaded = load_matching_gbif_audit(recs_match, audit_path=audit_file)
+    assert loaded is not None
+    assert loaded["gbif_replay_path"] == "Path A test"
+
+    # Mismatched GBIF record count refuses stale audit
+    recs_stale = [{"source": "iNaturalist"}]
+    assert load_matching_gbif_audit(recs_stale, audit_path=audit_file) is None

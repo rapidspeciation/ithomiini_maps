@@ -91,3 +91,34 @@ Programmatic verification of all 143 legacy display rules (`public/data/taxonomy
 | *Necyria bellona* | Riodinidae | [CoL XR `747KP`](https://www.checklistbank.org/dataset/3LR/taxon/747KP); GLI `461859` (*Lyropteryx bellona* in BoA 9-III-2024) |
 | *Eresia mimas* | Nymphalidae | [CoL XR `6GH56`](https://www.checklistbank.org/dataset/3LR/taxon/6GH56); GLI `498824` (*Eresia ithomioides mimas* in BoA 9-III-2024) |
 | *Eresia quintilla* | Nymphalidae | [CoL XR `6GH4S`](https://www.checklistbank.org/dataset/3LR/taxon/6GH4S); GLI `498828` (*Eresia ithomioides quintilla* in BoA 9-III-2024) |
+
+---
+
+## 6. Round 1 Adjudication: Trapped Species-Rank Trinomials & Cited Subspecies Typos
+
+### 6.1 Unambiguous Species-Rank `trinomial_override` Rules (31 rules; 512 records / 185 thinned SDM points)
+
+An audit of all 37 focal-tribe `subspecies_unresolved` trinomials whose `Genus + subspecies_epithet` matches an accepted species in `backbone_taxa.csv` (528 records; 190 thinned SDM points) confirmed **31 unambiguous historical subspecies combinations** now accepted at species rank in BoA `9-III-2024` (and Lamas 2004 / Doré 2021 / Penz et al. 2014 / Rosser & Mallet 2024):
+
+- *Heliconius sapho hewitsoni* → *Heliconius hewitsoni* (117), *Ceratinia tutia poecila* → *Ceratinia poecila* (83), *Heliconius cydno pachinus* → *Heliconius pachinus* (78), *Pteronymia oneida asopo* → *Pteronymia asopo* (45), *Olyras crathis theon* → *Olyras theon* (40), *Pseudoscada timna pusio* → *Pseudoscada pusio* (40), *Cithaerias pireta aurorina* → *Cithaerias aurorina* (17), *Pteronymia alissa andreas* → *Pteronymia andreas* (16), *Episcada sulphurea arcadia* → *Episcada arcadia* (9), *Oleria victorine paula* → *Oleria paula* (7), *Melinaea ludovica idae* → *Melinaea idae* (6), *Hyposcada illinissa dujardini* → *Hyposcada dujardini* (6), *Melinaea ethra lilis* → *Melinaea lilis* (5), *Mechanitis lysimnia menapis* → *Mechanitis menapis* (5), *Pteronymia teresita thabena* → *Pteronymia thabena* (5), *Hypomenitis libethris dercetis* → *Hypomenitis dercetis* (4), *Pteronymia gertschi sexpunctata* → *Pteronymia sexpunctata* (4), *Ithomia agnosia pseudoagalla* → *Ithomia pseudoagalla* (3), *Pierella astyoche lucia* → *Pierella lucia* (2), *Philaethria dido diatonica* → *Philaethria diatonica* (2), *Euptoieta claudia hortensia* → *Euptoieta hortensia* (2), *Hyalyris oulita ocna* → *Hyalyris ocna* (2), *Napeogenes inachia pharo* → *Napeogenes pharo* (2), *Pteronymia zerlina alina* → *Pteronymia alina* (2), *Napeogenes apulia lycora* → *Napeogenes lycora* (2), *Veladyris pardalis cytharista* → *Veladyris cytharista* (2), *Godyris nepos hewitsoni* → *Godyris hewitsoni* (2), *Cithaerias pyritosa aurora* → *Cithaerias aurora* (1; Penz et al. 2014), *Euptoieta claudia sunides* → *Euptoieta sunides* (1), *Napeogenes apulia sulphureophila* → *Napeogenes sulphureophila* (1), and *Oleria onega agarista* → *Oleria agarista* (1).
+
+### 6.2 Excluded / Ambiguous Trinomials Retained Unmoved (6 combinations; 16 records / 5 thinned points)
+
+The remaining **6** combinations were intentionally **not** auto-reassigned and remain flagged `subspecies_unresolved` pending specimen review:
+
+| Recorded Trinomial | Records (Thinned) | Geography / Institution | Reason Excluded from Automatic Species Transfer |
+|---|---:|---|---|
+| *Heliconius timareta tristero* | 10 (2) | Colombia | Rank disputed between primary authorities: Brower (1996) & BoA `9-III-2024` list *H. tristero* as a species, whereas Mérot et al. (2013) & Rosser & Mallet (2024) place *tristero* as a subspecies of *H. timareta*. Conservatively retained under *H. timareta*. |
+| *Melinaea ethra mnemopsis* | 2 (1) | Bolivia (RBINS) | Ambiguous historical museum label (*M. mnemopsis* TL Peru; *M. ethra* complex revised by van der Heijden et al. 2025). |
+| *Heliconius melpomene cydno* | 1 (0) | Colombia (IAvH) | Likely hybrid (*H. melpomene* × *H. cydno*) or concatenated two-species label. |
+| *Heliconius melpomene numata* | 1 (0) | Colombia (IAvH) | Likely mislabeled / concatenated two-species label (*H. melpomene* + *H. numata*). |
+| *Heliconius melpomene heurippa* | 1 (1) | Colombia (IAvH) | Hybrid species (*H. heurippa*, Mavárez et al. 2006) recorded under *H. melpomene* at the same institution as the two concatenated labels above. |
+| *Napeogenes inachia paruensis* | 1 (1) | Peru (CLEV) | Geographic mismatch (*Napeogenes paruensis* d'Almeida, 1958 has TL Pará, Brazil / Guianas; specimen is from Huallaga, Peru). |
+
+### 6.3 Cited `subspecies_typo` Rules (15 rules; 5,382 records) & Skipped Legacy Auto-Matcher Changes
+
+Fifteen verified 1-edit subspecies misspellings matching an exact accepted BoA `9-III-2024` subspecies of the same species were added to `synonym_rules.csv`:
+
+- **High-volume unresolved misspellings (9 rules; 5,372 records):** *Dione juno huascama* → *huascuma* (5,229), *Pierella luna palida* → *pallida* (71), *Dione moneta poeyi* → *poeyii* (21), *Heliconius hecalesia logarena* → *longarena* (17), *Heliconius burneyi lindingii* → *lindigii* (11), *Scada zibia quotodiana* → *quotidiana* (6), *Melinaea marsaeus riley* → *rileyi* (6), *Eueides lampeto acacates* → *acacetes* (6), *Melinaea mnasias erastosthenes* → *eratosthenes* (5).
+- **Restored genuine GBIF typos compared to baseline `2c7c07b` (6 rules; 10 records):** *Episcada polita cabensis* → *cabenis* (4), *Pierella lena hrasiliensis* → *brasiliensis* (2), *Heliconius clysonymus hygiona* → *hygiana* (1), *Heliconius burneyi nuebneri* → *huebneri* (1), *Heliconius erato demaphoon* → *demophoon* (1), *Ceratinia tutia tufia* → *tutia* (1).
+- **Intentionally skipped legacy auto-matcher rewrites (3 groups; 9 records):** *Pierella luna pallida* → *palida* (4; legacy matcher inverted valid BoA spelling), *Hypoleria lavinia vaniliana* → *vanilia* (1; legacy matcher overwrote valid BoA subspecies), and *Hypothyris euclea eucania* → *leucania* (4; neither spelling is accepted in BoA `9-III-2024`).

@@ -161,11 +161,11 @@ def curate_records_backbone(
         curated["scientific_name"] = res.scientific_name
         if res.genus:
             curated["genus"] = res.genus
-        elif not curated.get("genus"):
+        elif res.taxon_status == "higher_rank_or_unidentified" or not curated.get("genus"):
             curated["genus"] = "Unknown"
         if res.species:
             curated["species"] = res.species
-        elif not curated.get("species"):
+        elif res.taxon_status == "higher_rank_or_unidentified" or not curated.get("species"):
             curated["species"] = "sp."
         curated["subspecies"] = res.subspecies or None
         curated["curated_name"] = res.curated_name or curated["scientific_name"]

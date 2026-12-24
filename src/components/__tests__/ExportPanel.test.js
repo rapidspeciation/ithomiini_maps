@@ -108,3 +108,54 @@ it('uses Meier Group in BibTeX, CSV, and GeoJSON exports (zero Sanger Institute 
   const geoObj = JSON.parse(await blobs[1].text())
   expect(geoObj.features[0].properties.source).toBe('Meier Group')
 })
+
+it('exports blank/null subspecies for species-only rows like CAM070560 after loader normalization', async () => {
+  mount('export')
+  await nextTick()
+
+  const dataset = useDatasetStore(pinia)
+  dataset.loading = false
+  // Simulate a real species-only row on disk (CAM070560: subspecies=null) after datasetStore UI sentinel
+  const diskRow = {
+    id: 'CAM070560',
+    scientific_name: 'Godyris dircenna',
+    genus: 'Godyris',
+    species: 'dircenna',
+    subspecies: null,
+    subspecies_original: 'dircenna',
+    family: 'Nymphalidae',
+    tribe: 'Ithomiini',
+    source: 'Sanger Institute',
+    country: 'Ecuador',
+    lat: -1.0,
+    lng: -77.6,
+  }
+  // datasetStore loader sentinel sets subspecies = scientific_name for UI grouping
+  diskRow.subspecies = diskRow.scientific_name
+  dataset.allFeatures = [diskRow]
+  await nextTick()
+
+  const blobs = []
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    blobs.push(blob)
+    return 'blob:test'
+  })
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+  const csvBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('CSV'))
+  const geoBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('GeoJSON'))
+  csvBtn.click()
+  geoBtn.click()
+  await nextTick()
+
+  expect(blobs.length).toBe(2)
+  const csvLines = (await blobs[0].text()).trim().split('\n')
+  const headers = csvLines[0].split(',')
+  const values = csvLines[1].split(',')
+  const sspIdx = headers.indexOf('subspecies')
+  expect(values[sspIdx]).toBe('')
+
+  const geoObj = JSON.parse(await blobs[1].text())
+  expect(geoObj.features[0].properties.subspecies).toBeNull()
+})

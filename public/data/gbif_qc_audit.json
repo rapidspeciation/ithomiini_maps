@@ -1,0 +1,108 @@
+{
+  "updated_at": "2026-12-24 01:48:41 UTC",
+  "input_key": {
+    "download_key": "0007348-261214114630708",
+    "doi": "10.15468/dl.kmaz7q",
+    "dwca_zip": "0007348-261214114630708.zip",
+    "dwca_sha256": "3cf5308b73222855452b94f79ac04f87940206ac5d380ee5607527d7b30b01ce",
+    "gbif_raw_dwca_records": 270779,
+    "gbif_after_verified_dedup": 270771
+  },
+  "gbif_replay_path": "Path A (immutable DWCA 0007348-261214114630708.zip, DOI 10.15468/dl.kmaz7q, SHA-256 3cf5308b73222855452b94f79ac04f87940206ac5d380ee5607527d7b30b01ce) + exact 2c7c07b GSHHS 5km-offshore ID parity + <=10km uncertainty filter",
+  "spatial_qc": {
+    "gbif_raw_dwca_records": 270779,
+    "gbif_after_verified_dedup": 270771,
+    "max_uncertainty_m": 10000,
+    "missing_uncertainty_retained": true,
+    "ocean_mask_label": "2c7c07b GSHHS +5km buffer ID parity",
+    "gbif_after_gshhs_parity": 267053,
+    "gbif_removed_over_10km": 8438,
+    "gbif_retained_final": 258615
+  },
+  "duplicate_audit_c082": {
+    "verified_inat_duplicates_dropped_count": 8,
+    "verified_inat_duplicates_dropped": [
+      {
+        "gbif_id": "2621934341",
+        "matched_inat_observation_id": "9082373",
+        "source": "GBIF (Museums & other)",
+        "dataset_name": "BioDiversity4All Research-grade Observations",
+        "institution_code": "BioDiversity4All",
+        "observation_url": "https://www.biodiversity4all.org/observations/9082373",
+        "image_url": "https://static.inaturalist.org/photos/12264264/medium.jpg?1512686282",
+        "scientific_name": "Dione vanillae"
+      },
+      {
+        "gbif_id": "2621934349",
+        "matched_inat_observation_id": "9082377",
+        "source": "GBIF (Museums & other)",
+        "dataset_name": "BioDiversity4All Research-grade Observations",
+        "institution_code": "BioDiversity4All",
+        "observation_url": "https://www.biodiversity4all.org/observations/9082377",
+        "image_url": "https://static.inaturalist.org/photos/12264283/medium.jpg?1512686327",
+        "scientific_name": "Euptoieta hegesia"
+      },
+      {
+        "gbif_id": "2621934353",
+        "matched_inat_observation_id": "9082374",
+        "source": "GBIF (Museums & other)",
+        "dataset_name": "BioDiversity4All Research-grade Observations",
+        "institution_code": "BioDiversity4All",
+        "observation_url": "https://www.biodiversity4all.org/observations/9082374",
+        "image_url": "https://static.inaturalist.org/photos/12264268/medium.jpg?1512686294",
+        "scientific_name": "Dione juno"
+      },
+      {
+        "gbif_id": "2621934348",
+        "matched_inat_observation_id": "9082375",
+        "source": "GBIF (Museums & other)",
+        "dataset_name": "BioDiversity4All Research-grade Observations",
+        "institution_code": "BioDiversity4All",
+        "observation_url": "https://www.biodiversity4all.org/observations/9082375",
+        "image_url": "https://static.inaturalist.org/photos/12264275/medium.jpg?1512686304",
+        "scientific_name": "Dryadula phaetusa"
+      },
+      {
+        "gbif_id": "2621934354",
+        "matched_inat_observation_id": "9082376",
+        "source": "GBIF (Museums & other)",
+        "dataset_name": "BioDiversity4All Research-grade Observations",
+        "institution_code": "BioDiversity4All",
+        "observation_url": "https://www.biodiversity4all.org/observations/9082376",
+        "image_url": "https://static.inaturalist.org/photos/12264280/medium.jpg?1512686315",
+        "scientific_name": "Dryas iulia"
+      },
+      {
+        "gbif_id": "2621934355",
+        "matched_inat_observation_id": "9082379",
+        "source": "GBIF (Museums & other)",
+        "dataset_name": "BioDiversity4All Research-grade Observations",
+        "institution_code": "BioDiversity4All",
+        "observation_url": "https://www.biodiversity4all.org/observations/9082379",
+        "image_url": "https://static.inaturalist.org/photos/12264298/medium.jpg?1512686352",
+        "scientific_name": "Heliconius erato"
+      },
+      {
+        "gbif_id": "2621939677",
+        "matched_inat_observation_id": "17553770",
+        "source": "GBIF (Museums & other)",
+        "dataset_name": "BioDiversity4All Research-grade Observations",
+        "institution_code": "BioDiversity4All",
+        "observation_url": "https://www.biodiversity4all.org/observations/17553770",
+        "image_url": "https://static.inaturalist.org/photos/26726701/medium.jpg?1539675667",
+        "scientific_name": "Dryas iulia"
+      },
+      {
+        "gbif_id": "2621934371",
+        "matched_inat_observation_id": "9082378",
+        "source": "GBIF (Museums & other)",
+        "dataset_name": "BioDiversity4All Research-grade Observations",
+        "institution_code": "BioDiversity4All",
+        "observation_url": "https://www.biodiversity4all.org/observations/9082378",
+        "image_url": "https://static.inaturalist.org/photos/12264291/medium.jpg?1512686341",
+        "scientific_name": "Heliconius charithonia"
+      }
+    ]
+  },
+  "map_points_gbif_count": 258615
+}

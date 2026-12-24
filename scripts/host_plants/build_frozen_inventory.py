@@ -45,7 +45,7 @@ EXTRALIMITAL = {
     "Argynnis aphrodite": "Nearctic species; one 1950s museum record.",
     "Argynnis egleis": "Nearctic species; one 1950s museum record.",
 }
-EXPECTED = {"Ithomiini": 367, "Heliconiini_ss": 74, "Argynnini": 16, "Haeterini": 27}
+EXPECTED = {"Ithomiini": 368, "Heliconiini_ss": 74, "Argynnini": 16, "Haeterini": 27}
 EXPECTED_SDM = {"Ithomiini": 227, "Heliconiini_ss": 62, "Argynnini": 7, "Haeterini": 24}
 
 
@@ -108,7 +108,7 @@ def build() -> dict:
         raise SystemExit(f"Inventory changed: {dict(by_clade)} / SDM {dict(sdm_by_clade)}")
     return {
         "metadata": {
-            "description": "Frozen list of the 484 valid described butterfly species in Ithomiini, Heliconiini (incl. Argynnini), and Haeterini.",
+            "description": "Frozen list of the 485 valid described butterfly species in Ithomiini, Heliconiini (incl. Argynnini), and Haeterini.",
             "frozen_on": "2026-12-23",
             "method": "Prep-time curated canonical species read directly from occurrence chunks plus the Meier Group and Dore map files; "
                       "provisional/undescribed morphospecies, genus placeholders, hybrids, and Old World geographic outliers excluded.",

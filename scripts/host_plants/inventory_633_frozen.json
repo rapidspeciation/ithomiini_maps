@@ -1,16 +1,16 @@
 {
  "metadata": {
-  "description": "Frozen list of the 484 valid described butterfly species in Ithomiini, Heliconiini (incl. Argynnini), and Haeterini.",
+  "description": "Frozen list of the 485 valid described butterfly species in Ithomiini, Heliconiini (incl. Argynnini), and Haeterini.",
   "frozen_on": "2026-12-23",
   "method": "Prep-time curated canonical species read directly from occurrence chunks plus the Meier Group and Dore map files; provisional/undescribed morphospecies, genus placeholders, hybrids, and Old World geographic outliers excluded.",
   "counts_by_clade": {
-   "Ithomiini": 367,
+   "Ithomiini": 368,
    "Heliconiini_ss": 74,
    "Argynnini": 16,
    "Haeterini": 27
   },
   "eligible_by_clade": {
-   "Ithomiini": 367,
+   "Ithomiini": 368,
    "Argynnini": 14,
    "Haeterini": 27,
    "Heliconiini_ss": 74
@@ -21,7 +21,7 @@
    "Argynnini": 7,
    "Haeterini": 24
   },
-  "species_sha256": "4d8dad856ccec91e4840c6fb667dac62d6a7977d3c59a89bba3a9acb37242860"
+  "species_sha256": "90612a7f8ee2148382db7613bfff1dad5a981c51d5963ff885f96dfe04d514fe"
  },
  "species": [
   {
@@ -220,7 +220,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Ceratinia",
-   "map_records": 196,
+   "map_records": 279,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -229,7 +229,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Ceratinia",
-   "map_records": 789,
+   "map_records": 706,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -247,7 +247,7 @@
    "tribe": "Haeterini",
    "clade": "Haeterini",
    "genus": "Cithaerias",
-   "map_records": 66,
+   "map_records": 67,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -256,7 +256,7 @@
    "tribe": "Haeterini",
    "clade": "Haeterini",
    "genus": "Cithaerias",
-   "map_records": 62,
+   "map_records": 79,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -283,7 +283,7 @@
    "tribe": "Haeterini",
    "clade": "Haeterini",
    "genus": "Cithaerias",
-   "map_records": 1407,
+   "map_records": 1390,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -292,7 +292,7 @@
    "tribe": "Haeterini",
    "clade": "Haeterini",
    "genus": "Cithaerias",
-   "map_records": 42,
+   "map_records": 41,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -477,6 +477,15 @@
    "eligible_neotropical": true
   },
   {
+   "name": "Episcada arcadia",
+   "tribe": "Ithomiini",
+   "clade": "Ithomiini",
+   "genus": "Episcada",
+   "map_records": 9,
+   "has_sdm": false,
+   "eligible_neotropical": true
+  },
+  {
    "name": "Episcada clausina",
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
@@ -580,7 +589,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Episcada",
-   "map_records": 49,
+   "map_records": 40,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -778,7 +787,7 @@
    "tribe": "Heliconiini",
    "clade": "Argynnini",
    "genus": "Euptoieta",
-   "map_records": 1959,
+   "map_records": 1956,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -796,7 +805,7 @@
    "tribe": "Heliconiini",
    "clade": "Argynnini",
    "genus": "Euptoieta",
-   "map_records": 1634,
+   "map_records": 1636,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -823,7 +832,7 @@
    "tribe": "Heliconiini",
    "clade": "Argynnini",
    "genus": "Euptoieta",
-   "map_records": 7,
+   "map_records": 8,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -913,7 +922,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Godyris",
-   "map_records": 21,
+   "map_records": 23,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -940,7 +949,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Godyris",
-   "map_records": 15,
+   "map_records": 13,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -1156,7 +1165,7 @@
    "tribe": "Heliconiini",
    "clade": "Heliconiini_ss",
    "genus": "Heliconius",
-   "map_records": 2473,
+   "map_records": 2395,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -1291,7 +1300,7 @@
    "tribe": "Heliconiini",
    "clade": "Heliconiini_ss",
    "genus": "Heliconius",
-   "map_records": 239,
+   "map_records": 356,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -1408,7 +1417,7 @@
    "tribe": "Heliconiini",
    "clade": "Heliconiini_ss",
    "genus": "Heliconius",
-   "map_records": 313,
+   "map_records": 391,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -1435,7 +1444,7 @@
    "tribe": "Heliconiini",
    "clade": "Heliconiini_ss",
    "genus": "Heliconius",
-   "map_records": 1049,
+   "map_records": 932,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -1651,7 +1660,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Hyalyris",
-   "map_records": 45,
+   "map_records": 47,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -1660,7 +1669,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Hyalyris",
-   "map_records": 131,
+   "map_records": 129,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -1804,7 +1813,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Hypomenitis",
-   "map_records": 55,
+   "map_records": 59,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -1867,7 +1876,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Hypomenitis",
-   "map_records": 130,
+   "map_records": 126,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -1957,7 +1966,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Hyposcada",
-   "map_records": 24,
+   "map_records": 30,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -1966,7 +1975,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Hyposcada",
-   "map_records": 570,
+   "map_records": 564,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2164,7 +2173,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Ithomia",
-   "map_records": 1035,
+   "map_records": 1032,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2344,7 +2353,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Ithomia",
-   "map_records": 70,
+   "map_records": 73,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2389,7 +2398,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Mechanitis",
-   "map_records": 3725,
+   "map_records": 3720,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2407,7 +2416,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Mechanitis",
-   "map_records": 1747,
+   "map_records": 1752,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2452,7 +2461,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Melinaea",
-   "map_records": 150,
+   "map_records": 145,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2461,7 +2470,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Melinaea",
-   "map_records": 125,
+   "map_records": 131,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2479,7 +2488,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Melinaea",
-   "map_records": 2458,
+   "map_records": 2463,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2488,7 +2497,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Melinaea",
-   "map_records": 555,
+   "map_records": 549,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2641,7 +2650,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Napeogenes",
-   "map_records": 50,
+   "map_records": 47,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2722,7 +2731,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Napeogenes",
-   "map_records": 391,
+   "map_records": 389,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2749,7 +2758,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Napeogenes",
-   "map_records": 22,
+   "map_records": 24,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -2767,7 +2776,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Napeogenes",
-   "map_records": 115,
+   "map_records": 117,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -2803,7 +2812,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Napeogenes",
-   "map_records": 9,
+   "map_records": 10,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -2857,7 +2866,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Oleria",
-   "map_records": 51,
+   "map_records": 52,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3082,7 +3091,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Oleria",
-   "map_records": 739,
+   "map_records": 738,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3100,7 +3109,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Oleria",
-   "map_records": 2253,
+   "map_records": 2260,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3226,7 +3235,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Oleria",
-   "map_records": 208,
+   "map_records": 201,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3280,7 +3289,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Olyras",
-   "map_records": 101,
+   "map_records": 61,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3298,7 +3307,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Olyras",
-   "map_records": 139,
+   "map_records": 179,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3433,7 +3442,7 @@
    "tribe": "Heliconiini",
    "clade": "Heliconiini_ss",
    "genus": "Philaethria",
-   "map_records": 283,
+   "map_records": 285,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3442,7 +3451,7 @@
    "tribe": "Heliconiini",
    "clade": "Heliconiini_ss",
    "genus": "Philaethria",
-   "map_records": 484,
+   "map_records": 482,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3496,7 +3505,7 @@
    "tribe": "Haeterini",
    "clade": "Haeterini",
    "genus": "Pierella",
-   "map_records": 235,
+   "map_records": 233,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3577,7 +3586,7 @@
    "tribe": "Haeterini",
    "clade": "Haeterini",
    "genus": "Pierella",
-   "map_records": 219,
+   "map_records": 221,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3676,7 +3685,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pseudoscada",
-   "map_records": 68,
+   "map_records": 108,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3685,7 +3694,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pseudoscada",
-   "map_records": 438,
+   "map_records": 398,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3739,7 +3748,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 95,
+   "map_records": 97,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3748,7 +3757,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 105,
+   "map_records": 89,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3757,7 +3766,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 70,
+   "map_records": 86,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -3775,7 +3784,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 10,
+   "map_records": 55,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -3883,7 +3892,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 13,
+   "map_records": 9,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -4000,7 +4009,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 134,
+   "map_records": 89,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -4081,7 +4090,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 13,
+   "map_records": 17,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -4108,7 +4117,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 16,
+   "map_records": 11,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -4117,7 +4126,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 67,
+   "map_records": 72,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -4162,7 +4171,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Pteronymia",
-   "map_records": 64,
+   "map_records": 62,
    "has_sdm": true,
    "eligible_neotropical": true
   },
@@ -4270,7 +4279,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Veladyris",
-   "map_records": 15,
+   "map_records": 17,
    "has_sdm": false,
    "eligible_neotropical": true
   },
@@ -4288,7 +4297,7 @@
    "tribe": "Ithomiini",
    "clade": "Ithomiini",
    "genus": "Veladyris",
-   "map_records": 98,
+   "map_records": 96,
    "has_sdm": true,
    "eligible_neotropical": true
   },

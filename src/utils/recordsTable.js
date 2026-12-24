@@ -363,6 +363,7 @@ export function getGenomeSummary(scientificName, store, genusDirectRanges) {
 
 export function recordCsvValue(row, key, store, genusDirectRanges) {
   switch (key) {
+    case 'subspecies': return row.subspecies === row.scientific_name ? '' : (row.subspecies ?? '')
     case 'goat_chromosome': return store.getChromosomeNumber(row.scientific_name)?.value ?? ''
     case 'goat_genome': return getGenomeSummary(row.scientific_name, store, genusDirectRanges)?.label ?? ''
     case 'mimicry_ring': return mimicryLabel(row)

@@ -378,7 +378,12 @@ def verify_wave1(
     return {"wave": 1, "passed": len(errors) == 0, "errors": errors, "checks": checks}
 
 
-def verify_wave2(taxonomy_dir: Path, data_dir: Path, repo_root: Path) -> dict:
+def verify_wave2(
+    taxonomy_dir: Path,
+    data_dir: Path,
+    repo_root: Path,
+    baseline_data_dir: Path | None = None,
+) -> dict:
     errors: list[str] = []
     checks: dict[str, object] = {}
 
@@ -425,6 +430,19 @@ def verify_wave2(taxonomy_dir: Path, data_dir: Path, repo_root: Path) -> dict:
     if manifest_syn_leaks:
         errors.append(f"data_manifest.json still contains {len(manifest_syn_leaks)} synonym input_names: {manifest_syn_leaks[:10]}")
     checks["manifest_synonym_leaks"] = len(manifest_syn_leaks)
+
+    # 3b. data_manifest.json contains 0 higher-rank tribe/family/subfamily/superfamily names in genus
+    higher_rank_suffix_re = re.compile(r"(ini|idae|inae|oidea)$", re.IGNORECASE)
+    manifest_higher_rank_genera = []
+    for tribe, tinfo in manifest.get("taxa", {}).items():
+        for g in tinfo.get("genus", []):
+            if higher_rank_suffix_re.search(g):
+                manifest_higher_rank_genera.append(f"{tribe}:{g}")
+    if manifest_higher_rank_genera:
+        errors.append(
+            f"data_manifest.json contains higher-rank names in genus filter: {manifest_higher_rank_genera}"
+        )
+    checks["manifest_higher_rank_genera"] = manifest_higher_rank_genera
 
     # 4. map_points_images.json has 0 uncurated synonym_map matches
     img_path = data_dir / "map_points_images.json"
@@ -484,6 +502,71 @@ def verify_wave2(taxonomy_dir: Path, data_dir: Path, repo_root: Path) -> dict:
     checks["sequenced_meier_group"] = sequenced_count
     checks["ilPlaEury1_sequenced"] = ilplaeury1_sequenced
     checks["single_ring_ithomiini"] = single_ring_ithomiini
+
+    # 5b. True per-record mimicry non-regression check against baseline data_dir when provided
+    def _norm_src_group(src_label: str) -> str:
+        if "Meier" in src_label or "sanger" in src_label.lower():
+            return "Meier"
+        if "Dore" in src_label or "dore" in src_label.lower():
+            return "Dore"
+        return "GBIF"
+
+    def _single_ring(rec: dict) -> str | None:
+        ring = (rec.get("mimicry_ring") or "").strip()
+        if ring and ring not in ("Unknown", "Sex-dependent", "None"):
+            return ring
+        return None
+
+    if baseline_data_dir and baseline_data_dir.exists():
+        base_rings: dict[tuple[str, str], str | None] = {}
+        for src_label, rec in _iter_atlas_records(baseline_data_dir):
+            if rec.get("tribe") != "Ithomiini":
+                continue
+            rid = str(rec.get("id", ""))
+            if rid:
+                base_rings[(_norm_src_group(src_label), rid)] = _single_ring(rec)
+
+        retained_checked = 0
+        preserved = 0
+        lost = []
+        changed = []
+        newly_recovered = 0
+        for src_label, rec in _iter_atlas_records(data_dir):
+            if rec.get("tribe") != "Ithomiini":
+                continue
+            rid = str(rec.get("id", ""))
+            key = (_norm_src_group(src_label), rid)
+            if key not in base_rings:
+                continue
+            retained_checked += 1
+            b_ring = base_rings[key]
+            c_ring = _single_ring(rec)
+            if b_ring is not None:
+                if c_ring is None:
+                    lost.append({"source_group": key[0], "id": rid, "baseline_ring": b_ring, "current_ring": rec.get("mimicry_ring")})
+                elif c_ring == b_ring:
+                    preserved += 1
+                else:
+                    changed.append({"source_group": key[0], "id": rid, "baseline_ring": b_ring, "current_ring": c_ring})
+            elif c_ring is not None:
+                newly_recovered += 1
+
+        if lost:
+            errors.append(
+                f"Per-record mimicry regression: {len(lost)} retained Ithomiini records lost a single mimicry ring (sample: {lost[:5]})"
+            )
+        checks["per_record_mimicry_non_regression"] = {
+            "baseline_data_dir": str(baseline_data_dir),
+            "retained_ithomiini_checked": retained_checked,
+            "single_ring_preserved": preserved,
+            "single_ring_lost": len(lost),
+            "single_ring_changed": len(changed),
+            "single_ring_newly_recovered": newly_recovered,
+            "lost_sample": lost[:10],
+            "changed_sample": changed[:10],
+        }
+    else:
+        checks["per_record_mimicry_non_regression"] = {"skipped": "baseline_data_dir_not_provided_or_missing"}
 
     # 6. taxonomy_search_aliases.json & Python consumers migrated
     aliases_path = data_dir / "taxonomy_search_aliases.json"
@@ -547,8 +630,8 @@ def verify_wave3(data_dir: Path, repo_root: Path) -> dict:
             if "Wellcome Sanger" in line or "sanger.ac.uk" in line or "ToLQC" in line:
                 continue
             if "'Sanger Institute'" in line or '"Sanger Institute"' in line:
-                # Ignore internal key comparisons like source === 'Sanger Institute'
-                if "===" in line or "!==" in line or "source:" in line or "case " in line:
+                # Ignore internal key comparisons and JSON schema key examples like "source": "Sanger Institute"
+                if "===" in line or "!==" in line or "source:" in line or '"source":' in line or "case " in line:
                     continue
             for pat in leak_patterns:
                 if pat.search(line):
@@ -564,6 +647,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Verify Wings Atlas taxonomy backbone and atlas data.")
     parser.add_argument("--wave", choices=["1", "2", "3", "final"], required=True)
     parser.add_argument("--data-dir", type=Path, default=REPO_ROOT / "public/data")
+    default_baseline = Path("/home/manuel/agent-work/ithomiini_maps/public/data")
+    parser.add_argument(
+        "--baseline-data-dir",
+        type=Path,
+        default=default_baseline if default_baseline.exists() else None,
+        help="Optional baseline public/data directory for per-record mimicry non-regression check",
+    )
     parser.add_argument("--taxonomy-dir", type=Path, default=REPO_ROOT / "data/taxonomy")
     parser.add_argument(
         "--boa-json",
@@ -582,7 +672,12 @@ def main(argv: list[str] | None = None) -> int:
     all_passed = all_passed and w1["passed"]
 
     if args.wave in ("2", "3", "final"):
-        w2 = verify_wave2(args.taxonomy_dir, args.data_dir, REPO_ROOT)
+        w2 = verify_wave2(
+            args.taxonomy_dir,
+            args.data_dir,
+            REPO_ROOT,
+            baseline_data_dir=args.baseline_data_dir,
+        )
         report["waves"]["wave2"] = w2
         all_passed = all_passed and w2["passed"]
 

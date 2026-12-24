@@ -392,7 +392,7 @@ def test_score_weights_the_four_groups_equally(real):
     names = {clade: next(s["name"] for s in ctx.inventory if s["clade"] == clade and s["eligible_neotropical"])
              for clade in v.DENOMINATORS}
     result = v.coverage([row(name) for name in names.values()], ctx)
-    assert result["score"] == round(0.25 * (1 / 367 + 1 / 74 + 1 / 14 + 1 / 27), 6)
+    assert result["score"] == round(0.25 * (1 / 368 + 1 / 74 + 1 / 14 + 1 / 27), 6)
     ignored = [row(names["Haeterini"], evidence_level="needs_check"), row(names["Ithomiini"], host_taxon_rank="family")]
     assert v.coverage(ignored, ctx)["score"] == 0
     assert v.coverage([row(names["Haeterini"], host_taxon_rank="genus")], ctx)["clades"]["Haeterini"]["genus_only_covered"] == 1

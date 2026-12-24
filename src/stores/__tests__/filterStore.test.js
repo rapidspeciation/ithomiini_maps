@@ -498,4 +498,46 @@ describe('useFilterStore', () => {
       'SP1', 'SP_LEGACY', 'GEN1', 'LEG_HR',
     ])
   })
+
+  it('migrates matching legacy genus alongside renamed species on both immediate and delayed alias load', async () => {
+    const datasetStore = useDatasetStore()
+    const filterStore = useFilterStore()
+    const aliases = [
+      { old_name: 'Speyeria nokomis', current_name: 'Argynnis nokomis', canonical_species: 'Argynnis nokomis' },
+      { old_name: 'Agraulis vanillae', current_name: 'Dione vanillae', canonical_species: 'Dione vanillae' },
+    ]
+    datasetStore.allFeatures = [
+      makeFeature({ id: 'AN1', scientific_name: 'Argynnis nokomis', genus: 'Argynnis', species: 'nokomis', tribe: 'Heliconiini', source: 'GBIF (Museums & other)' }),
+      makeFeature({ id: 'MP1', scientific_name: 'Mechanitis polymnia', genus: 'Mechanitis', species: 'polymnia', tribe: 'Ithomiini', source: 'Sanger Institute' }),
+    ]
+
+    // 1. Immediate alias load (aliases already populated before restoreFiltersFromURL)
+    datasetStore.taxonomySearchAliases = aliases
+    window.history.replaceState({}, '', '?source=all&genus=Speyeria&sp=Speyeria+nokomis')
+    filterStore.restoreFiltersFromURL()
+    expect(filterStore.filters.species).toEqual(['Argynnis nokomis'])
+    expect(filterStore.filters.genus).toEqual(['Argynnis'])
+    expect(filterStore.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['AN1'])
+
+    // 2. Preserves unrelated genera and explicit OR semantics
+    window.history.replaceState({}, '', '?source=all&genus=Speyeria,Mechanitis&sp=Speyeria+nokomis&tax_combo=AAOA')
+    filterStore.restoreFiltersFromURL()
+    expect(filterStore.filters.species).toEqual(['Argynnis nokomis'])
+    expect(filterStore.filters.genus).toEqual(['Argynnis', 'Mechanitis'])
+    expect(filterStore.filters.taxonomyCombinators.species).toBe('OR')
+
+    // 3. Delayed alias load (restoreFiltersFromURL runs before aliases finish fetching)
+    filterStore.resetAllFilters()
+    datasetStore.taxonomySearchAliases = []
+    window.history.replaceState({}, '', '?source=all&genus=Speyeria&sp=Speyeria+nokomis')
+    filterStore.restoreFiltersFromURL()
+    expect(filterStore.filters.genus).toEqual(['Speyeria'])
+    expect(filterStore.filters.species).toEqual(['Speyeria nokomis'])
+
+    datasetStore.taxonomySearchAliases = aliases
+    await Promise.resolve()
+    expect(filterStore.filters.species).toEqual(['Argynnis nokomis'])
+    expect(filterStore.filters.genus).toEqual(['Argynnis'])
+    expect(filterStore.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['AN1'])
+  })
 })

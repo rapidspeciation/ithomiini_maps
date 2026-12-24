@@ -74,6 +74,69 @@ export function parseSourceParam(value, allSources = Object.values(SOURCE_URL_KE
   return [...new Set(out)]
 }
 
+/**
+ * Canonicalize legacy species names using read-only search aliases and migrate any matching
+ * legacy genus constraint alongside renamed binomials (e.g. genus=Speyeria & sp=Speyeria nokomis
+ * -> genus=Argynnis & sp=Argynnis nokomis) while preserving unrelated genera and OR semantics.
+ */
+export function migrateLegacySpeciesAndGenera(speciesList, genusList, aliases) {
+  const rawSpecies = Array.isArray(speciesList) ? speciesList : []
+  const rawGenera = Array.isArray(genusList) ? genusList : []
+  if (!rawSpecies.length || !Array.isArray(aliases) || !aliases.length) {
+    return { species: [...rawSpecies], genus: [...rawGenera], changed: false }
+  }
+
+  const genusRenames = new Map()
+  const nextSpecies = []
+  let speciesChanged = false
+
+  for (const rawName of rawSpecies) {
+    const canonical = canonicalizeSpeciesQuery(rawName, aliases)
+    if (canonical !== rawName) {
+      speciesChanged = true
+      const oldGenus = String(rawName).trim().split(/\s+/)[0]
+      const newGenus = String(canonical).trim().split(/\s+/)[0]
+      if (oldGenus && newGenus && oldGenus !== newGenus) {
+        if (!genusRenames.has(oldGenus)) genusRenames.set(oldGenus, new Set())
+        genusRenames.get(oldGenus).add(newGenus)
+      }
+    }
+    if (!nextSpecies.includes(canonical)) nextSpecies.push(canonical)
+  }
+
+  if (!genusRenames.size || !rawGenera.length) {
+    return {
+      species: nextSpecies,
+      genus: [...rawGenera],
+      changed: speciesChanged || nextSpecies.length !== rawSpecies.length,
+    }
+  }
+
+  const remainingSpeciesGenera = new Set(
+    nextSpecies.map(sp => String(sp).trim().split(/\s+/)[0]).filter(Boolean)
+  )
+  const nextGenera = []
+  for (const g of rawGenera) {
+    const renamedTo = genusRenames.get(g)
+    if (renamedTo) {
+      if (remainingSpeciesGenera.has(g) && !nextGenera.includes(g)) nextGenera.push(g)
+      for (const targetGenus of renamedTo) {
+        if (!nextGenera.includes(targetGenus)) nextGenera.push(targetGenus)
+      }
+    } else if (!nextGenera.includes(g)) {
+      nextGenera.push(g)
+    }
+  }
+
+  const genusChanged =
+    nextGenera.length !== rawGenera.length || nextGenera.some((g, i) => g !== rawGenera[i])
+  return {
+    species: nextSpecies,
+    genus: nextGenera,
+    changed: speciesChanged || genusChanged || nextSpecies.length !== rawSpecies.length,
+  }
+}
+
 export const useFilterStore = defineStore('filters', () => {
   const datasetStore = useDatasetStore()
 
@@ -209,9 +272,13 @@ export const useFilterStore = defineStore('filters', () => {
     const species = params.get('sp') || params.get('species')
     if (species) {
       const parsed = species.split(',').map(s => s.trim()).filter(Boolean)
-      filters.value.species = [...new Set(
-        parsed.map(name => canonicalizeSpeciesQuery(name, datasetStore.taxonomySearchAliases))
-      )]
+      const migrated = migrateLegacySpeciesAndGenera(
+        parsed,
+        filters.value.genus,
+        datasetStore.taxonomySearchAliases
+      )
+      filters.value.species = migrated.species
+      if (genus) filters.value.genus = migrated.genus
     }
     if (params.get('ssp')) filters.value.subspecies = params.get('ssp').split(',')
     if (params.get('mim')) {
@@ -325,12 +392,14 @@ export const useFilterStore = defineStore('filters', () => {
   const nameCorrectionEntries = computed(() => nameCorrectionSearchEntries(datasetStore.taxonomySearchAliases))
 
   // If taxonomy_search_aliases.json finishes loading after restoreFiltersFromURL(), canonicalize
-  // any legacy species query params (e.g. ?sp=Agraulis+vanillae -> Dione vanillae) automatically.
+  // any legacy species query params (e.g. ?sp=Agraulis+vanillae -> Dione vanillae) and matching
+  // legacy genus constraints (e.g. ?genus=Speyeria&sp=Speyeria+nokomis -> Argynnis) automatically.
   watch(() => datasetStore.taxonomySearchAliases, (aliases) => {
     if (!aliases?.length || !filters.value.species.length) return
-    const next = [...new Set(filters.value.species.map(name => canonicalizeSpeciesQuery(name, aliases)))]
-    if (next.length !== filters.value.species.length || next.some((name, i) => name !== filters.value.species[i])) {
-      filters.value.species = next
+    const migrated = migrateLegacySpeciesAndGenera(filters.value.species, filters.value.genus, aliases)
+    if (migrated.changed) {
+      filters.value.species = migrated.species
+      filters.value.genus = migrated.genus
     }
   })
 
