@@ -37,7 +37,8 @@ export const siteLabelsShown = (exportSettings, localitySettings) =>
 /** Native text and leaders share a screen-space placement, then render in MapLibre. */
 // `obstacles()`: boxes { x, y, width, height } (CSS px of the canvas) labels must stay clear of.
 // `overMarkers()`: draw the labels over the markers instead of under them.
-export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles = () => [], textScale = () => 1, overMarkers = () => false } = {}) {
+// `named([lng, lat])`: false for places left without a name; chosen sites (callouts) always keep theirs.
+export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles = () => [], textScale = () => 1, overMarkers = () => false, named = () => true } = {}) {
   const planning = usePlanningStore()
   const store = useDataStore()
   let generation = 0
@@ -509,7 +510,7 @@ export function useLocalityLayer(map, { isDarkBasemap = () => false, obstacles =
         !hidden.has(f.properties.siteId) && !claimed.has(f.properties.anchorKey)),
       ...clusterFeatures.filter(f => f.properties.pointCount >= minimum &&
         !hidden.has(f.properties.siteId) && !claimed.has(`cluster:${f.properties.clusterId}`)),
-    ]
+    ].filter(f => named(f.geometry.coordinates))
     const laidOut = layoutFeatures(labels, callouts, clustered ? rendered : undefined, { byRecords })
     selectedFeature = laidOut.placedCallouts.find(f => f.properties.selected) || null
     placed = [...laidOut.placedLabels, ...laidOut.placedCallouts]

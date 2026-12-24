@@ -40,6 +40,7 @@ import { computeLogTicks } from '../utils/hexGrid'
 import SiteComparison from './SiteComparison.vue'
 import AreaSummary from './AreaSummary.vue'
 import { useAreaSummaryStore } from '../stores/areaSummary'
+import { recordsWithin } from '../utils/areaSummary'
 import { useThemeStore } from '../stores/theme'
 import { useSDMStore } from '../stores/sdm'
 import ThemeMenu from './ThemeMenu.vue'
@@ -85,6 +86,8 @@ const localityLayer = useLocalityLayer(map, {
   isDarkBasemap,
   obstacles: () => (store.exportSettings.enabled ? exportOverlays() : area.centre ? controlBoxes() : []),
   overMarkers: () => Boolean(area.centre) && !store.exportSettings.enabled,
+  // Around an area, only the sites it counts are named, so the names agree with its number of sites.
+  named: ([lng, lat]) => !area.centre || store.exportSettings.enabled || recordsWithin([{ lng, lat }], area.centre, area.radius).length > 0,
   textScale: () => (figureLayout.value ? figureLayout.value.text(7) / 12
     : store.exportSettings.enabled ? Math.min(12.5 / 12, ((mapContainer.value?.clientWidth || 800) / 620) * (12.5 / 12)) : 1),
 })
@@ -137,7 +140,7 @@ const areaCircle = useAreaCircle(map, {
   controlBoxes,
 })
 // Names of field sites stay readable over the fade around the area.
-watch(() => Boolean(area.centre) && !store.exportSettings.enabled, () => { localityLayer.invalidate(); if (mapLoaded) localityLayer.refresh() })
+watch([() => area.centre, () => area.radius, () => store.exportSettings.enabled], () => { localityLayer.invalidate(); if (mapLoaded) localityLayer.refresh() })
 // A link that says where the map was keeps it there; later choices frame the circle.
 let areaFramed = frameFromLink
 watch([() => area.centre, () => area.radius], ([centre]) => {
