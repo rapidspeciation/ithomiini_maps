@@ -117,10 +117,10 @@ def test_legacy_genus_author_is_not_an_epithet():
 
 def test_c1_display_rule_mimicry_recovers_unknown_and_fixes_pre_rename_fallback():
     pipeline.build_mimicry_lookup(pipeline.load_mimicry_classification_df())
-    rules = pipeline.load_display_name_rules(ROOT / "public" / "data" / "taxonomy_name_corrections.json")
+    rules = pipeline.load_display_name_rules(ROOT / "public" / "data" / "taxonomy_search_aliases.json")
 
     rec_fix = {
-        "tribe": "Ithomiini", "source": "GBIF (Other Institutions)",
+        "tribe": "Ithomiini", "source": "GBIF (Museums & other)",
         "scientific_name": "Ithomia lagusa", "genus": "Ithomia", "species": "lagusa",
         "subspecies": "hymettia", "taxon_rank": "SUBSPECIES", "sex": None,
         "mimicry_ring": "Dilucida", "mimicry_assignment_level": "species_unambiguous_subspecies",

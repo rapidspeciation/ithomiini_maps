@@ -89,4 +89,18 @@ describe('Smart Search subspecies rows', () => {
     const other = [...document.querySelectorAll('.cmd-item')].find(el => el.textContent.includes('Subspecies'))
     expect(other.querySelector('.cmd-species').textContent).toBe('Melinaea menophilus')
   })
+
+  it('displays Meier Group and GBIF (Museums & other) source toggles and indexes meier in search', async () => {
+    await mountPalette({ phone: false, features: [] })
+    await type('meier')
+    const items = [...document.querySelectorAll('.cmd-item')].map(el => el.textContent)
+    expect(items.some(text => text.includes('Meier Group'))).toBe(true)
+    expect(items.some(text => text.includes('Sanger Institute'))).toBe(false)
+
+    await type('source')
+    const sourceItems = [...document.querySelectorAll('.cmd-item')].map(el => el.textContent)
+    expect(sourceItems.some(text => text.includes('Meier Group'))).toBe(true)
+    expect(sourceItems.some(text => text.includes('GBIF (Museums & other)'))).toBe(true)
+    expect(sourceItems.some(text => text.includes('Sanger Institute'))).toBe(false)
+  })
 })

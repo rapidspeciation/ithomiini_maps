@@ -14,6 +14,7 @@ import { readClusterLeaves } from './clusterLeaves'
 import { BORDER_SCALE_STOPS, iconBorderWidth, markerZoom, POINT_CIRCLE_SCALE_STOPS, SITE_ICON_RADIUS } from '../composables/useDataLayer'
 import { withMapExport } from './mapExportQueue'
 import { generateSpeciesBorderColors } from './colors'
+import { displaySourceLabel } from './constants'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { useSDMStore } from '../stores/sdm'
 
@@ -308,7 +309,14 @@ async function exportForRLocked(map) {
         palette: store.activeColorMap,
         hiddenItems: legendStore.hiddenItems,
         project
-      }).map(feature => ({ ...feature, properties: { ...feature.properties, display_shape: 'circle' } }))
+      }).map(feature => ({
+        ...feature,
+        properties: {
+          ...feature.properties,
+          ...(feature.properties?.source ? { source: displaySourceLabel(feature.properties.source) } : {}),
+          display_shape: 'circle',
+        },
+      }))
     : resolveSiteFeatures(siteMarkers, {
         project,
         shapeFor,
@@ -329,8 +337,19 @@ async function exportForRLocked(map) {
   }
   const dataText = JSON.stringify(dataGeoJSON, null, 2)
   // Every filtered occurrence, independent of how the map groups them.
-  const recordsText = JSON.stringify({ type: 'FeatureCollection', features: geo.features }, null, 2)
+  const exportedRecords = geo.features.map(feature => ({
+    ...feature,
+    properties: {
+      ...feature.properties,
+      source: displaySourceLabel(feature.properties?.source),
+    },
+  }))
+  const recordsText = JSON.stringify({ type: 'FeatureCollection', features: exportedRecords }, null, 2)
   const dataSha256 = await sha256(new TextEncoder().encode(dataText))
+  const exportedFilters = JSON.parse(JSON.stringify(store.filters))
+  if (Array.isArray(exportedFilters.source)) {
+    exportedFilters.source = exportedFilters.source.map(displaySourceLabel)
+  }
   const manifest = {
     version: 2,
     generatedAt: new Date().toISOString(),
@@ -338,8 +357,8 @@ async function exportForRLocked(map) {
     pageUrl: window.location.href,
     source: 'https://rapidspeciation.github.io/ithomiini_maps/',
     sourceManifest: store.manifest || null,
-    loadedSources: Array.from(store.loadedSources || []),
-    filters: JSON.parse(JSON.stringify(store.filters)),
+    loadedSources: Array.from(store.loadedSources || []).map(displaySourceLabel),
+    filters: exportedFilters,
     dataSha256,
     filteredRecordCount: geo.features.length,
     displayedRecordCount: visibleRecords.length,

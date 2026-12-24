@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { downloadCsv, rowsToCsv } from '../utils/tableExport'
+import { displaySourceLabel } from '../utils/constants'
 import { log } from '../utils/logger'
 
 const store = useDataStore()
@@ -57,7 +58,7 @@ const bibtexCitation = computed(() => {
 
   return `@misc{wings_atlas_${year},
   title = {Wings Atlas},
-  author = {Meier, Joana and Dore, M. and {Sanger Institute}},
+  author = {Meier, Joana and Dore, M. and {Meier Group}},
   year = {${year}},
   month = {${month}},
   note = {Data version ${shortHash}},
@@ -83,7 +84,10 @@ const exportCSV = () => {
       'source', 'country', 'lat', 'lng', 'sex', 'image_url'
     ]
 
-    const headers = columns.map(col => ({ label: col, value: row => row[col] }))
+    const headers = columns.map(col => ({
+      label: col,
+      value: row => (col === 'source' ? displaySourceLabel(row.source) : row[col]),
+    }))
     // Omit UTF-8 BOM and keep LF line endings so R read.csv and pandas.read_csv read clean headers.
     const csv = rowsToCsv(headers, data, { newline: '\n' })
     downloadCsv(`ithomiini_data_${shortHash}_${Date.now()}.csv`, csv, { bom: false })
@@ -119,7 +123,13 @@ const exportGeoJSON = () => {
         recordCount: geo.features.length,
         source: 'https://rapidspeciation.github.io/ithomiini_maps/'
       },
-      features: geo.features
+      features: geo.features.map(f => ({
+        ...f,
+        properties: {
+          ...f.properties,
+          source: displaySourceLabel(f.properties?.source),
+        },
+      }))
     }
 
     const json = JSON.stringify(exportData, null, 2)

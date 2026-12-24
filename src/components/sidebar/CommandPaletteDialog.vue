@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, nextTick, ref, watch } from 'vue'
 import { statusFilterFor } from '../../utils/statusFilters'
+import { displaySourceLabel, displayTribeLabel } from '../../utils/constants'
 import { MAP_MODES } from '../../utils/mapModes'
 import { useMagicKeys, onClickOutside } from '@vueuse/core'
 import { useDataStore } from '@/stores/data'
@@ -264,9 +265,10 @@ const commandItems = computed(() => {
   const availableSources = [...Object.keys(store.sourceConfig || {})]
   for (const src of availableSources) {
     const isActive = store.filters.source.includes(src)
-    cmds.push(make(`filter:source:${src}`, 'filter', `${isActive ? 'Disable' : 'Enable'} source: ${src}`, {
+    const displayLabel = displaySourceLabel(src)
+    cmds.push(make(`filter:source:${src}`, 'filter', `${isActive ? 'Disable' : 'Enable'} source: ${displayLabel}`, {
       group: 'filters', typeLabel: 'Source',
-      searchText: `source ${src.toLowerCase()} data`,
+      searchText: `source ${displayLabel.toLowerCase()} ${src.toLowerCase()} data`,
       active: isActive,
       run: () => {
         store.filters.source = isActive
@@ -648,7 +650,7 @@ const activeFilters = computed(() => {
     key: `family:${v}`, label: v, remove: removeFromArray('family', v),
   })))
   pushLevelGroup('tribe', 'Tribe', f.tribe.map(v => ({
-    key: `tribe:${v}`, label: v, remove: removeFromArray('tribe', v),
+    key: `tribe:${v}`, label: displayTribeLabel(v), remove: removeFromArray('tribe', v),
   })))
   pushLevelGroup('genus', 'Genus', f.genus.map(v => ({
     key: `genus:${v}`, label: v, remove: removeFromArray('genus', v),

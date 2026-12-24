@@ -1,4 +1,5 @@
 import { isSpeciesLevelRecord } from './taxonRank'
+import { displaySourceLabel } from './constants'
 import { mimicryLabel } from './mimicry'
 import { dateOverlaps, parseDate, startOfYear } from './dateHelpers'
 import { getCorrectionInfo } from './goatHelpers'
@@ -365,6 +366,7 @@ export function recordCsvValue(row, key, store, genusDirectRanges) {
     case 'goat_chromosome': return store.getChromosomeNumber(row.scientific_name)?.value ?? ''
     case 'goat_genome': return getGenomeSummary(row.scientific_name, store, genusDirectRanges)?.label ?? ''
     case 'mimicry_ring': return mimicryLabel(row)
+    case 'source': return displaySourceLabel(row.source)
     case 'spatial_check': return getSpatialCheck(row)
     case 'curated': return getCorrectionInfo(row)?.type ?? ''
     case 'lat': return row.lat ?? ''

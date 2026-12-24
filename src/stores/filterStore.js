@@ -6,7 +6,7 @@ import { isValidValue } from '../utils/validation'
 import { useDatasetStore } from './datasetStore'
 import { log } from '../utils/logger'
 import { isSyntheticId } from '../utils/recordId'
-import { nameCorrectionSearchEntries } from '../utils/nameCorrections'
+import { canonicalizeSpeciesQuery, nameCorrectionSearchEntries } from '../utils/nameCorrections'
 
 /**
  * Subspecies narrow only the species they belong to. With M. polymnia and
@@ -41,10 +41,24 @@ export function matchesSubspeciesSelection(item, subspeciesSet, scope) {
  */
 export const SOURCE_URL_KEYS = Object.freeze({
   sanger: 'Sanger Institute',
-  gbif_unam: 'GBIF (UNAM)',
-  gbif_other: 'GBIF (Other Institutions)',
   dore: 'Dore et al. (2022)',
   inaturalist: 'iNaturalist',
+  gbif_museums: 'GBIF (Museums & other)',
+})
+
+const LEGACY_SOURCE_ALIASES = Object.freeze({
+  // Historical short keys
+  inat: 'iNaturalist',
+  gbif: 'GBIF (Museums & other)',
+  gbif_unam: 'GBIF (Museums & other)',
+  gbif_other: 'GBIF (Museums & other)',
+  unam: 'GBIF (Museums & other)',
+  // Historical full labels (normalized before deduplication)
+  'gbif (unam)': 'GBIF (Museums & other)',
+  'gbif (other institutions)': 'GBIF (Museums & other)',
+  'gbif (museums & other)': 'GBIF (Museums & other)',
+  'meier group': 'Sanger Institute',
+  'doré et al. (2022)': 'Dore et al. (2022)',
 })
 
 export function parseSourceParam(value, allSources = Object.values(SOURCE_URL_KEYS)) {
@@ -54,9 +68,8 @@ export function parseSourceParam(value, allSources = Object.values(SOURCE_URL_KE
     if (!name) continue
     const key = name.toLowerCase()
     if (key === 'none') continue
-    if (key === 'inat') out.push(SOURCE_URL_KEYS.inaturalist)
-    else if (key === 'all') out.push(...allSources)
-    else out.push(SOURCE_URL_KEYS[key] ?? name)
+    if (key === 'all') out.push(...allSources)
+    else out.push(SOURCE_URL_KEYS[key] ?? LEGACY_SOURCE_ALIASES[key] ?? name)
   }
   return [...new Set(out)]
 }
@@ -138,17 +151,15 @@ export const useFilterStore = defineStore('filters', () => {
     if (!f[level].length) return []
     const taxa = datasetStore.manifest?.taxa
     const found = new Set()
-    for (const name of f[level]) {
-      // Include recorded names that normalize to the requested name at load time.
-      const aliases = new Set([name])
-      const rankName = value => value.split(' ').slice(0, level === 'species' ? 2 : 1).join(' ')
-      for (const entry of nameCorrectionEntries.value) {
-        if (rankName(entry.accepted) === name) aliases.add(rankName(entry.oldName))
-      }
+    for (const rawName of f[level]) {
+      // manifest.taxa is 100% post-curation; canonicalize legacy species queries if aliases are loaded.
+      const name = level === 'species'
+        ? canonicalizeSpeciesQuery(rawName, datasetStore.taxonomySearchAliases)
+        : rawName
       const matches = taxa
-        ? Object.keys(taxa).filter(t => taxa[t][level].some(value => aliases.has(value)))
+        ? Object.keys(taxa).filter(t => taxa[t][level].includes(name))
         : datasetStore.allFeatures.filter(row => row.source === SOURCE_URL_KEYS.sanger &&
-          aliases.has(row[level === 'species' ? 'scientific_name' : 'genus'])).map(row => row.tribe).filter(Boolean)
+          row[level === 'species' ? 'scientific_name' : 'genus'] === name).map(row => row.tribe).filter(Boolean)
       if (!matches.length) return [] // Unknown labels must never truncate a union.
       matches.forEach(t => found.add(t))
     }
@@ -186,13 +197,22 @@ export const useFilterStore = defineStore('filters', () => {
       } catch { tribe = null }
     }
     if (tribe) {
-      filters.value.tribe = [...new Set(tribe.map(t => t === 'Other Meier Group taxa' ? 'Other Sanger taxa' : t))]
+      filters.value.tribe = [...new Set(tribe.map(t => {
+        if (t === 'Other Meier Group taxa') return 'Other Sanger taxa'
+        if (t === 'Heliconiini (s.l., incl. Argynnini)') return 'Heliconiini'
+        return t
+      }))]
       showAdvancedFilters.value = true
     }
     const genus = parseListParam(params.get('genus'))
     if (genus) { filters.value.genus = genus; showAdvancedFilters.value = true }
     const species = params.get('sp') || params.get('species')
-    if (species) filters.value.species = species.split(',')
+    if (species) {
+      const parsed = species.split(',').map(s => s.trim()).filter(Boolean)
+      filters.value.species = [...new Set(
+        parsed.map(name => canonicalizeSpeciesQuery(name, datasetStore.taxonomySearchAliases))
+      )]
+    }
     if (params.get('ssp')) filters.value.subspecies = params.get('ssp').split(',')
     if (params.get('mim')) {
       filters.value.mimicry = [...new Set(
@@ -302,9 +322,19 @@ export const useFilterStore = defineStore('filters', () => {
     }))
   })
 
-  const nameCorrectionEntries = computed(() => nameCorrectionSearchEntries(datasetStore.taxonomyNameCorrections))
+  const nameCorrectionEntries = computed(() => nameCorrectionSearchEntries(datasetStore.taxonomySearchAliases))
 
-  /** Old names (taxonomy_name_corrections.json) that match the query: one row per current species. */
+  // If taxonomy_search_aliases.json finishes loading after restoreFiltersFromURL(), canonicalize
+  // any legacy species query params (e.g. ?sp=Agraulis+vanillae -> Dione vanillae) automatically.
+  watch(() => datasetStore.taxonomySearchAliases, (aliases) => {
+    if (!aliases?.length || !filters.value.species.length) return
+    const next = [...new Set(filters.value.species.map(name => canonicalizeSpeciesQuery(name, aliases)))]
+    if (next.length !== filters.value.species.length || next.some((name, i) => name !== filters.value.species[i])) {
+      filters.value.species = next
+    }
+  })
+
+  /** Old names (taxonomy_search_aliases.json) that match the query: one row per current species. */
   const correctedNameMatches = (query, acceptedSet, directValues) => {
     const byAccepted = new Map()
     for (const entry of nameCorrectionEntries.value) {

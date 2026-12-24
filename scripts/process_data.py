@@ -762,11 +762,13 @@ def assign_post_curation_mimicry(rec):
 
 
 def load_display_name_rules(name_corr_path=None):
-    """Load the 143 display-name rules (old_name -> current_name) from taxonomy_name_corrections.json."""
-    path = Path(name_corr_path) if name_corr_path else (Path(__file__).resolve().parents[1] / OUTPUT_DIR / "taxonomy_name_corrections.json")
+    """Load old_name -> current_name rules from taxonomy_search_aliases.json (or a custom alias JSON)."""
+    path = Path(name_corr_path) if name_corr_path else (Path(__file__).resolve().parents[1] / OUTPUT_DIR / "taxonomy_search_aliases.json")
     display_rules = {}
     if path.exists():
-        for entry in json.loads(path.read_text(encoding="utf-8")).get("corrections", []):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        entries = payload.get("aliases") if "aliases" in payload else payload.get("corrections", [])
+        for entry in entries:
             old_n = " ".join(str(entry.get("old_name") or "").split())
             cur_n = " ".join(str(entry.get("current_name") or "").split())
             if old_n and cur_n and old_n != cur_n:

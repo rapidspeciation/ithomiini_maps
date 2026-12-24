@@ -1,74 +1,86 @@
-// Old butterfly names -> current names (public/data/taxonomy_name_corrections.json).
-// Applied to each occurrence record when it loads, so the map, the filters and the search use the
-// current name. The record keeps the name as recorded in scientific_name_original / subspecies_original
-// and name_correction, the same fields the data table already shows as a correction.
-
-const isRealSubspecies = (subspecies, scientificName) => Boolean(subspecies)
-  && subspecies !== 'Unknown'
-  && subspecies !== 'NA'
-  && subspecies !== scientificName
+// Read-only taxonomic search alias helpers (public/data/taxonomy_search_aliases.json).
+// Taxonomic curation runs 100% at prep time; these helpers only support search autocomplete,
+// legacy URL canonicalization (?sp=<old_name>), and GoaT synonym fallback without mutating records.
 
 const normalizeName = name => String(name || '').trim().replace(/\s+/g, ' ')
 
-/** Map of old name -> correction entry. */
-export function buildNameCorrectionIndex(corrections = []) {
-  const index = new Map()
-  for (const entry of corrections) {
-    const oldName = normalizeName(entry?.old_name)
-    const currentName = normalizeName(entry?.current_name)
-    if (!oldName || !currentName || oldName === currentName) continue
-    index.set(oldName, { ...entry, old_name: oldName, current_name: currentName })
-  }
-  return index
+const toSpeciesBinomial = (entry) => {
+  const canonical = normalizeName(entry?.canonical_species)
+  if (canonical) return canonical
+  const current = normalizeName(entry?.current_name)
+  if (!current) return ''
+  const parts = current.split(' ')
+  return parts.length >= 2 ? `${parts[0]} ${parts[1]}` : current
 }
 
-/** The full name a record was recorded under: "Genus species" or "Genus species subspecies". */
-export function recordedName(item) {
-  const scientificName = normalizeName(item?.scientific_name)
-  if (!scientificName) return ''
-  const subspecies = normalizeName(item?.subspecies)
-  return isRealSubspecies(subspecies, scientificName) ? `${scientificName} ${subspecies}` : scientificName
+/** Deduplicated search entries for the species filter: each old name points to its canonical species. */
+export function nameCorrectionSearchEntries(aliases = []) {
+  const seen = new Map()
+  for (const entry of aliases || []) {
+    const oldName = normalizeName(entry?.old_name)
+    const currentName = normalizeName(entry?.current_name)
+    const accepted = toSpeciesBinomial(entry)
+    if (!oldName || !currentName || !accepted || oldName === currentName) continue
+    if (!seen.has(oldName)) {
+      seen.set(oldName, {
+        oldName,
+        currentName,
+        accepted,
+        inputRank: entry?.input_rank || '',
+        canonicalRank: entry?.canonical_rank || '',
+        mappingType: entry?.mapping_type || '',
+        reference: entry?.reference || '',
+      })
+    }
+  }
+  return [...seen.values()]
 }
 
 /**
- * Rename one record in place when its recorded name has a correction.
- * A current species-rank name clears the subspecies (it becomes null).
- * Returns true when the record changed.
+ * Canonicalize a legacy species query (e.g. from ?sp=Agraulis+vanillae) to its accepted
+ * canonical species binomial using taxonomy_search_aliases.json. Returns the normalized
+ * input unchanged when no alias matches.
  */
-export function applyNameCorrection(item, index) {
-  if (!item || !index?.size) return false
-  const oldName = recordedName(item)
-  const entry = index.get(oldName)
-  if (!entry) return false
-
-  const [genus, epithet, subspecies = null] = entry.current_name.split(' ')
-  const oldScientificName = normalizeName(item.scientific_name)
-  const oldSubspecies = isRealSubspecies(normalizeName(item.subspecies), oldScientificName)
-    ? normalizeName(item.subspecies)
-    : null
-  const newScientificName = `${genus} ${epithet}`
-
-  if (newScientificName !== oldScientificName && !item.scientific_name_original) {
-    item.scientific_name_original = oldScientificName
+export function canonicalizeSpeciesQuery(query, aliases = []) {
+  const normalized = normalizeName(query)
+  if (!normalized || !aliases?.length) return normalized
+  const target = normalized.toLowerCase()
+  for (const entry of aliases) {
+    const oldName = normalizeName(entry?.old_name)
+    if (oldName && oldName.toLowerCase() === target) {
+      return toSpeciesBinomial(entry) || normalized
+    }
   }
-  if (oldSubspecies && subspecies !== oldSubspecies && !item.subspecies_original) {
-    item.subspecies_original = oldSubspecies
-  }
-
-  item.scientific_name = newScientificName
-  item.genus = genus
-  item.species = epithet
-  item.subspecies = subspecies
-  item.name_correction = { recorded_as: oldName, reference: entry.reference || '' }
-  return true
+  return normalized
 }
 
-/** Search entries for the species filter: an old name points to the current species. */
-export function nameCorrectionSearchEntries(corrections = []) {
-  const entries = []
-  for (const entry of buildNameCorrectionIndex(corrections).values()) {
-    const [genus, epithet] = entry.current_name.split(' ')
-    entries.push({ oldName: entry.old_name, currentName: entry.current_name, accepted: `${genus} ${epithet}` })
+/**
+ * Build a Map<canonical_species, string[]> of known binomial old names (species-rank synonyms
+ * and orthographic variants) pointing to each canonical species. Used for O(1) GoaT fallback.
+ */
+export function buildAliasesBySpecies(aliases = []) {
+  const bySpecies = new Map()
+  for (const entry of aliases || []) {
+    const oldName = normalizeName(entry?.old_name)
+    const accepted = toSpeciesBinomial(entry)
+    if (!oldName || !accepted || oldName === accepted) continue
+    // Prefer species-rank binomials (two tokens, excluding "(No subspecies described)" annotations)
+    const parts = oldName.split(' ')
+    const isBinomial = parts.length === 2 && !oldName.includes('(')
+    if (!isBinomial && entry?.input_rank !== 'species') continue
+    if (!bySpecies.has(accepted)) bySpecies.set(accepted, new Set())
+    bySpecies.get(accepted).add(oldName)
   }
-  return entries
+  const out = new Map()
+  for (const [species, names] of bySpecies.entries()) {
+    out.set(species, [...names].sort())
+  }
+  return out
+}
+
+/** Return sorted unique binomial aliases that map to the given canonical species name. */
+export function getAliasesForSpecies(scientificName, aliases = []) {
+  const target = normalizeName(scientificName)
+  if (!target || !aliases?.length) return []
+  return buildAliasesBySpecies(aliases).get(target) || []
 }

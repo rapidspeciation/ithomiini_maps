@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test'
 const BBOX = [-77.3, -0.9, -76.2, -0.35]
 const QUERY = new URLSearchParams({
   sp: 'Tithorea harmonia',
-  source: 'Sanger Institute,GBIF (UNAM),GBIF (Other Institutions),Dore et al. (2022),iNaturalist',
+  source: 'Sanger Institute,GBIF (Museums & other),Dore et al. (2022),iNaturalist',
   country: 'Ecuador', sex: 'female', sites: '1', site_labels: 'records', site_min: '1',
   style: 'light', color_by: 'subspecies', bbox: BBOX.join(','), export: '1',
 }).toString()
@@ -36,8 +36,9 @@ test('export mode returns the picture with the records, view, legend and sites i
 
   // Records: the whole filtered set with map-native fields, also outside the frame.
   const store = await page.evaluate(() => {
+    const displayLabels = { 'Sanger Institute': 'Meier Group', 'Dore et al. (2022)': 'Doré et al. (2022)' }
     const data = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('data')
-    return data.filteredGeoJSON.features.map(f => `${f.properties.source}|${f.properties.id}`)
+    return data.filteredGeoJSON.features.map(f => `${displayLabels[f.properties.source] || f.properties.source}|${f.properties.id}`)
   })
   expect(result.records.length).toBeGreaterThan(0)
   expect(result.records.map(r => `${r.source}|${r.id}`).sort()).toEqual(store.sort())

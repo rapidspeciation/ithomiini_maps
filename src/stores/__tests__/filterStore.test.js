@@ -104,7 +104,7 @@ describe('useFilterStore', () => {
     filterStore.filters.subspecies = ['nevadensis']
     filterStore.filters.mimicry = ['Tiger']
     filterStore.filters.status = ['Sequenced']
-    filterStore.filters.source = ['GBIF (UNAM)']
+    filterStore.filters.source = ['GBIF (Museums & other)']
     filterStore.filters.sex = 'female'
     filterStore.filters.country = ['Ecuador']
     filterStore.filters.collectionLocation = ['Suchipakari']
@@ -171,16 +171,16 @@ describe('useFilterStore', () => {
       makeFeature({ id: 'S2', collection_location: 'Suchipakari' }),
       makeFeature({ id: 'S3', collection_location: '  ' }),
       makeFeature({ id: 'S4', collection_location: 'Unknown' }),
-      makeFeature({ id: 'G1', source: 'GBIF (UNAM)', collection_location: 'Yasuní' }),
+      makeFeature({ id: 'G1', source: 'GBIF (Museums & other)', collection_location: 'Yasuní' }),
     ]
 
     expect(filterStore.uniqueCollectionLocations).toEqual(['Mindo, Ecuador', 'Suchipakari'])
 
     filterStore.filters.collectionLocation = ['Mindo, Ecuador']
-    filterStore.filters.source = ['GBIF (UNAM)']
+    filterStore.filters.source = ['GBIF (Museums & other)']
     expect(filterStore.uniqueCollectionLocations).toEqual(['Mindo, Ecuador', 'Yasuní'])
 
-    filterStore.filters.source = ['Sanger Institute', 'GBIF (UNAM)']
+    filterStore.filters.source = ['Sanger Institute', 'GBIF (Museums & other)']
     expect(filterStore.uniqueCollectionLocations).toEqual(['Mindo, Ecuador', 'Suchipakari', 'Yasuní'])
   })
 
@@ -192,7 +192,7 @@ describe('useFilterStore', () => {
       makeFeature({ id: 'S2', scientific_name: 'Mechanitis polymnia', collection_location: 'Ikiam' }),
       makeFeature({ id: 'S3', scientific_name: 'Mechanitis polymnia', collection_location: 'Mindo' }),
       makeFeature({ id: 'S4', scientific_name: 'Ithomia salapia', collection_location: 'Suchipakari' }),
-      makeFeature({ id: 'G1', scientific_name: 'Mechanitis polymnia', source: 'GBIF (UNAM)', collection_location: 'Suchipakari' }),
+      makeFeature({ id: 'G1', scientific_name: 'Mechanitis polymnia', source: 'GBIF (Museums & other)', collection_location: 'Suchipakari' }),
     ]
     filterStore.filters.species = ['Mechanitis polymnia']
     filterStore.filters.collectionLocation = ['Suchipakari', 'Ikiam']
