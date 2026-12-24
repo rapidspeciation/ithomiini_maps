@@ -126,8 +126,9 @@ TEXT: dict[int, tuple[str, str | None]] = {
     63: ("Two hundred eggs found on this plant in the field. Some reached adulthood there and others in the laboratory.",
          CAUCA),
     64: ("The paper says the host plant is unknown and infers this genus from related butterflies.", None),
-    67: ("Six egg clutches found on this plant in the field; caterpillars were reared to adults.", "Eastern Ecuador."),
-    68: ("Eight egg clutches found in the field on an unidentified Solanum.",
+    67: ("Six clutches of immature stages found on this plant in the field. Separately, the paper reports caterpillars "
+         "reared to adulthood on it.", "Eastern Ecuador."),
+    68: ("Eight clutches of immature stages found in the field on an unidentified Solanum.",
          "Eastern Ecuador. The plant was identified only to genus."),
     73: ("Captive only: caterpillars were reared on this plant in an experiment. It was never used in the field.",
          "Eastern Ecuador."),
@@ -153,6 +154,10 @@ CHANGED_TEXT = {
     121: "Only 1% of the immature stages in the study area were found on this plant, and none reared on it reached the adult "
          "stage.",
 }
+
+
+# Levels lowered after the second reader signed, by the closing audits of 2026-12-23. The signature itself is kept.
+LOWERED_LATER = {87: ("literature", "Costa (1999) lists this plant without the code for found or reared.")}
 
 
 # --- The second reader's decisions -------------------------------------------------------------------
@@ -223,6 +228,7 @@ def proof(row: dict[str, Any]) -> dict[str, Any]:
 
 def new_record(row: dict[str, Any], tribe: str) -> dict[str, Any]:
     number, level, source_id = number_of(row), row["evidence_level"], row["source_id"]
+    level, lowered_because = LOWERED_LATER.get(number, (level, None))
     detail, note = TEXT[number]
     detail = row["corrections"].get("evidence_detail", detail)
     printed = PRINTED_BUTTERFLY.get((source_id, row["butterfly_taxon"]), row["butterfly_taxon"])
@@ -236,7 +242,9 @@ def new_record(row: dict[str, Any], tribe: str) -> dict[str, Any]:
     if "synonym_of" in row["corrections"]:
         notes.append(f"Recorded as {printed_plant}, a synonym of this plant.")
     excluded = "All host records cited come from the United States, outside the region covered." if row["extralimital"] else None
+    later = {"later_review": {"signed_level": row["evidence_level"], "reason": lowered_because, "date": READ_ON}}
     return {
+        **(later if lowered_because else {}),
         "record_id": f"primary_{number:03d}",
         "source_id": source_id,
         "original_source_id": row["original_source_id"],

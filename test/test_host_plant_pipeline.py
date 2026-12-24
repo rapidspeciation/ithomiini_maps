@@ -103,6 +103,21 @@ class HostPlantPipelineTests(unittest.TestCase):
         self.assertEqual(associations[0]["country_or_region"], "Brazil; Peru")
         self.assertIn("2 further entries", associations[0]["evidence_detail"])
 
+    def test_a_record_cannot_be_merged_into_another_butterfly_plant_rank_or_source(self):
+        same = ledger_record(1, evidence_level="literature")
+        self.assertEqual(len(build_association_outputs([same, ledger_record(2, merged_into="assoc_0001")], SOURCES)[0]), 1)
+        for changes in (
+            {"butterfly_taxon": "Aeria olena"}, {"host_taxon_name": "Prestonia nova"}, {"host_taxon_rank": "genus"},
+            {"source_id": "paper_b"},
+        ):
+            with self.subTest(changes), self.assertRaisesRegex(ValueError, "another butterfly, plant, rank or source"):
+                build_association_outputs([same, ledger_record(2, merged_into="assoc_0001", **changes)], SOURCES)
+
+    def test_the_subspecies_that_decided_the_species_is_shown_with_the_recorded_name(self):
+        [row], _taxa = build_association_outputs(
+            [ledger_record(1, butterfly_name_verbatim="Aeria olena", butterfly_subspecies_verbatim="elara")], SOURCES)
+        self.assertEqual((row["butterfly_taxon"], row["butterfly_name_verbatim"]), ("Aeria elara", "Aeria olena elara"))
+
     def test_deduplicates_taxa_across_butterflies(self):
         associations, taxa = build_association_outputs(
             [ledger_record(1), ledger_record(2, butterfly_taxon="Aeria olena", evidence_level="direct")], SOURCES)

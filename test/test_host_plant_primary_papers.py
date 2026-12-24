@@ -98,7 +98,24 @@ def test_every_signed_row_of_the_groups_read_so_far_is_in_the_ledger_at_its_sign
         if signed["extralimital"]:
             assert record["evidence_level"] == "exclude"
         else:
-            assert (record["evidence_level"], record["confidence"]) == (signed["final_evidence_level"], signed["final_confidence"])
+            level, _reason = ingest.LOWERED_LATER.get(int(name.removeprefix("w2_")), (signed["final_evidence_level"], None))
+            assert (record["evidence_level"], record["confidence"]) == (level, v.CONFIDENCE[level])
+
+
+def test_a_later_review_only_lowers_a_level_and_keeps_the_signature():
+    reviewed = {name: record for name, record in SIGNED.items() if record.get("later_review")}
+    assert {int(name.removeprefix("w2_")) for name in reviewed} == set(ingest.LOWERED_LATER)
+    order = ["needs_check", "literature", "direct"]
+    for record in reviewed.values():
+        assert order.index(record["evidence_level"]) < order.index(record["later_review"]["signed_level"])
+        assert record["later_review"]["reason"] and record["second_reader"]["reader"]
+
+
+def test_clutches_are_not_called_eggs_nor_all_said_to_reach_adulthood():
+    """Hill et al. (2012, Table 3) count clutches of immature stages, collected as eggs or as caterpillars."""
+    for record_id in ("primary_067", "primary_068"):
+        assert "clutches of immature stages" in LEDGER[record_id]["evidence_detail"]
+        assert "egg clutch" not in LEDGER[record_id]["evidence_detail"]
 
 
 @needs_archive

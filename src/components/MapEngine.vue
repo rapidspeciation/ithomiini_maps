@@ -21,6 +21,7 @@ import {
 } from '../composables/useMapEngine'
 import { useSDMLayer } from '../composables/useSDMLayer'
 import { useHostPlantLayer } from '../composables/useHostPlantLayer'
+import { recoverEarlyContextLoss } from '../utils/mapContextRecovery'
 import { usePlanningStore } from '../stores/planning'
 import { trackNorthUp } from '../utils/mapHelpers'
 import { parseSharedMapView } from '../utils/sharedMapView'
@@ -708,6 +709,7 @@ const initMap = () => {
     }
   })
 
+  recoverEarlyContextLoss(map.value, mapContainer.value, () => MAP_STYLES[currentStyle.value].style)
   trackNorthUp(map.value, northUp)
   // MapLibre only resets pitch on compass clicks with visualizePitch enabled.
   map.value.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')

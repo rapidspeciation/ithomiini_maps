@@ -657,7 +657,7 @@
    "url": "https://doi.org/10.5519/havt50xw",
    "license": "CC0",
    "attribution": "HOSTS, Natural History Museum, London (CC0).",
-   "note": "Shares an author and probably many references with Beccaloni et al. (2008), so agreement between the two is not independent confirmation. HOSTS does not name the publication behind each record. Its place names are not always reliable: some butterflies known only from Brazil are listed for Ecuador.",
+   "note": "Shares an author and probably many references with Beccaloni et al. (2008), so agreement between the two is not independent confirmation. HOSTS does not name the publication behind each record. Its place names are not always reliable: some butterflies known only from Brazil are listed for Ecuador. The app therefore gives only the region.",
    "archive": {
     "file": "nhm_hosts_3tribes_raw.json",
     "sha256": "ba7b13a44d6119ae48b9fbc5f5703f4b571a3ff5a465ec7ad479e5862cc6e9c9",

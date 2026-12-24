@@ -152,16 +152,16 @@ describe('host plant rows on the published data', () => {
     const records = list => list.reduce((sum, row) => sum + row.source_record_count, 0)
 
     expect(associations).toHaveLength(2549)
-    expect(rows).toHaveLength(1778)
+    expect(rows).toHaveLength(1783)
     expect(records(rows)).toBe(2549)
     expect(new Set(rows.map(row => row.butterfly)).size).toBe(207)
     const tribeOf = new Map(associations.map(a => [a.butterfly_taxon, { tribe: a.butterfly_tribe }]))
     expect(countBy([...tribeOf.values()], 'tribe')).toEqual({ Ithomiini: 132, Heliconiini: 69, Haeterini: 6 })
-    expect([covered('genus').length, records(covered('genus'))]).toEqual([126, 155])
+    expect([covered('genus').length, records(covered('genus'))]).toEqual([127, 154])
     expect([covered('family').length, records(covered('family'))]).toEqual([48, 61])
-    expect(kept).toHaveLength(1604)
-    expect(countBy(kept, 'host_id_level')).toEqual({ species: 1552, genus: 50, family: 2 })
-    expect(countBy(rows, 'evidence_level')).toEqual({ direct: 299, literature: 1255, needs_check: 224 })
+    expect(kept).toHaveLength(1608)
+    expect(countBy(kept, 'host_id_level')).toEqual({ species: 1555, genus: 51, family: 2 })
+    expect(countBy(rows, 'evidence_level')).toEqual({ direct: 298, literature: 1130, needs_check: 355 })
 
     const polymnia = rowsFor(kept, 'Mechanitis polymnia')
     expect(records(rowsFor(rows, 'Mechanitis polymnia'))).toBe(98)
@@ -171,7 +171,7 @@ describe('host plant rows on the published data', () => {
     expect(records(rowsFor(rows, 'Dircenna loreta'))).toBe(6)
     expect(countBy(loreta, 'host_id_level')).toEqual({ species: 5 })
     expect(countBy(loreta, 'evidence_level')).toEqual({ literature: 5 })
-    expect(countBy(rowsFor(kept, 'Heliconius charithonia'), 'evidence_level')).toEqual({ direct: 7, literature: 30 })
+    expect(countBy(rowsFor(kept, 'Heliconius charithonia'), 'evidence_level')).toEqual({ direct: 7, literature: 8, needs_check: 22 })
     expect(countBy(rowsFor(kept, 'Haetera piera'), 'evidence_level')).toEqual({ direct: 3, needs_check: 1 })
     expect(countBy(rowsFor(kept, 'Yramea cytheris'), 'evidence_level')).toEqual({ literature: 1 })
   })
@@ -252,6 +252,6 @@ describe('host plant rows on the published data', () => {
   })
 
   it('groups without a taxon list', () => {
-    expect(groupHostPlantAssociations(associations).filter(group => !group.overlap)).toHaveLength(1604)
+    expect(groupHostPlantAssociations(associations).filter(group => !group.overlap)).toHaveLength(1608)
   })
 })

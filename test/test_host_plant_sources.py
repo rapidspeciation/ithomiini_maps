@@ -124,6 +124,46 @@ def test_museum_database_records_match_the_export_and_stay_reported_at_most():
     assert not [number for number in used if export[number]["Location"] in {"USA", "Nearctic", "Europe", "India"}]
 
 
+@needs_archive
+def test_museum_subspecies_are_filed_under_the_species_the_checklist_gives():
+    path = ARCHIVE / load("source_registry.json")["sources"]["nhm_hosts"]["archive"]["file"]
+    export = {row["HOSTS ID"]: row for row in v.hosts_rows(json.loads(path.read_text(encoding="utf-8")))}
+    moved = {alias["name"]: alias["display_name"] for alias in load("butterfly_aliases.json")["aliases"]
+             if len(alias["name"].split()) == 3}
+    assert moved["Pteronymia obscurata agalla"] == "Pteronymia aletta"
+    found = Counter()
+    for record in records_of("nhm_hosts"):
+        for number in record["source_record_ids"]:
+            row = export[number]
+            name = f"{row['Insect Genus']} {row['Insect Species']} {row['Insect Subspecies']}"
+            if name in moved:
+                assert record["butterfly_taxon"] == moved[name]
+                assert record["butterfly_subspecies_verbatim"] == row["Insect Subspecies"]
+                found[name] += 1
+            else:
+                assert "butterfly_subspecies_verbatim" not in record
+    assert dict(found) == {"Pteronymia obscurata agalla": 1, "Ithomia iphianassa heraldica": 5,
+                           "Oleria ilerda agarista": 3, "Ceratinia tutia poecila": 1}
+
+
+def test_museum_country_names_stay_in_the_ledger():
+    for record in records_of("nhm_hosts"):
+        assert record["country_or_region"] == (
+            "New World" if record["source_location_verbatim"] == "New World" else "Neotropics")
+        assert record["source_location_verbatim"]
+    live = json.loads((ROOT / "public/data/host_plants/host_plant_associations.json").read_text(encoding="utf-8"))
+    shown = Counter(row["country_or_region"] for row in live["associations"] if row["source_id"] == "nhm_hosts")
+    assert set(shown) <= {"Neotropics", "New World", "Neotropics; New World"} and shown["Neotropics"] > 500
+    assert not any("source_location_verbatim" in row for row in live["associations"])
+
+
+def test_an_unconfirmed_butterfly_name_needs_checking():
+    records = [record for record in LEDGER if record["butterfly_name_verbatim"] == "Pierella helvetia"]
+    assert len(records) == 4
+    for record in records:
+        assert record["evidence_level"] == "needs_check" and "provisional" in record["evidence_detail"]
+
+
 def test_museum_database_does_not_overrule_doubts_of_the_catalogue():
     catalogue = {}
     for record in records_of("beccaloni_2008"):
@@ -180,6 +220,58 @@ def test_heliconiini_tables_are_copied_row_by_row_and_never_observed():
             assert plant != "NA"
             assert record["host_plant_name_verbatim"] == (plant if plant in {"Dilkea", "Croton"} else f"Passiflora {plant}")
         assert not references or references == set(record["original_source_id"])
+
+
+def test_heliconiini_table_without_places_counts_only_for_neotropical_butterflies():
+    from scripts.host_plants.sources.ingest_mclellan_2024 import NEARCTIC_BUTTERFLIES
+
+    assert {"Dione juno", "Dione moneta", "Dione vanillae", "Dryas iulia", "Heliconius charithonia"} < NEARCTIC_BUTTERFLIES
+    levels = Counter()
+    for record in records_of("mclellan_montgomery_2024"):
+        if record["page_or_table"] == "Panama_data.xlsx":
+            assert record["country_or_region"] == "Panama"
+            continue
+        nearctic = record["butterfly_taxon"] in NEARCTIC_BUTTERFLIES
+        counts = record["evidence_level"] == "literature"
+        levels[nearctic, counts] += 1
+        assert record["country_or_region"] == ("Neotropics" if counts else "Unknown")
+        assert ("extends into the Nearctic" in record["evidence_detail"]) == nearctic
+        assert ("strictly Neotropical distribution" in record["evidence_detail"]) == counts
+    assert not levels[True, True] and levels[True, False] and levels[False, True]
+    covered = {record["butterfly_taxon"] for record in LEDGER
+               if record["evidence_level"] in {"direct", "literature"} and record["host_taxon_rank"] != "family"}
+    assert NEARCTIC_BUTTERFLIES <= covered
+
+
+@needs_archive
+def test_refiling_a_record_keeps_every_id(tmp_path):
+    """With the older name still in the ledger, running the ingestion again changes that record and renumbers nothing."""
+    copy = tmp_path / "scripts" / "host_plants"
+    shutil.copytree(SCRIPTS, copy, symlinks=True, ignore=shutil.ignore_patterns("*.csv", "__pycache__"))
+    (tmp_path / "scripts" / "__init__.py").touch()
+    ledger = load("host_plant_ledger.json")
+    [record] = [record for record in ledger["records"] if record.get("source_record_ids") == ["88328"]]
+    record.update(butterfly_taxon="Pteronymia obscuratus")
+    (copy / "host_plant_ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+    subprocess.run([sys.executable, str(copy / "sources" / "ingest_nhm_hosts.py")], check=True, capture_output=True)
+    assert json.loads((copy / "host_plant_ledger.json").read_text(encoding="utf-8")) == load("host_plant_ledger.json")
+
+
+def test_records_with_only_the_catalogues_references_cite_the_catalogue():
+    by_id = {record["record_id"]: record for record in LEDGER}
+    for record_id in ("assoc_0559", "assoc_0593", "assoc_0616"):
+        assert by_id[record_id]["source_id"] == "beccaloni_2008"
+        assert "giraldo_uribe_2012" not in by_id[record_id]["original_source_id"]
+    for record_id in ("assoc_0875", "assoc_0876"):
+        assert (by_id[record_id]["source_id"], by_id[record_id]["evidence_level"]) == ("giraldo_uribe_2012", "needs_check")
+        assert "not verified against the original article" in by_id[record_id]["evidence_detail"]
+
+
+def test_the_broad_julia_heliconian_keeps_the_name_it_was_recorded_under():
+    [alias] = [alias for alias in load("butterfly_aliases.json")["aliases"] if alias["name"] == "Dryas moderata"]
+    assert (alias["display_name"], alias["alias_type"]) == ("Dryas iulia", "wings_atlas_display_concept")
+    ids = {record["record_id"] for record in LEDGER if record["butterfly_name_verbatim"] == "Dryas moderata"}
+    assert ids == {f"acg_{number:04d}" for number in (43, 44, 46, *range(48, 55))}
 
 
 def test_doubtful_heliconiini_rows_do_not_count():

@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-23T23:33:47+00:00",
+    "generated_at": "2026-12-23T23:53:45+00:00",
     "source_ledger": "scripts/host_plants/host_plant_ledger.json",
     "source_registry": "scripts/host_plants/source_registry.json",
     "tombstones": "scripts/host_plants/tombstones.json",
@@ -16,7 +16,7 @@
       "default_occurrence_downloads": "Every named species is mapped. A genus has no map of its own when species of it are named."
     },
     "scientific_caveat": "Host-plant GBIF layers are optional context overlays. They are not SDM predictors and do not demonstrate local host use.",
-    "map_metadata_generated_at": "2026-12-23T23:33:46+00:00",
+    "map_metadata_generated_at": "2026-12-23T23:53:45+00:00",
     "gbif_method": "download-api",
     "gbif_download_key": "0015367-261214114630708",
     "gbif_download_doi": "10.15468/dl.vjs4np",
@@ -1391,7 +1391,7 @@
         "Mechanitis lysimnia",
         "Mechanitis polymnia",
         "Melinaea mneme",
-        "Oleria ilerda",
+        "Oleria agarista",
         "Pseudoscada pusio",
         "Pseudoscada timna",
         "Pteronymia euritea",
@@ -1486,19 +1486,19 @@
       "species": null,
       "slug": "genus_asterogyne",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Pierella helvina"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "genus": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -2897,19 +2897,19 @@
       "species": null,
       "slug": "genus_calathea",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Pierella helvina"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "genus": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -2947,7 +2947,7 @@
       "butterfly_taxa": [
         "Episcada clausina",
         "Ithomia celemia",
-        "Ithomia iphianassa",
+        "Ithomia heraldica",
         "Pteronymia notilla"
       ],
       "confidence_counts": {
@@ -3439,13 +3439,15 @@
         "Pierella lamia"
       ],
       "confidence_counts": {
-        "medium": 2
+        "low": 1,
+        "medium": 1
       },
       "host_id_level_counts": {
         "genus": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "needs_check": 1,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -3673,8 +3675,8 @@
         "Napeogenes inachia",
         "Napeogenes sylphis",
         "Napeogenes tolosa",
+        "Oleria agarista",
         "Oleria astrea",
-        "Oleria ilerda",
         "Oleria onega",
         "Oleria victorine",
         "Pteronymia artena",
@@ -4007,19 +4009,19 @@
       "species": null,
       "slug": "genus_panicum",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Pierella helvina"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "genus": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -4079,14 +4081,16 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 28,
+        "medium": 27,
+        "low": 1,
         "high": 1
       },
       "host_id_level_counts": {
         "genus": 29
       },
       "evidence_counts": {
-        "literature": 28,
+        "literature": 27,
+        "needs_check": 1,
         "direct": 1
       },
       "occurrence_file": null,
@@ -4366,6 +4370,7 @@
         "Callithomia hezia",
         "Callithomia lenea",
         "Ceratinia neso",
+        "Ceratinia poecila",
         "Ceratinia tutia",
         "Dircenna adina",
         "Dircenna dero",
@@ -4646,6 +4651,7 @@
         "Epityches eupompe",
         "Ithomia agnosia",
         "Ithomia diasia",
+        "Ithomia heraldica",
         "Ithomia iphianassa",
         "Ithomia patilla",
         "Ithomia salapia",
@@ -4702,6 +4708,7 @@
         "Greta andromica",
         "Ithomia agnosia",
         "Ithomia drymo",
+        "Ithomia heraldica",
         "Ithomia iphianassa",
         "Ithomia xenos",
         "Pagyris cymothoe"
@@ -7948,6 +7955,7 @@
       "association_count": 9,
       "butterfly_taxa": [
         "Ithomia celemia",
+        "Ithomia heraldica",
         "Ithomia iphianassa",
         "Ithomia xenos",
         "Pagyris cymothoe",
@@ -11673,16 +11681,16 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 14,
-        "low": 2,
+        "medium": 12,
+        "low": 4,
         "high": 1
       },
       "host_id_level_counts": {
         "species": 17
       },
       "evidence_counts": {
-        "literature": 14,
-        "needs_check": 2,
+        "literature": 12,
+        "needs_check": 4,
         "direct": 1
       },
       "occurrence_file": null,
@@ -11732,13 +11740,15 @@
         "Philaethria dido"
       ],
       "confidence_counts": {
-        "medium": 15
+        "medium": 14,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 15
       },
       "evidence_counts": {
-        "literature": 15
+        "literature": 14,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -11784,13 +11794,15 @@
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 10
+        "medium": 5,
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 10
       },
       "evidence_counts": {
-        "literature": 10
+        "literature": 5,
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -11897,13 +11909,15 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 28
+        "medium": 23,
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 28
       },
       "evidence_counts": {
-        "literature": 28
+        "literature": 23,
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -11946,13 +11960,15 @@
         "Dione juno"
       ],
       "confidence_counts": {
-        "medium": 3
+        "medium": 2,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "literature": 3
+        "literature": 2,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12003,14 +12019,16 @@
         "Philaethria dido"
       ],
       "confidence_counts": {
-        "medium": 10,
+        "low": 3,
+        "medium": 7,
         "high": 2
       },
       "host_id_level_counts": {
         "species": 12
       },
       "evidence_counts": {
-        "literature": 10,
+        "needs_check": 3,
+        "literature": 7,
         "direct": 2
       },
       "occurrence_file": null,
@@ -12058,15 +12076,15 @@
         "Heliconius ethilla"
       ],
       "confidence_counts": {
-        "medium": 6,
-        "low": 3
+        "medium": 5,
+        "low": 4
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 6,
-        "needs_check": 3
+        "literature": 5,
+        "needs_check": 4
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12164,15 +12182,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "low": 4,
-        "medium": 6
+        "low": 5,
+        "medium": 5
       },
       "host_id_level_counts": {
         "species": 10
       },
       "evidence_counts": {
-        "needs_check": 4,
-        "literature": 6
+        "needs_check": 5,
+        "literature": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12311,13 +12329,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 6
+        "low": 2,
+        "medium": 4
       },
       "host_id_level_counts": {
         "species": 6
       },
       "evidence_counts": {
-        "literature": 6
+        "needs_check": 2,
+        "literature": 4
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12377,17 +12397,17 @@
         "Philaethria dido"
       ],
       "confidence_counts": {
-        "medium": 25,
-        "high": 3,
-        "low": 2
+        "medium": 24,
+        "low": 3,
+        "high": 3
       },
       "host_id_level_counts": {
         "species": 30
       },
       "evidence_counts": {
-        "literature": 25,
-        "direct": 3,
-        "needs_check": 2
+        "literature": 24,
+        "needs_check": 3,
+        "direct": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12436,15 +12456,15 @@
         "Philaethria dido"
       ],
       "confidence_counts": {
-        "medium": 13,
-        "low": 2
+        "medium": 10,
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 15
       },
       "evidence_counts": {
-        "literature": 13,
-        "needs_check": 2
+        "literature": 10,
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12497,17 +12517,17 @@
         "Heliconius ismenius"
       ],
       "confidence_counts": {
-        "low": 1,
-        "medium": 12,
-        "high": 7
+        "low": 7,
+        "high": 7,
+        "medium": 6
       },
       "host_id_level_counts": {
         "species": 20
       },
       "evidence_counts": {
-        "needs_check": 1,
-        "literature": 12,
-        "direct": 7
+        "needs_check": 7,
+        "direct": 7,
+        "literature": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12567,16 +12587,16 @@
       ],
       "confidence_counts": {
         "high": 11,
-        "medium": 19,
-        "low": 2
+        "low": 6,
+        "medium": 15
       },
       "host_id_level_counts": {
         "species": 32
       },
       "evidence_counts": {
         "direct": 11,
-        "literature": 19,
-        "needs_check": 2
+        "needs_check": 6,
+        "literature": 15
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12612,19 +12632,19 @@
       "species": "Passiflora boenderi",
       "slug": "species_passiflora_boenderi",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12678,15 +12698,15 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 24,
-        "low": 1
+        "medium": 17,
+        "low": 8
       },
       "host_id_level_counts": {
         "species": 25
       },
       "evidence_counts": {
-        "literature": 24,
-        "needs_check": 1
+        "literature": 17,
+        "needs_check": 8
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12775,21 +12795,19 @@
       "species": "Passiflora candollei",
       "slug": "species_passiflora_candollei",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 3,
       "butterfly_taxa": [
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "low": 2,
-        "medium": 1
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "needs_check": 2,
-        "literature": 1
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12892,15 +12910,15 @@
         "Heliconius hortense"
       ],
       "confidence_counts": {
-        "low": 3,
-        "medium": 21
+        "low": 11,
+        "medium": 13
       },
       "host_id_level_counts": {
         "species": 24
       },
       "evidence_counts": {
-        "needs_check": 3,
-        "literature": 21
+        "needs_check": 11,
+        "literature": 13
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12946,13 +12964,15 @@
         "Heliconius sara"
       ],
       "confidence_counts": {
-        "medium": 9
+        "medium": 8,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 9
+        "literature": 8,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -12994,13 +13014,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 3
+        "medium": 2,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "literature": 3
+        "literature": 2,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13045,13 +13067,15 @@
         "Heliconius melpomene"
       ],
       "confidence_counts": {
-        "medium": 6
+        "medium": 4,
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 6
       },
       "evidence_counts": {
-        "literature": 6
+        "literature": 4,
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13303,19 +13327,19 @@
       "species": "Passiflora citrina",
       "slug": "species_passiflora_citrina",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13357,13 +13381,15 @@
         "Dione vanillae"
       ],
       "confidence_counts": {
-        "medium": 2
+        "medium": 1,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "literature": 1,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13405,13 +13431,15 @@
         "Dryas iulia"
       ],
       "confidence_counts": {
-        "medium": 2
+        "medium": 1,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "literature": 1,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13466,13 +13494,15 @@
         "Philaethria pygmalion"
       ],
       "confidence_counts": {
-        "medium": 27
+        "medium": 25,
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 27
       },
       "evidence_counts": {
-        "literature": 27
+        "literature": 25,
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13524,15 +13554,15 @@
         "Heliconius sara"
       ],
       "confidence_counts": {
-        "low": 5,
-        "medium": 15
+        "low": 9,
+        "medium": 11
       },
       "host_id_level_counts": {
         "species": 20
       },
       "evidence_counts": {
-        "needs_check": 5,
-        "literature": 15
+        "needs_check": 9,
+        "literature": 11
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13578,13 +13608,15 @@
         "Heliconius melpomene"
       ],
       "confidence_counts": {
-        "medium": 9
+        "medium": 7,
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 9
+        "literature": 7,
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13636,14 +13668,16 @@
         "Heliconius pachinus"
       ],
       "confidence_counts": {
-        "medium": 12,
+        "medium": 8,
+        "low": 4,
         "high": 2
       },
       "host_id_level_counts": {
         "species": 14
       },
       "evidence_counts": {
-        "literature": 12,
+        "literature": 8,
+        "needs_check": 4,
         "direct": 2
       },
       "occurrence_file": null,
@@ -13691,13 +13725,15 @@
         "Philaethria dido"
       ],
       "confidence_counts": {
-        "medium": 9
+        "medium": 8,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 9
+        "literature": 8,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13740,13 +13776,15 @@
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 3
+        "medium": 1,
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "literature": 3
+        "literature": 1,
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13836,13 +13874,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 3
+        "medium": 2,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "literature": 3
+        "literature": 2,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13894,15 +13934,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 13,
-        "low": 4
+        "medium": 11,
+        "low": 6
       },
       "host_id_level_counts": {
         "species": 17
       },
       "evidence_counts": {
-        "literature": 13,
-        "needs_check": 4
+        "literature": 11,
+        "needs_check": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13938,19 +13978,19 @@
       "species": "Passiflora deficiens",
       "slug": "species_passiflora_deficiens",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Dione juno"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -13989,19 +14029,19 @@
       "species": "Passiflora deidamioides",
       "slug": "species_passiflora_deidamioides",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Dione vanillae"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14044,13 +14084,15 @@
         "Heliconius hecalesia"
       ],
       "confidence_counts": {
-        "medium": 2
+        "low": 1,
+        "medium": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "needs_check": 1,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14110,15 +14152,17 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 36,
-        "high": 3
+        "medium": 29,
+        "high": 3,
+        "low": 7
       },
       "host_id_level_counts": {
         "species": 39
       },
       "evidence_counts": {
-        "literature": 36,
-        "direct": 3
+        "literature": 29,
+        "direct": 3,
+        "needs_check": 7
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14212,13 +14256,15 @@
         "Heliconius xanthocles"
       ],
       "confidence_counts": {
-        "medium": 10
+        "medium": 9,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 10
       },
       "evidence_counts": {
-        "literature": 10
+        "literature": 9,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14266,15 +14312,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "low": 5,
-        "medium": 5
+        "low": 7,
+        "medium": 3
       },
       "host_id_level_counts": {
         "species": 10
       },
       "evidence_counts": {
-        "needs_check": 5,
-        "literature": 5
+        "needs_check": 7,
+        "literature": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14416,13 +14462,15 @@
         "Eueides isabella"
       ],
       "confidence_counts": {
-        "medium": 4
+        "medium": 2,
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
-        "literature": 4
+        "literature": 2,
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14528,16 +14576,16 @@
       ],
       "confidence_counts": {
         "high": 4,
-        "low": 7,
-        "medium": 11
+        "low": 12,
+        "medium": 6
       },
       "host_id_level_counts": {
         "species": 22
       },
       "evidence_counts": {
         "direct": 4,
-        "needs_check": 7,
-        "literature": 11
+        "needs_check": 12,
+        "literature": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14693,13 +14741,15 @@
         "Philaethria dido"
       ],
       "confidence_counts": {
-        "medium": 18
+        "medium": 17,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 18
       },
       "evidence_counts": {
-        "literature": 18
+        "literature": 17,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14735,22 +14785,20 @@
       "species": "Passiflora glaucescens",
       "slug": "species_passiflora_glaucescens",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 5,
       "butterfly_taxa": [
         "Dryas iulia",
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "low": 4,
-        "medium": 1
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 5
       },
       "evidence_counts": {
-        "needs_check": 4,
-        "literature": 1
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14789,19 +14837,19 @@
       "species": "Passiflora gracilens",
       "slug": "species_passiflora_gracilens",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Dione juno"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14848,15 +14896,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 2,
-        "low": 4
+        "low": 5,
+        "medium": 1
       },
       "host_id_level_counts": {
         "species": 6
       },
       "evidence_counts": {
-        "literature": 2,
-        "needs_check": 4
+        "needs_check": 5,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -14899,14 +14947,14 @@
       ],
       "confidence_counts": {
         "high": 1,
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
         "direct": 1,
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15061,13 +15109,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 6
+        "low": 3,
+        "medium": 3
       },
       "host_id_level_counts": {
         "species": 6
       },
       "evidence_counts": {
-        "literature": 6
+        "needs_check": 3,
+        "literature": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15114,13 +15164,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 8
+        "low": 3,
+        "medium": 5
       },
       "host_id_level_counts": {
         "species": 8
       },
       "evidence_counts": {
-        "literature": 8
+        "needs_check": 3,
+        "literature": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15309,15 +15361,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 7,
-        "low": 2
+        "medium": 4,
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 7,
-        "needs_check": 2
+        "literature": 4,
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15417,13 +15469,15 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 15
+        "medium": 12,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 15
       },
       "evidence_counts": {
-        "literature": 15
+        "literature": 12,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15462,19 +15516,19 @@
       "species": "Passiflora juliana",
       "slug": "species_passiflora_juliana",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15616,15 +15670,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 8,
-        "low": 1
+        "medium": 6,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 8,
-        "needs_check": 1
+        "literature": 6,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15716,13 +15770,15 @@
         "Eueides lineata"
       ],
       "confidence_counts": {
-        "medium": 2
+        "low": 1,
+        "medium": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "needs_check": 1,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15764,13 +15820,15 @@
         "Dryas iulia"
       ],
       "confidence_counts": {
-        "medium": 3
+        "medium": 2,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "literature": 3
+        "literature": 2,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15832,15 +15890,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 28,
-        "low": 6
+        "low": 11,
+        "medium": 23
       },
       "host_id_level_counts": {
         "species": 34
       },
       "evidence_counts": {
-        "literature": 28,
-        "needs_check": 6
+        "needs_check": 11,
+        "literature": 23
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15884,15 +15942,15 @@
         "Heliconius numata"
       ],
       "confidence_counts": {
-        "medium": 3,
-        "low": 2
+        "medium": 2,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 5
       },
       "evidence_counts": {
-        "literature": 3,
-        "needs_check": 2
+        "literature": 2,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15941,13 +15999,15 @@
         "Heliconius melpomene"
       ],
       "confidence_counts": {
-        "medium": 9
+        "medium": 6,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 9
+        "literature": 6,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -15992,13 +16052,15 @@
         "Heliconius cydno"
       ],
       "confidence_counts": {
-        "medium": 7
+        "medium": 4,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 7
       },
       "evidence_counts": {
-        "literature": 7
+        "literature": 4,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16045,15 +16107,15 @@
         "Heliconius sara"
       ],
       "confidence_counts": {
-        "medium": 9,
-        "low": 1
+        "medium": 7,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 10
       },
       "evidence_counts": {
-        "literature": 9,
-        "needs_check": 1
+        "literature": 7,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16348,13 +16410,15 @@
         "Eueides isabella"
       ],
       "confidence_counts": {
-        "medium": 6
+        "medium": 3,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 6
       },
       "evidence_counts": {
-        "literature": 6
+        "literature": 3,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16401,13 +16465,15 @@
         "Heliconius melpomene"
       ],
       "confidence_counts": {
-        "medium": 9
+        "medium": 7,
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 9
+        "literature": 7,
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16450,15 +16516,15 @@
         "Eueides aliphera"
       ],
       "confidence_counts": {
-        "low": 1,
-        "medium": 2
+        "low": 2,
+        "medium": 1
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "needs_check": 1,
-        "literature": 2
+        "needs_check": 2,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16505,13 +16571,15 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 8
+        "low": 2,
+        "medium": 6
       },
       "host_id_level_counts": {
         "species": 8
       },
       "evidence_counts": {
-        "literature": 8
+        "needs_check": 2,
+        "literature": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16554,13 +16622,15 @@
         "Heliconius ismenius"
       ],
       "confidence_counts": {
-        "medium": 2
+        "low": 1,
+        "medium": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "needs_check": 1,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16603,13 +16673,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 2
+        "medium": 1,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "literature": 1,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16711,16 +16783,16 @@
       ],
       "confidence_counts": {
         "high": 4,
-        "medium": 14,
-        "low": 1
+        "medium": 12,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 19
       },
       "evidence_counts": {
         "direct": 4,
-        "literature": 14,
-        "needs_check": 1
+        "literature": 12,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16763,13 +16835,15 @@
         "Dione vanillae"
       ],
       "confidence_counts": {
-        "medium": 4
+        "medium": 2,
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
-        "literature": 4
+        "literature": 2,
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16865,13 +16939,15 @@
         "Heliconius ethilla"
       ],
       "confidence_counts": {
-        "medium": 10
+        "medium": 7,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 10
       },
       "evidence_counts": {
-        "literature": 10
+        "literature": 7,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16919,15 +16995,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 13,
-        "low": 2
+        "low": 8,
+        "medium": 7
       },
       "host_id_level_counts": {
         "species": 15
       },
       "evidence_counts": {
-        "literature": 13,
-        "needs_check": 2
+        "needs_check": 8,
+        "literature": 7
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -16970,13 +17046,15 @@
         "Dione juno"
       ],
       "confidence_counts": {
-        "medium": 2
+        "medium": 1,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "literature": 1,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17079,17 +17157,17 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 11,
-        "high": 1,
-        "low": 2
+        "medium": 7,
+        "low": 6,
+        "high": 1
       },
       "host_id_level_counts": {
         "species": 14
       },
       "evidence_counts": {
-        "literature": 11,
-        "direct": 1,
-        "needs_check": 2
+        "literature": 7,
+        "needs_check": 6,
+        "direct": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17138,15 +17216,15 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 16,
-        "low": 2
+        "medium": 11,
+        "low": 7
       },
       "host_id_level_counts": {
         "species": 18
       },
       "evidence_counts": {
-        "literature": 16,
-        "needs_check": 2
+        "literature": 11,
+        "needs_check": 7
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17182,19 +17260,19 @@
       "species": "Passiflora multiformis",
       "slug": "species_passiflora_multiformis",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Eueides isabella"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17252,16 +17330,16 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 13,
-        "low": 5,
+        "low": 7,
+        "medium": 11,
         "high": 1
       },
       "host_id_level_counts": {
         "species": 19
       },
       "evidence_counts": {
-        "literature": 13,
-        "needs_check": 5,
+        "needs_check": 7,
+        "literature": 11,
         "direct": 1
       },
       "occurrence_file": null,
@@ -17403,14 +17481,14 @@
       ],
       "confidence_counts": {
         "high": 3,
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
         "direct": 3,
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17523,17 +17601,17 @@
         "Philaethria dido"
       ],
       "confidence_counts": {
-        "medium": 23,
+        "low": 5,
         "high": 8,
-        "low": 2
+        "medium": 20
       },
       "host_id_level_counts": {
         "species": 33
       },
       "evidence_counts": {
-        "literature": 23,
+        "needs_check": 5,
         "direct": 8,
-        "needs_check": 2
+        "literature": 20
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17578,13 +17656,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 11
+        "low": 3,
+        "medium": 8
       },
       "host_id_level_counts": {
         "species": 11
       },
       "evidence_counts": {
-        "literature": 11
+        "needs_check": 3,
+        "literature": 8
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17636,13 +17716,15 @@
         "Heliconius sara"
       ],
       "confidence_counts": {
-        "medium": 14
+        "medium": 11,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 14
       },
       "evidence_counts": {
-        "literature": 14
+        "literature": 11,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17727,7 +17809,7 @@
       "species": "Passiflora pallida",
       "slug": "species_passiflora_pallida",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 4,
       "butterfly_taxa": [
         "Dione juno",
@@ -17736,13 +17818,13 @@
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 4
+        "low": 4
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
-        "literature": 4
+        "needs_check": 4
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17778,19 +17860,19 @@
       "species": "Passiflora palmeri",
       "slug": "species_passiflora_palmeri",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Dione vanillae"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17832,13 +17914,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 2
+        "medium": 1,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "literature": 1,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -17885,14 +17969,16 @@
       ],
       "confidence_counts": {
         "high": 2,
-        "medium": 5
+        "low": 1,
+        "medium": 4
       },
       "host_id_level_counts": {
         "species": 7
       },
       "evidence_counts": {
         "direct": 2,
-        "literature": 5
+        "needs_check": 1,
+        "literature": 4
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18030,13 +18116,15 @@
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 2
+        "medium": 1,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "literature": 1,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18138,17 +18226,17 @@
         "Heliconius sara"
       ],
       "confidence_counts": {
-        "medium": 14,
+        "low": 5,
         "high": 7,
-        "low": 1
+        "medium": 10
       },
       "host_id_level_counts": {
         "species": 22
       },
       "evidence_counts": {
-        "literature": 14,
+        "needs_check": 5,
         "direct": 7,
-        "needs_check": 1
+        "literature": 10
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18198,14 +18286,16 @@
       ],
       "confidence_counts": {
         "high": 3,
-        "medium": 11
+        "medium": 7,
+        "low": 4
       },
       "host_id_level_counts": {
         "species": 14
       },
       "evidence_counts": {
         "direct": 3,
-        "literature": 11
+        "literature": 7,
+        "needs_check": 4
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18249,15 +18339,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 8,
-        "low": 1
+        "medium": 5,
+        "low": 4
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 8,
-        "needs_check": 1
+        "literature": 5,
+        "needs_check": 4
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18345,19 +18435,19 @@
       "species": "Passiflora pulchella",
       "slug": "species_passiflora_pulchella",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18405,15 +18495,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 6,
-        "low": 1
+        "low": 5,
+        "medium": 2
       },
       "host_id_level_counts": {
         "species": 7
       },
       "evidence_counts": {
-        "literature": 6,
-        "needs_check": 1
+        "needs_check": 5,
+        "literature": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18514,16 +18604,16 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 17,
-        "low": 2,
+        "medium": 12,
+        "low": 7,
         "high": 3
       },
       "host_id_level_counts": {
         "species": 22
       },
       "evidence_counts": {
-        "literature": 17,
-        "needs_check": 2,
+        "literature": 12,
+        "needs_check": 7,
         "direct": 3
       },
       "occurrence_file": null,
@@ -18577,15 +18667,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 16,
-        "low": 4
+        "medium": 14,
+        "low": 6
       },
       "host_id_level_counts": {
         "species": 20
       },
       "evidence_counts": {
-        "literature": 16,
-        "needs_check": 4
+        "literature": 14,
+        "needs_check": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18725,13 +18815,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 6
+        "medium": 5,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 6
       },
       "evidence_counts": {
-        "literature": 6
+        "literature": 5,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18784,15 +18876,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 20,
-        "low": 4
+        "medium": 17,
+        "low": 7
       },
       "host_id_level_counts": {
         "species": 24
       },
       "evidence_counts": {
-        "literature": 20,
-        "needs_check": 4
+        "literature": 17,
+        "needs_check": 7
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -18943,15 +19035,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 12,
-        "low": 1
+        "low": 7,
+        "medium": 6
       },
       "host_id_level_counts": {
         "species": 13
       },
       "evidence_counts": {
-        "literature": 12,
-        "needs_check": 1
+        "needs_check": 7,
+        "literature": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19049,13 +19141,15 @@
         "Heliconius himera"
       ],
       "confidence_counts": {
-        "medium": 4
+        "medium": 3,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
-        "literature": 4
+        "literature": 3,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19146,15 +19240,15 @@
         "Heliconius melpomene"
       ],
       "confidence_counts": {
-        "low": 2,
-        "medium": 2
+        "low": 3,
+        "medium": 1
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
-        "needs_check": 2,
-        "literature": 2
+        "needs_check": 3,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19199,13 +19293,15 @@
         "Heliconius melpomene"
       ],
       "confidence_counts": {
-        "medium": 5
+        "low": 2,
+        "medium": 3
       },
       "host_id_level_counts": {
         "species": 5
       },
       "evidence_counts": {
-        "literature": 5
+        "needs_check": 2,
+        "literature": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19253,15 +19349,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 6,
-        "low": 4
+        "medium": 4,
+        "low": 6
       },
       "host_id_level_counts": {
         "species": 10
       },
       "evidence_counts": {
-        "literature": 6,
-        "needs_check": 4
+        "literature": 4,
+        "needs_check": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19311,15 +19407,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 9,
-        "low": 4
+        "medium": 6,
+        "low": 7
       },
       "host_id_level_counts": {
         "species": 13
       },
       "evidence_counts": {
-        "literature": 9,
-        "needs_check": 4
+        "literature": 6,
+        "needs_check": 7
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19413,13 +19509,15 @@
         "Eueides aliphera"
       ],
       "confidence_counts": {
-        "medium": 4
+        "low": 2,
+        "medium": 2
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
-        "literature": 4
+        "needs_check": 2,
+        "literature": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19455,20 +19553,20 @@
       "species": "Passiflora sexocellata",
       "slug": "species_passiflora_sexocellata",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 2,
       "butterfly_taxa": [
         "Dryas iulia",
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 2
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19575,13 +19673,15 @@
         "Philaethria wernickei"
       ],
       "confidence_counts": {
-        "medium": 12
+        "low": 6,
+        "medium": 6
       },
       "host_id_level_counts": {
         "species": 12
       },
       "evidence_counts": {
-        "literature": 12
+        "needs_check": 6,
+        "literature": 6
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19677,13 +19777,15 @@
         "Philaethria dido"
       ],
       "confidence_counts": {
-        "medium": 6
+        "medium": 4,
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 6
       },
       "evidence_counts": {
-        "literature": 6
+        "literature": 4,
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19832,13 +19934,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 3
+        "medium": 2,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "literature": 3
+        "literature": 2,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19892,15 +19996,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 20,
-        "low": 7
+        "medium": 14,
+        "low": 13
       },
       "host_id_level_counts": {
         "species": 27
       },
       "evidence_counts": {
-        "literature": 20,
-        "needs_check": 7
+        "literature": 14,
+        "needs_check": 13
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19943,13 +20047,15 @@
         "Heliconius ethilla"
       ],
       "confidence_counts": {
-        "medium": 3
+        "low": 1,
+        "medium": 2
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "literature": 3
+        "needs_check": 1,
+        "literature": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -19985,7 +20091,7 @@
       "species": "Passiflora tacsonioides",
       "slug": "species_passiflora_tacsonioides",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 5,
       "butterfly_taxa": [
         "Eueides lampeto",
@@ -19995,15 +20101,13 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "low": 4,
-        "medium": 1
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 5
       },
       "evidence_counts": {
-        "needs_check": 4,
-        "literature": 1
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20048,13 +20152,15 @@
         "Heliconius pachinus"
       ],
       "confidence_counts": {
-        "medium": 9
+        "medium": 6,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 9
+        "literature": 6,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20235,7 +20341,7 @@
       "species": "Passiflora tenuiloba",
       "slug": "species_passiflora_tenuiloba",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 3,
       "butterfly_taxa": [
         "Dione vanillae",
@@ -20243,15 +20349,13 @@
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "low": 1,
-        "medium": 2
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 3
       },
       "evidence_counts": {
-        "needs_check": 1,
-        "literature": 2
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20346,13 +20450,15 @@
         "Heliconius numata"
       ],
       "confidence_counts": {
-        "medium": 5
+        "low": 2,
+        "medium": 3
       },
       "host_id_level_counts": {
         "species": 5
       },
       "evidence_counts": {
-        "literature": 5
+        "needs_check": 2,
+        "literature": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20396,13 +20502,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 5
+        "medium": 2,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 5
       },
       "evidence_counts": {
-        "literature": 5
+        "literature": 2,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20438,19 +20546,19 @@
       "species": "Passiflora triloba",
       "slug": "species_passiflora_triloba",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Eueides isabella"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20546,13 +20654,15 @@
         "Eueides procula"
       ],
       "confidence_counts": {
-        "medium": 7
+        "medium": 2,
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 7
       },
       "evidence_counts": {
-        "literature": 7
+        "literature": 2,
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20596,15 +20706,15 @@
         "Heliconius sara"
       ],
       "confidence_counts": {
-        "medium": 7,
-        "low": 2
+        "medium": 5,
+        "low": 4
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 7,
-        "needs_check": 2
+        "literature": 5,
+        "needs_check": 4
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20654,13 +20764,15 @@
         "Heliconius pachinus"
       ],
       "confidence_counts": {
-        "medium": 14
+        "medium": 11,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 14
       },
       "evidence_counts": {
-        "literature": 14
+        "literature": 11,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20706,13 +20818,15 @@
         "Heliconius melpomene"
       ],
       "confidence_counts": {
-        "medium": 11
+        "medium": 8,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 11
       },
       "evidence_counts": {
-        "literature": 11
+        "literature": 8,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20748,19 +20862,19 @@
       "species": "Passiflora urbaniana",
       "slug": "species_passiflora_urbaniana",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Dione vanillae"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20853,13 +20967,15 @@
         "Heliconius numata"
       ],
       "confidence_counts": {
-        "medium": 9
+        "medium": 8,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 9
+        "literature": 8,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20895,20 +21011,20 @@
       "species": "Passiflora veraguasensis",
       "slug": "species_passiflora_veraguasensis",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 2,
       "butterfly_taxa": [
         "Dione juno",
         "Eueides isabella"
       ],
       "confidence_counts": {
-        "medium": 2
+        "low": 2
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "needs_check": 2
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20952,13 +21068,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 8
+        "medium": 5,
+        "low": 3
       },
       "host_id_level_counts": {
         "species": 8
       },
       "evidence_counts": {
-        "literature": 8
+        "literature": 5,
+        "needs_check": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -20994,7 +21112,7 @@
       "species": "Passiflora villosa",
       "slug": "species_passiflora_villosa",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 5,
       "butterfly_taxa": [
         "Dione vanillae",
@@ -21004,15 +21122,13 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 1,
-        "low": 4
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 5
       },
       "evidence_counts": {
-        "literature": 1,
-        "needs_check": 4
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -21058,15 +21174,15 @@
         "Podotricha telesiphe"
       ],
       "confidence_counts": {
-        "medium": 4,
-        "low": 1
+        "low": 4,
+        "medium": 1
       },
       "host_id_level_counts": {
         "species": 5
       },
       "evidence_counts": {
-        "literature": 4,
-        "needs_check": 1
+        "needs_check": 4,
+        "literature": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -21102,19 +21218,19 @@
       "species": "Passiflora viridiflora",
       "slug": "species_passiflora_viridiflora",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Heliconius charithonia"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -21178,16 +21294,16 @@
       ],
       "confidence_counts": {
         "high": 10,
-        "medium": 35,
-        "low": 2
+        "medium": 32,
+        "low": 5
       },
       "host_id_level_counts": {
         "species": 47
       },
       "evidence_counts": {
         "direct": 10,
-        "literature": 35,
-        "needs_check": 2
+        "literature": 32,
+        "needs_check": 5
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -21223,7 +21339,7 @@
       "species": "Passiflora warmingii",
       "slug": "species_passiflora_warmingii",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 4,
       "butterfly_taxa": [
         "Dione moneta",
@@ -21232,13 +21348,13 @@
         "Dryas iulia"
       ],
       "confidence_counts": {
-        "medium": 4
+        "low": 4
       },
       "host_id_level_counts": {
         "species": 4
       },
       "evidence_counts": {
-        "literature": 4
+        "needs_check": 4
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -21336,13 +21452,15 @@
         "Heliconius erato"
       ],
       "confidence_counts": {
-        "medium": 2
+        "medium": 1,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "literature": 1,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -24058,9 +24176,9 @@
       "association_count": 5,
       "butterfly_taxa": [
         "Godyris zavaleta",
+        "Pteronymia aletta",
         "Pteronymia latilla",
         "Pteronymia notilla",
-        "Pteronymia obscuratus",
         "Pteronymia simplex"
       ],
       "confidence_counts": {
@@ -24905,7 +25023,7 @@
       "use_for_default_download": true,
       "association_count": 4,
       "butterfly_taxa": [
-        "Oleria ilerda",
+        "Oleria agarista",
         "Oleria onega",
         "Oleria zelica"
       ],
@@ -28409,19 +28527,19 @@
       "species": "Solanum pseudolulo",
       "slug": "species_solanum_pseudolulo",
       "resolvable_to_gbif": true,
-      "use_for_default_download": true,
+      "use_for_default_download": false,
       "association_count": 1,
       "butterfly_taxa": [
         "Mechanitis menapis"
       ],
       "confidence_counts": {
-        "medium": 1
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 1
       },
       "evidence_counts": {
-        "literature": 1
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -29060,15 +29178,15 @@
         "Pseudoscada pusio"
       ],
       "confidence_counts": {
-        "medium": 5,
-        "high": 4
+        "medium": 6,
+        "high": 3
       },
       "host_id_level_counts": {
         "species": 9
       },
       "evidence_counts": {
-        "literature": 5,
-        "direct": 4
+        "literature": 6,
+        "direct": 3
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -30079,13 +30197,15 @@
         "Mechanitis menapis"
       ],
       "confidence_counts": {
-        "medium": 2
+        "medium": 1,
+        "low": 1
       },
       "host_id_level_counts": {
         "species": 2
       },
       "evidence_counts": {
-        "literature": 2
+        "literature": 1,
+        "needs_check": 1
       },
       "occurrence_file": null,
       "gbif_resolution": {
@@ -31470,6 +31590,7 @@
       "use_for_default_download": true,
       "association_count": 2,
       "butterfly_taxa": [
+        "Ithomia heraldica",
         "Ithomia iphianassa"
       ],
       "confidence_counts": {

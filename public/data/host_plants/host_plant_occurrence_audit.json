@@ -20,11 +20,11 @@
     "family:low": 5,
     "family:medium": 56,
     "genus:high": 8,
-    "genus:low": 41,
-    "genus:medium": 167,
-    "species:high": 295,
-    "species:low": 261,
-    "species:medium": 1714
+    "genus:low": 46,
+    "genus:medium": 162,
+    "species:high": 294,
+    "species:low": 557,
+    "species:medium": 1419
   },
   "mapped_occurrences_by_host_taxon": [
     {

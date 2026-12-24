@@ -131,6 +131,11 @@ def join_distinct(values: list[str | None], separator: str) -> str | None:
     return separator.join(dict.fromkeys(value for value in values if value)) or None
 
 
+def same_source_row(record: dict[str, Any]) -> tuple[str, str, str, str]:
+    """What two records must share before one may be filed under the other."""
+    return record["butterfly_taxon"], record["host_taxon_name"], record["host_taxon_rank"], record["source_id"]
+
+
 def public_records(
     records: list[dict[str, Any]],
     tombstones: list[dict[str, Any]],
@@ -155,6 +160,8 @@ def public_records(
         if target:
             if target not in by_id or by_id[target].get("merged_into") or by_id[target]["evidence_level"] == "exclude":
                 raise ValueError(f"{record_id} is merged into {target}, which is not published.")
+            if same_source_row(record) != same_source_row(by_id[target]):
+                raise ValueError(f"{record_id} is merged into {target}, a record of another butterfly, plant, rank or source.")
             repeats.setdefault(target, []).append(record)
         else:
             published.append(record)
@@ -185,7 +192,9 @@ def association_from_record(
         "also_reported_by": record.get("also_reported_by") or [],
         "merged_record_ids": [repeat["record_id"] for repeat in repeats],
         "butterfly_taxon": record["butterfly_taxon"],
-        "butterfly_name_verbatim": record["butterfly_name_verbatim"],
+        # With the subspecies where that decided the species, so the change of name can be followed.
+        "butterfly_name_verbatim": " ".join(
+            filter(None, (record["butterfly_name_verbatim"], record.get("butterfly_subspecies_verbatim")))),
         "butterfly_tribe": record["butterfly_tribe"],
         "butterfly_rank_used": "species",
         "host_taxon_name": record["host_taxon_name"],

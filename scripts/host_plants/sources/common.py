@@ -112,12 +112,16 @@ class Ingest:
         return (self.concept(butterfly), host) in self.stones or (butterfly, host) in self.stones
 
     def add(self, *, butterfly: str, verbatim_butterfly: str, host: str, rank: str, family: str,
-            verbatim_host: str, level: str, notes: list[str], **facts: Any) -> None:
+            verbatim_host: str, level: str, notes: list[str], subspecies: str | None = None, **facts: Any) -> None:
+        """subspecies: the source's subspecies name, given only when it decides the species the record is filed under."""
         if self.is_tombstoned(butterfly, host):
             self.skip("tombstoned", f"{butterfly} on {host}", len(facts["source_record_ids"]))
             return
-        if verbatim_butterfly != butterfly:
-            notes = [f"Recorded as {verbatim_butterfly}.", *notes]
+        recorded_as = " ".join(filter(None, (verbatim_butterfly, subspecies)))
+        if recorded_as != butterfly:
+            notes = [f"Recorded as {recorded_as}.", *notes]
+        if subspecies:
+            facts["butterfly_subspecies_verbatim"] = subspecies
         self.records.append({
             "record_id": None,
             "source_id": self.source_id,
@@ -147,16 +151,27 @@ class Ingest:
         })
 
     def finish(self, source: dict[str, Any], trail: dict[str, dict] | None = None) -> dict[str, Any]:
-        """Number the records, file repeats under the strongest one, and write ledger and registry."""
+        """Number the records, file repeats under the strongest one, and write ledger and registry.
+
+        A record keeps the ID it already has in the ledger, found by the source rows it is made of, so refiling a butterfly
+        or changing a level never renumbers the others. Only new records get new numbers.
+        """
         def key(record: dict) -> tuple:
             return (record["butterfly_taxon"], record["host_taxon_name"], record["host_taxon_rank"],
                     LEVEL_ORDER[record["evidence_level"]], -len(record["source_record_ids"]),
                     record["butterfly_name_verbatim"], record["host_plant_name_verbatim"], record["source_record_ids"])
 
         self.records.sort(key=key)
+        ids = {tuple(r["source_record_ids"]): r["record_id"]
+               for r in self.ledger["records"] if r["source_id"] == self.source_id}
+        last = max((int(name.rsplit("_", 1)[1]) for name in ids.values()), default=0)
         first: dict[tuple, str] = {}
-        for number, record in enumerate(self.records, 1):
-            record["record_id"] = f"{self.prefix}_{number:04d}"
+        for record in self.records:
+            rows = tuple(record["source_record_ids"])
+            if rows not in ids:
+                last += 1
+                ids[rows] = f"{self.prefix}_{last:04d}"
+            record["record_id"] = ids[rows]
             pair = (record["butterfly_taxon"], record["host_taxon_name"], record["host_taxon_rank"])
             if first.setdefault(pair, record["record_id"]) != record["record_id"]:
                 record["merged_into"] = first[pair]

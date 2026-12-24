@@ -44,12 +44,11 @@ LAMAS_ONLY_NEEDS_CHECK = {17, 22, 65, 141, 189, 364, 387, 430, 435, 439, 464, 47
 
 # Catalogue rows whose pair is also treated in a primary paper: the paper becomes the displayed source.
 # 0475 is not here: Freitas & Brown (2008) name only "Witheringia sp.", not W. solanacea.
+# 0559, 0593 and 0616 are not here: their references are all the catalogue's (Drummond & Brown 1987 and others), and
+# Giraldo & Uribe (2012) was never opened.
 # 0553 is not here: assoc_0841 already carries the same pair from Santacruz et al. (2019).
 CATALOGUE_ROWS_WITH_PRIMARY = {
     474: ("freitas_brown_2008", "abstract"),
-    559: ("giraldo_uribe_2012", "not_checked"),
-    593: ("giraldo_uribe_2012", "not_checked"),
-    616: ("giraldo_uribe_2012", "not_checked"),
     589: ("tavares_2014", "full_text"),
     600: ("carvalho_2021", "abstract"),
     606: ("carvalho_2021", "abstract"),
@@ -116,6 +115,10 @@ def _melinaea(region_plant, quote):
 MELINAEA_JP = ("all the different Melinaea species in this study utilize Juanulloa parasitica (Solanaceae) as a host plant, "
                "except for M. mothone […] This paper focuses on four Melinaea species, which are oligophagous on the family "
                "Solanaceae: M. menophilus , M. satevis , M. marsaeus , and finally, M. mothone")
+
+GIRALDO_2012_UNVERIFIED = (
+    "Attributed to Giraldo & Uribe (2012), but not verified against the original article: the data file this record comes "
+    "from names a different journal and link for it.")
 
 PRIMARY = {
     474: _primary("freitas_brown_2008", "literature", None, "egg and larva", "wild",
@@ -243,10 +246,10 @@ PRIMARY = {
                   "p. 80", "Based on field observations, the main host plant of M. lysimnia nesaea is Solanum stramoniifolium",
                   host_plant_name_verbatim="Solanum stramoniifolium",
                   source_refs="Melo & Freitas 2023: eggs and larvae of M. lysimnia nesaea on Solanum stramoniifolium, Recife, Pernambuco, Brazil."),
-    875: _primary("giraldo_uribe_2012", "literature", "Colombia", "unspecified", "unknown",
-                  "Reported as a host plant in Giraldo & Uribe (2012).", check="not_checked"),
-    876: _primary("giraldo_uribe_2012", "literature", "Colombia", "unspecified", "unknown",
-                  "Reported as a host plant in Giraldo & Uribe (2012).", check="not_checked"),
+    875: _primary("giraldo_uribe_2012", "needs_check", "Colombia", "unspecified", "unknown", GIRALDO_2012_UNVERIFIED,
+                  check="not_checked"),
+    876: _primary("giraldo_uribe_2012", "needs_check", "Colombia", "unspecified", "unknown", GIRALDO_2012_UNVERIFIED,
+                  check="not_checked"),
     877: _primary("hill_tipan_2008", "direct", "Ecuador", "egg and larva", "wild",
                   "Immature stages found on this plant and reared.", "Sucumbíos, Ecuador; plant subspecies schultesii.",
                   "p. 89", METHONA_BOTH),

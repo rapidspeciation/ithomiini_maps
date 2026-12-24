@@ -40,6 +40,16 @@ TRAIL = {name: {"short_citation": text, "type": "cited work", "cited_in": SOURCE
 REPEATED_BENSON_LIST = {"Eueides lampeto", "Eueides lineata", "Eueides procula", "Podotricha telesiphe"}
 # Passion flowers native to the United States: without a place, these rows may not be Neotropical.
 NEARCTIC_PLANTS = {"Passiflora incarnata", "Passiflora lutea"}
+# Butterflies that also live in, or regularly stray into, the United States or northern Mexico. Host_plants.xlsx gives no
+# places, so their rows may not be Neotropical. The app's own points stop at 25 degrees N and cannot show this. Read on
+# 2026-12-23 in the Butterflies of America checklist (which names the United States, or strays far north of
+# Mexico, for all but Dione juno and D. vanillae) and in GBIF, records north of 25 degrees N: D. vanillae 127,881; H. charithonia 15,719; Dryas iulia 4,531;
+# D. moneta 621; E. isabella 89; H. erato 33; Dryadula phaetusa 24; D. juno 5, three of them in northern Mexico.
+# The other species of the file have none, or a few scattered ones from butterfly houses, laboratories or wrong coordinates.
+NEARCTIC_BUTTERFLIES = {
+    "Dione juno", "Dione moneta", "Dione vanillae", "Dryadula phaetusa", "Dryas iulia", "Eueides isabella",
+    "Heliconius charithonia", "Heliconius erato",
+}
 # The Panama table names only the epithet. The genus comes from the label in its Tag column.
 PANAMA_DOUBTFUL = {"Eueides aliphera": "The counts for this butterfly are identical to those of Eueides isabella in the file."}
 
@@ -102,13 +112,22 @@ def main() -> None:
     for (name, butterfly, verbatim, host, rank, note, family, doubts), found in groups.items():
         cited = list(dict.fromkeys(source for _number, _label, source in found))
         labels = list(dict.fromkeys(label.replace("_", " ") for _number, label, _source in found))
+        citing = " and ".join(CITED_TEXT[source] for source in cited)
+        uncertain = bool(doubts) or butterfly in NEARCTIC_BUTTERFLIES
+        if butterfly in NEARCTIC_BUTTERFLIES:
+            detail = (f"Listed by McLellan & Montgomery (2024), citing {citing}; source matrix omits collection locality and "
+                      "this butterfly extends into the Nearctic, so Neotropical locality is unconfirmed.")
+        else:
+            detail = f"Listed as a caterpillar host plant by McLellan & Montgomery (2024), citing {citing}"
+            detail += "." if uncertain else (
+                "; source matrix omits collection locality (Neotropical region inferred from this butterfly's strictly "
+                "Neotropical distribution).")
         ingest.add(
             butterfly=butterfly, verbatim_butterfly=name, host=host, rank=rank, family=family, verbatim_host=verbatim,
-            level="needs_check" if doubts else "literature", notes=[*([note] if note else []), *doubts],
+            level="needs_check" if uncertain else "literature", notes=[*([note] if note else []), *doubts],
             original_source_id=cited,
-            country_or_region=None if doubts else "Neotropics", life_stage="larva", record_setting="unknown",
-            evidence_detail="Listed as a caterpillar host plant by McLellan & Montgomery (2024), citing "
-                            + " and ".join(CITED_TEXT[source] for source in cited) + ".",
+            country_or_region="Unknown" if uncertain else "Neotropics", life_stage="larva", record_setting="unknown",
+            evidence_detail=detail,
             source_refs=f"Listed as {', '.join(labels)}. The source gives no place.",
             claim_check="source_table", page_or_table="Host_plants.xlsx",
             source_record_ids=[f"Host_plants.xlsx row {number}" for number, _label, _source in found],

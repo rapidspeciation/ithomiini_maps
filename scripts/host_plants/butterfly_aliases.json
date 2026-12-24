@@ -2,7 +2,8 @@
  "metadata": {
   "description": "Older or variant butterfly names and the name the app displays. A record filed under \"name\" is stored under \"display_name\", with the original kept in butterfly_name_verbatim. Entries with keep_source_name are different: the map shows both names, so the record stays under the source's name and the pair is only counted once.",
   "double_count_rule": "Where both names are in the frozen inventory, the pair counts as one covered species.",
-  "reference_note": "checklist_entry is the line that supports the change in Butterflies of America (Warren et al., checklist of 9 March 2024), https://www.butterfliesofamerica.com/L/Nymphalidae.htm, read on 2026-12-23. confirmed_in_app_corrections is true when public/data/taxonomy_name_corrections.json carries the same change. Lamas (2004) and van der Heijden et al. (2025) are cited as given in the campaign plan; neither was opened."
+  "reference_note": "checklist_entry is the line that supports the change in Butterflies of America (Warren et al., checklist of 9 March 2024), https://www.butterfliesofamerica.com/L/Nymphalidae.htm, read on 2026-12-23. confirmed_in_app_corrections is true when public/data/taxonomy_name_corrections.json carries the same change. Lamas (2004) and van der Heijden et al. (2025) are cited as given in the campaign plan; neither was opened.",
+  "alias_type_note": "alias_type wings_atlas_display_concept marks a name the app groups under a broader display name although the checklist does not treat the two as synonyms. provisional marks a name no checklist confirms: its records are Needs check. Three-word names move one subspecies that a source files under a species it does not belong to."
  },
  "aliases": [
   {
@@ -69,7 +70,8 @@
    "confirmed_in_app_corrections": false,
    "both_names_in_inventory": false,
    "checklist_entry": null,
-   "note": "Not in the checklist. HOSTS gives the author as Godman & Salvin and the country as Costa Rica, which fits P. helvina incanescens Godman & Salvin, 1877."
+   "note": "Not in the checklist. HOSTS gives the author as Godman & Salvin and the country as Costa Rica, which fits P. helvina incanescens Godman & Salvin, 1877.",
+   "provisional": true
   },
   {
    "name": "Euptoieta meridiana",
@@ -382,12 +384,13 @@
   {
    "name": "Dryas moderata",
    "display_name": "Dryas iulia",
-   "kind": "now a subspecies (D. iulia moderata); the checklist places it in D. alcionea, which the app shows as D. iulia",
+   "kind": "shown under the app's broad D. iulia; not a formal synonym: the checklist gives D. alcionea moderata, a separate species",
    "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
    "confirmed_in_app_corrections": false,
    "both_names_in_inventory": false,
    "checklist_entry": "Dryas alcionea moderata (N. Riley, 1926)",
-   "map_records_as_subspecies": 21
+   "map_records_as_subspecies": 21,
+   "alias_type": "wings_atlas_display_concept"
   },
   {
    "name": "Heliconius wernickei",
@@ -746,6 +749,42 @@
    "confirmed_in_app_corrections": false,
    "both_names_in_inventory": false,
    "checklist_entry": "Heliconius charithonia (Linnaeus, 1767)"
+  },
+  {
+   "name": "Pteronymia obscurata agalla",
+   "display_name": "Pteronymia aletta",
+   "kind": "subspecies the checklist places in another species",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Pteronymia aletta agalla Godman & Salvin, 1879"
+  },
+  {
+   "name": "Ithomia iphianassa heraldica",
+   "display_name": "Ithomia heraldica",
+   "kind": "subspecies the checklist places in another species",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Ithomia heraldica H. Bates, 1866"
+  },
+  {
+   "name": "Oleria ilerda agarista",
+   "display_name": "Oleria agarista",
+   "kind": "subspecies the checklist places in another species",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Oleria agarista (C. Felder & R. Felder, 1862)"
+  },
+  {
+   "name": "Ceratinia tutia poecila",
+   "display_name": "Ceratinia poecila",
+   "kind": "subspecies the checklist places in another species",
+   "reference": "Butterflies of America (Warren et al., checklist of 9 March 2024)",
+   "confirmed_in_app_corrections": false,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Ceratinia poecila (H. Bates, 1862)"
   }
  ]
 }
