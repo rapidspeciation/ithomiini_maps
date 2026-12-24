@@ -90,10 +90,12 @@ def test_every_signed_row_of_the_groups_read_so_far_is_in_the_ledger_at_its_sign
     wanted = {row["candidate_id"] for group in GROUPS for clade in ingest.GROUPS[group] for row in extraction["clades"][clade]}
     rows = {row["candidate_id"]: row for row in signoff["rows"] if row["candidate_id"] in wanted}
     assert set(SIGNED) == {name for name, row in rows.items() if row["decision"] != "reject"}
+    renamed_since = {"Speyeria nokomis": "Argynnis nokomis"}
     for name, record in SIGNED.items():
         signed = rows[name]
         assert record["second_reader"]["decision"] == signed["decision"]
-        assert (record["source_id"], record["butterfly_taxon"]) == (signed["source_id"], signed["butterfly_taxon"])
+        butterfly = renamed_since.get(signed["butterfly_taxon"], signed["butterfly_taxon"])
+        assert (record["source_id"], record["butterfly_taxon"]) == (signed["source_id"], butterfly)
         assert signed["host_taxon_name"] in (record["host_taxon_name"], record["host_plant_name_verbatim"])
         if signed["extralimital"]:
             assert record["evidence_level"] == "exclude"

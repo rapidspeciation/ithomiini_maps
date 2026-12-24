@@ -786,6 +786,15 @@
    "confirmed_in_app_corrections": true,
    "both_names_in_inventory": false,
    "checklist_entry": "Episcada sylvo (Geyer, 1832)"
+  },
+  {
+   "name": "Speyeria nokomis",
+   "display_name": "Argynnis nokomis",
+   "kind": "genus transfer",
+   "reference": "BoA 9-III-2024; de Moya et al. 2017",
+   "confirmed_in_app_corrections": true,
+   "both_names_in_inventory": false,
+   "checklist_entry": "Argynnis nokomis W. H. Edwards, 1862"
   }
  ]
 }

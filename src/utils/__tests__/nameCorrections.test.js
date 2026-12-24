@@ -9,7 +9,7 @@ import {
   getAliasesForSpecies,
   nameCorrectionSearchEntries,
 } from '../nameCorrections'
-import { getCorrectionInfo } from '../goatHelpers'
+import { getCorrectionInfo, normalizeChromosomeRecord } from '../goatHelpers'
 import { useDatasetStore } from '../../stores/datasetStore'
 import { useFilterStore } from '../../stores/filterStore'
 
@@ -190,7 +190,7 @@ describe('read-only aliases in stores & GoaT synonym fallback', () => {
       expect(goatJson.species[oldBinomial]).toBeDefined()
       expect(dataset.hasGoatData(canonical)).toBe(true)
       expect(dataset.getGoatForSpecies(canonical)).toEqual(goatJson.species[oldBinomial])
-      expect(dataset.getChromosomeNumber(canonical)).toEqual(goatJson.species[oldBinomial].chromosome_number ?? null)
+      expect(dataset.getChromosomeNumber(canonical)).toEqual(normalizeChromosomeRecord(goatJson.species[oldBinomial]))
     }
 
     // Direct match always wins over any synonym fallback

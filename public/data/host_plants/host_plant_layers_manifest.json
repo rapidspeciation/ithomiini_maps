@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-24T02:43:21+00:00",
+    "generated_at": "2026-12-24T02:46:10+00:00",
     "source_ledger": "scripts/host_plants/host_plant_ledger.json",
     "source_registry": "scripts/host_plants/source_registry.json",
     "tombstones": "scripts/host_plants/tombstones.json",
@@ -22,7 +22,7 @@
       "default_occurrence_downloads": "Every named species is mapped. A genus has no map of its own when species of it are named."
     },
     "scientific_caveat": "Host-plant GBIF layers are optional context overlays. They are not SDM predictors and do not demonstrate local host use.",
-    "map_metadata_generated_at": "2026-12-24T02:43:20+00:00",
+    "map_metadata_generated_at": "2026-12-24T02:46:09+00:00",
     "gbif_method": "download-api",
     "gbif_download_key": "0015367-261214114630708",
     "gbif_download_doi": "10.15468/dl.vjs4np",

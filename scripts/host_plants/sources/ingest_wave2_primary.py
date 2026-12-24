@@ -43,7 +43,8 @@ LIFE_STAGES = {"egg_and_larva": "egg and larva", "immature": "egg or larva", "ov
 # The name the paper prints, where it is not the one the app displays. Each needs an entry in butterfly_aliases.json.
 PRINTED_BUTTERFLY = {("silva_2006_agraulis", "Dione vanillae"): "Agraulis vanillae",
                      ("dellerba_2005", "Dione vanillae"): "Agraulis vanillae",
-                     ("gilbert_1991", "Heliconius charithonia"): "Heliconius charitonia"}
+                     ("gilbert_1991", "Heliconius charithonia"): "Heliconius charitonia",
+                     ("dunford_2009", "Argynnis nokomis"): "Speyeria nokomis"}
 
 LICENSES = {"farfan_2022": "CC BY 4.0"}
 BLOCKED = "blocks automated checks (403); identifier registered"
@@ -420,6 +421,10 @@ def main(argv: list[str] | None = None) -> None:
 
     ledger, registry, tombstones = (load(name) for name in ("host_plant_ledger.json", "source_registry.json", "tombstones.json"))
     tribes = {species["name"]: species["tribe"] for species in load("inventory_633_frozen.json")["species"]}
+    # The app may have renamed a butterfly since the rows were signed. The signed files stay as they are.
+    renamed = {alias["name"]: alias["display_name"] for alias in load("butterfly_aliases.json")["aliases"]}
+    rows = [{**row, "butterfly_taxon": renamed[row["butterfly_taxon"]]} if row["butterfly_taxon"] not in tribes else row
+            for row in rows]
     added_sources = register(registry, rows, args.raw_sources)
     done = merge(ledger["records"], rows, tribes)
     refuted = refute(ledger["records"], tombstones["tombstones"]) if args.group == "ithomiini" else []
