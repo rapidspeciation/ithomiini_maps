@@ -6,6 +6,12 @@ import { evidenceTypes } from './statusFilters'
 export const sequencingText = (counts = {}) => evidenceTypes.filter(status => counts[status])
   .map(status => `${displayStatusLabel(status)} ${counts[status].toLocaleString('en')}`).join(', ')
 
+/** A species' mimicry rings, with the sex after a ring recorded for that sex only. */
+export function mimicryText({ mimicry_rings: rings, mimicry_rings_by_sex: bySex = {} }) {
+  const sexOf = ring => ['male', 'female'].find(sex => bySex[sex]?.includes(ring))
+  return rings.map(ring => (sexOf(ring) ? `${ring} (${sexOf(ring)})` : ring)).join(', ')
+}
+
 const RANKS = ['species', 'genus', 'family']
 
 /**

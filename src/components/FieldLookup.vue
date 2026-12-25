@@ -7,7 +7,7 @@ import { useHostPlantStore } from '../stores/hostPlants'
 import { fetchLocal } from '../utils/connectivity'
 import { readGzipJson } from '../utils/gzipPayload'
 import { formatChromosomeCount } from '../utils/goatHelpers'
-import { hostNames, sequencingText } from '../utils/fieldLookup'
+import { hostNames, mimicryText, sequencingText } from '../utils/fieldLookup'
 
 const MAX_ROWS = 40
 const HOSTS_SHOWN = 8
@@ -61,7 +61,7 @@ const facts = computed(() => {
   if (!entry) return null
   return [
     ['Countries', byCount(entry.countries).map(([name, count]) => `${name} ${count.toLocaleString('en')}`).join(', ')],
-    ['Mimicry rings', entry.mimicry_rings.join(', ')],
+    ['Mimicry rings', mimicryText(entry)],
     ['Sequencing', sequencingText(entry.sequencing)],
     ['Host plants', (allHosts.value ? hosts.value : hosts.value.slice(0, HOSTS_SHOWN)).join(', ')],
     ['Genome', genomeOf(entry.scientific_name).join(', ')],

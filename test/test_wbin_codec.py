@@ -131,6 +131,40 @@ def test_species_level_rule_matches_the_data_pipeline(sanger):
     assert [build_compact_data.is_species_level(row) for row in rows] == [is_species_level_row(row) for row in rows]
 
 
+def test_field_summary_lists_the_rings_behind_sex_dependent():
+    def rows(name, *rings):
+        return [record(i, scientific_name=name, mimicry_ring=ring, **(
+            {"mimicry_ring_male": sexes[0], "mimicry_ring_female": sexes[1]} if sexes else {}))
+            for i, (ring, *sexes) in enumerate(rings)]
+
+    sex = "Sex-dependent"
+    first = rows("A male-only", (sex, "Eurimedia", "Unknown")) + rows("B both", (sex, "Libethris", "Agnosia")) + rows(
+        "C overlap", ("Mantineus",), (sex, "Mantineus", "Hermias")) + rows(
+        "D covered", ("Excelsa",), ("Mamercus",), (sex, "Excelsa", "Mamercus")) + rows(
+        "E swapped", (sex, "Ozia", "Doto"), (sex, "Doto", "Ozia")) + rows("F unknown", ("Unknown",), (sex, "Unknown", "NA"))
+    # A second file: its sexes, and a primary ring that another file only knows from one sex, are merged.
+    second = rows("A male-only", (sex, "Eurimedia", "Hermias")) + rows("B both", ("Agnosia",))
+    tally = build_compact_data._tally
+
+    def rings(*files):
+        merged = build_compact_data._merge_tallies(tally(file, GBIF) for file in files)
+        summary = build_compact_data._summary(merged, "2026-12-25T00:00:00Z")["species"]
+        return {row["scientific_name"][0]: (row["mimicry_rings"], row.get("mimicry_rings_by_sex")) for row in summary}
+
+    alone = rings(first)
+    assert alone == {
+        "A": (["Eurimedia"], {"male": ["Eurimedia"]}),
+        "B": (["Agnosia", "Libethris"], {"male": ["Libethris"], "female": ["Agnosia"]}),
+        "C": (["Hermias", "Mantineus"], {"female": ["Hermias"]}),
+        "D": (["Excelsa", "Mamercus"], None),
+        "E": (["Doto", "Ozia"], None),
+        "F": ([], None)}
+    assert rings(first, second) == {
+        **alone,
+        "A": (["Eurimedia", "Hermias"], {"male": ["Eurimedia"], "female": ["Hermias"]}),
+        "B": (["Agnosia", "Libethris"], {"male": ["Libethris"]})}
+
+
 def test_topology_shares_borders_and_restores_shapes():
     def square(x):
         return {"properties": {"x": x}, "geometry": {

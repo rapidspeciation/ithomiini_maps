@@ -173,10 +173,14 @@ def _tally(rows, source: str) -> dict:
         if entry is None:
             entry = species[name] = {
                 "tribe": Counter(), "genus": Counter(), "species": Counter(), "subspecies": Counter(), "rings": Counter(),
+                "rings_male": Counter(), "rings_female": Counter(),
                 "countries": Counter(), "sequencing": Counter(), "cells": Counter(), "sources": Counter(),
                 "level": False, "bbox": [math.inf, math.inf, -math.inf, -math.inf]}
+        # Sex-dependent is not a ring: such a record carries one ring per sex.
+        rings = ((("rings_male", "mimicry_ring_male"), ("rings_female", "mimicry_ring_female"))
+                 if row.get("mimicry_ring") == "Sex-dependent" else (("rings", "mimicry_ring"),))
         for key, field in (("tribe", "tribe"), ("genus", "genus"), ("species", "species"), ("subspecies", "subspecies"),
-                           ("rings", "mimicry_ring"), ("countries", "country"), ("sequencing", "sequencing_status")):
+                           *rings, ("countries", "country"), ("sequencing", "sequencing_status")):
             value = row.get(field)
             if value and value not in ("Unknown", "NA"):
                 entry[key][value] += 1
@@ -262,10 +266,14 @@ def _summary(species: dict, generated_at: str) -> dict:
             return next(iter(counts(entry[key])), None)
 
         cells = [value for cell, count in sorted(entry["cells"].items()) for value in (*cell, count)]
+        primary, male, female = (set(entry[key]) for key in ("rings", "rings_male", "rings_female"))
+        by_sex = {"male": sorted(male - primary - female), "female": sorted(female - primary - male)}
+        by_sex = {sex: rings for sex, rings in by_sex.items() if rings}
         rows.append({
             "scientific_name": name, "tribe": main("tribe"), "genus": main("genus"), "species": main("species"),
             "species_level": entry["level"], "subspecies": sorted(entry["subspecies"]),
-            "mimicry_rings": sorted(entry["rings"]), "countries": counts(entry["countries"]),
+            "mimicry_rings": sorted(primary | male | female), **({"mimicry_rings_by_sex": by_sex} if by_sex else {}),
+            "countries": counts(entry["countries"]),
             "source_counts": counts(entry["sources"]), "sequencing": counts(entry["sequencing"]),
             "record_count": sum(entry["sources"].values()), "bbox": [round(value, 4) for value in entry["bbox"]],
             "cells": cells})

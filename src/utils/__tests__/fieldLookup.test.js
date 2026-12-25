@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { hostNames, sequencingText } from '../fieldLookup'
+import { hostNames, mimicryText, sequencingText } from '../fieldLookup'
 
 const plant = (name, rank, genus, family) => ({ host_taxon_name: name, host_taxon_rank: rank, host_plant_genus: genus, host_plant_family: family })
 
@@ -27,4 +27,13 @@ it('lists sequencing statuses only, under their display names', () => {
     .toBe('Sequenced 15, Manifest only 1,343, No tube tissue logged 317')
   expect(sequencingText({ Observation: 3 })).toBe('')
   expect(sequencingText()).toBe('')
+})
+
+it('names the sex of a mimicry ring recorded for one sex only', () => {
+  expect(mimicryText({ mimicry_rings: ['Eurimedia'], mimicry_rings_by_sex: { male: ['Eurimedia'] } })).toBe('Eurimedia (male)')
+  expect(mimicryText({ mimicry_rings: ['Agnosia', 'Libethris'], mimicry_rings_by_sex: { male: ['Libethris'], female: ['Agnosia'] } }))
+    .toBe('Agnosia (female), Libethris (male)')
+  expect(mimicryText({ mimicry_rings: ['Hermias', 'Mantineus'], mimicry_rings_by_sex: { female: ['Hermias'] } })).toBe('Hermias (female), Mantineus')
+  expect(mimicryText({ mimicry_rings: ['Dilucida', 'Excelsa'] })).toBe('Dilucida, Excelsa')
+  expect(mimicryText({ mimicry_rings: [] })).toBe('')
 })
