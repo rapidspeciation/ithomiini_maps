@@ -427,6 +427,23 @@ def test_frozen_inventory_reproduces_from_the_map_data():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_an_old_dore_layer_is_named_instead_of_a_changed_inventory(monkeypatch):
+    """map_points_dore.json is built locally: a copy from before the curation is not a change of the inventory."""
+    from scripts.host_plants import build_frozen_inventory as inventory
+
+    read = Path.read_text
+
+    def old_layer(path, *args, **kwargs):
+        text = read(path, *args, **kwargs)
+        if path.name != "map_points_dore.json":
+            return text
+        return json.dumps([{key: value for key, value in row.items() if key != "taxon_status"} for row in json.loads(text)])
+
+    monkeypatch.setattr(Path, "read_text", old_layer)
+    with pytest.raises(SystemExit, match="--build-dore-layer"):
+        inventory.build()
+
+
 def test_ledger_reproduces_from_the_raw_files_except_for_later_records(tmp_path):
     subprocess.run([sys.executable, str(SCRIPTS / "migrate_seed_to_ledger.py"), "--output-dir", str(tmp_path)], check=True,
                    capture_output=True)

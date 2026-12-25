@@ -77,7 +77,12 @@ def build() -> dict:
     paths = [chunk["path"] for chunk in manifest["chunks"]] + ["map_points_sanger.json", "map_points_dore.json"]
     counts: Counter = Counter()
     for path in paths:
-        for record in json.loads((DATA / path).read_text(encoding="utf-8")):
+        records = json.loads((DATA / path).read_text(encoding="utf-8"))
+        # The Doré layer is built locally and not committed: an old copy holds names from before the curation.
+        if path == "map_points_dore.json" and not all("taxon_status" in record for record in records):
+            raise SystemExit(f"{path} predates the current taxonomy, so it cannot be compared. "
+                             "Rebuild it: python scripts/process_data.py --build-dore-layer")
+        for record in records:
             if record.get("tribe") in TRIBES:
                 name = displayed_name(record)
                 # "nsp" marks an undescribed species, not an epithet.

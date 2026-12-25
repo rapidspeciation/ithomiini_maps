@@ -6,4 +6,5 @@ requests>=2.28.0
 openpyxl>=3.1.0  # For reading Excel files
 pycountry>=24.6.1  # For standardizing country codes to full names
 ijson>=3.2.0  # Streaming large GBIF host-plant occurrence exports
+pillow>=10.0  # Mimicry photo crops and their tests
 pyyaml>=6.0  # Shared SDM config.yaml parsing
