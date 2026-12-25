@@ -81,7 +81,10 @@ def test_published_manifest_and_file_sizes():
         names = {row['scientific_name'] for row in rows if process_data.is_species_level_row(row)}
         assert chunk['species_count'] == len(names)
         if chunk['tribe'] != 'Ithomiini':
-            assert all(row['mimicry_ring'] == 'Unknown' for row in rows)
+            # Rings exist for Heliconiini s.s. only: not for Argynnina fritillaries or Haeterini.
+            with_ring = {row['genus'] for row in rows if row['mimicry_ring'] != 'Unknown'}
+            assert with_ring <= process_data.HELICONIINI_SS_GENERA
+            assert chunk['tribe'] == 'Heliconiini' or not with_ring
 
 
 def test_collection_audited_matches_and_missing_tribe():

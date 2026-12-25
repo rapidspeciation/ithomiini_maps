@@ -1,6 +1,6 @@
 # Wings Atlas
 
-Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeterini alongside the full mapped Meier Group collection (Wellcome Sanger Institute / Ikiam). Meier Group loads first. Select tribes before enabling iNaturalist or GBIF (Museums & other) to limit downloads. Doré records and mimicry rings cover Ithomiini; 325 fitted distribution models cover Ithomiini, Heliconiini *s.l.* and Haeterini across the Neotropical grid up to 25° N.
+Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeterini alongside the full mapped Meier Group collection (Wellcome Sanger Institute / Ikiam). Meier Group loads first. Select tribes before enabling iNaturalist or GBIF (Museums & other) to limit downloads. Doré records cover Ithomiini, mimicry rings cover Ithomiini and Heliconiini, and 325 fitted distribution models cover Ithomiini, Heliconiini *s.l.* and Haeterini across the Neotropical grid up to 25° N.
 
 ## 🔗 [Live Application](https://rapidspeciation.github.io/ithomiini_maps/)
 
@@ -24,14 +24,16 @@ Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeteri
 ### 🦋 Visual Mimicry Selector
 - **Wing Pattern Icons**: Visual representation of mimicry rings
 - **Color-Coded Display**: Distinctive colors for each ring
+- **Tribe Filter**: Show all rings, those of Ithomiini or Heliconiini, or the 11 that both tribes share
 - **Search Filter**: Find mimicry rings by name
+- **Photo Credits**: Heliconiini photos name the photographer and license, linked to the source
 - **Record Counts**: See how many specimens per ring
 
 ### 🔬 Filter System
 - **Taxonomic Cascade**: Family → Tribe → Genus → Species → Subspecies
 - **Multi-Select Filters**: Select multiple species/subspecies at once (fuzzy search)
 - **Sequencing Status**: Filter Meier Group specimens by Sequenced, Manifest only, Tissue only (including wet-preserved material) or No tube tissue logged (kept as internal key `Unverified` in raw ExportPanel CSV/GeoJSON exports and URL links). Other sources retain their record types.
-- **Mimicry Rings**: 44 unique mimicry patterns from Doré et al. (2022)
+- **Mimicry Rings**: 71 rings, 33 only in Ithomiini (Doré et al. 2021, 2022), 27 only in Heliconiini (Pérochon et al. 2025) and 11 shared by both
 - **Mimicry Ring Propagation**: Automatically applied to Meier Group and GBIF records based on species/subspecies matching
 - **Date Range Filter**: Filter by collection/preservation date
 - **CAMID Search**: Instant lookup by specimen ID
@@ -56,8 +58,9 @@ Explore Neotropical Ithomiini, Heliconiini (*s.l.*, incl. Argynnini) and Haeteri
 
 ### 📊 Data Sources
 1. **Doré et al. (2022) / Willmott et al. (2021)**: 19,271 published species-level 0.25° grid-cell occurrence records ([doi:10.5281/zenodo.5777452](https://doi.org/10.5281/zenodo.5777452)) and subspecies mimicry classification ([doi:10.5281/zenodo.5777463](https://doi.org/10.5281/zenodo.5777463)), licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Fetched on demand at build time (excluded from git); modified from the original Zenodo archives (standardized country names, taxonomic curation, `TICIDAM` → `Ticida-M` normalization, and JSON schema conversion).
-2. **Meier Group collection (Wellcome Sanger Institute / Universidad Regional Amazónica Ikiam)**: Collection records and photos, with sequencing evidence from a Wellcome Sanger ToLQC snapshot.
-3. **GBIF (2 layers)**: External occurrence enrichment split into **iNaturalist** (research-grade observations) and **GBIF (Museums & other)** (museum specimens and non-iNaturalist records, including UNAM CNIN; subject to record-level GBIF licenses: CC0 1.0, CC BY 4.0, CC BY-NC 4.0).
+2. **Pérochon et al. (2025)**: mimicry classification of 441 Heliconiini taxa and type specimen plates by Chris Jiggins ([article](https://doi.org/10.1111/geb.70127), [doi:10.5281/zenodo.17236958](https://doi.org/10.5281/zenodo.17236958)), licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Modified from the original Zenodo archive (ring names in title case, genus and subspecies crosswalks, sex-dependent rings for *Heliconius nattereri*, plates cropped and resized); see `scripts/perochon_curation_decisions.json`.
+3. **Meier Group collection (Wellcome Sanger Institute / Universidad Regional Amazónica Ikiam)**: Collection records and photos, with sequencing evidence from a Wellcome Sanger ToLQC snapshot.
+4. **GBIF (2 layers)**: External occurrence enrichment split into **iNaturalist** (research-grade observations) and **GBIF (Museums & other)** (museum specimens and non-iNaturalist records, including UNAM CNIN; subject to record-level GBIF licenses: CC0 1.0, CC BY 4.0, CC BY-NC 4.0).
 
 ### 🌍 Species Distribution Models
 - The atlas provides frozen v4 Balanced Random Forest distribution models for 325 species across Ithomiini (231), Heliconiini *s.l.* (70: 63 Heliconiini *s.s.* + 7 Argynnini), and Haeterini (24), evaluated on the Neotropical grid up to 25° N (temperate-extending species reflect their Neotropical range only).
@@ -111,6 +114,9 @@ python -m pip install --no-deps -e .
 
 # Fetch and verify public CC-BY-4.0 Doré Zenodo archives (pinned MD5 + SHA-256)
 python scripts/fetch_dore_public_zenodo.py --out-dir .cache/dore_public
+
+# Fetch and verify the public CC-BY-4.0 Pérochon Zenodo archive (Heliconiini mimicry rings)
+python scripts/fetch_perochon_public_zenodo.py --out-dir .cache/perochon_public
 
 # Build only the gitignored Doré map layer (required before local `npm run test:py`, Vite dev/build, and release checks)
 python scripts/process_data.py --build-dore-layer
@@ -255,7 +261,8 @@ Each curated record carries citation-backed provenance fields:
 - **Project Lead**: Dr. Joana Meier (Wellcome Sanger Institute)
 - **Development**: Franz Chandi
 - **Data Sources**: 
-  - Doré et al. (2022) - Published occurrence data
+  - Doré et al. (2021, 2022) - Published occurrence data and Ithomiini mimicry rings
+  - Pérochon et al. (2025) - Heliconiini mimicry rings and type specimen plates (photos by Chris Jiggins)
   - Meier Group (Wellcome Sanger Institute) - Collection and sequencing data
   - GBIF - Global biodiversity data (iNaturalist and Museums & other, including UNAM CNIN)
 
@@ -263,5 +270,7 @@ Each curated record carries citation-backed provenance fields:
 
 Code in this repository is licensed under the MIT License (see `LICENSE`). Third-party datasets fetched or displayed by the application retain their own licenses and are excluded from the MIT code license:
 - **Doré et al. (2021, 2022) / Willmott et al. (2021)** ([doi:10.5281/zenodo.5777452](https://doi.org/10.5281/zenodo.5777452), [doi:10.5281/zenodo.5777463](https://doi.org/10.5281/zenodo.5777463)): [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (modified: standardized country names, taxonomic curation, `TICIDAM` → `Ticida-M` normalization, and schema conversion).
+- **Pérochon et al. (2025)** ([doi:10.5281/zenodo.17236958](https://doi.org/10.5281/zenodo.17236958)): [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) (modified: title-case ring names, taxonomic crosswalks, sex-dependent rings for *H. nattereri*, plates cropped and resized).
+- **iNaturalist photos of Heliconiini in the mimicry selector**: CC-BY-4.0 or CC0, credited on each card.
 - **GBIF occurrence downloads** (iNaturalist and Museums & other, including UNAM CNIN): record-level CC0 1.0, CC BY 4.0, and CC BY-NC 4.0 licenses per the GBIF download DOI (`public/data/gbif_citation.json`).
 - **GoaT** (Genomes on a Tree) and **Wellcome Sanger ToLQC** metadata: subject to their respective open-data terms.

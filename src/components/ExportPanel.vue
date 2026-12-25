@@ -383,6 +383,45 @@ watch(activeTab, tab => {
           </div>
         </div>
 
+        <!-- Pérochon et al. (2025) CC-BY-4.0 Data Attribution -->
+        <div class="gbif-citation-section perochon-citation-section">
+          <label class="citation-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+            Pérochon et al. (2025) Data Attribution (CC-BY-4.0)
+          </label>
+          <div class="gbif-citation-box">
+            <p class="gbif-citation-text">
+              Heliconiini mimicry classification and type specimen plates (photos by Chris Jiggins) from
+              Pérochon et al. (2025), <i>Global Ecology and Biogeography</i> 34(9): e70127, licensed under
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC-BY-4.0</a>.
+              Modified from the source Zenodo archive (ring names in title case, genus and subspecies names matched to the atlas taxonomy,
+              <i>Heliconius nattereri</i> rings assigned by sex, and plates cropped and resized).
+            </p>
+            <div class="dore-links">
+              <a
+                href="https://doi.org/10.1111/geb.70127"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="gbif-link"
+              >
+                Article (doi:10.1111/geb.70127)
+              </a>
+              <a
+                href="https://doi.org/10.5281/zenodo.17236958"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="gbif-link"
+              >
+                Mimicry classification (doi:10.5281/zenodo.17236958)
+              </a>
+            </div>
+          </div>
+        </div>
+
         <!-- GBIF Data Citation -->
         <div v-if="store.gbifCitation" class="gbif-citation-section">
           <label class="citation-label">

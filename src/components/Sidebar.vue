@@ -636,7 +636,7 @@ hostPlantStore.loadMetadata().catch(() => {})
         </button>
         <button v-if="config.features.mimicrySelector" class="action-btn" @click="emit('open-mimicry')">
           <img src="../assets/Mimicry_bttn.svg" alt="Mimicry" class="mimicry-icon" />
-          <span title="Doré mimicry rings for Ithomiini">Mimicry</span>
+          <span title="Mimicry rings for Ithomiini & Heliconiini">Mimicry</span>
           <span class="badge" v-if="store.filters.mimicry.length > 0">{{ store.filters.mimicry.length }}</span>
         </button>
         <button
@@ -666,7 +666,7 @@ hostPlantStore.loadMetadata().catch(() => {})
             :class="{ active: store.filters.tribe.includes(tribe) }"
             @click="toggleTribe(tribe)">{{ displayTribeLabel(tribe) }}</button>
         </div>
-        <p class="filter-hint" style="margin-bottom: 12px">Doré records and mimicry rings cover Ithomiini; distribution models cover Ithomiini, Heliconiini and Haeterini (Neotropical grid up to 25° N).</p>
+        <p class="filter-hint" style="margin-bottom: 12px">Doré records cover Ithomiini; mimicry rings cover Ithomiini and Heliconiini; distribution models cover Ithomiini, Heliconiini and Haeterini (Neotropical grid up to 25° N).</p>
         <div class="source-header">
           <label class="section-label">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

@@ -1,7 +1,7 @@
 // Photo lookup management for species/subspecies image resolution
 // Extracted from data.js for maintainability (~200 lines)
 
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { isSpeciesLevelRecord } from '../utils/taxonRank'
 import { log } from '../utils/logger'
 
@@ -9,13 +9,21 @@ import { log } from '../utils/logger'
  * Composable for photo lookup management
  * @param {import('vue').Ref} allFeatures - All loaded feature data
  * @param {import('vue').Ref} imageSupplement - Image supplement data
+ * @param {import('vue').Ref} [manifest] - Data manifest
  */
-export function usePhotoLookup(allFeatures, imageSupplement) {
+export function usePhotoLookup(allFeatures, imageSupplement, manifest) {
 
   const photoLookup = ref({})
   const mimicryPhotoLookup = ref({})
   const gbifCitation = ref(null)
   let hasRankedPhotos = false
+
+  // Tribes that share each ring, and its records over all sources, loaded or not.
+  // The photo catalog carries the same tables for older manifests.
+  const catalogRingTribes = ref({})
+  const mimicryRingTribes = computed(() => manifest?.value?.ring_tribes || catalogRingTribes.value)
+  const catalogRingCounts = ref({})
+  const atlasRingCounts = computed(() => manifest?.value?.ring_counts || catalogRingCounts.value)
 
   // This catalog covers all sources, including rings with no verified photo.
   // Use the map-based builders only when the catalog is unavailable.
@@ -23,13 +31,15 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
     try {
       const response = await fetch(`${import.meta.env.BASE_URL || '/'}data/mimicry_representatives.json`)
       if (!response.ok) return
-      const { schema_version, rings } = await response.json()
+      const { schema_version, rings, ring_tribes, ring_counts } = await response.json()
       if (schema_version !== 1 || !rings || Array.isArray(rings)) return
       const entries = Object.entries(rings)
       if (!entries.length || !entries.every(([, reps]) => Array.isArray(reps))) return
       mimicryPhotoLookup.value = Object.fromEntries(entries.map(([ring, representatives]) =>
         [ring, { representatives, currentIndex: 0 }]
       ))
+      catalogRingTribes.value = ring_tribes || {}
+      catalogRingCounts.value = ring_counts || {}
       hasRankedPhotos = true
     } catch (error) {
       log.photo.warn('Mimicry representatives unavailable:', error)
@@ -220,6 +230,8 @@ export function usePhotoLookup(allFeatures, imageSupplement) {
   return {
     photoLookup,
     mimicryPhotoLookup,
+    mimicryRingTribes,
+    atlasRingCounts,
     gbifCitation,
     rebuildPhotoLookups,
     addPhotosFromData,

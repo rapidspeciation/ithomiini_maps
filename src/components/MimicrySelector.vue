@@ -11,13 +11,39 @@ const searchQuery = ref('')
 const showDropdown = ref(false)
 const dropdownInput = ref(null)
 
-// All rings for the dropdown (combines available + unavailable)
-const allRingsForDropdown = computed(() => {
+// Every ring in the data or the photo catalog, whatever the tribe
+const allRings = computed(() => {
   const available = store.availableMimicryRings || []
   const unavailable = store.unavailableMimicryRings || []
   // Sanger alone has only a subset of the rings in the photo catalog.
   return [...new Set([...available, ...unavailable, ...Object.keys(store.mimicryPhotoLookup)])].sort()
 })
+
+const isCrossTribe = ring => store.mimicryRingTribes[ring]?.length > 1
+
+// Sex-dependent is not a ring, so it is shown under All but not counted.
+const RING_TRIBES = ['Ithomiini', 'Heliconiini']
+const TRIBE_FILTERS = [
+  { value: 'All', matches: () => true, counts: ring => ring !== 'Sex-dependent' },
+  ...RING_TRIBES.map(tribe => ({
+    value: tribe, matches: ring => !!store.mimicryRingTribes[ring]?.includes(tribe),
+  })),
+  { value: 'Cross-tribe', matches: isCrossTribe },
+]
+const tribeFilter = ref('All')
+const tribePills = computed(() => TRIBE_FILTERS.map(({ value, matches, counts = matches }) =>
+  ({ value, count: allRings.value.filter(counts).length })))
+const hasRingTribes = computed(() => Object.keys(store.mimicryRingTribes).length > 0)
+const matchesTribe = ring => TRIBE_FILTERS.find(({ value }) => value === tribeFilter.value).matches(ring)
+
+const ringSections = ref(null)
+const setTribeFilter = (value) => {
+  tribeFilter.value = value
+  if (ringSections.value) ringSections.value.scrollTop = 0
+}
+
+// Rings of the chosen tribe, for both the dropdown and the cards
+const allRingsForDropdown = computed(() => allRings.value.filter(matchesTribe))
 
 // Fuzzy search filter for dropdown
 const filteredDropdownRings = computed(() => {
@@ -58,8 +84,10 @@ const selectFromDropdown = (ring) => {
   searchQuery.value = ''
 }
 
-// Track species and subspecies indices separately for each ring
-const ringSpeciesIndex = reactive({})
+// The species the user stepped to, per ring. Unset rings show their default cover.
+// A name, not a position: the order differs under Cross-tribe.
+const ringSpecies = reactive({})
+// { species, index }: a subspecies position belongs to the species it was chosen on.
 const ringSubspeciesIndex = reactive({})
 
 // Map insertion order preserves the catalog's ranked cover and navigation order.
@@ -77,18 +105,27 @@ const groupedReps = computed(() => {
   return rings
 })
 
-const getSpeciesList = ring => groupedReps.value.get(ring) || []
+const firstHeliconiini = list => list.findIndex(({ subspecies }) => subspecies[0].tribe === 'Heliconiini')
 
-// Get current species index for a ring
+// Under Cross-tribe the first Heliconiini co-mimic follows the cover, one step away.
+const getSpeciesList = (ring) => {
+  const list = groupedReps.value.get(ring) || []
+  const comimic = tribeFilter.value === 'Cross-tribe' ? firstHeliconiini(list) : -1
+  return comimic > 1 ? [list[0], list[comimic], ...list.slice(1, comimic), ...list.slice(comimic + 1)] : list
+}
+
+// The stepped species, else the ranked cover, or under Heliconiini the first Heliconiini co-mimic.
 const getSpeciesIndex = (ring) => {
   const list = getSpeciesList(ring)
-  const idx = ringSpeciesIndex[ring] || 0
-  return Math.max(0, Math.min(idx, list.length - 1))
+  const stepped = list.findIndex(({ species }) => species === ringSpecies[ring])
+  if (stepped >= 0) return stepped
+  return tribeFilter.value === 'Heliconiini' ? Math.max(0, firstHeliconiini(list)) : 0
 }
 
 // Get current subspecies index for a ring
 const getSubspeciesIndex = (ring) => {
-  return ringSubspeciesIndex[ring] || 0
+  const stepped = ringSubspeciesIndex[ring]
+  return stepped && stepped.species === getCurrentSpecies(ring)?.species ? stepped.index : 0
 }
 
 // Get current species data for a ring
@@ -118,16 +155,16 @@ const prevSpecies = (ring) => {
   const list = getSpeciesList(ring)
   if (list.length <= 1) return
   const current = getSpeciesIndex(ring)
-  ringSpeciesIndex[ring] = (current - 1 + list.length) % list.length
-  ringSubspeciesIndex[ring] = 0 // Reset subspecies when species changes
+  ringSpecies[ring] = list[(current - 1 + list.length) % list.length].species
+  ringSubspeciesIndex[ring] = null // Reset subspecies when species changes
 }
 
 const nextSpecies = (ring) => {
   const list = getSpeciesList(ring)
   if (list.length <= 1) return
   const current = getSpeciesIndex(ring)
-  ringSpeciesIndex[ring] = (current + 1) % list.length
-  ringSubspeciesIndex[ring] = 0 // Reset subspecies when species changes
+  ringSpecies[ring] = list[(current + 1) % list.length].species
+  ringSubspeciesIndex[ring] = null // Reset subspecies when species changes
 }
 
 // Navigate subspecies (stopPropagation is handled inside MimicryRingCard)
@@ -135,30 +172,59 @@ const prevSubspecies = (ring) => {
   const speciesData = getCurrentSpecies(ring)
   if (!speciesData || speciesData.subspecies.length <= 1) return
   const current = getSubspeciesIndex(ring)
-  ringSubspeciesIndex[ring] = (current - 1 + speciesData.subspecies.length) % speciesData.subspecies.length
+  ringSubspeciesIndex[ring] = {
+    species: speciesData.species,
+    index: (current - 1 + speciesData.subspecies.length) % speciesData.subspecies.length,
+  }
 }
 
 const nextSubspecies = (ring) => {
   const speciesData = getCurrentSpecies(ring)
   if (!speciesData || speciesData.subspecies.length <= 1) return
   const current = getSubspeciesIndex(ring)
-  ringSubspeciesIndex[ring] = (current + 1) % speciesData.subspecies.length
+  ringSubspeciesIndex[ring] = {
+    species: speciesData.species,
+    index: (current + 1) % speciesData.subspecies.length,
+  }
 }
 
-// Count records per mimicry ring
-const ringCounts = computed(() => {
-  const counts = {}
+// Count loaded records per mimicry ring, in total and per tribe
+const loadedCounts = computed(() => {
+  const total = {}
+  const byTribe = Object.fromEntries(RING_TRIBES.map(tribe => [tribe, {}]))
   const features = store.allFeatures || []
   features.forEach(f => {
     const ring = f.mimicry_ring || 'Unknown'
-    counts[ring] = (counts[ring] || 0) + 1
+    total[ring] = (total[ring] || 0) + 1
+    const counts = byTribe[f.tribe]
+    if (counts) counts[ring] = (counts[ring] || 0) + 1
   })
-  return counts
+  return { total, byTribe }
 })
+const ringCounts = computed(() => loadedCounts.value.total)
+const ringCountsByTribe = computed(() => loadedCounts.value.byTribe)
+
+// What the card and the dropdown say instead of the plain record total, or ''.
+const countLabel = (ring) => {
+  const total = ringCounts.value[ring]
+  if (!total) {
+    if (store.atlasRingCounts[ring]) return 'Not in loaded sources'
+    return getCurrentRep(ring) ? 'Photos only' : 'No records'
+  }
+  const tribe = tribeFilter.value
+  if (!RING_TRIBES.includes(tribe)) return ''
+  const count = ringCountsByTribe.value[tribe][ring] || 0
+  if (count === total && !isCrossTribe(ring)) return ''
+  return `${count.toLocaleString()} ${tribe} · ${total.toLocaleString()} total`
+}
+const countHint = ring => !ringCounts.value[ring] && store.atlasRingCounts[ring]
+  ? 'Turn on another data source in the sidebar to map this ring' : undefined
 
 // Available rings (would return results with current taxonomy filter)
 const availableRings = computed(() => {
-  const available = hasTaxonomyFilter.value ? store.availableMimicryRings : allRingsForDropdown.value
+  const available = hasTaxonomyFilter.value
+    ? store.availableMimicryRings.filter(matchesTribe)
+    : allRingsForDropdown.value
   if (!searchQuery.value) return available
   const q = searchQuery.value.toLowerCase()
   return available.filter(r => r.toLowerCase().includes(q))
@@ -231,61 +297,88 @@ const clearSelection = () => {
       </button>
     </div>
 
-    <!-- Dropdown Filter -->
-    <div class="selector-dropdown-wrapper">
-      <button
-        class="dropdown-trigger"
-        @click="toggleDropdown"
-        :class="{ active: showDropdown }"
+    <div class="selector-filters">
+      <!-- Tribe Filter -->
+      <div
+        v-if="hasRingTribes"
+        class="tribe-pills"
+        role="group"
+        aria-label="Filter mimicry rings by tribe"
+        :aria-describedby="RING_TRIBES.includes(tribeFilter) ? 'tribe-pills-hint' : undefined"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/>
-          <path d="m21 21-4.3-4.3"/>
-        </svg>
-        <span v-if="selectedRings.length === 0">Select mimicry rings...</span>
-        <span v-else>{{ selectedRings.length }} ring{{ selectedRings.length > 1 ? 's' : '' }} selected</span>
-        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="m6 9 6 6 6-6"/>
-        </svg>
-      </button>
-
-      <!-- Dropdown list -->
-      <div v-if="showDropdown" class="dropdown-list" @click.stop>
-        <div class="dropdown-search">
-          <input
-            ref="dropdownInput"
-            type="text"
-            v-model="searchQuery"
-            placeholder="Type to filter..."
-            @keydown.escape="closeDropdown"
-          />
-        </div>
-        <div class="dropdown-options">
-          <button
-            v-for="ring in filteredDropdownRings"
-            :key="ring"
-            class="dropdown-option"
-            :disabled="!ringCounts[ring]"
-            :class="{ selected: selectedRings.includes(ring) }"
-            @click="selectFromDropdown(ring)"
-          >
-            <span v-if="ringCounts[ring]" class="option-check">
-              <svg v-if="selectedRings.includes(ring)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"/>
-              </svg>
-            </span>
-            <span class="option-name">{{ ring }}</span>
-            <span v-if="ringCounts[ring]" class="option-count">{{ ringCounts[ring].toLocaleString() }}</span>
-            <span v-else class="option-count">{{ getCurrentRep(ring) ? 'Photos only' : 'No records' }}</span>
-          </button>
-          <div v-if="filteredDropdownRings.length === 0" class="dropdown-empty">
-            No rings match "{{ searchQuery }}"
-          </div>
-        </div>
+        <button
+          v-for="pill in tribePills"
+          :key="pill.value"
+          type="button"
+          class="tribe-pill"
+          :class="{ active: tribeFilter === pill.value }"
+          :aria-pressed="tribeFilter === pill.value"
+          @click="setTribeFilter(pill.value)"
+        >
+          {{ pill.value }} <span class="tribe-pill-count">{{ pill.count }}</span>
+        </button>
       </div>
 
-      <!-- Click outside to close -->
-      <div v-if="showDropdown" class="dropdown-backdrop" @click="closeDropdown"></div>
+      <!-- Dropdown Filter -->
+      <div class="selector-dropdown-wrapper">
+        <button
+          class="dropdown-trigger"
+          @click="toggleDropdown"
+          :class="{ active: showDropdown }"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span v-if="selectedRings.length === 0">Select mimicry rings...</span>
+          <span v-else>{{ selectedRings.length }} ring{{ selectedRings.length > 1 ? 's' : '' }} selected</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+
+        <!-- Dropdown list -->
+        <div v-if="showDropdown" class="dropdown-list" @click.stop>
+          <div class="dropdown-search">
+            <input
+              ref="dropdownInput"
+              type="text"
+              v-model="searchQuery"
+              placeholder="Type to filter..."
+              @keydown.escape="closeDropdown"
+            />
+          </div>
+          <div class="dropdown-options">
+            <button
+              v-for="ring in filteredDropdownRings"
+              :key="ring"
+              class="dropdown-option"
+              :disabled="!ringCounts[ring]"
+              :title="countHint(ring)"
+              :class="{ selected: selectedRings.includes(ring) }"
+              @click="selectFromDropdown(ring)"
+            >
+              <span v-if="ringCounts[ring]" class="option-check">
+                <svg v-if="selectedRings.includes(ring)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </span>
+              <span class="option-name">{{ ring }}</span>
+              <span class="option-count">{{ countLabel(ring) || ringCounts[ring].toLocaleString() }}</span>
+            </button>
+            <div v-if="filteredDropdownRings.length === 0" class="dropdown-empty">
+              No {{ tribeFilter === 'All' ? '' : tribeFilter }} rings match "{{ searchQuery }}"
+            </div>
+          </div>
+        </div>
+
+        <!-- Click outside to close -->
+        <div v-if="showDropdown" class="dropdown-backdrop" @click="closeDropdown"></div>
+      </div>
+
+      <p v-if="RING_TRIBES.includes(tribeFilter)" id="tribe-pills-hint" class="tribe-pills-hint">
+        To map only one tribe, use the sidebar's Tribe filter.
+      </p>
     </div>
 
     <!-- Current Selection -->
@@ -305,7 +398,7 @@ const clearSelection = () => {
     </div>
 
     <!-- Ring Sections -->
-    <div class="ring-sections">
+    <div ref="ringSections" class="ring-sections">
       <!-- Available Rings Section -->
       <div class="ring-section" v-if="availableRings.length > 0">
         <div class="section-header" v-if="hasTaxonomyFilter">
@@ -327,7 +420,10 @@ const clearSelection = () => {
             :subspecies-index="getSubspeciesIndex(ring)"
             :subspecies-count="getCurrentSpecies(ring)?.subspecies.length || 0"
             :record-count="ringCounts[ring] || 0"
+            :count-label="countLabel(ring)"
+            :count-hint="countHint(ring)"
             :subtitle="ringSubtitle(ring)"
+            :cross-tribe="isCrossTribe(ring)"
             @toggle="toggleRing(ring)"
             @prev-species="prevSpecies(ring)"
             @next-species="nextSpecies(ring)"
@@ -359,7 +455,10 @@ const clearSelection = () => {
             :subspecies-index="getSubspeciesIndex(ring)"
             :subspecies-count="getCurrentSpecies(ring)?.subspecies.length || 0"
             :record-count="ringCounts[ring] || 0"
+            :count-label="countLabel(ring)"
+            :count-hint="countHint(ring)"
             :subtitle="ringSubtitle(ring)"
+            :cross-tribe="isCrossTribe(ring)"
             @toggle="toggleRing(ring)"
             @prev-species="prevSpecies(ring)"
             @next-species="nextSpecies(ring)"
@@ -381,11 +480,13 @@ const clearSelection = () => {
 
     <!-- Footer -->
     <div class="selector-footer">
-      <p class="footer-note">
-        <template v-if="selectedRings.includes('Sex-dependent')">
-          Sex-dependent records have unknown sex and are excluded from individual rings.
-        </template>
-        <template v-else>Rings from Doré et al. (2022) · Living butterfly photos shown first</template>
+      <p v-if="selectedRings.includes('Sex-dependent')" class="footer-note">
+        Sex-dependent records have unknown sex and are excluded from individual rings.
+      </p>
+      <p class="footer-note attribution">
+        Rings: <a href="https://doi.org/10.5281/zenodo.5777463" target="_blank" rel="noopener noreferrer">Doré et al. (2021, 2022)</a>
+        &amp; <a href="https://doi.org/10.5281/zenodo.17236958" target="_blank" rel="noopener noreferrer">Pérochon et al. (2025)</a>
+        (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC-BY-4.0</a>)
       </p>
       <div class="footer-actions">
         <button class="btn-clear" @click="clearSelection" :disabled="selectedRings.length === 0">
@@ -467,10 +568,85 @@ const clearSelection = () => {
   height: 18px;
 }
 
+/* Tribe pills and search: one row when it fits. */
+.selector-filters {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 10px;
+  margin: 16px 20px 0;
+}
+
+/* Tribe Filter */
+.tribe-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tribe-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-control);
+  border-radius: 8px;
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.tribe-pill:hover:not(.active) {
+  border-color: var(--color-accent-text);
+}
+
+.tribe-pill:active {
+  transform: scale(0.98);
+}
+
+.tribe-pill.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.tribe-pill-count {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tribe-pill.active .tribe-pill-count {
+  color: inherit;
+}
+
+.tribe-pill:focus-visible,
+.dropdown-trigger:focus-visible,
+.selection-tag:focus-visible,
+.footer-note a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.tribe-pills-hint {
+  flex: 1 0 100%;
+  margin: -4px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--color-text-secondary);
+}
+
 /* Dropdown Filter */
 .selector-dropdown-wrapper {
   position: relative;
-  margin: 16px 20px 0;
+  flex: 1 1 200px;
 }
 
 .dropdown-trigger {
@@ -581,8 +757,15 @@ const clearSelection = () => {
   text-align: left;
 }
 
+/* Inside the list's clipped edge. */
+.dropdown-option:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
 .dropdown-option:disabled {
   color: var(--color-text-muted);
+  opacity: 1;
   cursor: default;
 }
 
@@ -640,6 +823,8 @@ const clearSelection = () => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  /* The long card list must not squeeze it. */
+  flex-shrink: 0;
   max-height: 15vh;
   max-height: 15dvh;
   overflow-y: auto;
@@ -680,7 +865,8 @@ const clearSelection = () => {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 16px 20px;
+  margin-top: 10px;
+  padding: 6px 20px 16px;
 }
 
 .ring-section {
@@ -727,10 +913,6 @@ const clearSelection = () => {
   gap: 12px;
 }
 
-.ring-grid.unavailable {
-  opacity: 0.6;
-}
-
 /* Empty State */
 .empty-state {
   display: flex;
@@ -764,6 +946,20 @@ const clearSelection = () => {
   color: var(--color-text-muted);
   margin: 0 0 12px 0;
   font-style: italic;
+}
+
+.footer-note:has(+ .attribution) {
+  margin-bottom: 4px;
+}
+
+.footer-note a {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-note a:hover {
+  color: var(--color-accent-text);
 }
 
 .footer-actions {
@@ -808,6 +1004,18 @@ const clearSelection = () => {
   background: var(--color-accent-hover);
 }
 
+/* Touch targets */
+@media (pointer: coarse) {
+  .btn-close,
+  .tribe-pill,
+  .dropdown-trigger,
+  .dropdown-option,
+  .selection-tag {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .mimicry-selector {
@@ -820,11 +1028,25 @@ const clearSelection = () => {
   }
 
   .btn-close {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
-  .selector-dropdown-wrapper,
+  /* One full-width row at 360 px and up. */
+  .tribe-pill {
+    flex: 1 1 auto;
+    min-height: 44px;
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 0.8rem;
+  }
+
+  .tribe-pills {
+    flex: 1 0 100%;
+    gap: 4px;
+  }
+
+  .selector-filters,
   .current-selection {
     margin: 10px 12px 0;
   }
@@ -833,7 +1055,11 @@ const clearSelection = () => {
     max-height: min(250px, 35dvh);
   }
 
-  .ring-sections,
+  .ring-sections {
+    margin-top: 6px;
+    padding: 6px 12px 12px;
+  }
+
   .selector-footer {
     padding: 12px;
   }

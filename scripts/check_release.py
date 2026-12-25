@@ -184,7 +184,12 @@ def validate(root):
     validation = json.loads((data / 'gbif_taxon_key_validation.json').read_text())
     assert validation['download'] == citation['download_key']
     assert sum(row['raw_records'] for row in validation['validation']) == citation['total_records']
+    rings = {tribe: {'Unknown', 'Sex-dependent'} for tribe in manifest['tribes']}
+    for ring, tribes in manifest['ring_tribes'].items():
+        for tribe in tribes:
+            rings[tribe].add(ring)
     totals = Counter()
+    ring_counts = Counter()
     by_tribe = Counter()
     ids, paths = set(), set()
     for chunk in manifest['chunks']:
@@ -195,23 +200,34 @@ def validate(root):
         assert path.stat().st_size == chunk['bytes'] <= 20_000_000
         assert chunk['tribe'] in manifest['tribes']
         assert 0 <= chunk['species_count'] <= chunk['count']
-        if not compact:
-            rows = json.loads(path.read_bytes())
-            assert len(rows) == chunk['count'] > 0
-            assert all(row['tribe'] == chunk['tribe'] and row['source'] == chunk['source']
-                       for row in rows), path
-        totals[chunk['source']] += chunk['count']
-        by_tribe[chunk['tribe']] += chunk['count']
+        # The final build holds the record chunks in their compact form only.
+        packed = path.read_bytes()
+        rows = decode_wbin(gunzip_if_needed(packed)) if compact else json.loads(packed)
+        assert len(rows) == chunk['count'] > 0
+        assert all(row['tribe'] == chunk['tribe'] and row['source'] == chunk['source']
+                   for row in rows), path
+        used = {row.get(field) for row in rows
+                for field in ('mimicry_ring', 'mimicry_ring_male', 'mimicry_ring_female')} - {None}
+        assert used <= rings[chunk['tribe']], (path, used - rings[chunk['tribe']])
+        totals[chunk['source']] += len(rows)
+        ring_counts.update(row['mimicry_ring'] for row in rows)
+        by_tribe[chunk['tribe']] += len(rows)
     assert set(by_tribe) == set(manifest['tribes'])
     for row in validation['validation']:
         assert 0 < by_tribe[row['tribe']] <= row['raw_records']
     assert set((data / 'occurrences').glob('*.json')) == (set() if compact else paths)
     for source, info in manifest['sources'].items():
         if 'file' in info:
-            totals[source] = len(json.loads((data / info['file']).read_bytes()))
+            rows = json.loads((data / info['file']).read_bytes())
+            totals[source] = len(rows)
+            ring_counts.update(row['mimicry_ring'] for row in rows)
         else:
             assert info['chunks'] == [c['id'] for c in manifest['chunks'] if c['source'] == source]
         assert totals[source] == info['records'], source
+    if 'ring_counts' in manifest:
+        assert set(manifest['ring_counts']) == {*manifest['ring_tribes'], 'Sex-dependent'}
+        for ring, count in manifest['ring_counts'].items():
+            assert ring_counts[ring] == count, (ring, count, ring_counts[ring])
     assert totals.get(DORE) == DORE_RECORDS, totals.get(DORE)
     assert set(totals) == set(manifest['sources'])
     assert set(totals) == SOURCES, set(totals)

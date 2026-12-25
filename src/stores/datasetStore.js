@@ -47,13 +47,15 @@ export const useDatasetStore = defineStore('dataset', () => {
   const {
     photoLookup,
     mimicryPhotoLookup,
+    mimicryRingTribes,
+    atlasRingCounts,
     gbifCitation,
     rebuildPhotoLookups,
     addPhotosFromData,
     loadMimicryRepresentatives,
     loadGbifCitation,
     getPhotoForItem,
-  } = usePhotoLookup(allFeatures, imageSupplement)
+  } = usePhotoLookup(allFeatures, imageSupplement, manifest)
 
   const {
     goatSpecies,
@@ -322,6 +324,8 @@ export const useDatasetStore = defineStore('dataset', () => {
     imageSupplementFile,
     photoLookup,
     mimicryPhotoLookup,
+    mimicryRingTribes,
+    atlasRingCounts,
     gbifCitation,
     goatSpecies,
     goatLoaded,

@@ -120,5 +120,2078 @@
       0.5304
     ],
     "score": 0.9895
+  },
+  "heliconiini_representatives": {
+    "Amalfreda": [
+      {
+        "scientific_name": "Heliconius elevatus",
+        "subspecies": "tumatumari",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177699150/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4430387721",
+        "img_w": 800,
+        "img_h": 514,
+        "crop_box": [
+          0.3337,
+          0.0507,
+          0.4888,
+          0.7607
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Paul Prior / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/105851511"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "amalfreda",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/731978514/original.jpg",
+        "source": "iNaturalist",
+        "id": "6551499783",
+        "img_w": 800,
+        "img_h": 767,
+        "crop_box": [
+          0.041,
+          0.0,
+          0.959,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Jim Moore (Maryland) / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/398990214"
+      }
+    ],
+    "Charithonia": [
+      {
+        "scientific_name": "Heliconius charithonia",
+        "subspecies": "bassleri",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/588527662/original.jpg",
+        "source": "iNaturalist",
+        "id": "5892680214",
+        "img_w": 800,
+        "img_h": 733,
+        "crop_box": [
+          0.0434,
+          0.0,
+          0.916,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "desertnaturalist / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/325087805"
+      },
+      {
+        "scientific_name": "Heliconius charithonia",
+        "subspecies": "ramsdeni",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/304285057/original.jpg",
+        "source": "iNaturalist",
+        "id": "4171453752",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.2581,
+          0.1065,
+          0.5959,
+          0.8935
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Jay Pruett / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/175106910"
+      },
+      {
+        "scientific_name": "Heliconius charithonia",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/733017505/original.jpg",
+        "source": "iNaturalist",
+        "id": "6551965544",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.3362,
+          0.0154,
+          0.5778,
+          0.8662
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Tom Field / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/399527861"
+      },
+      {
+        "scientific_name": "Heliconius charithonia",
+        "subspecies": "vazquezae",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/480421500/original.jpg",
+        "source": "iNaturalist",
+        "id": "5108220933",
+        "img_w": 800,
+        "img_h": 1000,
+        "crop_box": [
+          0.1717,
+          0.2526,
+          0.7229,
+          0.5782
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "jlsnaddon / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/267339253"
+      },
+      {
+        "scientific_name": "Heliconius charithonia",
+        "subspecies": "churchi",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/270659642/original.jpg",
+        "source": "iNaturalist",
+        "id": "4096674711",
+        "img_w": 800,
+        "img_h": 617,
+        "crop_box": [
+          0.2313,
+          0.1706,
+          0.5589,
+          0.7244
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Zac Peterson / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/156521087"
+      }
+    ],
+    "Chestertonii": [
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "chestertonii",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/649689549/original.jpg",
+        "source": "iNaturalist",
+        "id": "6352528780",
+        "img_w": 800,
+        "img_h": 649,
+        "crop_box": [
+          0.181,
+          0.1349,
+          0.6145,
+          0.7573
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "hormigatta / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/356265349"
+      }
+    ],
+    "Chioneus": [
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "chioneus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/570729168/original.jpg",
+        "source": "iNaturalist",
+        "id": "5935244270",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.3966,
+          0.1464,
+          0.428,
+          0.6418
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Cole Wolf / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/315916256"
+      },
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "cydno",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/630908267/original.jpg",
+        "source": "iNaturalist",
+        "id": "6185864593",
+        "img_w": 800,
+        "img_h": 612,
+        "crop_box": [
+          0.0701,
+          0.0,
+          0.7656,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Jackie Riley / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/346216758"
+      },
+      {
+        "scientific_name": "Heliconius sapho",
+        "subspecies": "sapho",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/345500912/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4512114869",
+        "img_w": 800,
+        "img_h": 1422,
+        "crop_box": [
+          0.0,
+          0.3008,
+          1.0,
+          0.5625
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Miguel José Lengua Hernández / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/196269218"
+      }
+    ],
+    "Cordula": [
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "cordula",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/623234314/original.jpg",
+        "source": "iNaturalist",
+        "id": "inat-342262500",
+        "img_w": 800,
+        "img_h": 672,
+        "crop_box": [
+          0.0707,
+          0.0,
+          0.8398,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "portioid / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/342262500"
+      }
+    ],
+    "Cretacea": [
+      {
+        "scientific_name": "Heliconius telesiphe",
+        "subspecies": "cretacea",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/75804639/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4438665335",
+        "img_w": 800,
+        "img_h": 532,
+        "crop_box": [
+          0.165,
+          0.0,
+          0.665,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "capacoscar / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/47790104"
+      }
+    ],
+    "Cydnides": [
+      {
+        "scientific_name": "Heliconius eleuchia",
+        "subspecies": "eleuchia",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/518010589/original.jpg",
+        "source": "iNaturalist",
+        "id": "5188072349",
+        "img_w": 800,
+        "img_h": 1082,
+        "crop_box": [
+          0.0202,
+          0.1848,
+          0.8887,
+          0.657
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Amber M. King / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/288072918"
+      },
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "cydnides",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/585902051/original.jpg",
+        "source": "iNaturalist",
+        "id": "5889422795",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.2924,
+          0.2594,
+          0.3316,
+          0.4972
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Daniel Mesa / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/323777979"
+      },
+      {
+        "scientific_name": "Heliconius eleuchia",
+        "subspecies": "primularis",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/255958564/original.jpg",
+        "source": "iNaturalist",
+        "id": "4936231874",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.1868,
+          0.0,
+          0.5283,
+          0.7921
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Ryan F. Mandelbaum / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/148615644"
+      },
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "lisethae",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/346922408/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4516839065",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.4487,
+          0.3324,
+          0.3141,
+          0.4188
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Laia Gaitán-Botero / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/197033031"
+      }
+    ],
+    "Cyrbia": [
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "cyrbia",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/65537381/original.jpg",
+        "source": "iNaturalist",
+        "id": "6470617721",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.3353,
+          0.0823,
+          0.4048,
+          0.5397
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Frank Dietze / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/41320069"
+      }
+    ],
+    "Dercyllidas": [
+      {
+        "scientific_name": "Podotricha judith",
+        "subspecies": "mellosa",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/167633791/original.jpg",
+        "source": "iNaturalist",
+        "id": "3759867736",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.0691,
+          0.1351,
+          0.8063,
+          0.6047
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Skjold Søndergaard / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/100437443"
+      },
+      {
+        "scientific_name": "Podotricha judith",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/612734363/original.jpg",
+        "source": "iNaturalist",
+        "id": "6147600383",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.2063,
+          0.1266,
+          0.5896,
+          0.7861
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Peter Archdale / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/337104555"
+      }
+    ],
+    "Dido": [
+      {
+        "scientific_name": "Philaethria dido",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/460229377/original.jpeg",
+        "source": "iNaturalist",
+        "id": "5007703432",
+        "img_w": 800,
+        "img_h": 1777,
+        "crop_box": [
+          0.0,
+          0.3739,
+          0.8663,
+          0.39
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Joe crutwell / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/256658718"
+      },
+      {
+        "scientific_name": "Philaethria ostara",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/328492194/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4438668144",
+        "img_w": 800,
+        "img_h": 501,
+        "crop_box": [
+          0.3442,
+          0.2102,
+          0.4506,
+          0.7198
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Julia Moning / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/187790512"
+      },
+      {
+        "scientific_name": "Philaethria wernickei",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/368819795/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4852129469",
+        "img_w": 800,
+        "img_h": 707,
+        "crop_box": [
+          0.1768,
+          0.0312,
+          0.6489,
+          0.7342
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Pedro Henrique Maloso Ramos / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/208450743"
+      },
+      {
+        "scientific_name": "Philaethria diatonica",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/358863047/original.jpeg",
+        "source": "iNaturalist",
+        "id": "5154030398",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.1825,
+          0.0463,
+          0.626,
+          0.9371
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Elias Freyhof / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/203141303"
+      }
+    ],
+    "Eurimedia": [
+      {
+        "scientific_name": "Heliconius nattereri",
+        "subspecies": "",
+        "image_url": "images/mimicry/heliconius-nattereri.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Groups_shared_with_Ithomiini/EURIMEDIA - Heliconius nattereri.png"
+      }
+    ],
+    "Excelsa": [
+      {
+        "scientific_name": "Heliconius hecalesia",
+        "subspecies": "formosus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/612930028/original.jpg",
+        "source": "iNaturalist",
+        "id": "6147428327",
+        "img_w": 800,
+        "img_h": 765,
+        "crop_box": [
+          0.0228,
+          0.0,
+          0.9556,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Katherine King / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/337199838"
+      },
+      {
+        "scientific_name": "Eueides procula",
+        "subspecies": "kuenowii",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/289781331/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4171342596",
+        "img_w": 800,
+        "img_h": 688,
+        "crop_box": [
+          0.0573,
+          0.0,
+          0.8604,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "desertnaturalist / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/167288308"
+      },
+      {
+        "scientific_name": "Eueides procula",
+        "subspecies": "edias",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/39374237/original.jpg",
+        "source": "iNaturalist",
+        "id": "2244273658",
+        "img_w": 800,
+        "img_h": 795,
+        "crop_box": [
+          0.0981,
+          0.1183,
+          0.7695,
+          0.7748
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "desertnaturalist / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/25424443"
+      }
+    ],
+    "Hermathena": [
+      {
+        "scientific_name": "Heliconius hermathena",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/9437329/original.jpg",
+        "source": "iNaturalist",
+        "id": "inat-7294633",
+        "img_w": 800,
+        "img_h": 450,
+        "crop_box": [
+          0.2883,
+          0.1436,
+          0.3628,
+          0.6449
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "bewambay / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/7294633",
+        "match_basis": "pattern_and_locality"
+      },
+      {
+        "scientific_name": "Heliconius hermathena",
+        "subspecies": "hermathena",
+        "image_url": "images/mimicry/heliconius-hermathena-hermathena.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Type_pictures/Heliconiini_only/HERMATHENA - Heliconius hermathena hermathena.png"
+      }
+    ],
+    "Hermias": [
+      {
+        "scientific_name": "Eueides isabella",
+        "subspecies": "dissolutus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/336283309/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4506277326",
+        "img_w": 800,
+        "img_h": 501,
+        "crop_box": [
+          0.2601,
+          0.1424,
+          0.4486,
+          0.7166
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Christoph Moning / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/191662179"
+      },
+      {
+        "scientific_name": "Heliconius hecale",
+        "subspecies": "felix",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/247627218/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4400186429",
+        "img_w": 800,
+        "img_h": 1000,
+        "crop_box": [
+          0.0,
+          0.1612,
+          0.98,
+          0.7838
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Roger Rittmaster / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/144295503"
+      },
+      {
+        "scientific_name": "Heliconius hecale",
+        "subspecies": "quitalena",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/328212605/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4908171735",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.1527,
+          0.0,
+          0.75,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Tommy Andriollo / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/187650148"
+      },
+      {
+        "scientific_name": "Heliconius ismenius",
+        "subspecies": "telchinia",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/318586253/original.jpeg",
+        "source": "iNaturalist",
+        "id": "5890061260",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.2112,
+          0.0,
+          0.75,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "EDMILSON FERNANDO JARQUIN LOPEZ / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/182695196"
+      }
+    ],
+    "Heurippa": [
+      {
+        "scientific_name": "Heliconius heurippa",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/60149072/original.jpg",
+        "source": "iNaturalist",
+        "id": "2626486427",
+        "img_w": 800,
+        "img_h": 564,
+        "crop_box": [
+          0.1648,
+          0.0,
+          0.7051,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "desertnaturalist / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/37898070"
+      }
+    ],
+    "Humboldt": [
+      {
+        "scientific_name": "Heliconius hecuba",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/25343978/original.jpeg",
+        "source": "iNaturalist",
+        "id": "inat-16789595",
+        "img_w": 800,
+        "img_h": 640,
+        "crop_box": [
+          0.1019,
+          0.0,
+          0.7998,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Roger Rittmaster / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/16789595",
+        "match_basis": "pattern_and_locality"
+      },
+      {
+        "scientific_name": "Heliconius hecuba",
+        "subspecies": "flavus",
+        "image_url": "images/mimicry/heliconius-hecuba-flavus.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Groups_shared_with_Ithomiini/HUMBOLDT - Heliconius hecuba flava.png"
+      }
+    ],
+    "Hydara": [
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "adana",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/352837406/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4528261635",
+        "img_w": 800,
+        "img_h": 640,
+        "crop_box": [
+          0.3336,
+          0.2777,
+          0.3505,
+          0.4383
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "TOUROULT Julien / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/200031124"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "hydara",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/399894079/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4904303906",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.1291,
+          0.0693,
+          0.6294,
+          0.8393
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Álvaro Rivas Godin / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/225551681"
+      },
+      {
+        "scientific_name": "Heliconius melpomene",
+        "subspecies": "melpomene",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177697396/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4416797370",
+        "img_w": 800,
+        "img_h": 509,
+        "crop_box": [
+          0.3308,
+          0.1341,
+          0.445,
+          0.6989
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Paul Prior / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/105850422"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "guarica",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/698934896/original.jpg",
+        "source": "iNaturalist",
+        "id": "6452383717",
+        "img_w": 800,
+        "img_h": 555,
+        "crop_box": [
+          0.1893,
+          0.155,
+          0.4274,
+          0.6164
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Julia Moning / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/381953553"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "venus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/427290997/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4945948963",
+        "img_w": 800,
+        "img_h": 705,
+        "crop_box": [
+          0.2543,
+          0.0219,
+          0.6993,
+          0.793
+        ],
+        "license": "CC0",
+        "credit": "Irene / iNaturalist (CC0)",
+        "observation_url": "https://www.inaturalist.org/observations/239878728"
+      }
+    ],
+    "Iulia": [
+      {
+        "scientific_name": "Dryas iulia",
+        "subspecies": "alcionea",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/683747738/original.jpg",
+        "source": "iNaturalist",
+        "id": "6413363839",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.1778,
+          0.0,
+          0.667,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "DiegoH / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/374111703"
+      },
+      {
+        "scientific_name": "Eueides aliphera",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/596062234/original.jpg",
+        "source": "iNaturalist",
+        "id": "5909129913",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.1387,
+          0.0,
+          0.667,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Johannes S. / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/328887227"
+      },
+      {
+        "scientific_name": "Dryadula phaetusa",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/486083375/original.jpg",
+        "source": "iNaturalist",
+        "id": "5133560414",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.2594,
+          0.0692,
+          0.4456,
+          0.6671
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Imrick B. / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/270294581"
+      },
+      {
+        "scientific_name": "Dryas iulia",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/655152507/original.jpg",
+        "source": "iNaturalist",
+        "id": "6273181869",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.3189,
+          0.1224,
+          0.381,
+          0.5712
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "María Zeta / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/359100537"
+      }
+    ],
+    "Leuce": [
+      {
+        "scientific_name": "Heliconius sapho",
+        "subspecies": "leuce",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/688638670/original.jpg",
+        "source": "iNaturalist",
+        "id": "6422792748",
+        "img_w": 800,
+        "img_h": 530,
+        "crop_box": [
+          0.2282,
+          0.2009,
+          0.4037,
+          0.6088
+        ],
+        "license": "CC0",
+        "credit": "Ann McKenzie / iNaturalist (CC0)",
+        "observation_url": "https://www.inaturalist.org/observations/376632204"
+      },
+      {
+        "scientific_name": "Heliconius eleuchia",
+        "subspecies": "eleusinus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/284990951/original.jpg",
+        "source": "iNaturalist",
+        "id": "4127454222",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.3884,
+          0.254,
+          0.3055,
+          0.4581
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Thomas Galewski / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/164695560"
+      },
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "galanthus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/732826991/original.jpg",
+        "source": "iNaturalist",
+        "id": "6552305408",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.2815,
+          0.1325,
+          0.5152,
+          0.7724
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Tom Field / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/399430907"
+      },
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "alithea",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/57236471/original.jpg",
+        "source": "iNaturalist",
+        "id": "3124568323",
+        "img_w": 800,
+        "img_h": 646,
+        "crop_box": [
+          0.1313,
+          0.0368,
+          0.7332,
+          0.9078
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "desertnaturalist / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/36224809"
+      },
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "zelinde",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/416408415/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4926004240",
+        "img_w": 800,
+        "img_h": 750,
+        "crop_box": [
+          0.0567,
+          0.0136,
+          0.9116,
+          0.9723
+        ],
+        "license": "CC0",
+        "credit": "Irene / iNaturalist (CC0)",
+        "observation_url": "https://www.inaturalist.org/observations/234251917"
+      }
+    ],
+    "Longarena": [
+      {
+        "scientific_name": "Heliconius hecalesia",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/32338417/original.jpeg",
+        "source": "iNaturalist",
+        "id": "inat-20947881",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.1914,
+          0.0,
+          0.667,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "scaup / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/20947881",
+        "match_basis": "pattern_and_locality"
+      },
+      {
+        "scientific_name": "Heliconius hecalesia",
+        "subspecies": "longarena",
+        "image_url": "images/mimicry/heliconius-hecalesia-longarena.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Type_pictures/Heliconiini_only/LONGARENA - Heliconius hecalesia longarena.png"
+      }
+    ],
+    "Lybia": [
+      {
+        "scientific_name": "Eueides vibilia",
+        "subspecies": "vibilia",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/45443570/original.jpg",
+        "source": "iNaturalist",
+        "id": "4901794721",
+        "img_w": 800,
+        "img_h": 470,
+        "crop_box": [
+          0.2191,
+          0.0,
+          0.5879,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Clara Matos / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/29126902"
+      },
+      {
+        "scientific_name": "Eueides lybia",
+        "subspecies": "lybia",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/355210651/original.jpg",
+        "source": "iNaturalist",
+        "id": "4535999976",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.1584,
+          0.2214,
+          0.647,
+          0.4853
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Rosario Douglas / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/201240613"
+      },
+      {
+        "scientific_name": "Eueides lybia",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/466435689/original.jpg",
+        "source": "iNaturalist",
+        "id": "5063470292",
+        "img_w": 800,
+        "img_h": 501,
+        "crop_box": [
+          0.2282,
+          0.0336,
+          0.5287,
+          0.8445
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Paul Prior / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/259796276"
+      },
+      {
+        "scientific_name": "Eueides lybia",
+        "subspecies": "olympia",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/60048713/original.jpeg",
+        "source": "iNaturalist",
+        "id": "2563549133",
+        "img_w": 800,
+        "img_h": 450,
+        "crop_box": [
+          0.2964,
+          0.0,
+          0.3976,
+          0.7069
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Dan MacNeal / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/37829640"
+      }
+    ],
+    "Lysimnia": [
+      {
+        "scientific_name": "Heliconius ethilla",
+        "subspecies": "narcaea",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/493178755/original.jpeg",
+        "source": "iNaturalist",
+        "id": "6352772879",
+        "img_w": 800,
+        "img_h": 616,
+        "crop_box": [
+          0.1546,
+          0.068,
+          0.7182,
+          0.932
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Júlio Castellain / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/274313461"
+      },
+      {
+        "scientific_name": "Eueides isabella",
+        "subspecies": "dianasa",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/736232705/original.jpg",
+        "source": "iNaturalist",
+        "id": "6551452409",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.1832,
+          0.0,
+          0.7399,
+          0.9865
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Cecilia Fer Díaz / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/401139916"
+      },
+      {
+        "scientific_name": "Heliconius ethilla",
+        "subspecies": "polychrous",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/235550983/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4171372482",
+        "img_w": 800,
+        "img_h": 1420,
+        "crop_box": [
+          0.0229,
+          0.177,
+          0.9443,
+          0.5321
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Florencia Luna / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/137874539"
+      }
+    ],
+    "Maelus": [
+      {
+        "scientific_name": "Heliconius pardalinus",
+        "subspecies": "butleri",
+        "image_url": "images/mimicry/heliconius-pardalinus-butleri.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Groups_shared_with_Ithomiini/MAELUS - Heliconius pardalinus butleri.png"
+      }
+    ],
+    "Mamercus": [
+      {
+        "scientific_name": "Heliconius numata",
+        "subspecies": "lenaeus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/268652800/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4096523696",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.1636,
+          0.0038,
+          0.7135,
+          0.9513
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Nolan Exe / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/155420229"
+      },
+      {
+        "scientific_name": "Heliconius hecale",
+        "subspecies": "melicerta",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/289698906/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4137920325",
+        "img_w": 800,
+        "img_h": 800,
+        "crop_box": [
+          0.0786,
+          0.0274,
+          0.9214,
+          0.9214
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Daniel S. Katz / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/167244784"
+      },
+      {
+        "scientific_name": "Heliconius ismenius",
+        "subspecies": "metaphorus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/608983191/original.jpg",
+        "source": "iNaturalist",
+        "id": "6131385589",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.1358,
+          0.0,
+          0.667,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Dr. Alexey Yakovlev / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/335245115"
+      },
+      {
+        "scientific_name": "Heliconius ismenius",
+        "subspecies": "boulleti",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/212251052/original.jpeg",
+        "source": "iNaturalist",
+        "id": "6188175266",
+        "img_w": 800,
+        "img_h": 800,
+        "crop_box": [
+          0.3774,
+          0.1436,
+          0.3919,
+          0.3919
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Maria Janeiro / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/125168461"
+      }
+    ],
+    "Mothone": [
+      {
+        "scientific_name": "Heliconius numata",
+        "subspecies": "bicoloratus",
+        "image_url": "images/mimicry/heliconius-numata-bicoloratus.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Groups_shared_with_Ithomiini/MOTHONE - Heliconius numata bicoloratus.png"
+      }
+    ],
+    "Notabilis": [
+      {
+        "scientific_name": "Heliconius melpomene",
+        "subspecies": "plesseni",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/241430752/original.jpeg",
+        "source": "iNaturalist",
+        "id": "3963653807",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.2123,
+          0.3978,
+          0.7203,
+          0.5402
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Alejandro Alfredo Aguirre / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/140990265"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "notabilis",
+        "image_url": "images/mimicry/heliconius-erato-notabilis.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Type_pictures/Heliconiini_only/NOTABILIS - Heliconius erato notabilis.png"
+      }
+    ],
+    "Orestes": [
+      {
+        "scientific_name": "Heliconius numata",
+        "subspecies": "arcuella",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/731220709/original.jpg",
+        "source": "iNaturalist",
+        "id": "6550825501",
+        "img_w": 800,
+        "img_h": 682,
+        "crop_box": [
+          0.2171,
+          0.1454,
+          0.5137,
+          0.6026
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Thomaz de Carvalho Callado / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/398600775"
+      },
+      {
+        "scientific_name": "Heliconius hecale",
+        "subspecies": "sisyphus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/750955475/original.jpg",
+        "source": "iNaturalist",
+        "id": "6869137023",
+        "img_w": 800,
+        "img_h": 807,
+        "crop_box": [
+          0.108,
+          0.0621,
+          0.8381,
+          0.8308
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "desertnaturalist / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/408519508"
+      },
+      {
+        "scientific_name": "Heliconius pardalinus",
+        "subspecies": "maeon",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/239622364/original.jpg",
+        "source": "iNaturalist",
+        "id": "3961466739",
+        "img_w": 800,
+        "img_h": 721,
+        "crop_box": [
+          0.1001,
+          0.1122,
+          0.7301,
+          0.81
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "desertnaturalist / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/140027025"
+      },
+      {
+        "scientific_name": "Eueides lampeto",
+        "subspecies": "acacetes",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/173499255/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4994523789",
+        "img_w": 800,
+        "img_h": 640,
+        "crop_box": [
+          0.095,
+          0.0462,
+          0.7628,
+          0.9538
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Roger Rittmaster / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/103635610"
+      }
+    ],
+    "Pachinus": [
+      {
+        "scientific_name": "Heliconius pachinus",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/504865072/original.jpg",
+        "source": "iNaturalist",
+        "id": "5167568396",
+        "img_w": 800,
+        "img_h": 800,
+        "crop_box": [
+          0.2966,
+          0.2798,
+          0.5481,
+          0.5481
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Bennett Grappone / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/281068420"
+      },
+      {
+        "scientific_name": "Heliconius hewitsoni",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/60196359/original.jpg",
+        "source": "iNaturalist",
+        "id": "2563580332",
+        "img_w": 800,
+        "img_h": 450,
+        "crop_box": [
+          0.3054,
+          0.1275,
+          0.3826,
+          0.6802
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Dan MacNeal / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/37926027"
+      },
+      {
+        "scientific_name": "Heliconius sara",
+        "subspecies": "theudela",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/464572369/original.jpg",
+        "source": "iNaturalist",
+        "id": "5063090805",
+        "img_w": 800,
+        "img_h": 1106,
+        "crop_box": [
+          0.169,
+          0.307,
+          0.5094,
+          0.3686
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Chris D Thomas / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/258876485"
+      }
+    ],
+    "Pavana": [
+      {
+        "scientific_name": "Eueides pavana",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/305557388/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4413610142",
+        "img_w": 800,
+        "img_h": 817,
+        "crop_box": [
+          0.1832,
+          0.2368,
+          0.5765,
+          0.5649
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "agujaceratops / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/175801219"
+      },
+      {
+        "scientific_name": "Eueides vibilia",
+        "subspecies": "vialis",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/340160571/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4465526819",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.2745,
+          0.2305,
+          0.422,
+          0.5627
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Francis Pérez / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/193627831"
+      }
+    ],
+    "Pavonii": [
+      {
+        "scientific_name": "Heliconius atthis",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/25344068/original.jpeg",
+        "source": "iNaturalist",
+        "id": "1914209581",
+        "img_w": 800,
+        "img_h": 640,
+        "crop_box": [
+          0.146,
+          0.0,
+          0.7998,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Roger Rittmaster / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/16789659"
+      },
+      {
+        "scientific_name": "Heliconius hecuba",
+        "subspecies": "creusa",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/348270255/original.jpeg",
+        "source": "iNaturalist",
+        "id": "5133485315",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.2535,
+          0.1613,
+          0.5905,
+          0.7874
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Daniel Mesa / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/197700390"
+      }
+    ],
+    "Phyllis": [
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "demophoon",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/760745710/original.jpg",
+        "source": "iNaturalist",
+        "id": "6907115333",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.0964,
+          0.0116,
+          0.7413,
+          0.9884
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Dan Schofield / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/413348659"
+      },
+      {
+        "scientific_name": "Heliconius besckei",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/763881718/original.jpg",
+        "source": "iNaturalist",
+        "id": "6919365866",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.1651,
+          0.0706,
+          0.6971,
+          0.9294
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "pmgaspar / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/414898531"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "cruentus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/594766853/original.jpg",
+        "source": "iNaturalist",
+        "id": "5908994544",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.2002,
+          0.084,
+          0.611,
+          0.916
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Archer Silverman / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/328248829"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "petiverana",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/769855541/original.jpg",
+        "source": "iNaturalist",
+        "id": "6944164472",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.3352,
+          0.1862,
+          0.377,
+          0.5652
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Ricard Busquets Reverte / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/417900223"
+      },
+      {
+        "scientific_name": "Heliconius melpomene",
+        "subspecies": "rosina",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/712846221/original.jpg",
+        "source": "iNaturalist",
+        "id": "6499993528",
+        "img_w": 800,
+        "img_h": 809,
+        "crop_box": [
+          0.2941,
+          0.4252,
+          0.3483,
+          0.3442
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Buckelkopfcichlide / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/389181006"
+      }
+    ],
+    "Ricini": [
+      {
+        "scientific_name": "Heliconius ricini",
+        "subspecies": "ricini",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177590539/original.jpg",
+        "source": "iNaturalist",
+        "id": "6499505916",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.1526,
+          0.0,
+          0.667,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Romilson Silva Lopes Junior / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/105794356"
+      },
+      {
+        "scientific_name": "Heliconius ricini",
+        "subspecies": "insulanus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/352837392/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4528254674",
+        "img_w": 800,
+        "img_h": 640,
+        "crop_box": [
+          0.2713,
+          0.2181,
+          0.4666,
+          0.5833
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "TOUROULT Julien / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/200031120"
+      },
+      {
+        "scientific_name": "Heliconius clysonymus",
+        "subspecies": "montanus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/742545683/original.jpg",
+        "source": "iNaturalist",
+        "id": "6567140558",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.0,
+          0.1771,
+          1.0,
+          0.75
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Rita Clare / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/404349106"
+      },
+      {
+        "scientific_name": "Heliconius clysonymus",
+        "subspecies": "clysonymus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/447136789/original.jpg",
+        "source": "iNaturalist",
+        "id": "4978513163",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.1949,
+          0.0,
+          0.667,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "otomops / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/250062505"
+      },
+      {
+        "scientific_name": "Heliconius hortense",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/719843421/original.jpg",
+        "source": "iNaturalist",
+        "id": "6498393582",
+        "img_w": 800,
+        "img_h": 800,
+        "crop_box": [
+          0.2332,
+          0.1468,
+          0.6098,
+          0.6098
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Grete Pasch / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/392773188"
+      }
+    ],
+    "Salvinii": [
+      {
+        "scientific_name": "Heliconius antiochus",
+        "subspecies": "salvinii",
+        "image_url": "images/mimicry/heliconius-antiochus-salvinii.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Type_pictures/Heliconiini_only/SALVINII - Heliconius antiochus salvinii.png"
+      },
+      {
+        "scientific_name": "Heliconius cydno",
+        "subspecies": "weymeri",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/599553722/original.jpg",
+        "source": "iNaturalist",
+        "id": "6133115256",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.3891,
+          0.2878,
+          0.3331,
+          0.4442
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Josh Noseworthy / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/330611546"
+      }
+    ],
+    "Telesiphe": [
+      {
+        "scientific_name": "Heliconius telesiphe",
+        "subspecies": "sotericus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/739435497/original.jpg",
+        "source": "iNaturalist",
+        "id": "6567419887",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.2068,
+          0.213,
+          0.649,
+          0.4867
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Cen_Bamper / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/402773165"
+      },
+      {
+        "scientific_name": "Heliconius telesiphe",
+        "subspecies": "telesiphe",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/238466693/original.jpg",
+        "source": "iNaturalist",
+        "id": "3961340686",
+        "img_w": 800,
+        "img_h": 598,
+        "crop_box": [
+          0.1259,
+          0.0,
+          0.748,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "desertnaturalist / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/139424579"
+      },
+      {
+        "scientific_name": "Podotricha telesiphe",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/460990150/original.jpg",
+        "source": "iNaturalist",
+        "id": "5231298566",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.0856,
+          0.1592,
+          0.8276,
+          0.6207
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Ileana Herrera / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/257030063"
+      }
+    ],
+    "Thelxiope": [
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "luscombei",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/335038209/original.jpeg",
+        "source": "iNaturalist",
+        "id": "4442456335",
+        "img_w": 800,
+        "img_h": 500,
+        "crop_box": [
+          0.2295,
+          0.0081,
+          0.6199,
+          0.9919
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Christoph Moning / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/191042428"
+      },
+      {
+        "scientific_name": "Heliconius melpomene",
+        "subspecies": "malleti",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/726448287/original.jpg",
+        "source": "iNaturalist",
+        "id": "6519332228",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.0,
+          0.0548,
+          0.9925,
+          0.7444
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Cen_Bamper / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/396138722"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "erato",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/465192903/original.jpeg",
+        "source": "iNaturalist",
+        "id": "5063231947",
+        "img_w": 800,
+        "img_h": 745,
+        "crop_box": [
+          0.0773,
+          0.0,
+          0.9193,
+          0.9878
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Jan Ebr & Ivana Ebrová / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/259181190"
+      },
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "lativitta",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/225920964/original.jpg",
+        "source": "iNaturalist",
+        "id": "4413435580",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.0,
+          0.1131,
+          1.0,
+          0.75
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Simon Colenutt / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/132682522"
+      }
+    ],
+    "Vanillae": [
+      {
+        "scientific_name": "Dione vanillae",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/761405501/original.jpg",
+        "source": "iNaturalist",
+        "id": "6907194797",
+        "img_w": 800,
+        "img_h": 1067,
+        "crop_box": [
+          0.0507,
+          0.0744,
+          0.8015,
+          0.6012
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Jose Gutierrez Higa / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/413672855"
+      },
+      {
+        "scientific_name": "Dione vanillae",
+        "subspecies": "incarnata",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/600874336/original.jpg",
+        "source": "iNaturalist",
+        "id": "5936053296",
+        "img_w": 800,
+        "img_h": 1063,
+        "crop_box": [
+          0.1259,
+          0.1733,
+          0.7984,
+          0.6011
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Zac Peterson / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/331251682"
+      },
+      {
+        "scientific_name": "Dione vanillae",
+        "subspecies": "maculosa",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/726197194/original.jpg",
+        "source": "iNaturalist",
+        "id": "6519975509",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.2382,
+          0.1432,
+          0.5071,
+          0.7603
+        ],
+        "license": "CC0",
+        "credit": "Frank Thomas Sautter / iNaturalist (CC0)",
+        "observation_url": "https://www.inaturalist.org/observations/396014588"
+      },
+      {
+        "scientific_name": "Dione glycera",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/536082857/original.jpg",
+        "source": "iNaturalist",
+        "id": "6519710534",
+        "img_w": 800,
+        "img_h": 595,
+        "crop_box": [
+          0.3084,
+          0.0,
+          0.6796,
+          0.9133
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Carlos Torrente / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/297660779"
+      },
+      {
+        "scientific_name": "Dione moneta",
+        "subspecies": "poeyii",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/597130693/original.jpg",
+        "source": "iNaturalist",
+        "id": "5920410747",
+        "img_w": 800,
+        "img_h": 534,
+        "crop_box": [
+          0.2487,
+          0.0634,
+          0.5279,
+          0.7915
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Zac Peterson / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/329419896"
+      }
+    ],
+    "Wallacei": [
+      {
+        "scientific_name": "Heliconius wallacei",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/720218899/original.jpg",
+        "source": "iNaturalist",
+        "id": "6498449474",
+        "img_w": 800,
+        "img_h": 557,
+        "crop_box": [
+          0.1632,
+          0.0,
+          0.6247,
+          0.8972
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Dean Hester / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/392964816"
+      },
+      {
+        "scientific_name": "Heliconius wallacei",
+        "subspecies": "flavescens",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/453937359/original.jpg",
+        "source": "iNaturalist",
+        "id": "4993794699",
+        "img_w": 800,
+        "img_h": 497,
+        "crop_box": [
+          0.1698,
+          0.0,
+          0.6211,
+          1.0
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Jackie Riley / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/253515292"
+      },
+      {
+        "scientific_name": "Heliconius sara",
+        "subspecies": "fulgidus",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/240492379/original.jpg",
+        "source": "iNaturalist",
+        "id": "3961454338",
+        "img_w": 800,
+        "img_h": 800,
+        "crop_box": [
+          0.1954,
+          0.0962,
+          0.6805,
+          0.6805
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Steven Whitebread / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/140511976"
+      },
+      {
+        "scientific_name": "Heliconius sara",
+        "subspecies": "apseudes",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/664574367/original.jpg",
+        "source": "iNaturalist",
+        "id": "6334107963",
+        "img_w": 800,
+        "img_h": 600,
+        "crop_box": [
+          0.2707,
+          0.1708,
+          0.3805,
+          0.5073
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Pablo Cauã da Silva Toledo / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/364056880"
+      },
+      {
+        "scientific_name": "Heliconius sara",
+        "subspecies": "sara",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/608744245/original.jpg",
+        "source": "iNaturalist",
+        "id": "6131217023",
+        "img_w": 800,
+        "img_h": 800,
+        "crop_box": [
+          0.3001,
+          0.1193,
+          0.5806,
+          0.5806
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "Laura Gaudette / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/335127727"
+      }
+    ],
+    "Xenoclea": [
+      {
+        "scientific_name": "Heliconius erato",
+        "subspecies": "",
+        "photo_type": "living",
+        "image_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/497031402/original.jpeg",
+        "source": "iNaturalist",
+        "id": "inat-276792796",
+        "img_w": 800,
+        "img_h": 548,
+        "crop_box": [
+          0.1871,
+          0.068,
+          0.6025,
+          0.8789
+        ],
+        "license": "CC-BY-4.0",
+        "credit": "David F. Belmonte / iNaturalist (CC-BY-4.0)",
+        "observation_url": "https://www.inaturalist.org/observations/276792796",
+        "match_basis": "pattern_and_locality"
+      },
+      {
+        "scientific_name": "Heliconius melpomene",
+        "subspecies": "xenoclea",
+        "image_url": "images/mimicry/heliconius-melpomene-xenoclea.webp",
+        "id": "zenodo-17236958",
+        "observation_url": "https://doi.org/10.5281/zenodo.17236958",
+        "plate": "Type_pictures/Heliconiini_only/XENOCLEA - Heliconius melpomene xenoclea.png"
+      }
+    ]
   }
 }

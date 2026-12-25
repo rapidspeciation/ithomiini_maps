@@ -13,6 +13,7 @@
  *
  * Non-Drive images (iNaturalist, IIIF/herbarium, Zenodo, Harvard, host plants, etc.)
  * never route to R2; they use wsrv.nl in auto/r2/wsrv mode and fall back to their direct URL.
+ * Images shipped with the atlas (relative paths such as images/mimicry/x.webp) load from the app base.
  */
 import { ref } from 'vue'
 import { isOffline, online } from './connectivity'
@@ -420,6 +421,12 @@ export function notifyTierFailed(url) {
 // INTERNAL HELPERS
 // ═══════════════════════════════════════════════════════════════════════════
 
+/** App-base URL of an image shipped with the atlas, or null for any absolute, `//` or `data:` URL. */
+function localImageUrl(url) {
+  if (!url || /^([a-z][a-z\d+.-]*:|\/\/)/i.test(url)) return null
+  return `${import.meta.env.BASE_URL || '/'}${url.replace(/^\/+/, '')}`
+}
+
 /**
  * Extract the inner URL from a wsrv.nl proxy URL.
  * Returns the original URL unchanged if it's not a wsrv.nl URL.
@@ -572,6 +579,8 @@ function uniqueUrls(urls) {
  */
 function resolveUrl(originalUrl, width) {
   if (!originalUrl) return ''
+  const localUrl = localImageUrl(originalUrl)
+  if (localUrl) return localUrl
 
   const fileId = extractGoogleDriveFileId(originalUrl) // unwraps wsrv.nl internally
   const cleanOriginalUrl = unwrapWsrvUrl(originalUrl)
@@ -634,7 +643,7 @@ export function getProxiedUrl(originalUrl, options = {}) {
  * Used as a last-mile fallback when a cache/proxy request stalls.
  */
 export function getDirectImageUrl(originalUrl) {
-  return unwrapWsrvUrl(originalUrl)
+  return localImageUrl(originalUrl) ?? unwrapWsrvUrl(originalUrl)
 }
 
 /**
@@ -643,8 +652,11 @@ export function getDirectImageUrl(originalUrl) {
  * fallback tiers used when the preferred candidate fails or stalls.
  */
 export function getImageUrlCandidates(originalUrl, options = {}) {
-  // Photos are online only. Read reactively, so they come back with the connection.
-  if (!originalUrl || !online.value) return []
+  if (!originalUrl) return []
+  const localUrl = localImageUrl(originalUrl)
+  if (localUrl) return [localUrl]
+  // Photos of other sites are online only. Read reactively, so they come back with the connection.
+  if (!online.value) return []
   const width = options.width || 2000
   const primary = resolveUrl(originalUrl, width)
   const mode = effectiveProxyMode()

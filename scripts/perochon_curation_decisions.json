@@ -1,0 +1,362 @@
+{
+  "source_doi": "10.5281/zenodo.17236958",
+  "source_sheet": "Heliconiini ssp classif",
+  "source_taxa": 441,
+  "reviewed_on": "2026-12-25",
+  "scope": "Heliconiini sensu stricto. Argynnina (Argynnis, Brenthis, Euptoieta, Issoria, Speyeria, Yramea) and Haeterini have no published mimicry rings and stay Unknown.",
+  "genus_crosswalk": {
+    "Agraulis": {
+      "atlas_genus": "Dione",
+      "assignment_level": "exact_subspecies_crosswalk",
+      "justification": "The atlas backbone (data/taxonomy/backbone_taxa.csv) uses Dione vanillae and its subspecies, following Zhang et al. 2019; the workbook keeps Agraulis. Same species and subspecies epithets."
+    },
+    "Podotrica": {
+      "atlas_genus": "Podotricha",
+      "assignment_level": "exact_subspecies",
+      "justification": "Misspelling in the workbook Genus column of rows 436-441; its Species and Taxon_name columns already read Podotricha."
+    }
+  },
+  "crosswalk": [
+    {
+      "atlas_name": "Heliconius erato petiverana",
+      "perochon_taxon": "Heliconius erato demophoon",
+      "ring": "Phyllis",
+      "basis": "comimetic_subspecies_omitted_by_source",
+      "atlas_records": 6579,
+      "justification": "The workbook has no Central American H. erato other than demophoon. H. e. petiverana (S Texas and Mexico to Panama) is the adjoining race with the same red forewing band and yellow hindwing bar, and flies with H. melpomene rosina, which the workbook also puts in Phyllis.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_erato_petiverana_a.htm); Pérochon et al. 2025 rows H. erato demophoon and H. melpomene rosina"
+    },
+    {
+      "atlas_name": "Heliconius erato punctata",
+      "perochon_taxon": "Heliconius erato cruentus",
+      "ring": "Phyllis",
+      "basis": "junior_or_unavailable_synonym",
+      "atlas_records": 157,
+      "justification": "punctata Beutelspacher 1992 (type from Jalisco, Mexico) is listed as a synonym of H. erato cruentus Lamas 1998. All atlas records are Mexican.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_erato_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius erato magnificus",
+      "perochon_taxon": "Heliconius erato magnifica",
+      "ring": "Hydara",
+      "basis": "orthography",
+      "atlas_records": 8,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_erato_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius erato tellus",
+      "perochon_taxon": "Heliconius erato erato",
+      "ring": "Thelxiope",
+      "basis": "junior_or_unavailable_synonym",
+      "atlas_records": 1,
+      "justification": "tellus Oberthür 1902 (French Guiana) is listed as a synonym of H. erato erato.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_erato_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius melpomene aglaopeia",
+      "perochon_taxon": "Heliconius melpomene thelxiopeia",
+      "ring": "Thelxiope",
+      "basis": "junior_or_unavailable_synonym",
+      "atlas_records": 64,
+      "justification": "aglaopeia Staudinger 1897 is listed as a synonym of H. melpomene thelxiopeia. Most atlas records come from Ecuador and Peru, where the label is evidently used for H. m. aglaope or malleti: the workbook puts all of these races in Thelxiope, so the ring is the same under either reading.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_melpomene_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius melpomene mocoa",
+      "perochon_taxon": "Heliconius melpomene bellula",
+      "ring": "Phyllis",
+      "basis": "junior_or_unavailable_synonym",
+      "atlas_records": 21,
+      "justification": "mocoa Brower 1996 (Colombia) is listed as a synonym of H. melpomene bellula. All atlas records are Colombian.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_melpomene_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius melpomene vicinus",
+      "perochon_taxon": "Heliconius melpomene vicina",
+      "ring": "Thelxiope",
+      "basis": "orthography",
+      "atlas_records": 11,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_melpomene_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius melpomene lucinda",
+      "perochon_taxon": "Heliconius melpomene melpomene",
+      "ring": "Hydara",
+      "basis": "junior_or_unavailable_synonym",
+      "atlas_records": 1,
+      "justification": "lucinda Riffarth 1900 (Suriname) is listed as a synonym of H. melpomene melpomene. The atlas record is from French Guiana.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_melpomene_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius melpomene sticheli",
+      "perochon_taxon": "Heliconius melpomene cythera",
+      "ring": "Cyrbia",
+      "basis": "junior_or_unavailable_synonym",
+      "atlas_records": 1,
+      "justification": "sticheli Riffarth 1907 (Ecuador) is listed as a synonym of H. melpomene cythera.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_melpomene_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius sara brevimaculatus",
+      "perochon_taxon": "Heliconius sara brevimaculata",
+      "ring": "Wallacei",
+      "basis": "orthography",
+      "atlas_records": 9,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_sara_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius hecuba flavus",
+      "perochon_taxon": "Heliconius hecuba flava",
+      "ring": "Humboldt",
+      "basis": "orthography",
+      "atlas_records": 4,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_hecuba_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius hecuba choarinus",
+      "perochon_taxon": "Heliconius hecuba choarina",
+      "ring": "Humboldt",
+      "basis": "orthography",
+      "atlas_records": 2,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_hecuba_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius hecalesia ernestus",
+      "perochon_taxon": "Heliconius hecalesia longarena",
+      "ring": "Longarena",
+      "basis": "junior_or_unavailable_synonym",
+      "atlas_records": 4,
+      "justification": "ernestus Brown & Benson 1975 (Colombia) is listed as a synonym of H. hecalesia longarena. All atlas records are Colombian.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_hecalesia_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius hecale anneta",
+      "perochon_taxon": "Heliconius hecale annetta",
+      "ring": "Hermias",
+      "basis": "orthography",
+      "atlas_records": 2,
+      "justification": "One-letter or letter-order misspelling of the workbook epithet; no other Heliconiini taxon has this spelling.",
+      "reference": "Pérochon et al. 2025 row H. hecale annetta"
+    },
+    {
+      "atlas_name": "Heliconius hecale sysiphus",
+      "perochon_taxon": "Heliconius hecale sisyphus",
+      "ring": "Orestes",
+      "basis": "orthography",
+      "atlas_records": 1,
+      "justification": "One-letter or letter-order misspelling of the workbook epithet; no other Heliconiini taxon has this spelling.",
+      "reference": "Pérochon et al. 2025 row H. hecale sisyphus"
+    },
+    {
+      "atlas_name": "Heliconius ethilla eucomus",
+      "perochon_taxon": "Heliconius ethilla eucoma",
+      "ring": "Mamercus",
+      "basis": "orthography",
+      "atlas_records": 3,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_ethilla_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius pardalinus dilata",
+      "perochon_taxon": "Heliconius pardalinus dilatus",
+      "ring": "Orestes",
+      "basis": "orthography",
+      "atlas_records": 1,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "Pérochon et al. 2025 row H. pardalinus dilatus"
+    },
+    {
+      "atlas_name": "Heliconius demeter tambopata",
+      "perochon_taxon": "Heliconius eratosignis tambopata",
+      "ring": "Thelxiope",
+      "basis": "species_transfer",
+      "atlas_records": 1,
+      "justification": "tambopata Lamas 1985 (Peru) is the same named race, now placed in H. eratosignis instead of H. demeter.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_eratosignis_a.htm)"
+    },
+    {
+      "atlas_name": "Eueides isabella dissolutus",
+      "perochon_taxon": "Eueides isabella dissoluta",
+      "ring": "Hermias",
+      "basis": "orthography",
+      "atlas_records": 31,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eueides_isabella_a.htm)"
+    },
+    {
+      "atlas_name": "Eueides tales cognatus",
+      "perochon_taxon": "Eueides tales cognata",
+      "ring": "Amalfreda",
+      "basis": "orthography",
+      "atlas_records": 12,
+      "justification": "Gender-agreement variant of the same epithet; the workbook and the atlas backbone use the other ending.",
+      "reference": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eueides_tales_cognata_a.htm)"
+    },
+    {
+      "atlas_name": "Dione juno huascama",
+      "perochon_taxon": "Dione juno huascuma",
+      "ring": "Vanillae",
+      "basis": "orthography",
+      "atlas_records": 0,
+      "justification": "One-letter misspelling of huascuma Reakirt 1866. The atlas backbone already corrects it, so this entry only covers names from before curation.",
+      "reference": "data/taxonomy/synonym_map.csv; BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Dione_juno_huascuma_a.htm)"
+    },
+    {
+      "atlas_name": "Heliconius sapho hewitsoni",
+      "perochon_taxon": "Heliconius hewitsoni",
+      "ring": "Pachinus",
+      "basis": "species_transfer",
+      "atlas_records": 0,
+      "justification": "Historical subspecies of H. sapho, now a species in the workbook and the atlas backbone. This entry only covers names from before curation.",
+      "reference": "data/taxonomy/synonym_map.csv; Rosser & Mallet 2024"
+    },
+    {
+      "atlas_name": "Heliconius cydno pachinus",
+      "perochon_taxon": "Heliconius pachinus",
+      "ring": "Pachinus",
+      "basis": "species_transfer",
+      "atlas_records": 0,
+      "justification": "Historical subspecies of H. cydno, now a species in the workbook and the atlas backbone. This entry only covers names from before curation.",
+      "reference": "data/taxonomy/synonym_map.csv; Rosser & Mallet 2024"
+    },
+    {
+      "atlas_name": "Eueides olympia",
+      "perochon_taxon": "Eueides lybia olympia",
+      "ring": "Lybia",
+      "basis": "species_transfer",
+      "atlas_records": 0,
+      "justification": "Treated as a subspecies of E. lybia in the workbook and the atlas backbone. This entry only covers names from before curation.",
+      "reference": "data/taxonomy/synonym_map.csv; BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eueides_lybia_olympia_a.htm)"
+    }
+  ],
+  "sex_rules": [
+    {
+      "perochon_taxon": "Heliconius nattereri",
+      "male": "Eurimedia",
+      "female": "Unknown",
+      "atlas_records": 1,
+      "justification": "The workbook has one ring per taxon and gives Eurimedia, the yellow and black male pattern. Females are tawny tiger-patterned and the workbook does not classify them separately, so their ring is unverified. Females stay Unknown and unsexed records are Sex-dependent, as for Doré species with one unresolved sex (for example Ithomia cleora).",
+      "reference": "Brown 1972, Zoologica 57: 41-69; BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_nattereri_a.htm)"
+    }
+  ],
+  "reviewed_unassigned": [
+    {
+      "atlas_name": "Eueides isabella arquatus",
+      "atlas_records": 22,
+      "reason": "Variant of the accepted subspecies E. isabella arquata, absent from the workbook; its species has several rings."
+    },
+    {
+      "atlas_name": "Eueides isabella dynastes",
+      "atlas_records": 1,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eueides_isabella_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Eueides lampeto carbo",
+      "atlas_records": 2,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eueides_lampeto_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Eueides lampeto concisa",
+      "atlas_records": 1,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eueides_lampeto_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Eueides tales llanera",
+      "atlas_records": 2,
+      "reason": "Accepted in the atlas backbone (Winhard 2019), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Eueides vibilia mereaui",
+      "atlas_records": 6,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eueides_vibilia_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Heliconius aoede auca",
+      "atlas_records": 4,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Neruda_aoede_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Heliconius demeter angeli",
+      "atlas_records": 1,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_demeter_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Heliconius elevatus willmotti",
+      "atlas_records": 8,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_elevatus_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Heliconius hecuba salazari",
+      "atlas_records": 3,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_hecuba_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Heliconius hecuba walteri",
+      "atlas_records": 2,
+      "reason": "Accepted subspecies on BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_hecuba_a.htm), absent from the workbook, and its species has several rings."
+    },
+    {
+      "atlas_name": "Heliconius sara thamar",
+      "atlas_records": 21,
+      "reason": "Treated as a separate subspecies by Catalogue of Life and not listed by BoA; no source ties it to one workbook row, and H. sara has two rings."
+    },
+    {
+      "atlas_name": "Heliconius doris aristomache",
+      "atlas_records": 2,
+      "reason": "Named within the colour variation of H. doris, whose red, blue and green morphs fly together; the name does not fix one ring."
+    },
+    {
+      "atlas_name": "Heliconius timareta virgata",
+      "atlas_records": 2,
+      "reason": "Colour form inside the variable H. timareta timareta, not a race."
+    },
+    {
+      "atlas_name": "Heliconius hecalesia zuleika",
+      "atlas_records": 2,
+      "reason": "zuleika is a subspecies of H. hecale: species and subspecies labels disagree."
+    },
+    {
+      "atlas_name": "Heliconius melpomene euryas",
+      "atlas_records": 3,
+      "reason": "BoA lists euryas under H. erato guarica: species and subspecies labels disagree."
+    },
+    {
+      "atlas_name": "Heliconius hippola",
+      "atlas_records": 2,
+      "reason": "Named wild hybrid of H. ethilla and H. melpomene, absent from the workbook."
+    },
+    {
+      "atlas_name": "Dione dodona",
+      "atlas_records": 5,
+      "reason": "Species described in 2022, absent from the workbook."
+    },
+    {
+      "atlas_name": "Philaethria pygmalion",
+      "atlas_records": 19,
+      "reason": "Species absent from the workbook. Every Philaethria in the workbook is Dido, but a ring is not extended from genus to species."
+    },
+    {
+      "atlas_name": "Philaethria pygmalion metaensis",
+      "atlas_records": 4,
+      "reason": "Species absent from the workbook (see Philaethria pygmalion)."
+    },
+    {
+      "atlas_name": "Philaethria neildi",
+      "atlas_records": 1,
+      "reason": "Species absent from the workbook (see Philaethria pygmalion)."
+    }
+  ],
+  "excluded_recorded_names": [
+    {
+      "recorded_name": "Heliconius peruana",
+      "atlas_records": 67,
+      "reason": "data/taxonomy/synonym_map.csv maps this name to Heliconius numata aristiona (Mothone), but the checked Ecuador and Peru photos show Heliconius peruvianus, a black butterfly with pale stripes and not the tiger pattern of Mothone. The records stay Unknown until the synonym is corrected."
+    }
+  ],
+  "unassigned_policy": "A species with several rings and no subspecies label stays Unknown. Hybrids, colour-form labels and conflicting labels stay Unknown."
+}

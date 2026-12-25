@@ -51,6 +51,31 @@ describe('useFilterStore', () => {
     expect(store.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(['1'])
   })
 
+  it.each([
+    ['Phyllis', ['erato']],
+    ['Vanillae', ['vanillae']],
+    ['Hermias', ['mechanitis', 'eueides']],
+    ['Ticida-M', ['pteronymia']],
+    ['Hermias,Phyllis', ['mechanitis', 'eueides', 'erato']],
+  ])('restores, filters and writes back ?mim=%s', (mim, ids) => {
+    useDatasetStore().allFeatures = [
+      makeFeature({ id: 'mechanitis', mimicry_ring: 'Hermias' }),
+      makeFeature({ id: 'eueides', tribe: 'Heliconiini', mimicry_ring: 'Hermias' }),
+      makeFeature({ id: 'erato', tribe: 'Heliconiini', mimicry_ring: 'Phyllis' }),
+      makeFeature({ id: 'vanillae', tribe: 'Heliconiini', mimicry_ring: 'Vanillae' }),
+      makeFeature({ id: 'pteronymia', mimicry_ring: 'Ticida-M' }),
+      makeFeature({ id: 'nattereri', tribe: 'Heliconiini', mimicry_ring: 'Sex-dependent', mimicry_ring_male: 'Eurimedia' }),
+    ]
+    const store = useFilterStore()
+    window.history.replaceState({}, '', `/?mim=${mim}`)
+    store.restoreFiltersFromURL()
+    window.history.replaceState({}, '', '/')
+    expect(store.filteredGeoJSON.features.map(f => f.properties.id)).toEqual(ids)
+    const params = new URLSearchParams()
+    store.appendFilterURLParams(params)
+    expect(params.get('mim')).toBe(mim)
+  })
+
   it('groups subspecies options under the selected species', () => {
     const dataset = useDatasetStore()
     const store = useFilterStore()

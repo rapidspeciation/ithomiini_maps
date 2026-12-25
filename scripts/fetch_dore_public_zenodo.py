@@ -191,11 +191,16 @@ def resolve_cache_dir(cache_dir: Path | str | None = None) -> Path:
     return DEFAULT_CACHE_DIR
 
 
-def fetch_and_extract(out_dir: Path | str | None = None, verify_only: bool = False) -> dict:
+def fetch_and_extract(
+    out_dir: Path | str | None = None,
+    verify_only: bool = False,
+    sources: dict | None = None,
+) -> dict:
+    """Fetch and verify every pinned archive (`sources` defaults to the Doré/Willmott pair)."""
     out_path = resolve_cache_dir(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     receipt = {}
-    for key, spec in ZENODO_SOURCES.items():
+    for key, spec in (ZENODO_SOURCES if sources is None else sources).items():
         zip_path = out_path / spec["zip_name"]
         extract_dir = out_path / key
         xlsx_path = extract_dir / spec["xlsx_member"]
