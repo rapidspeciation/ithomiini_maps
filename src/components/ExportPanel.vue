@@ -5,6 +5,7 @@ import { useHostPlantStore } from '../stores/hostPlants'
 import { downloadCsv, rowsToCsv } from '../utils/tableExport'
 import { displaySourceLabel } from '../utils/constants'
 import { log } from '../utils/logger'
+import { materializeRow } from '../utils/wbinDecode'
 
 const store = useDataStore()
 const hostPlantStore = useHostPlantStore()
@@ -132,7 +133,7 @@ const exportGeoJSON = () => {
       features: geo.features.map(f => ({
         ...f,
         properties: {
-          ...f.properties,
+          ...materializeRow(f.properties),
           source: displaySourceLabel(f.properties?.source),
           subspecies: f.properties?.subspecies === f.properties?.scientific_name
             ? null

@@ -1,10 +1,12 @@
 import { createChunkLoader } from './atlasChunks'
+import { createRecordReader, isCompactPath } from './recordFiles'
 import { defineStore } from 'pinia'
 import { ref, shallowRef, triggerRef, markRaw, reactive, computed } from 'vue'
 import { normalizeCountryName } from '../utils/clusterStats'
 import { usePhotoLookup } from './dataPhotoLookup'
 import { useGoatData } from './goatData'
 import { log } from '../utils/logger'
+import { isWbinRow } from '../utils/wbinDecode'
 
 export const useDatasetStore = defineStore('dataset', () => {
   // shallowRef prevents Vue from deep-proxying 155k+ records (saves ~200MB RAM)
@@ -91,13 +93,21 @@ export const useDatasetStore = defineStore('dataset', () => {
   }
 
   const normalizeLoadedItem = (item, sourceName) => {
+    // Compact records come normalized and are read-only.
+    if (isWbinRow(item)) return item
     if (item.country) item.country = normalizeCountryName(item.country)
     if (item.source !== sourceName) item.source = sourceName
     if (!item.subspecies || item.subspecies === 'Unknown' || item.subspecies === 'NA') {
       item.subspecies = item.scientific_name || 'Unknown'
     }
-    markRaw(item)
+    return markRaw(item)
   }
+
+  // File entries (offline_packs.json) of the offline packs installed on this device.
+  const installedPackDescriptors = shallowRef([])
+  // The regions the shown records are limited to while offline: [{ region, countries, sources }], empty when complete.
+  const regionalCoverage = shallowRef([])
+  const readRecords = createRecordReader({ onManifest: fresh => { manifest.value = fresh } })
 
   const failedChunks = reactive(new Map())
   const chunkError = computed(() => {
@@ -118,6 +128,9 @@ export const useDatasetStore = defineStore('dataset', () => {
       rebuildPhotoLookups()
     },
     failedChunks,
+    readRecords,
+    installed: () => installedPackDescriptors.value,
+    onCoverage: coverage => { regionalCoverage.value = coverage },
     onStart: pending => {
       const count = pending.reduce((sum, c) => sum + (c.tribe ? c.count : 0), 0)
       const bytes = pending.reduce((sum, c) => sum + (c.gzip_bytes || 0), 0)
@@ -151,20 +164,21 @@ export const useDatasetStore = defineStore('dataset', () => {
       const config = sourceConfig.value
       const defaultSource = Object.entries(config).find(([, v]) => v.default)?.[0]
         ?? Object.keys(config)[0]
-      const defaultFile = config[defaultSource]?.file
+      const { compact_path: compactFile, file: defaultFile, records } = config[defaultSource] ?? {}
 
       const [defaultRes, imgRes, synonymsRes] = await Promise.all([
-        fetch(`${basePath}data/${defaultFile}`),
+        compactFile ? readRecords({ path: compactFile, source: defaultSource, count: records })
+          : fetch(`${basePath}data/${defaultFile}`),
         fetch(`${basePath}data/${imageSupplementFile.value}`),
         fetch(`${basePath}data/taxonomy_synonyms.json`).catch(() => null),
         loadMimicryRepresentatives(),
       ])
 
-      if (!defaultRes.ok) {
+      if (!compactFile && !defaultRes.ok) {
         throw new Error(`Failed to load ${defaultSource} data: ${defaultRes.status}`)
       }
 
-      const defaultData = await defaultRes.json()
+      const defaultData = compactFile ? defaultRes : await defaultRes.json()
       const imgData = imgRes.ok ? await imgRes.json() : []
       const synonymsData = synonymsRes?.ok ? await synonymsRes.json() : { synonyms: [] }
 
@@ -196,11 +210,40 @@ export const useDatasetStore = defineStore('dataset', () => {
     }
   }
 
+  const readJsonWithProgress = async (fileName, sourceName) => {
+    const basePath = import.meta.env.BASE_URL || '/'
+    const response = await fetch(`${basePath}data/${fileName}`)
+    if (!response.ok) throw new Error(`${response.status}`)
+
+    // Stream-read so we can surface byte-level progress to the UI.
+    // Content-Length is reliable here since we host static JSON on GitHub Pages.
+    const contentLength = Number(response.headers.get('Content-Length')) || 0
+    const reader = response.body?.getReader()
+    let text = ''
+    if (reader && contentLength > 0) {
+      const decoder = new TextDecoder()
+      let received = 0
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        received += value.length
+        text += decoder.decode(value, { stream: true })
+        sourceProgress[sourceName] = Math.min(0.99, received / contentLength)
+      }
+      text += decoder.decode()
+    } else {
+      // No Content-Length header → fall back to atomic read.
+      text = await response.text()
+    }
+    return JSON.parse(text)
+  }
+
   const loadSource = async (sourceName, { batch = false } = {}) => {
     if (loadedSources.has(sourceName)) return
     if (sourceLoading.has(sourceName)) return
 
-    const fileName = sourceConfig.value[sourceName]?.file
+    const info = sourceConfig.value[sourceName]
+    const fileName = info?.compact_path || info?.file
     if (!fileName) return
 
     sourceLoading.add(sourceName)
@@ -208,31 +251,9 @@ export const useDatasetStore = defineStore('dataset', () => {
     if (batch) activeBatchLoads++
 
     try {
-      const basePath = import.meta.env.BASE_URL || '/'
-      const response = await fetch(`${basePath}data/${fileName}`)
-      if (!response.ok) throw new Error(`${response.status}`)
-
-      // Stream-read so we can surface byte-level progress to the UI.
-      // Content-Length is reliable here since we host static JSON on GitHub Pages.
-      const contentLength = Number(response.headers.get('Content-Length')) || 0
-      const reader = response.body?.getReader()
-      let text = ''
-      if (reader && contentLength > 0) {
-        const decoder = new TextDecoder()
-        let received = 0
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-          received += value.length
-          text += decoder.decode(value, { stream: true })
-          sourceProgress[sourceName] = Math.min(0.99, received / contentLength)
-        }
-        text += decoder.decode()
-      } else {
-        // No Content-Length header → fall back to atomic read.
-        text = await response.text()
-      }
-      const data = JSON.parse(text)
+      const data = isCompactPath(fileName)
+        ? await readRecords({ path: fileName, source: sourceName, count: info.records })
+        : await readJsonWithProgress(fileName, sourceName)
       for (const item of data) normalizeLoadedItem(item, sourceName)
 
       loadedSources.add(sourceName)
@@ -304,6 +325,8 @@ export const useDatasetStore = defineStore('dataset', () => {
     chromosomeRange,
     chunkError,
     failedChunks,
+    installedPackDescriptors,
+    regionalCoverage,
     exportBlockReason,
     loadHint: computed(() => sourceLoading.size ? loadHint.value : ''),
     loadSelection,

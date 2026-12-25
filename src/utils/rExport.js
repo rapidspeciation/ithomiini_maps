@@ -17,6 +17,7 @@ import { generateSpeciesBorderColors } from './colors'
 import { displaySourceLabel, displayTribeLabel } from './constants'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { useSDMStore } from '../stores/sdm'
+import { materializeRow } from './wbinDecode'
 
 /**
  * Build display-labeled copies of filters, loadedSources, and sourceManifest for R export
@@ -61,7 +62,7 @@ export function sanitizeExportedRecords(features) {
   return (features || []).map(feature => ({
     ...feature,
     properties: {
-      ...feature.properties,
+      ...materializeRow(feature.properties),
       source: displaySourceLabel(feature.properties?.source),
       subspecies: feature.properties?.subspecies === feature.properties?.scientific_name
         ? null

@@ -1,13 +1,133 @@
-"""Check tracked atlas data or the final static build before publication."""
+"""Check tracked atlas data (`public`) or the final static build (`dist`) before publication."""
+import hashlib
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.topojson_codec import topology_features  # noqa: E402
+from scripts.wbin_codec import decode_wbin, gunzip_if_needed  # noqa: E402
+
+SANGER = 'Sanger Institute'
+DORE = 'Dore et al. (2022)'
+SOURCES = {SANGER, DORE, 'iNaturalist', 'GBIF (Museums & other)'}
+COMPACT_CHUNKS = {f'{tribe}_{source}' for tribe in ('ithomiini', 'heliconiini', 'haeterini')
+                  for source in ('gbif_other', 'inaturalist')}
+PACKS = {'lite-field', 'region-ecuador', 'region-tropical-andes', 'clade-ithomiini', 'clade-heliconiini',
+         'clade-haeterini', 'full-atlas', 'basemap-neotropics'}
+DORE_RECORDS = 19271
+DIST_LIMIT = 750_000_000
+
+
+def unpack(path, size, raw_size, raw_sha256):
+    """The checked content of a content-hashed .gz file."""
+    packed = path.read_bytes()
+    assert len(packed) == size, f'{path}: {len(packed)} bytes, expected {size}'
+    raw = gunzip_if_needed(packed)
+    assert packed != raw, f'{path} is not gzip'
+    assert len(raw) == raw_size, path
+    digest = hashlib.sha256(raw).hexdigest()
+    assert digest == raw_sha256, path
+    assert path.name.split('.')[1] == digest[:12], f'{path} is not named after its content'
+    return raw
+
+
+def validate_compact(root, manifest, dore_records=DORE_RECORDS):
+    """Every compact file of a build, against the manifest, the pack catalog and the plain JSON kept beside them."""
+    data = root / 'data'
+    assert manifest['compact_format'] == 'wbin-gz-v1'
+    chunk_ids = [chunk['id'] for chunk in manifest['chunks']]
+    assert len(chunk_ids) == len(set(chunk_ids)) and set(chunk_ids) == COMPACT_CHUNKS, chunk_ids
+
+    referenced, contents = set(), {}
+    for chunk in manifest['chunks']:
+        assert chunk['format'] == 'wbin-gz-v1' and chunk['bytes'] == chunk['gzip_bytes']
+        url = f"data/{chunk['path']}"
+        rows = decode_wbin(unpack(root / url, chunk['bytes'], chunk['raw_bytes'], chunk['raw_sha256']))
+        assert len(rows) == chunk['count'] > 0, url
+        assert {(row['tribe'], row['source']) for row in rows} == {(chunk['tribe'], chunk['source'])}, url
+        referenced.add(url)
+        contents[url] = Counter({(chunk['tribe'], chunk['source']): len(rows)})
+        regional = Counter((row['country'], row['tribe'], row['source']) for row in rows)
+        contents.setdefault('by_country', Counter()).update(regional)
+    for source, file in ((SANGER, 'map_points_sanger.json'), (DORE, 'map_points_dore.json')):
+        info = manifest['sources'][source]
+        # The lab app (ithomiini_database/server/maps-tools.mjs) reads these two as plain JSON.
+        assert info['file'] == file and (data / file).is_file(), f'Missing {file}'
+        url = f"data/{info['compact_path']}"
+        rows = decode_wbin(unpack(root / url, info['compact_bytes'], info['raw_bytes'], info['raw_sha256']))
+        assert rows == json.loads((data / file).read_bytes()), f'{url} differs from {file}'
+        assert len(rows) == info['records'] and {row['source'] for row in rows} == {source}, url
+        referenced.add(url)
+        if source == DORE:
+            assert len(rows) == dore_records, len(rows)
+            contents['by_country'].update((row['country'], row['tribe'], source) for row in rows)
+
+    catalog = json.loads((data / 'offline_packs.json').read_bytes())
+    assert catalog['compact_format'] == manifest['compact_format'] and re.fullmatch(r'[0-9a-f]{16}', catalog['build_id'])
+    packs = {pack['id']: pack for pack in catalog['packs']}
+    assert set(packs) == PACKS and len(catalog['packs']) == len(PACKS), sorted(packs)
+    checked = {}
+    for pack in catalog['packs']:
+        files = pack['files']
+        assert files and len({file['url'] for file in files}) == len(files), pack['id']
+        assert pack['download_bytes'] == sum(file['download_bytes'] for file in files) > 0, pack['id']
+        assert pack['raw_bytes'] == sum(file['raw_bytes'] for file in files) > 0, pack['id']
+        assert pack['record_count'] == sum(file.get('record_count') or 0 for file in files), pack['id']
+        for file in files:
+            assert checked.setdefault(file['url'], file) == file, f"{file['url']} is described in two ways"
+    for url, file in checked.items():
+        if file['kind'] == 'json':
+            raw = (root / url).read_bytes()
+            assert len(raw) == file['raw_bytes'] and hashlib.sha256(raw).hexdigest() == file['raw_sha256'], url
+            continue
+        raw = unpack(root / url, file['download_bytes'], file['raw_bytes'], file['raw_sha256'])
+        referenced.add(url)
+        if file['kind'] == 'regional-occurrences':
+            rows = decode_wbin(raw)
+            assert len(rows) == file['record_count'] > 0, url
+            assert SANGER not in {row['source'] for row in rows}, f'{url} repeats Sanger records'
+            assert {row['country'] for row in rows} <= set(file['countries']), url
+            counts = Counter((row['tribe'], row['source']) for row in rows)
+            assert counts == Counter({(c['tribe'], c['source']): c['count'] for c in file['record_counts']}), url
+            expected = Counter()
+            for (country, tribe, source), count in contents['by_country'].items():
+                if country in file['countries']:
+                    expected[tribe, source] += count
+            assert counts == expected, f'{url} is incomplete'
+        elif file['kind'] == 'area-cells':
+            cells = json.loads(raw)
+            assert len(cells) == file['cell_count'] > 0, url
+            folder = data / 'host_plants' / 'area_cells'
+            assert all(cell == json.loads((folder / f'{name}.json').read_bytes()) for name, cell in cells.items()), url
+        elif file['kind'] == 'summary':
+            summary = json.loads(raw)
+            assert summary['record_count'] == sum(info['records'] for info in manifest['sources'].values()), url
+            assert len(summary['species']) == file['species_count'], url
+        elif file['kind'] == 'basemap':
+            topology = json.loads(raw)
+            assert all(topology_features(topology, layer) for layer in topology['objects']), url
+        else:
+            assert file['kind'] == 'occurrences', file['kind']
+    assert set(manifest['basemaps']) == {'americas_offline', 'world_offline', 'neotropics_relief'}
+    assert {info['path'] for info in manifest['basemaps'].values()} <= set(checked)
+    assert f"data/{manifest['lite_field_summary']['path']}" in checked
+
+    present = {path.relative_to(root).as_posix() for path in root.rglob('*')
+               if path.is_file() and re.search(r'\.(wbin|topojson|json)(\.gz)?$', path.name)
+               and (path.suffix == '.gz' or path.parent == data / 'occurrences')}
+    assert present == referenced, f'Unreferenced or missing files: {sorted(present ^ referenced)}'
 
 
 def validate(root):
     data = root / 'data'
     manifest = json.loads((data / 'data_manifest.json').read_text())
+    compact = root.name == 'dist'
     assert manifest['version'] == 2
     assert set(manifest['tribes']) == {'Ithomiini', 'Heliconiini', 'Haeterini'}
     citation = json.loads((data / 'gbif_citation.json').read_text())
@@ -24,26 +144,27 @@ def validate(root):
         paths.add(path)
         assert path.stat().st_size == chunk['bytes'] <= 20_000_000
         assert chunk['tribe'] in manifest['tribes']
-        rows = json.loads(path.read_bytes())
-        assert len(rows) == chunk['count'] > 0
-        assert 0 <= chunk['species_count'] <= len(rows)
-        assert all(row['tribe'] == chunk['tribe'] and row['source'] == chunk['source']
-                   for row in rows), path
-        totals[chunk['source']] += len(rows)
-        by_tribe[chunk['tribe']] += len(rows)
+        assert 0 <= chunk['species_count'] <= chunk['count']
+        if not compact:
+            rows = json.loads(path.read_bytes())
+            assert len(rows) == chunk['count'] > 0
+            assert all(row['tribe'] == chunk['tribe'] and row['source'] == chunk['source']
+                       for row in rows), path
+        totals[chunk['source']] += chunk['count']
+        by_tribe[chunk['tribe']] += chunk['count']
     assert set(by_tribe) == set(manifest['tribes'])
     for row in validation['validation']:
         assert 0 < by_tribe[row['tribe']] <= row['raw_records']
-    assert paths == set((data / 'occurrences').glob('*.json'))
+    assert set((data / 'occurrences').glob('*.json')) == (set() if compact else paths)
     for source, info in manifest['sources'].items():
         if 'file' in info:
             totals[source] = len(json.loads((data / info['file']).read_bytes()))
         else:
             assert info['chunks'] == [c['id'] for c in manifest['chunks'] if c['source'] == source]
         assert totals[source] == info['records'], source
-    assert totals.get('Dore et al. (2022)') == 19271, totals.get('Dore et al. (2022)')
+    assert totals.get(DORE) == DORE_RECORDS, totals.get(DORE)
     assert set(totals) == set(manifest['sources'])
-    assert set(totals) == {'Sanger Institute', 'Dore et al. (2022)', 'iNaturalist', 'GBIF (Museums & other)'}, set(totals)
+    assert set(totals) == SOURCES, set(totals)
     assert (data / 'taxonomy_search_aliases.json').exists(), 'Missing taxonomy_search_aliases.json'
     taxonomy_dir = root.parent / 'data' / 'taxonomy'
     if taxonomy_dir.exists():
@@ -55,10 +176,14 @@ def validate(root):
     for path in data.rglob('*.json'):
         if path.name not in caches:
             assert path.stat().st_size <= 25_000_000, path
-    if root.name == 'dist':
+    if compact:
         files = [p for p in root.rglob('*') if p.is_file()]
-        assert not any(p.name in caches for p in files)
-        assert sum(p.stat().st_size for p in files) <= 750_000_000
+        unwanted = caches | {'taxonomic_corrections_applied.json', 'taxonomic_curation_report.json', '.build_state.json'}
+        assert not any(p.name in unwanted for p in files)
+        validate_compact(root, manifest)
+        size = sum(p.stat().st_size for p in files)
+        assert size <= DIST_LIMIT, size
+        print(f'{len(files)} files, {size / 1e6:.1f} MB')
     print(dict(totals))
 
 

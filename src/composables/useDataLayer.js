@@ -36,6 +36,7 @@ import {
 import { generateRangePolygons, generateHexBins, invalidateRangeCache } from '../utils/rangePolygons'
 import { DYNAMIC_COLORS } from '../utils/constants'
 import { log } from '../utils/logger'
+import { toPlainRangesProps } from '../utils/wbinDecode'
 
 /** Resolve single-species stroke and shape for a site marker regardless of record order. */
 export function resolveSiteMarkerStyle(site, {
@@ -664,6 +665,9 @@ export function useDataLayer(map, options = {}) {
           sitesOut: sitesByKey,
         })
       }
+    } else if (isRanges) {
+      sourceData = { type: 'FeatureCollection', features: mapData.features.map(feature => (
+        { ...feature, properties: toPlainRangesProps(feature.properties) })) }
     } else if (siteMode) {
       const { sites } = summarizeSites(groupRecordsBySite(mapData.features, { gridKm }), {
         plan,

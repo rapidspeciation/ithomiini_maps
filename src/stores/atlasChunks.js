@@ -1,6 +1,12 @@
+import { isWbinRow } from '../utils/wbinDecode'
+import { createRecordReader, installedProviders, readInstalled, summarizeCoverage } from './recordFiles'
+
 // Keep one flight per chunk. A rapid toggle can invalidate a response even
 // after its body has been read, so check identity again before publishing.
-export function createChunkLoader({ normalize, publish, loading, loaded, progress, failedChunks, onStart, onError }) {
+// `installed` returns the files of the installed offline packs, used only for a chunk that cannot be fetched.
+// `onCoverage` hears which regions the shown records are limited to (none when every chunk is complete).
+export function createChunkLoader({ normalize, publish, loading, loaded, progress, failedChunks, onStart, onError,
+  readRecords = createRecordReader(), installed = () => [], onCoverage = () => {} }) {
   const chunks = new Map()
   let generation = 0
   let selection = null
@@ -17,14 +23,15 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
     const wanted = manifest.chunks.filter(c => active.has(c.source) && includes(c.tribe))
     for (const [source, info] of Object.entries(manifest.sources)) {
       if (!info.default && info.file && active.has(source) && includes('Ithomiini')) {
-        wanted.push({ source, id: source, path: info.file, count: info.records })
+        wanted.push({ source, id: source, path: info.compact_path || info.file, count: info.records })
       }
     }
 
     const ids = new Set(wanted.map(c => c.id))
     let evicted = false
     for (const [id, entry] of chunks) {
-      if (ids.has(id)) continue
+      // A chunk served from a region's pack is asked for again, in case the full one can be fetched now.
+      if (ids.has(id) && !entry.coverage) continue
       entry.controller.abort()
       chunks.delete(id)
       evicted = true
@@ -39,8 +46,11 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
     // Keep a single publication per selection. Never expose a partial group,
     // including when rows are evicted during a rapid change of selection.
     const complete = group => group.every(c => chunks.get(c.id)?.rows)
-    const refresh = () => publish([...groups.values()].filter(complete)
-      .flatMap(group => group.flatMap(c => chunks.get(c.id).rows)))
+    const refresh = () => {
+      const shown = [...groups.values()].filter(complete).flatMap(group => group.map(c => chunks.get(c.id)))
+      onCoverage(summarizeCoverage(shown.map(entry => entry.coverage).filter(Boolean)))
+      publish(shown.flatMap(entry => entry.rows))
+    }
     const pending = wanted.filter(c => !chunks.get(c.id)?.rows)
     onStart(pending)
     loading.clear()
@@ -57,20 +67,27 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
     if (evicted) refresh()
 
     async function read(c, entry) {
-      const response = await fetch(`${import.meta.env.BASE_URL}data/${c.path}`, {
-        signal: entry.controller.signal,
-      })
-      if (!response.ok) throw new Error(`${c.path} returned ${response.status}`)
-      const rows = await response.json()
-      if (chunks.get(c.id) !== entry) return
-      if (!Array.isArray(rows) || rows.length !== c.count) throw new Error(`Incomplete ${c.path}`)
-      for (const row of rows) {
-        if ((c.tribe && row.tribe !== c.tribe) || (row.source && row.source !== c.source)) {
-          throw new Error(`Unexpected classification in ${c.path}`)
+      const { signal } = entry.controller
+      let rows
+      let coverage = null
+      try {
+        rows = await readRecords(c, signal)
+      } catch (error) {
+        for (const file of signal.aborted ? [] : installedProviders(c, installed())) {
+          try {
+            ({ rows, coverage } = await readInstalled(c, file, signal))
+            break
+          } catch (packError) {
+            if (signal.aborted) break
+            onError(packError)
+          }
         }
-        normalize(row, c.source)
+        if (!rows) throw error
       }
-      entry.rows = rows
+      if (chunks.get(c.id) !== entry) return
+      // Compact records are normalized once per table, when it is opened.
+      if (!isWbinRow(rows[0])) for (const row of rows) normalize(row, c.source)
+      Object.assign(entry, { rows, coverage })
     }
 
     settled = Promise.all(wanted.map(async c => {
