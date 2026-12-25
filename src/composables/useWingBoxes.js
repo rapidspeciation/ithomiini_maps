@@ -1,3 +1,4 @@
+import { isOffline, OfflineError } from '../utils/connectivity'
 import { ref, shallowRef } from 'vue'
 import { buildFileIdBoxIndex, resolveSpecimenWingInfo } from '../utils/wingBoxes'
 
@@ -13,6 +14,7 @@ const splitMetaStatus = ref('idle') // idle | loading | ready | empty | error
 let splitMetaPromise = null
 
 export function loadWingSplitMeta() {
+  if (!splitMetaPromise && isOffline()) return Promise.reject(new OfflineError('Photo detail'))
   if (!splitMetaPromise) {
     splitMetaPromise = fetch(`${BASE}data/wing_split_meta.json`)
       .then(res => {
@@ -71,6 +73,7 @@ export function resetWingSplitMetaForTest(mockMap = null) {
 }
 
 export function loadWingBoxes() {
+  if (!boxesPromise && isOffline()) return Promise.reject(new OfflineError('Photo detail'))
   if (!boxesPromise) {
     boxesPromise = fetch(`${BASE}data/wing_boxes_app.json`)
       .then(res => {

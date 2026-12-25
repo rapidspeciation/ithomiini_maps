@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { shallowRef } from 'vue'
 import { MAP_STYLES } from '../../utils/mapStyles'
-import { useStyleSwitcher } from '../useStyleSwitcher'
+import { createStyleRecovery, useStyleSwitcher } from '../useStyleSwitcher'
 
 afterEach(() => vi.useRealTimers())
 
@@ -131,10 +131,14 @@ describe('useStyleSwitcher', () => {
     expect(currentStyle.value).toBe('light')
     expect(map.value.setStyle).toHaveBeenLastCalledWith(MAP_STYLES.light.style, { diff: false })
 
-    // If the fallback also fails, clear setStyleChanging instead of looping.
+    // If the fallback also fails, the map on this device takes over.
     fire('error', { error: new Error('offline') })
+    expect(currentStyle.value).toBe('offline-light')
+    expect(map.value.setStyle).toHaveBeenLastCalledWith(MAP_STYLES['offline-light'].style, { diff: false })
+    // It needs no server, so nothing is tried after it.
+    fire('error', { error: new Error('no data') })
     expect(setStyleChanging).toHaveBeenLastCalledWith(false)
-    expect(map.value.setStyle).toHaveBeenCalledTimes(3)
+    expect(map.value.setStyle).toHaveBeenCalledTimes(4)
   })
 
   it('ignores tile errors once the new style has parsed', () => {
@@ -144,5 +148,71 @@ describe('useStyleSwitcher', () => {
     fire('error', { error: new Error('tile 404') })
     expect(currentStyle.value).toBe('stadia-terrain')
     expect(map.value.setStyle).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('createStyleRecovery', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  function recovery(answers) {
+    vi.useFakeTimers()
+    const fetch = vi.fn(async () => {
+      const ok = answers.shift()
+      if (ok === undefined) throw new TypeError('Failed to fetch')
+      return { ok, text: async () => '{}' }
+    })
+    vi.stubGlobal('fetch', fetch)
+    const restore = vi.fn()
+    let wanted = 'light'
+    const control = createStyleRecovery({ target: () => wanted, restore, delays: [1000, 2000, 4000] })
+    return { fetch, restore, want: key => { wanted = key }, ...control }
+  }
+
+  it('brings a slow basemap back once its server answers', async () => {
+    const { fetch, restore, start } = recovery([false, true])
+    start()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fetch.mock.calls[0][0]).toBe(MAP_STYLES.light.style)
+    expect(restore).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(restore).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives up after its last try', async () => {
+    const { fetch, restore, start } = recovery([])
+    start()
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(restore).not.toHaveBeenCalled()
+  })
+
+  it('stops when the visitor picks a basemap, also while the server is answering', async () => {
+    const { fetch, restore, start, cancel } = recovery([])
+    start()
+    cancel()
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(fetch).not.toHaveBeenCalled()
+
+    let answer
+    fetch.mockImplementation(() => new Promise(resolve => { answer = resolve }))
+    start()
+    await vi.advanceTimersByTimeAsync(1000)
+    cancel()
+    answer({ ok: true, text: async () => '{}' })
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(restore).not.toHaveBeenCalled()
+  })
+
+  it('asks for the basemap wanted now, and for none when none is', async () => {
+    const { fetch, start, want } = recovery([false])
+    start()
+    want('dark')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fetch.mock.calls[0][0]).toBe(MAP_STYLES.dark.style)
+    want(null)
+    await vi.advanceTimersByTimeAsync(60000)
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 })

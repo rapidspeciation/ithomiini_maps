@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { CloudOff } from 'lucide-vue-next'
+import { isRemoteUrl, online } from '../utils/connectivity'
 import { notifyTierFailed, notifyTierLoaded } from '../utils/imageProxy'
 
 const props = defineProps({
@@ -28,7 +30,7 @@ let activeProbes = []
 const normalizedCandidates = computed(() => {
   const seen = new Set()
   return props.candidates.filter(url => {
-    if (!url || seen.has(url)) return false
+    if (!url || seen.has(url) || (!online.value && isRemoteUrl(url))) return false
     seen.add(url)
     return true
   })
@@ -84,6 +86,7 @@ function scheduleFallbackProbe(attemptId) {
 }
 
 function startLoad() {
+  if (!online.value && hasLoadedCurrent && !normalizedCandidates.value.length) return // keep a photo already shown
   const nextPrimary = normalizedCandidates.value[0] || ''
   if (nextPrimary && nextPrimary === currentUrl.value && hasLoadedCurrent) {
     return
@@ -138,4 +141,11 @@ onUnmounted(() => {
     @load="onLoad"
     @error="onError"
   />
+  <span v-else-if="!online" class="photo-offline" role="img" :aria-label="`${alt ? `${alt}: ` : ''}photo needs a connection`" title="Photo needs a connection">
+    <CloudOff :size="22" aria-hidden="true" />
+  </span>
 </template>
+
+<style scoped>
+.photo-offline { display: grid; place-items: center; min-height: 32px; color: var(--color-text-secondary); background: var(--color-bg-hover); }
+</style>

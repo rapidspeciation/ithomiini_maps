@@ -70,8 +70,9 @@ export function isSpeciesLevelRecord(record) {
   if (!sciName || sciName.toLowerCase() === 'unknown species') return false
 
   const parts = sciName.split(/\s+/)
-  const hasGenusKey = Object.prototype.hasOwnProperty.call(item, 'genus') && item.genus !== undefined
-  const hasSpeciesKey = Object.prototype.hasOwnProperty.call(item, 'species') && item.species !== undefined
+  // Not hasOwnProperty: compact records read their fields through prototype getters, undefined when absent.
+  const hasGenusKey = item.genus !== undefined
+  const hasSpeciesKey = item.species !== undefined
 
   if (hasGenusKey) {
     // Some collection rows have a failed genus lookup but a complete binomial.

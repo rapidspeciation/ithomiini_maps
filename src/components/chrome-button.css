@@ -1,0 +1,7 @@
+/* Install and Offline packs buttons, in the look of the map's other controls. */
+.chrome-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--color-border-control); border-radius: 8px; color: var(--color-text-primary); background: var(--color-bg-overlay); font-size: 0.8rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.map-layer-controls .chrome-btn { box-shadow: 0 2px 10px var(--color-shadow-color); backdrop-filter: blur(4px); }
+.chrome-btn:hover { border-color: var(--color-accent); background: var(--color-bg-secondary); }
+.chrome-btn:active { transform: translateY(1px); }
+.chrome-btn svg { flex: none; color: var(--color-accent-text); }
+.mobile-menu-header .chrome-btn { position: relative; flex: none; width: 44px; height: 44px; padding: 0; background: none; }

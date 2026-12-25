@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import config from '../config'
+import { online } from '../utils/connectivity'
 
 const showUpdateDatabase = ref(false)
 const updateSanger = ref(true)
@@ -10,6 +11,7 @@ const updateStatus = ref('')
 const updateMessage = ref('')
 
 const triggerDatabaseUpdate = async () => {
+  if (!online.value) return // the button is off and a line says why
   if (!config.workerUrl) {
     updateStatus.value = 'error'
     updateMessage.value = 'Database update is not configured (missing worker URL).'
@@ -97,10 +99,12 @@ const triggerDatabaseUpdate = async () => {
           />
         </div>
 
+        <p v-if="!online" class="filter-hint" role="status">Updating the database needs a connection.</p>
+
         <button
           class="update-btn"
           @click="triggerDatabaseUpdate"
-          :disabled="updateStatus === 'loading'"
+          :disabled="updateStatus === 'loading' || !online"
         >
           <svg v-if="updateStatus !== 'loading'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 12a9 9 0 0 1-9 9"/>

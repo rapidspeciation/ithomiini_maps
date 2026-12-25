@@ -5,6 +5,7 @@
  * - 1 species → single warm heatmap
  * - 2 species → dual overlay (warm + cool) for range comparison
  */
+import { isOffline, online } from '../utils/connectivity'
 import { watch, computed, ref } from 'vue'
 import { useSDMStore } from '../stores/sdm'
 import { removeLayerAndSource } from '../utils/mapHelpers'
@@ -190,6 +191,7 @@ export function useSDMLayer(map) {
       tiffCache.set(url, cached)
       return cached
     }
+    if (isOffline()) return null
     const pending = (async () => {
       const response = await fetch(url)
       if (!response.ok) return null
@@ -431,6 +433,7 @@ export function useSDMLayer(map) {
   watch(() => sdmStore.showFullExtent, () => { if (activeSpecies.value.length > 0) updateLayer() })
 
   sdmStore.loadMetadata()
+  watch(online, now => { if (now) sdmStore.loadMetadata() })
 
   return { removeAllLayers, updateLayer, invalidatePending, getSuitabilityAt, getVisibleExtents, cursorValue, cursorPos }
 }

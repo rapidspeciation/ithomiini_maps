@@ -1,3 +1,4 @@
+import { isOffline, OfflineError } from '../utils/connectivity'
 import { ref, shallowRef, reactive } from 'vue'
 import { boxKeyFromName, decodeWireEntryToSvgTables, filterIdForKey } from '../utils/colorCalibration'
 
@@ -17,6 +18,7 @@ const tableCache = new Map()
 let colorLutsPromise = null
 
 export function loadColorLuts() {
+  if (!colorLutsPromise && isOffline()) return Promise.reject(new OfflineError('Photo detail'))
   if (!colorLutsPromise) {
     colorLutsPromise = fetch(`${BASE}data/color_luts.json`)
       .then(res => {

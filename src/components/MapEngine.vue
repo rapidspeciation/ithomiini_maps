@@ -1,5 +1,5 @@
 <script setup>
-import { ref, shallowRef, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { inject, ref, shallowRef, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useDataStore } from '../stores/data'
@@ -16,6 +16,7 @@ import {
   getBasemapPair,
   useLocationSearch,
   useDataLayer,
+  createStyleRecovery,
   useStyleSwitcher,
   useCountryBoundaries,
   useBoundingBoxSelection
@@ -46,6 +47,12 @@ import { useThemeStore } from '../stores/theme'
 import { useSDMStore } from '../stores/sdm'
 import ThemeMenu from './ThemeMenu.vue'
 import ThemeToggleButton from './ThemeToggleButton.vue'
+import InstallButton from './InstallButton.vue'
+import OfflinePacksButton from './OfflinePacksButton.vue'
+import { useOfflinePacksStore } from '../stores/offlinePacksStore'
+import { isOffline, online } from '../utils/connectivity'
+import { offlineStyleFor } from '../utils/mapStyles'
+import { registerOfflineProtocol, setOfflineDetail } from '../utils/offlineBasemap'
 import MapModeSwitch from './MapModeSwitch.vue'
 import { CircleDot, Layers, MapPin, Scan, X } from 'lucide-vue-next'
 import { onClickOutside, useMediaQuery } from '@vueuse/core'
@@ -68,6 +75,9 @@ const legendStore = useLegendStore()
 const planning = usePlanningStore()
 const area = useAreaSummaryStore()
 const themeStore = useThemeStore()
+const offlinePacks = useOfflinePacksStore()
+const openOfflinePacks = inject('openOfflinePacks', () => {})
+registerOfflineProtocol(maplibregl)
 const sdmStore = useSDMStore()
 // The export preview (not the fixed ?export=1 picture).
 const figureMode = computed(() => isFigure(store.exportSettings))
@@ -168,6 +178,7 @@ const {
   searchQuery,
   searchResults,
   isSearching,
+  searchHint,
   showSearchResults,
   activeIndex: activeSearchIndex,
   searchInputRef,
@@ -183,7 +194,7 @@ const {
 // Keep the popup card within the map while preserving its geographic anchor.
 const fitPopupToMap = (currentPopup = popup) => {
   nextTick(() => requestAnimationFrame(() => {
-    if (!currentPopup || popup !== currentPopup || isPhoneLayout.value) return
+    if (!currentPopup?.getElement() || popup !== currentPopup || isPhoneLayout.value) return // also when it closed meanwhile
     const bounds = currentPopup.getElement().getBoundingClientRect()
     const viewport = map.value.getContainer().getBoundingClientRect()
     const overflow = (start, end, min, max) => end > max ? end - max : start < min ? start - min : 0
@@ -335,9 +346,12 @@ const { addDataLayer, refreshFigurePies, fitBoundsToData, hexMaxCount, clearClus
   clusterComposition.invalidate(data, sites)
   if (figureMode.value) scheduleFigure()
 } })
+// Carto Positron or Dark Matter, as the page; without a connection, the map on this device.
+const firstStyle = store.basemap || (themeStore.isDarkMode ? 'dark' : 'light')
+// The basemap an offline one stands in for, until the connection returns.
+let onlineStyle = isOffline() && !MAP_STYLES[firstStyle]?.offline ? firstStyle : null
 const { currentStyle, switchStyle } = useStyleSwitcher(map, addDataLayer, {
-  // Carto Positron or Dark Matter, as the page
-  initialStyle: store.basemap || (themeStore.isDarkMode ? 'dark' : 'light'),
+  initialStyle: onlineStyle ? offlineStyleFor(onlineStyle) : firstStyle,
   recreateClusterExtentCircle,
   setStyleChanging,
   onStyleStart: () => invalidatePendingSDM(),
@@ -459,6 +473,8 @@ const basemapChosen = ref(Boolean(store.basemap))
 const selectMapStyle = (styleKey) => {
   basemapChosen.value = true
   store.basemap = styleKey
+  styleRecovery.cancel()
+  onlineStyle = isOffline() && !MAP_STYLES[styleKey].offline ? styleKey : null
   switchStyle(styleKey)
   showMapLayerDropdown.value = false
 }
@@ -581,10 +597,49 @@ watch(() => [store.exportSettings.includeSiteLabels, store.exportSettings.uiScal
 // Whatever changed the mode (this button, the palette menu, Smart Search, the system), the basemap
 // moves to its light or dark pair unless the visitor chose one (onStyleReady handles boundaries).
 watch(() => themeStore.currentMode, (mode) => {
-  if (basemapChosen.value || !map.value || (store.exportSettings.enabled && store.exportSettings.journalLight)) return
+  if ((basemapChosen.value && !onlineStyle) || !map.value || (store.exportSettings.enabled && store.exportSettings.journalLight)) return
   const pairedBasemap = getBasemapPair(currentStyle.value, mode)
+  if (onlineStyle && !basemapChosen.value) onlineStyle = getBasemapPair(onlineStyle, mode)
   if (pairedBasemap !== currentStyle.value) switchStyle(pairedBasemap)
 })
+
+// The connection comes and goes: the map on this device stands in, and the visitor's basemap returns with it.
+function returnToOnlineStyle() {
+  if (!map.value || store.exportMode || !onlineStyle) return
+  const back = onlineStyle
+  onlineStyle = null
+  if (MAP_STYLES[currentStyle.value]?.offline) switchStyle(back)
+}
+const styleRecovery = createStyleRecovery({ target: () => onlineStyle, restore: returnToOnlineStyle })
+watch(online, connected => {
+  styleRecovery.cancel()
+  if (!map.value || store.exportMode) return
+  if (!connected && !MAP_STYLES[currentStyle.value]?.offline) {
+    onlineStyle = currentStyle.value
+    switchStyle(offlineStyleFor(onlineStyle))
+  } else if (connected) returnToOnlineStyle()
+})
+watch(() => offlinePacks.basemapUrl, url => setOfflineDetail(url, map.value), { immediate: true })
+
+// A basemap that never arrives (its server is down, or a connection in name only) must not leave the map blank.
+const STYLE_PATIENCE = 8000
+let firstStyleTimer = null
+function guardFirstStyle(target) {
+  const replace = () => {
+    if (map.value !== target || isMapReady() || MAP_STYLES[currentStyle.value]?.offline) return
+    stop()
+    onlineStyle = currentStyle.value
+    switchStyle(offlineStyleFor(onlineStyle))
+    if (!isOffline()) styleRecovery.start()
+  }
+  const stop = () => {
+    clearTimeout(firstStyleTimer)
+    target.off('error', replace)
+  }
+  target.on('error', replace)
+  target.once('style.load', stop)
+  firstStyleTimer = setTimeout(replace, STYLE_PATIENCE)
+}
 
 // Get current style name
 const currentStyleName = computed(() => {
@@ -723,6 +778,8 @@ onUnmounted(() => {
   clusterComposition.cleanup()
   localityLayer.cleanup()
   if (addDataLayerTimer) clearTimeout(addDataLayerTimer)
+  clearTimeout(firstStyleTimer)
+  styleRecovery.cancel()
   if (map.value) {
     map.value.remove()
     map.value = null
@@ -761,6 +818,7 @@ const initMap = () => {
     }
   })
 
+  guardFirstStyle(map.value)
   recoverEarlyContextLoss(map.value, mapContainer.value, () => MAP_STYLES[currentStyle.value].style)
   trackNorthUp(map.value, northUp)
   // MapLibre only resets pitch on compass clicks with visualizePitch enabled.
@@ -1686,6 +1744,7 @@ defineExpose({
         </button>
       </div>
 
+      <p v-if="searchHint" class="search-results search-hint" role="status">{{ searchHint }}</p>
       <!-- Search Results Dropdown -->
       <div v-if="showSearchResults && searchResults.length > 0" id="location-search-results" class="search-results" role="listbox" aria-label="Places">
         <button
@@ -1850,6 +1909,8 @@ defineExpose({
 
       <!-- Light/Dark Mode Toggle -->
       <ThemeToggleButton class="mode-toggle-btn" />
+      <InstallButton v-if="online" />
+      <OfflinePacksButton @open="openOfflinePacks" />
 
       <!-- Points / Clusters / Heatmap / Ranges -->
       <MapModeSwitch class="map-mode-switch--toolbar" />
@@ -1918,6 +1979,7 @@ defineExpose({
 <style scoped src="./map-container-styles.css"></style>
 
 <style scoped>
+.search-hint { padding: 10px 12px; color: var(--color-text-secondary); font-size: 13px; }
 .density-legend { position: absolute; z-index: 3; bottom: 64px; right: 10px; width: 176px; padding: 8px 10px; border-radius: 8px; color: var(--color-text-primary); background: var(--color-bg-secondary); border: 1px solid var(--color-border); font-size: 12px; pointer-events: auto; }
 .density-legend strong { display: block; margin-bottom: 8px; }
 .density-ramp { height: 9px; border-radius: 3px; }

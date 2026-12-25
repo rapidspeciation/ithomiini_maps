@@ -134,6 +134,16 @@ The [GBIF Download API](https://techdocs.gbif.org/en/data-use/api-downloads) sup
 
 Manifest version 2 lists sources and external chunks. The single Meier Group (`map_points_sanger.json`) and Doré (`map_points_dore.json`) files retain their original filenames for backward compatibility. Each GBIF chunk holds one tribe and source (`iNaturalist` or `GBIF (Museums & other)`), with at most 20 million UTF-8 bytes. Unknown external classifications stop the release. Unranked barcode clusters with only a known tribe stay at tribe level. The build excludes intermediate caches, including the combined map file.
 
+### Compact data files
+
+`npm run build` first runs `scripts/build_compact_data.py`, which compiles `public/data` into `.cache/compact_data/` (Python standard library only, about 20 s, instant when nothing changed). Vite lays the result over `dist/`:
+
+- `data/occurrences/*.wbin.gz`: every record in a lossless columnar format, one file for Sanger, one for Doré and one per tribe and external source. They replace the raw `occurrences/*.json` chunks. `map_points_sanger.json` and `map_points_dore.json` still ship, because the lab app reads them.
+- `data/packs/` and `data/offline_packs.json`: regional records, host-plant cells and the species summary for offline use.
+- `geo/*.topojson.gz`: offline basemaps. The Andes corridor in `neotropics_relief` is a hand-drawn approximation, not elevation data.
+
+File names carry a content hash. `scripts/wbin_codec.py` documents the format and `src/utils/wbinDecode.js` reads it in the browser. Run `npm run build:compact` before `npm run dev` to use these files in development. Without them, or with `SKIP_COMPACT_DATA=1`, the app reads the plain JSON files, and `check_release.py dist` refuses such a build.
+
 ## Deployment
 
 ### Automatic Deployment (Recommended)

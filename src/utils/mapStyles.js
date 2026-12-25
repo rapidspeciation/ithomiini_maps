@@ -1,3 +1,5 @@
+import { OFFLINE_STYLES } from './offlineBasemap'
+
 // Map style configurations - organized by theme
 export const MAP_STYLES = {
   // Day themes
@@ -95,6 +97,14 @@ export const MAP_STYLES = {
       }]
     }
   },
+  // Drawn from files on this device (offlineBasemap.js); also what the map falls back to without a connection.
+  'offline-light': {
+    name: 'Offline Atlas Light',
+    theme: 'day',
+    offline: true,
+    style: OFFLINE_STYLES['offline-light'],
+    pair: 'offline-dark'
+  },
   // Night themes
   dark: {
     name: 'Dark',
@@ -115,8 +125,18 @@ export const MAP_STYLES = {
     provider: 'Stadia',
     style: 'https://tiles.stadiamaps.com/styles/stamen_toner.json',
     pair: 'stadia-toner-lite'
+  },
+  'offline-dark': {
+    name: 'Offline Atlas Dark',
+    theme: 'night',
+    offline: true,
+    style: OFFLINE_STYLES['offline-dark'],
+    pair: 'offline-light'
   }
 }
+
+/** The basemap on this device that suits a basemap's light or dark land. */
+export const offlineStyleFor = styleKey => (MAP_STYLES[styleKey]?.theme === 'night' ? 'offline-dark' : 'offline-light')
 
 // Get the paired basemap for light/dark mode switching
 export const getBasemapPair = (currentBasemap, targetMode) => {

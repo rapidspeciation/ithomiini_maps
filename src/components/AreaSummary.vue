@@ -1,7 +1,10 @@
 <script setup>
+import { online } from '../utils/connectivity'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Check, Crosshair, Download, Image as ImageIcon, Leaf, RotateCw, X } from 'lucide-vue-next'
 import { useAreaSummaryStore } from '../stores/areaSummary'
+import { useDatasetStore } from '../stores/datasetStore'
+import { coverageSuffix, coverageText } from '../stores/recordFiles'
 import { useFilterStore } from '../stores/filterStore'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { ANY_BUTTERFLY, AREA_CSV_COLUMNS, AREA_RADII, BUTTERFLIES_HERE, activeFilterLabels, areaTable, butterfliesByEvidence, filterDescription, nameShortener, parseCoordinates } from '../utils/areaSummary'
@@ -16,6 +19,8 @@ const TOP = 5
 const area = useAreaSummaryStore()
 const filterStore = useFilterStore()
 const hostPlants = useHostPlantStore()
+const dataset = useDatasetStore()
+const coverageNote = computed(() => coverageText(dataset.regionalCoverage))
 
 const num = value => value.toLocaleString()
 const plural = (count, one, many) => `${num(count)} ${count === 1 ? one : many}`
@@ -53,10 +58,11 @@ const hostOf = plant => butterfliesByEvidence(plant).map(({ evidence, names }) =
 const download = computed(() => hostPlants.manifest?.metadata?.gbif_download_doi)
 const failedPhotos = ref(new Set())
 
-const fileName = computed(() => `area_summary_${coordinates.value.replace(', ', '_')}_${area.radius}km`)
+const fileName = computed(() => `area_summary_${coordinates.value.replace(', ', '_')}_${area.radius}km${coverageSuffix(dataset.regionalCoverage)}`)
 function exportCsv() {
+  const filters = [filterDescription(filterStore.filters, filterStore.boundingBox), coverageNote.value].filter(Boolean).join('; ')
   const settings = {
-    map_filters: filterDescription(filterStore.filters, filterStore.boundingBox),
+    map_filters: filters,
     plants_shown_for: hostsOfText.value,
     evidence_levels: evidenceNames.value,
     location_uncertainty: area.hideUncertain
@@ -119,6 +125,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
             <span>Only <em>{{ filterLabels.join(', ') }}</em></span>
             <button type="button" class="text-btn" data-screen-only @click="filterStore.resetAllFilters()">Clear filters</button>
           </p>
+          <p v-if="coverageNote" class="area-coverage" role="status">{{ coverageNote }}</p>
         </header>
 
         <section class="area-box specimens" aria-labelledby="area-specimens">
@@ -172,6 +179,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
             The plant records did not load.
             <button type="button" class="text-btn" data-screen-only @click="area.loadPlants()"><RotateCw :size="14" aria-hidden="true" /> Try again</button>
           </p>
+          <p v-else-if="area.plantsState === 'offline'" class="empty" role="status">Host plants of this area are not on this device. Offline packs cover Ecuador and the Tropical Andes only.</p>
           <p v-else-if="area.plantsState !== 'ready'" class="empty" role="status">Loading plant records…</p>
           <template v-else>
             <p v-if="!area.plants.records" class="empty">No mapped host-plant records within {{ area.radius }} km</p>
@@ -179,7 +187,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
               <p class="totals"><strong>{{ num(area.plants.plants.length) }}</strong> plant species <span>{{ plural(area.plants.records, 'GBIF record', 'GBIF records') }}</span></p>
               <ul class="rows">
                 <li v-for="plant in plantRows" :key="plant.name" class="plant-line">
-                  <a v-if="photoOf(plant) && !failedPhotos.has(plant.name)" class="thumb" :href="gbifOccurrenceUrl(photoOf(plant).gbifID)" target="_blank" rel="noopener noreferrer" :title="`Photo of ${plant.name}: see its GBIF record`">
+                  <a v-if="online && photoOf(plant) && !failedPhotos.has(plant.name)" class="thumb" :href="gbifOccurrenceUrl(photoOf(plant).gbifID)" target="_blank" rel="noopener noreferrer" :title="`Photo of ${plant.name}: see its GBIF record`">
                     <img :src="getTableThumbnailUrl(photoOf(plant).image_url)" :alt="`${plant.name}, photograph`" @error="failedPhotos.add(plant.name)" />
                   </a>
                   <span v-else class="thumb" aria-hidden="true"><Leaf :size="18" /></span>
@@ -248,6 +256,7 @@ h2 { font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhe
 .radius button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
 .radius button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
 .area-filters { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--color-text-secondary); }
+.area-coverage { color: var(--color-warning-text); font-weight: 600; }
 .text-btn { display: inline-flex; flex: none; align-items: center; gap: 4px; min-height: 24px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--color-accent-text); font-weight: 600; }
 .text-btn:hover { text-decoration: underline; }
 

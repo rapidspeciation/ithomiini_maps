@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Wings Atlas — Neotropical Butterfly Distribution Atlas",
+  "short_name": "Wings Atlas",
+  "description": "Records, ranges, mimicry rings, host plants and sequencing status of Neotropical butterflies, also without a connection.",
+  "lang": "en",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1a1a2e",
+  "background_color": "#1a1a2e",
+  "categories": ["education", "reference"],
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

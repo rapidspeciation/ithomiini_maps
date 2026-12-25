@@ -1,4 +1,6 @@
 /** Human-readable provenance and a precise vector/raster contract. */
+import { coverageText } from '../../stores/recordFiles'
+
 export function generateReadme(view) {
   const layers = view.layers
   const rasterNotes = []
@@ -64,7 +66,7 @@ VIEW AND PROVENANCE
   Dataset source: ${view.source}
   Filtered records: ${view.filteredRecordCount}
   Displayed records: ${view.displayedRecordCount}
-  View mode: ${view.mode}${view.rangeMethod ? ` (${view.rangeMethod})` : ''}
+${view.regional_coverage?.length ? `  REGIONAL SUBSET: ${coverageText(view.regional_coverage)}\n` : ''}  View mode: ${view.mode}${view.rangeMethod ? ` (${view.rangeMethod})` : ''}
   Color: ${view.colorBy} (${view.colorAttribute})
   Basemap style: ${view.basemapStyle}
   Canvas: ${view.canvas.width} x ${view.canvas.height} CSS pixels

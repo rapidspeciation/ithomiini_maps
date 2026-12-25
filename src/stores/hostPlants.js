@@ -7,6 +7,7 @@ import {
   hostIdLevelForAssociation,
 } from '../utils/hostPlantTable'
 import { makeRegionTest } from '../utils/countryLookup'
+import { fetchLocal } from '../utils/connectivity'
 import { useViewStore } from './viewStore'
 
 const HOST_ID_KEYS = ['species', 'genus', 'family']
@@ -95,7 +96,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
 
   async function fetchJson(path) {
     const basePath = import.meta.env.BASE_URL || '/'
-    const response = await fetch(`${basePath}data/host_plants/${path}`)
+    const response = await fetchLocal(`${basePath}data/host_plants/${path}`, { what: 'This host plant layer' })
     if (!response.ok) throw new Error(`Unable to load host plant data: ${path}`)
     return response.json()
   }
@@ -488,7 +489,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
   async function loadCountryBoundaries() {
     if (countryBoundaries.value) return countryBoundaries.value
     const basePath = import.meta.env.BASE_URL || '/'
-    const response = await fetch(`${basePath}data/country_boundaries.json`)
+    const response = await fetchLocal(`${basePath}data/country_boundaries.json`, { what: 'The country outlines' })
     if (!response.ok) throw new Error('Unable to load country outlines')
     countryBoundaries.value = await response.json()
     return countryBoundaries.value
@@ -927,21 +928,19 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
   async function loadMoreGalleryForSlug(slug, increment = 10) {
     await loadMetadata()
     const galleryIndexes = manifest.value?.metadata?.gallery_indexes_by_taxon || {}
-    if (galleryIndexes[slug] && !galleryIndexCache.value[slug]) {
-      galleryIndexCache.value = {
-        ...galleryIndexCache.value,
-        [slug]: await fetchJson(galleryIndexes[slug]),
-      }
-    }
     const currentLoadedForSlug = (galleryDataset.value?.items || [])
       .filter(item => item?.host_taxon_slug === slug)
       .length
     const current = galleryVisibleLimitBySlug.value[slug] || currentLoadedForSlug || 0
     const next = current + increment
-    galleryVisibleLimitBySlug.value = { ...galleryVisibleLimitBySlug.value, [slug]: next }
     galleryLoading.value = true
     galleryError.value = null
     try {
+      if (galleryIndexes[slug] && !galleryIndexCache.value[slug]) {
+        const index = await fetchJson(galleryIndexes[slug])
+        galleryIndexCache.value = { ...galleryIndexCache.value, [slug]: index }
+      }
+      galleryVisibleLimitBySlug.value = { ...galleryVisibleLimitBySlug.value, [slug]: next }
       await ensureGalleryPagesForLimit(slug, next)
       rebuildGalleryDatasetFromPages([slug], { preserveExisting: Boolean(galleryDataset.value?.metadata?.preview) })
       return galleryDataset.value

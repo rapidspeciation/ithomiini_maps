@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "python3 scripts/build_compact_data.py && vite build",
+    "build:compact": "python3 scripts/build_compact_data.py",
     "preview": "vite preview",
     "test": "vitest run",
     "test:py": "node scripts/run-pytest.mjs",

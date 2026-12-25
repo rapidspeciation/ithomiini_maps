@@ -6,6 +6,7 @@ import { buildHexGrid, interpolateHexColor } from '../hexGrid'
 import { resolveHeatmapRamp, resolveHexRamp } from '../heatmap'
 import { HEX_RAMP } from '../../composables/useDataLayer'
 import { foldMinorSegments } from '../sites'
+import { materializeRow } from '../wbinDecode'
 
 const GROUP_ATTRIBUTES = {
   species: 'scientific_name', subspecies: 'subspecies',
@@ -40,7 +41,7 @@ export function resolvePointFeatures(features, { attribute, palette, hiddenItems
     return {
       ...feature,
       properties: {
-        ...feature.properties,
+        ...materializeRow(feature.properties),
         display_color: palette[category] || '#6b7280',
         display_sort_key: 1,
         screen_x: x,

@@ -70,6 +70,8 @@ public/data/host_plants/host_plant_occurrences.json
 Dore_Ithomiini_records.xlsx
 public/data/map_points_dore.json
 .cache/
+# Compact record files, offline packs and basemaps (scripts/build_compact_data.py)
+.cache/compact_data/
 
 # Agent artifacts
 .work/
@@ -80,6 +82,7 @@ temp_gbif_download/
 .playwright/
 .sisyphus/
 *.png
+!public/icons/*.png
 test/*.mjs
 # ...except the no-AI guard of the tests (test/no-ai-core.mjs, loaded by vitest.config.js).
 !test/no-ai*.mjs

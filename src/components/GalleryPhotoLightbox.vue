@@ -4,6 +4,7 @@
 // shows a loading spinner and explicit error fallback if every source fails, and supports
 // click-to-toggle 100% pixels with mouse drag pan, ColorChecker A/B toggle, open-original link,
 // and Escape / backdrop close.
+import { online } from '../utils/connectivity'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import PanzoomImport from '@panzoom/panzoom'
 import { useWingFrame } from '../composables/useWingPhoto'
@@ -461,7 +462,7 @@ function onKey(e) {
               <div class="lb-spinner" />
             </div>
             <div v-else-if="loadError" class="lb-status lb-error" role="alert">
-              <p>Failed to load photo</p>
+              <p>{{ online ? 'Failed to load photo' : 'Photo needs a connection' }}</p>
               <a
                 v-if="openOriginalHref"
                 class="lb-link"
