@@ -73,7 +73,7 @@ function toggleModel() {
         {{ formatAssemblyAutosomes(goat.assembly_chromosomes) }}
       </p>
       <p v-if="goat?.assembly_level?.source === 'direct'">{{ goat.assembly_level.value }} assembly</p>
-      <p v-if="stats.rings">{{ stats.rings }} Doré mimicry {{ stats.rings === 1 ? 'ring' : 'rings' }}</p>
+      <p v-if="stats.rings">{{ stats.rings }} mimicry {{ stats.rings === 1 ? 'ring' : 'rings' }}</p>
       <button v-if="sdm.hasSDMForSpecies(name)" type="button" class="filter-tile"
         :aria-pressed="sdm.selectedSpecies.includes(name)" @click="toggleModel">
         {{ sdm.selectedSpecies.includes(name) ? 'Hide' : 'Show' }} distribution model

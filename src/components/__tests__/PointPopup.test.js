@@ -69,6 +69,19 @@ describe('PointPopup', () => {
     expect(host.textContent).toContain('Sex unknown · Male Agnosia · Female Doto')
   })
 
+  it('shows Heliconiini and cross-tribe rings', () => {
+    const ringOf = record => {
+      const host = mount({ coordinates: { lat: -1, lng: -77.6 }, points: [{ ...points[0], tribe: 'Heliconiini', ...record }] })
+      return [...host.querySelectorAll('.detail-row')].find(row => row.querySelector('dt')?.textContent === 'Mimicry ring')
+        ?.querySelector('dd').textContent
+    }
+    expect(ringOf({ scientific_name: 'Heliconius erato', mimicry_ring: 'Phyllis' })).toBe('Phyllis')
+    expect(ringOf({ scientific_name: 'Eueides isabella', mimicry_ring: 'Hermias' })).toBe('Hermias')
+    expect(ringOf({ scientific_name: 'Heliconius nattereri', mimicry_ring: 'Sex-dependent',
+      mimicry_ring_male: 'Eurimedia', mimicry_ring_female: 'Unknown' })).toBe('Sex unknown · Male Eurimedia · Female Unknown')
+    expect(ringOf({ scientific_name: 'Speyeria cybele', mimicry_ring: 'Unknown' })).toBeUndefined()
+  })
+
   it('opens clusters on a species overview with sites, then drills into specimens', async () => {
     let focused = null
     const host = mount({

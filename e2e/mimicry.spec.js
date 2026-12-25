@@ -10,7 +10,7 @@ test('browses ranked covers and keeps the filter controls in view', async ({ pag
   await page.locator(isMobile ? '.mobile-quick-bar button' : '.sidebar .action-btn')
     .filter({ hasText: 'Mimicry' }).click()
   const cards = page.locator('.ring-card')
-  await expect(cards).toHaveCount(45)
+  await expect(cards).toHaveCount(72)
   const agnosia = cards.filter({ hasText: 'Agnosia' })
   await expect(agnosia.locator('.species-name')).toHaveText('Pteronymia andreas')
   await agnosia.getByTitle('Next species').click()

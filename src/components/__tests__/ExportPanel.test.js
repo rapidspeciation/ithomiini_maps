@@ -159,3 +159,43 @@ it('exports blank/null subspecies for species-only rows like CAM070560 after loa
   const geoObj = JSON.parse(await blobs[1].text())
   expect(geoObj.features[0].properties.subspecies).toBeNull()
 })
+
+it('attributes the Heliconiini classification to Pérochon et al. beside Doré et al.', async () => {
+  mount('citation')
+  await nextTick()
+  const perochon = host.querySelector('.perochon-citation-section')
+  expect(host.querySelector('.dore-citation-section')).not.toBeNull()
+  expect([...perochon.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual([
+    'https://creativecommons.org/licenses/by/4.0/', 'https://doi.org/10.1111/geb.70127', 'https://doi.org/10.5281/zenodo.17236958',
+  ])
+  const text = perochon.textContent.replace(/\s+/g, ' ')
+  for (const part of ['Global Ecology and Biogeography 34(9): e70127', 'CC-BY-4.0', 'Chris Jiggins', 'Heliconius nattereri', 'Modified']) {
+    expect(text).toContain(part)
+  }
+})
+
+it('exports the rings of Heliconiini records in CSV and GeoJSON', async () => {
+  mount('export')
+  const dataset = useDatasetStore(pinia)
+  dataset.loading = false
+  const record = { genus: 'Heliconius', family: 'Nymphalidae', tribe: 'Heliconiini', source: 'Sanger Institute', lat: -1, lng: -77.6 }
+  dataset.allFeatures = [
+    { ...record, id: 'H1', scientific_name: 'Heliconius erato', mimicry_ring: 'Phyllis' },
+    { ...record, id: 'H2', scientific_name: 'Heliconius hecale', mimicry_ring: 'Hermias' },
+    { ...record, id: 'H3', scientific_name: 'Heliconius nattereri', mimicry_ring: 'Sex-dependent',
+      mimicry_ring_male: 'Eurimedia', mimicry_ring_female: 'Unknown' },
+  ]
+  await nextTick()
+  const blobs = []
+  vi.spyOn(URL, 'createObjectURL').mockImplementation(blob => { blobs.push(blob); return 'blob:test' })
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  for (const label of ['CSV', 'GeoJSON']) [...host.querySelectorAll('button')].find(b => b.textContent.includes(label)).click()
+
+  const [headers, ...rows] = (await blobs[0].text()).trim().split('\n').map(line => line.split(','))
+  const column = name => rows.map(row => row[headers.indexOf(name)])
+  expect(column('mimicry_ring')).toEqual(['Phyllis', 'Hermias', 'Sex-dependent'])
+  expect(column('mimicry_ring_male')).toEqual(['', '', 'Eurimedia'])
+  const { features } = JSON.parse(await blobs[1].text())
+  expect(features.map(f => f.properties.mimicry_ring)).toEqual(['Phyllis', 'Hermias', 'Sex-dependent'])
+})

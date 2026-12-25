@@ -9,6 +9,7 @@ import MimicrySelector from '../MimicrySelector.vue'
 import MimicryRingCard from '../MimicryRingCard.vue'
 
 const catalog = JSON.parse(readFileSync('public/data/mimicry_representatives.json', 'utf8'))
+const manifest = JSON.parse(readFileSync('public/data/data_manifest.json', 'utf8'))
 const sanger = {
   mimicry_ring: 'Agnosia', scientific_name: 'Athesis acrisione', source: 'Sanger Institute',
   id: 'A1', image_url: 'https://example.org/wing.jpg',
@@ -49,7 +50,7 @@ describe('Mimicry ring catalog', () => {
     expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}data/mimicry_representatives.json`)
     expect([...dataset.loadedSources]).toEqual(['Sanger Institute'])
     const rings = Object.values(dataset.mimicryPhotoLookup)
-    expect(rings.flatMap(ring => ring.representatives)).toHaveLength(525)
+    expect(rings.flatMap(ring => ring.representatives)).toHaveLength(635)
     dataset.addPhotosFromData([{ ...sanger, scientific_name: 'Brevioleria arzalia' }])
     expect(dataset.mimicryPhotoLookup.Agnosia.representatives).toEqual(catalog.rings.Agnosia)
     expect(dataset.getPhotoForItem({ scientific_name: 'Brevioleria arzalia' })?.url).toBe(sanger.image_url)
@@ -57,9 +58,9 @@ describe('Mimicry ring catalog', () => {
 
     app = createApp(MimicrySelector).use(pinia)
     app.mount(host)
-    expect(host.querySelectorAll('.ring-card')).toHaveLength(45)
-    expect(host.querySelectorAll('.living')).toHaveLength(37)
-    expect(host.querySelectorAll('.museum')).toHaveLength(5)
+    expect(host.querySelectorAll('.ring-card')).toHaveLength(72)
+    expect(host.querySelectorAll('.living')).toHaveLength(63)
+    expect(host.querySelectorAll('.museum')).toHaveLength(6)
     expect(host.querySelectorAll('.sanger')).toHaveLength(1)
     expect(host.querySelectorAll('.ring-photo-placeholder')).toHaveLength(2)
     for (const card of host.querySelectorAll('.ring-card')) {
@@ -125,6 +126,195 @@ describe('Mimicry ring catalog', () => {
     )
     const agnosia = cards.find(card => card.querySelector('.ring-name').textContent === 'Agnosia')
     expect(agnosia.querySelector('.ring-subtitle')).toBeNull()
+  })
+})
+
+describe('Tribe filter pills', () => {
+  const ringsOf = tribe => Object.keys(catalog.ring_tribes).filter(ring => catalog.ring_tribes[ring].includes(tribe)).sort()
+  const shared = Object.keys(catalog.ring_tribes).filter(ring => catalog.ring_tribes[ring].length > 1).sort()
+  const pills = () => [...host.querySelectorAll('.tribe-pill')]
+  const names = () => [...host.querySelectorAll('.ring-name')].map(el => el.textContent)
+  const card = ring => [...host.querySelectorAll('.ring-card')].find(el => el.querySelector('.ring-name').textContent === ring)
+  const speciesOf = ring => card(ring).querySelector('.species-name').textContent
+  const choose = async (tribe) => {
+    pills().find(pill => pill.textContent.trim().startsWith(tribe)).click()
+    await nextTick()
+  }
+  const mountSelector = () => {
+    app = createApp(MimicrySelector).use(pinia)
+    app.mount(host)
+  }
+
+  it('reads the tribes from the manifest, or from the photo catalog when the manifest has none', async () => {
+    const dataset = await loadData(catalog)
+    expect(dataset.mimicryRingTribes).toEqual(catalog.ring_tribes)
+    dataset.manifest = { ...manifest, ring_tribes: { Hermias: ['Ithomiini'] } }
+    expect(useDataStore().mimicryRingTribes).toEqual({ Hermias: ['Ithomiini'] })
+    expect(manifest.ring_tribes).toEqual(catalog.ring_tribes)
+  })
+
+  it('has no pills for a version 1 catalog without tribes', async () => {
+    const { ring_tribes: _, ...older } = catalog
+    await loadData(older)
+    mountSelector()
+    expect(pills()).toHaveLength(0)
+    expect(host.querySelectorAll('.ring-card')).toHaveLength(72)
+  })
+
+  it('counts and filters the cards and the dropdown', async () => {
+    await loadData(catalog)
+    mountSelector()
+    const group = host.querySelector('[role="group"]')
+    expect(group.getAttribute('aria-label')).toBe('Filter mimicry rings by tribe')
+    expect(pills().map(pill => pill.textContent.trim())).toEqual(['All 71', 'Ithomiini 44', 'Heliconiini 38', 'Cross-tribe 11'])
+    host.querySelector('.dropdown-trigger').click()
+    for (const [tribe, rings] of [['Ithomiini', ringsOf('Ithomiini')], ['Heliconiini', ringsOf('Heliconiini')],
+      ['Cross-tribe', shared], ['All', Object.keys(catalog.rings).sort()]]) {
+      await choose(tribe)
+      expect(names()).toEqual(rings)
+      expect([...host.querySelectorAll('.option-name')].map(el => el.textContent)).toEqual(rings)
+      expect(pills().filter(pill => pill.getAttribute('aria-pressed') === 'true').map(pill => pill.textContent.trim().split(' ')[0]))
+        .toEqual([tribe])
+    }
+    expect([...host.querySelectorAll('.tribe-tag')].map(tag => tag.closest('.ring-card').querySelector('.ring-name').textContent))
+      .toEqual(shared)
+  })
+
+  it('searches within the chosen tribe and says so when nothing matches', async () => {
+    await loadData(catalog)
+    mountSelector()
+    await choose('Heliconiini')
+    host.querySelector('.dropdown-trigger').click()
+    await nextTick()
+    const input = host.querySelector('.dropdown-search input')
+    input.value = 'Agnosia'
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(host.querySelectorAll('.dropdown-option')).toHaveLength(0)
+    expect(host.querySelector('.dropdown-empty').textContent.trim()).toBe('No Heliconiini rings match "Agnosia"')
+  })
+
+  it('also filters the sections of an active taxonomy filter', async () => {
+    const dataset = await loadData(catalog)
+    dataset.allFeatures = [
+      { ...sanger, tribe: 'Ithomiini', genus: 'Athesis' },
+      { ...sanger, id: 'H1', tribe: 'Heliconiini', genus: 'Heliconius', mimicry_ring: 'Phyllis' },
+    ]
+    useDataStore().filters.genus = ['Athesis']
+    mountSelector()
+    const sections = () => [...host.querySelectorAll('.section-count')].map(el => el.textContent)
+    expect(sections()).toEqual(['1', '71'])
+    await choose('Heliconiini')
+    expect(sections()).toEqual(['38'])
+    expect(card('Phyllis').textContent).toContain('Not in filter')
+  })
+
+  it('keeps selected rings of another tribe in the Selected bar', async () => {
+    const dataset = await loadData(catalog)
+    dataset.allFeatures = [...dataset.allFeatures, { ...sanger, id: 'H1', mimicry_ring: 'Phyllis' }]
+    mountSelector()
+    card('Agnosia').querySelector('.ring-toggle').click()
+    await choose('Heliconiini')
+    card('Phyllis').querySelector('.ring-toggle').click()
+    await nextTick()
+    expect(card('Agnosia')).toBeUndefined()
+    expect([...host.querySelectorAll('.selection-tag')].map(tag => tag.textContent.trim())).toEqual(['Agnosia', 'Phyllis'])
+    expect(useDataStore().filters.mimicry).toEqual(['Agnosia', 'Phyllis'])
+  })
+
+  it('shows a Heliconiini butterfly on every card under Heliconiini and the Ithomiini covers elsewhere', async () => {
+    await loadData(catalog)
+    mountSelector()
+    await choose('Heliconiini')
+    for (const ring of ringsOf('Heliconiini')) {
+      expect(speciesOf(ring)).toBe(catalog.rings[ring].find(rep => rep.tribe === 'Heliconiini').scientific_name)
+      expect(card(ring).querySelector('.photo-credit')).not.toBeNull()
+    }
+    for (const tribe of ['Ithomiini', 'Cross-tribe', 'All']) {
+      await choose(tribe)
+      for (const ring of shared) expect(speciesOf(ring)).toBe(catalog.rings[ring][0].scientific_name)
+    }
+  })
+
+  it('keeps the species the user stepped to, and never carries a subspecies position to another species', async () => {
+    await loadData(catalog)
+    mountSelector()
+    const [cover] = catalog.rings.Hermias
+    card('Hermias').querySelector('[title="Next subspecies"]').click()
+    await nextTick()
+    expect(speciesOf('Hermias')).toBe(cover.scientific_name)
+    const stepped = card('Hermias').querySelector('.subsp-name').textContent
+    expect(stepped).not.toBe(cover.subspecies)
+    await choose('Heliconiini')
+    const first = catalog.rings.Hermias.find(rep => rep.tribe === 'Heliconiini')
+    expect(card('Hermias').querySelector('.subsp-name').textContent).toBe(first.subspecies || 'Species level')
+    await choose('All')
+    expect(card('Hermias').querySelector('.subsp-name').textContent).toBe(stepped)
+    card('Hermias').querySelector('[title="Next species"]').click()
+    await nextTick()
+    const second = speciesOf('Hermias')
+    await choose('Heliconiini')
+    expect(speciesOf('Hermias')).toBe(second)
+  })
+
+  it('shows Hermathena as a browsable card that cannot be selected', async () => {
+    await loadData(catalog)
+    mountSelector()
+    await choose('Heliconiini')
+    const hermathena = card('Hermathena')
+    expect(hermathena.classList).toContain('photos-only')
+    expect(hermathena.querySelector('.ring-count').textContent).toBe('Photos only')
+    expect(hermathena.querySelector('.ring-toggle')).toBeNull()
+    expect(hermathena.querySelector('.photo-credit').textContent).toContain('bewambay')
+    hermathena.querySelector('[title="Next subspecies"]').click()
+    await nextTick()
+    expect(hermathena.querySelector('.source-badge').textContent.trim()).toBe('Museum')
+    expect(hermathena.querySelector('.photo-credit').textContent).toContain('Chris Jiggins')
+  })
+})
+
+describe('Photo credit', () => {
+  const mountCard = (currentRep, onToggle = () => {}) => {
+    app = createApp(MimicryRingCard, { ring: 'Phyllis', recordCount: 3, currentRep, onToggle })
+    app.mount(host)
+    return host.querySelector('.photo-credit')
+  }
+  // Keep a click on the link from leaving the test page.
+  const click = element => element.dispatchEvent(new Event('click', { bubbles: true, cancelable: true }))
+
+  it('links the credit to its source and does not toggle the card', () => {
+    const toggle = vi.fn()
+    const [rep] = catalog.rings.Phyllis
+    const link = mountCard(rep, toggle)
+    expect(link.tagName).toBe('A')
+    expect(link.textContent).toBe(rep.credit)
+    expect(link.title).toBe(rep.credit)
+    expect(link.getAttribute('href')).toBe(rep.observation_url)
+    expect(link.target).toBe('_blank')
+    expect(link.rel).toBe('noopener noreferrer')
+    expect(link.closest('button')).toBeNull()
+    click(link.querySelector('.credit-name'))
+    expect(toggle).not.toHaveBeenCalled()
+    host.querySelector('.ring-toggle').click()
+    expect(toggle).toHaveBeenCalledOnce()
+  })
+
+  it('shortens the name but never the licence, for every credited photo', () => {
+    const credited = Object.values(catalog.rings).flat().filter(rep => rep.credit)
+    expect(credited).toHaveLength(110)
+    for (const rep of credited) {
+      const link = mountCard(rep)
+      expect(link.textContent).toBe(rep.credit)
+      expect(link.querySelector('.credit-license').textContent).toBe(` (${rep.license})`)
+      app.unmount()
+    }
+    app = null
+  })
+
+  it('is plain text without a source page, and absent without a credit', () => {
+    expect(mountCard({ ...sanger, credit: 'Ana' }).tagName).toBe('SPAN')
+    app.unmount()
+    expect(mountCard(sanger)).toBeNull()
   })
 })
 

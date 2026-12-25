@@ -28,6 +28,8 @@ const props = defineProps({
   recordCount: { type: Number, default: 0 },
   /** Optional 1-line clarifying subtitle shown below the ring name */
   subtitle: { type: String, default: '' },
+  /** Whether Ithomiini and Heliconiini share this ring */
+  crossTribe: { type: Boolean, default: false },
 })
 
 const emit = defineEmits([
@@ -72,6 +74,14 @@ const cropImgStyle = computed(() => {
     top: `${(-y / h * 100).toFixed(3)}%`,
     objectFit: 'fill',
   }
+})
+
+// "Name / iNaturalist (CC-BY-4.0)": a long name is shortened, the licence never is.
+const credit = computed(() => {
+  const text = props.currentRep?.credit
+  if (!text) return null
+  const [, name, license] = text.match(/^(.*\S)( \([^()]*\))$/) || [null, text, '']
+  return { text, name, license, url: props.currentRep.observation_url }
 })
 
 const photoLabels = { living: 'Living', museum: 'Museum', sanger: 'Meier Group' }
@@ -193,10 +203,19 @@ const photoType = computed(() => {
     <!-- Ring Info -->
     <div class="ring-info">
       <span class="ring-name">{{ ring }}</span>
+      <span v-if="crossTribe" class="tribe-tag" title="Shared by Ithomiini and Heliconiini">Cross-tribe</span>
       <span v-if="subtitle" class="ring-subtitle">{{ subtitle }}</span>
       <span v-if="!recordCount" class="ring-count">{{ currentRep ? 'Photos only' : 'No records' }}</span>
       <span v-else-if="unavailable" class="ring-count unavailable-text">Not in filter</span>
       <span v-else class="ring-count">{{ recordCount.toLocaleString() }} {{ recordCount === 1 ? 'record' : 'records' }}</span>
+      <component
+        :is="credit.url ? 'a' : 'span'"
+        v-if="credit"
+        class="photo-credit"
+        v-bind="credit.url ? { href: credit.url, target: '_blank', rel: 'noopener noreferrer' } : {}"
+        :title="credit.text"
+        @click.stop
+      ><span class="credit-name">{{ credit.name }}</span><span class="credit-license">{{ credit.license }}</span></component>
     </div>
 
     <!-- Selection indicator -->
@@ -271,12 +290,13 @@ const photoType = computed(() => {
   background: rgb(var(--color-accent-rgb) / 0.1);
 }
 
-.ring-card.unavailable {
-  opacity: 0.7;
+/* Fade the photo only: the text and the photo credit stay readable. */
+.ring-card.unavailable .ring-photo {
+  opacity: 0.45;
 }
 
-.ring-card.unavailable:hover {
-  opacity: 0.9;
+.ring-card.unavailable:hover .ring-photo {
+  opacity: 0.8;
 }
 
 /* Clip the photo independently so the badge can straddle the corner. */
@@ -472,9 +492,77 @@ const photoType = computed(() => {
   margin-bottom: 4px;
 }
 
-.ring-count {
+/* The block below the name; records and credit follow on their own lines. */
+.tribe-tag {
+  display: table;
+  margin: 0 auto 4px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 4px;
   font-size: 0.7rem;
-  color: var(--color-text-muted);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.ring-count {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+/* Photo credit: a link above the card's toggle */
+.photo-credit {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 24px;
+  margin: 2px auto -6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--color-text-secondary);
+}
+
+.credit-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.credit-license {
+  flex-shrink: 0;
+  white-space: pre;
+}
+
+a.photo-credit {
+  text-decoration: none;
+}
+
+a.photo-credit .credit-name {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a.photo-credit:hover {
+  color: var(--color-accent-text);
+}
+
+a.photo-credit:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  a.photo-credit {
+    min-height: 44px;
+    margin: 0 auto -10px;
+  }
 }
 
 .ring-count.unavailable-text {
