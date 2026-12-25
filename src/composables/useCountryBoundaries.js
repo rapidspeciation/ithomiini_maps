@@ -68,7 +68,12 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
     if (!isOffline()) {
       try {
         const response = await fetch(BOUNDARIES_URL)
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        if (!response.ok) {
+          // The server answered, so the file is missing: say so instead of quietly drawing coarser borders.
+          boundariesFailed.value = true
+          log.map.error('Failed to load country boundaries:', new Error(`HTTP ${response.status}`))
+          return null
+        }
         boundariesData = await response.json()
         boundariesFailed.value = false
         return boundariesData

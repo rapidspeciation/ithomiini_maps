@@ -160,7 +160,7 @@ it('exports blank/null subspecies for species-only rows like CAM070560 after loa
   expect(geoObj.features[0].properties.subspecies).toBeNull()
 })
 
-it('names the region in the CSV file when an offline pack limits the records', async () => {
+it('names the region in the CSV and GeoJSON files when an offline pack limits the records', async () => {
   mount('export')
   await nextTick()
   const dataset = useDatasetStore(pinia)
@@ -173,8 +173,13 @@ it('names the region in the CSV file when an offline pack limits the records', a
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
   const names = []
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { names.push(this.download) })
-  ;[...host.querySelectorAll('button')].find(b => b.textContent.includes('CSV')).click()
-  expect(names[0]).toMatch(/_ecuador_offline\.csv$/)
+  const save = label => [...host.querySelectorAll('button')].find(b => b.textContent.includes(label)).click()
+  save('CSV')
+  save('GeoJSON')
+  expect(names).toEqual([expect.stringMatching(/_ecuador_offline\.csv$/), expect.stringMatching(/_ecuador_offline\.geojson$/)])
+  dataset.regionalCoverage = []
+  save('GeoJSON')
+  expect(names[2]).toMatch(/_\d+\.geojson$/)
 })
 
 it('attributes the Heliconiini classification to Pérochon et al. beside Doré et al.', async () => {

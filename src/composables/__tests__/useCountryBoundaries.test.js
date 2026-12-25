@@ -1,8 +1,13 @@
 // @vitest-environment node
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ref, shallowRef } from 'vue'
 import { sharedBorders, useCountryBoundaries } from '../useCountryBoundaries'
+import { loadOfflineCountries } from '../../utils/offlineBasemap'
 
+const OFFLINE_BORDERS = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { offline: true }, geometry: null }] }
+vi.mock('../../utils/offlineBasemap', async importOriginal => ({ ...await importOriginal(), loadOfflineCountries: vi.fn() }))
+
+beforeEach(() => { loadOfflineCountries.mockReset().mockResolvedValue(OFFLINE_BORDERS) })
 afterEach(() => vi.unstubAllGlobals())
 
 function setup() {
@@ -89,4 +94,38 @@ it('reports borders that could not load, and clears the report when they do', as
   await addBoundariesLayer()
   expect(boundariesFailed.value).toBe(false)
   expect(map.addSource).toHaveBeenCalledOnce()
+})
+
+it('does not replace borders the server refused with the coarser offline ones', async () => {
+  const { map, addBoundariesLayer, boundariesFailed } = setup()
+  vi.stubGlobal('navigator', { onLine: true })
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })))
+  await addBoundariesLayer()
+  expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/geo\/countries\.json$/))
+  expect(boundariesFailed.value).toBe(true)
+  expect(loadOfflineCountries).not.toHaveBeenCalled()
+  expect(map.addSource).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['the browser is offline', false, 0],
+  ['the network fails although the browser says it is online', true, 1],
+])('draws the offline borders when %s', async (_, onLine, requests) => {
+  const { map, addBoundariesLayer, boundariesFailed } = setup()
+  vi.stubGlobal('navigator', { onLine })
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch') }))
+  boundariesFailed.value = true // left by an earlier request
+  await addBoundariesLayer()
+  expect(fetch).toHaveBeenCalledTimes(requests)
+  expect(boundariesFailed.value).toBe(false)
+  expect(map.addSource.mock.lastCall[1].data).toEqual(OFFLINE_BORDERS)
+})
+
+it('reports the borders when the offline ones are missing too', async () => {
+  const { map, addBoundariesLayer, boundariesFailed } = setup()
+  vi.stubGlobal('navigator', { onLine: false })
+  loadOfflineCountries.mockRejectedValue(new Error('not on this device'))
+  await addBoundariesLayer()
+  expect(boundariesFailed.value).toBe(true)
+  expect(map.addSource).not.toHaveBeenCalled()
 })

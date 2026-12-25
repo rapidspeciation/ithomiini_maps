@@ -153,7 +153,7 @@ const exportGeoJSON = () => {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `ithomiini_data_${shortHash}_${Date.now()}.geojson`
+    link.download = `ithomiini_data_${shortHash}_${Date.now()}${coverageSuffix(dataset.regionalCoverage)}.geojson`
     link.click()
     URL.revokeObjectURL(url)
 
