@@ -19,6 +19,7 @@ import {
   setProxyMode,
   setR2ConfigForTest,
 } from '../imageProxy'
+import { online } from '../connectivity'
 
 describe('imageProxy', () => {
   beforeEach(() => {
@@ -45,6 +46,14 @@ describe('imageProxy', () => {
     expect(getProxiedUrl(path)).toBe(local)
     expect(getDirectImageUrl(path)).toBe(local)
     expect(getImageUrlCandidates(path, { width: 400 })).toEqual([local])
+  })
+
+  it('keeps local atlas images while offline, when photos of other sites are left out', () => {
+    online.value = false
+    try {
+      expect(getImageUrlCandidates('images/mimicry/hermathena.webp')).toHaveLength(1)
+      expect(getImageUrlCandidates('https://example.org/a.jpg')).toEqual([])
+    } finally { online.value = true }
   })
 
   it('does not treat absolute, protocol-relative or data URLs as local', () => {

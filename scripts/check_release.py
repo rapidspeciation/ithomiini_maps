@@ -169,9 +169,15 @@ def validate_app(root):
     needed = {'./index.html', './manifest.webmanifest', './data/data_manifest.json', './data/offline_packs.json',
               f"./data/{startup['compact_path']}", f"./data/{manifest['lite_field_summary']['path']}",
               *(f"./{manifest['basemaps'][name]['path']}" for name in ('americas_offline', 'world_offline')),
-              *(f'./icons/{name}' for name in ICONS),
+              *(f'./icons/{name}' for name in ICONS), *(f'./{url}' for url in local_photos(root)),
               *(f'./assets/{path.name}' for path in (root / 'assets').iterdir() if path.suffix in {'.js', '.css'})}
     assert needed <= set(shell), f'Not kept for offline use: {sorted(needed - set(shell))}'
+
+
+def local_photos(root):
+    """Mimicry photos that ship with the atlas, as addresses relative to the site root."""
+    rings = json.loads((root / 'data' / 'mimicry_representatives.json').read_bytes())['rings']
+    return {rep['image_url'] for reps in rings.values() for rep in reps if not re.match(r'[a-z]+:|//', rep['image_url'])}
 
 
 def validate(root):
@@ -220,6 +226,9 @@ def validate(root):
         if 'file' in info:
             rows = json.loads((data / info['file']).read_bytes())
             totals[source] = len(rows)
+            # map_points_dore.json is not in git, so a local copy can be older than the code that builds it.
+            assert source != DORE or all('taxon_status' in row for row in rows), (
+                f"{info['file']} predates the current taxonomy: run python scripts/process_data.py --build-dore-layer")
             ring_counts.update(row['mimicry_ring'] for row in rows)
         else:
             assert info['chunks'] == [c['id'] for c in manifest['chunks'] if c['source'] == source]
@@ -232,6 +241,8 @@ def validate(root):
     assert set(totals) == set(manifest['sources'])
     assert set(totals) == SOURCES, set(totals)
     assert (data / 'taxonomy_search_aliases.json').exists(), 'Missing taxonomy_search_aliases.json'
+    shipped = {path.relative_to(root).as_posix() for path in (root / 'images' / 'mimicry').iterdir()}
+    assert local_photos(root) == shipped, f'Mimicry photos: {sorted(local_photos(root) ^ shipped)}'
     taxonomy_dir = root.parent / 'data' / 'taxonomy'
     if taxonomy_dir.exists():
         for csv_name in ('backbone_taxa.csv', 'synonym_map.csv', 'provisional_taxa.csv', 'retained_color_forms.csv'):

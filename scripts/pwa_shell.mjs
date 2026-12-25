@@ -26,7 +26,9 @@ export function shellAssets(dist, files = walk(dist)) {
   ] : [`data/${startup.file}`]
   const assets = [
     'index.html', 'manifest.webmanifest',
-    ...files.filter(file => /^icons\//.test(file) || /^assets\/.+\.(js|css|svg|woff2)$/.test(file)),
+    // The mimicry photos that ship with the atlas (nine plates, 0.1 MB) work offline. Those of other sites do not.
+    ...files.filter(file => /^icons\//.test(file) || /^images\/mimicry\/.+\.webp$/.test(file) ||
+      /^assets\/.+\.(js|css|svg|woff2)$/.test(file)),
     ...STARTUP_DATA, ...compact,
   ]
   const missing = assets.filter(file => !existsSync(path.join(dist, file)))

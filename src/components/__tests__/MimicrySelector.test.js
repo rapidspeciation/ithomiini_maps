@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDataStore } from '../../stores/data'
+import { online } from '../../utils/connectivity'
 import { getProxyState } from '../../utils/imageProxy'
 import { useDatasetStore } from '../../stores/datasetStore'
 import MimicrySelector from '../MimicrySelector.vue'
@@ -479,6 +480,30 @@ describe('Ring card photography', () => {
     await nextTick()
     expect(new URL(image().src).searchParams.get('w')).toBe('400')
     expect(image().style.cssText).toBe('')
+  })
+
+  it('shows the photos that ship with the atlas offline, and the others when the connection is back', async () => {
+    const plate = catalog.rings.Hermathena.find(rep => rep.image_url.startsWith('images/mimicry/'))
+    const rep = ref(plate)
+    const placeholder = () => host.querySelector('.ring-photo-placeholder')?.textContent
+    online.value = false
+    try {
+      app = createApp(() => h(MimicryRingCard, { ring: 'Hermathena', currentRep: rep.value }))
+      app.mount(host)
+      expect(host.querySelector('img').src).toContain(plate.image_url)
+      rep.value = sanger
+      await nextTick()
+      expect(host.querySelector('img')).toBeNull()
+      expect(placeholder()).toBe('Photo needs a connection')
+      online.value = true
+      await nextTick()
+      const shown = host.querySelector('img').src
+      expect(shown).toContain('example.org')
+      host.querySelector('img').dispatchEvent(new Event('load'))
+      online.value = false
+      await nextTick()
+      expect(host.querySelector('img').src).toBe(shown)
+    } finally { online.value = true }
   })
 
   it('requests a larger image for tight crops on a 3× display', () => {

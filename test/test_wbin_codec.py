@@ -316,7 +316,7 @@ def test_release_check_covers_the_installable_app(tmp_path):
             "basemaps": {name: {"path": f"geo/{name}.gz"} for name in ("americas_offline", "world_offline")}}
     kept = ["index.html", "manifest.webmanifest", "assets/app.js", *(f"icons/{name}" for name in sorted(check_release.ICONS)),
             "data/data_manifest.json", "data/offline_packs.json", "data/occurrences/s.wbin.gz", "data/packs/lite.json.gz",
-            "geo/americas_offline.gz", "geo/world_offline.gz"]
+            "images/mimicry/plate.webp", "geo/americas_offline.gz", "geo/world_offline.gz"]
 
     def worker(build="0123456789ab", files=kept):
         listed = json.dumps(["./", *(f"./{file}" for file in files)], indent=2)
@@ -331,6 +331,8 @@ def test_release_check_covers_the_installable_app(tmp_path):
         shutil.copytree(ROOT / "public" / "icons", root / "icons", dirs_exist_ok=True)
         shutil.copy(ROOT / "index.html", root)
         write(root / "data" / "data_manifest.json", data)
+        write(root / "data" / "mimicry_representatives.json", {"rings": {"Phyllis": [
+            {"image_url": "images/mimicry/plate.webp"}, {"image_url": "https://example.org/photo.jpg"}]}})
         write(root / "version.json", {"build": "0123456789ab"})
         (root / "sw.js").write_text(worker())
         return root
@@ -352,6 +354,7 @@ def test_release_check_covers_the_installable_app(tmp_path):
         "no_version": lambda root: (root / "version.json").unlink(),
         "listed_but_missing": lambda root: (root / "sw.js").write_text(worker(files=[*kept, "assets/gone.js"])),
         "not_listed": lambda root: (root / "sw.js").write_text(worker(files=kept[:-1])),
+        "photo_not_listed": lambda root: (root / "sw.js").write_text(worker(files=[f for f in kept if "mimicry/" not in f])),
     }
     for name, change in faults.items():
         root = app(name)

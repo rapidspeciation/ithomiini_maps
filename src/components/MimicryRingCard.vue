@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { online } from '../utils/connectivity'
 import { getImageUrlCandidates, getProxyState } from '../utils/imageProxy'
 import WingPhoto from './WingPhoto.vue'
 
@@ -55,7 +56,8 @@ const cropBox = computed(() => {
 // proxy state, so recomputing the chain mid-retry could skip a working URL.
 const candidates = ref([])
 const imageFailed = ref(false)
-watch([() => props.currentRep, getProxyState().mode], ([rep]) => {
+watch([() => props.currentRep, getProxyState().mode, online], ([rep], [previous]) => {
+  if (!online.value && rep === previous) return // keep a photo already shown
   const w = cropBox.value?.[2] || 1
   const density = Math.min(3, Math.max(2, window.devicePixelRatio || 1))
   const width = Math.round(Math.min(600 * density, Math.max(400, 180 * density / w)))
@@ -130,7 +132,7 @@ const photoType = computed(() => {
           <circle cx="8.5" cy="8.5" r="1.5"/>
           <polyline points="21 15 16 10 5 21"/>
         </svg>
-        <span>No photo</span>
+        <span>{{ online || !currentRep?.image_url ? 'No photo' : 'Photo needs a connection' }}</span>
       </div>
 
       <span
