@@ -505,7 +505,7 @@ def compile_data(public: Path, out: Path, workers: int) -> None:
         clades["Ithomiini"].append(described[DORE])
     packs = [
         _pack("lite-field", "included", "Lite field atlas",
-              "Sanger records, every species' summary, taxonomy, host plants and a basic map. Always installed.",
+              "Meier Group records, every species' summary, taxonomy, host plants and a basic map.",
               [described[SANGER], _descriptor("summary", summary_file, id="lite_field_summary",
                                               species_count=len(summary["species"])), *startup, basemap["americas_offline"]],
               included=True)]
@@ -521,8 +521,8 @@ def compile_data(public: Path, out: Path, workers: int) -> None:
     packs += [
         _pack("full-atlas", "full", "Full atlas", "Every record of the three tribes.",
               [file for files in clades.values() for file in files], tribes=manifest["tribes"]),
-        _pack("basemap-neotropics", "basemap", "Neotropics map",
-              "Countries, country names, grid lines and an approximate outline of the Andes.",
+        _pack("basemap-neotropics", "basemap", "Offline Neotropics Basemap",
+              "Country names and a latitude and longitude grid for the offline map.",
               [basemap["neotropics_relief"], basemap["world_offline"]])]
     catalog = {"version": 1, "compact_format": FORMAT, "generated_at": manifest["generated_at"], "packs": packs}
     catalog["build_id"] = hashlib.sha256(_dump([catalog, compact])).hexdigest()[:16]

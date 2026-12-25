@@ -1,9 +1,8 @@
+import { fetchLocal, isOffline } from '../utils/connectivity'
 import { decodeWbinPayload } from '../utils/wbinClient'
 
 /** Compact record files are `.wbin.gz`; anything else is a plain JSON array of records. */
 export const isCompactPath = path => /\.wbin(\.gz)?$/.test(path || '')
-
-const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false
 
 /** The current manifest's file for a chunk, found by its stable id, or by its source when the source is one file. */
 export function currentFile(manifest, wanted) {
@@ -33,9 +32,11 @@ export function createRecordReader({ onManifest } = {}) {
     return refreshing
   }
 
-  const request = (path, signal) => {
+  // A chunk that is not on the device is not asked for offline. The startup layer always is: the app is empty without it.
+  const request = ({ tribe, source }, path, signal) => {
     const url = `${import.meta.env.BASE_URL}data/${path}`
-    return signal ? fetch(url, { signal }) : fetch(url)
+    if (signal) return fetchLocal(url, { signal, what: tribe ? `${source}, ${tribe}` : source })
+    return fetch(url)
   }
 
   /**
@@ -44,13 +45,13 @@ export function createRecordReader({ onManifest } = {}) {
    */
   return async function readRecords(wanted, signal) {
     let { path, count } = wanted
-    let response = await request(path, signal)
+    let response = await request(wanted, path, signal)
     if (response.status === 404 && isCompactPath(path) && !isOffline()) {
       let next = currentFile(refreshed, wanted)
       if (!next || next.path === path) next = currentFile(await refreshManifest(), wanted)
       if (next && next.path !== path) {
         ({ path, count } = next)
-        response = await request(path, signal)
+        response = await request(wanted, path, signal)
       }
     }
     if (!response.ok) throw new Error(`${path} returned ${response.status}`)
@@ -95,7 +96,7 @@ export function installedProviders(wanted, descriptors = []) {
 
 /** The records an installed file holds for a chunk, and the region they are limited to (null for a full chunk). */
 export async function readInstalled(wanted, file, signal) {
-  const response = await fetch(`${import.meta.env.BASE_URL}${file.url}`, { signal })
+  const response = await fetchLocal(`${import.meta.env.BASE_URL}${file.url}`, { signal, what: 'An offline pack' })
   if (!response.ok) throw new Error(`${file.url} returned ${response.status}`)
   const table = await decodeWbinPayload(await response.arrayBuffer())
   if (table.rowCount !== file.record_count) throw new Error(`Incomplete ${file.url}`)
@@ -115,3 +116,10 @@ export function summarizeCoverage(parts) {
   }
   return [...regions.values()]
 }
+
+const REGION_NAMES = { region_ecuador: 'Ecuador', region_tropical_andes: 'Tropical Andes' }
+export const regionName = id => REGION_NAMES[id] || id
+
+/** Which records an export made from regional packs is limited to, in words; empty when every source is complete. */
+export const coverageText = coverage => coverage
+  .map(({ region, sources }) => `${sources.join(', ')}: only records from ${regionName(region)} (offline pack).`).join(' ')

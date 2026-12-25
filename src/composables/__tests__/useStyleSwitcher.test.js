@@ -131,10 +131,14 @@ describe('useStyleSwitcher', () => {
     expect(currentStyle.value).toBe('light')
     expect(map.value.setStyle).toHaveBeenLastCalledWith(MAP_STYLES.light.style, { diff: false })
 
-    // If the fallback also fails, clear setStyleChanging instead of looping.
+    // If the fallback also fails, the map on this device takes over.
     fire('error', { error: new Error('offline') })
+    expect(currentStyle.value).toBe('offline-light')
+    expect(map.value.setStyle).toHaveBeenLastCalledWith(MAP_STYLES['offline-light'].style, { diff: false })
+    // It needs no server, so nothing is tried after it.
+    fire('error', { error: new Error('no data') })
     expect(setStyleChanging).toHaveBeenLastCalledWith(false)
-    expect(map.value.setStyle).toHaveBeenCalledTimes(3)
+    expect(map.value.setStyle).toHaveBeenCalledTimes(4)
   })
 
   it('ignores tile errors once the new style has parsed', () => {

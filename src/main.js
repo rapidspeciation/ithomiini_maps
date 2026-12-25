@@ -15,8 +15,13 @@ app.use(pinia)
 app.mount('#app')
 
 // Initialize theme store (applies stored theme on load)
+import { registerServiceWorker } from './composables/usePwaUpdate'
 import { useThemeStore } from './stores/theme'
 const themeStore = useThemeStore(pinia)
+
+// After the first load, so keeping the app for offline use does not slow it down.
+if (document.readyState === 'complete') registerServiceWorker()
+else window.addEventListener('load', () => registerServiceWorker(), { once: true })
 
 // Log build info for debugging
 log.data.info('Wings Atlas')

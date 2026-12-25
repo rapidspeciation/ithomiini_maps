@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { log } from '../utils/logger'
+import { isOffline } from '../utils/connectivity'
 
 /** Nominatim rows to search results, keeping the first of rows with the same name (it lists some places twice). */
 export function toSearchResults(rows) {
@@ -25,6 +26,7 @@ export function useLocationSearch(map) {
   const searchQuery = ref('')
   const searchResults = ref([])
   const isSearching = ref(false)
+  const searchHint = ref('') // why there are no results, when it is not the query
   const showSearchResults = ref(false)
   // Row highlighted with the arrow keys (-1: none; Enter then takes the first row).
   const activeIndex = ref(-1)
@@ -32,8 +34,15 @@ export function useLocationSearch(map) {
   let searchDebounceTimer = null
 
   const searchLocation = async (query) => {
+    searchHint.value = ''
     if (!query || query.length < 2) {
       searchResults.value = []
+      return
+    }
+
+    if (isOffline()) {
+      searchResults.value = []
+      searchHint.value = 'Place search needs a connection'
       return
     }
 
@@ -119,6 +128,7 @@ export function useLocationSearch(map) {
   }
 
   const clearSearch = () => {
+    searchHint.value = ''
     searchQuery.value = ''
     searchResults.value = []
     showSearchResults.value = false
@@ -134,6 +144,7 @@ export function useLocationSearch(map) {
     searchQuery,
     searchResults,
     isSearching,
+    searchHint,
     showSearchResults,
     activeIndex,
     searchInputRef,

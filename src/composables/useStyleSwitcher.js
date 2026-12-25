@@ -1,5 +1,6 @@
 import { ref } from 'vue'
-import { MAP_STYLES } from '../utils/mapStyles'
+import { MAP_STYLES, offlineStyleFor } from '../utils/mapStyles'
+import { isOffline } from '../utils/connectivity'
 
 export function useStyleSwitcher(map, addDataLayer, callbacks = {}) {
   const currentStyle = ref(callbacks.initialStyle && MAP_STYLES[callbacks.initialStyle] ? callbacks.initialStyle : 'dark')
@@ -21,8 +22,11 @@ export function useStyleSwitcher(map, addDataLayer, callbacks = {}) {
     }
   }
 
-  const switchStyle = (styleName, options = {}) => {
+  const switchStyle = (requested, options = {}) => {
     const target = map.value
+    // Without a connection a remote basemap cannot load: its offline counterpart takes its place.
+    const styleName = isOffline() && MAP_STYLES[requested] && !MAP_STYLES[requested].offline
+      ? offlineStyleFor(requested) : requested
     const styleConfig = MAP_STYLES[styleName]
     if (!target || !styleConfig) return
 
@@ -97,6 +101,8 @@ export function useStyleSwitcher(map, addDataLayer, callbacks = {}) {
         : null
       if (!options.isFallback && fallbackStyle) {
         switchStyle(fallbackStyle, { isFallback: true })
+      } else if (!styleConfig.offline) {
+        switchStyle(offlineStyleFor(styleName), { isFallback: true })
       } else {
         setStyleChanging?.(false)
       }

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Wings Atlas">
+  <defs>
+    <path id="fore" d="M250 246C262 178 322 104 424 88c26-4 42 12 37 38-12 66-74 128-205 142z"/>
+    <path id="hind" d="M256 268c74-6 138 10 158 54 18 42-10 92-58 100-52 8-92-50-104-128z"/>
+    <clipPath id="wings"><use href="#fore"/><use href="#hind"/></clipPath>
+    <g id="side">
+      <use href="#fore" fill="#4ade80"/>
+      <use href="#hind" fill="#12a572"/>
+      <!-- Meridians and parallels of the atlas, drawn as the veins of the wings. -->
+      <g clip-path="url(#wings)" fill="none" stroke="#1a1a2e" stroke-width="9">
+        <circle cx="256" cy="256" r="84"/>
+        <circle cx="256" cy="256" r="152"/>
+        <path d="M256 256 474 76M256 262 500 196M256 266 440 330M256 270 376 440"/>
+      </g>
+    </g>
+  </defs>
+  <rect id="field" width="512" height="512" rx="112" fill="#1a1a2e"/>
+  <g id="mark">
+    <use href="#side"/>
+    <use href="#side" transform="matrix(-1 0 0 1 512 0)"/>
+    <path d="M256 196c10 0 15 10 15 26v132c0 22-7 42-15 42s-15-20-15-42V222c0-16 5-26 15-26z" fill="#f1f5f4"/>
+    <path d="M252 200c-6-34-22-62-48-80M260 200c6-34 22-62 48-80" fill="none" stroke="#f1f5f4" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>

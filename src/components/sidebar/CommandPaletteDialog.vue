@@ -841,7 +841,7 @@ defineExpose({ open: () => { dialogOpen.value = true } })
                   @click="searchPlaces"
                 >
                   <svg class="cmd-place-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                  <span class="cmd-item-label">{{ places.isSearching.value ? 'Searching places…' : `Search places for “${query.trim()}”` }}</span>
+                  <span class="cmd-item-label">{{ places.searchHint.value ? places.searchHint.value : places.isSearching.value ? 'Searching places…' : `Search places for “${query.trim()}”` }}</span>
                 </button>
                 <button
                   v-for="place in placeResults"

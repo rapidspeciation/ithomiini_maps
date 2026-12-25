@@ -1,4 +1,5 @@
 <script setup>
+import { online } from '../utils/connectivity'
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { useDataStore } from '../stores/data'
@@ -69,7 +70,7 @@ const isHostGalleryLoading = computed(() =>
   (
     hostPlantStore.loading ||
     hostPlantStore.galleryLoading ||
-    !hostPlantStore.galleryDataset
+    (!hostPlantStore.galleryDataset && !hostPlantStore.galleryError)
   )
 )
 
@@ -219,7 +220,7 @@ const ensureHostPlantGalleryData = async () => {
   await hostPlantStore.loadMetadata()
   await hostPlantStore.loadGallery()
   const sample = hostPlantGallery.specimensWithImages.value.find(item => item.image_url)
-  if (sample?.image_url) checkWsrvForUrl(sample.image_url)
+  if (sample?.image_url && online.value) checkWsrvForUrl(sample.image_url)
 }
 
 const setGalleryMode = async (mode) => {
@@ -1231,6 +1232,7 @@ watch(() => store.filteredGeoJSON, () => {
   })
 })
 
+watch(online, connected => { if (connected && hostPlantStore.galleryError) ensureHostPlantGalleryData() })
 watch(() => hostPlantStore.galleryDataset, () => {
   if (galleryMode.value !== 'host-plants') return
   currentIndex.value = 0
@@ -1328,8 +1330,11 @@ watch(currentIndex, () => {
         <circle cx="8.5" cy="8.5" r="1.5"/>
         <polyline points="21 15 16 10 5 21"/>
       </svg>
-      <h3>No Images Available</h3>
-      <p>
+      <h3>{{ !online && galleryMode === 'host-plants' && hostPlantStore.galleryError ? 'Photos Need a Connection' : 'No Images Available' }}</h3>
+      <p v-if="galleryMode === 'host-plants' && hostPlantStore.galleryError">
+        {{ online ? 'The host plant photos did not load.' : 'Host plant photos are not kept on this device.' }}
+      </p>
+      <p v-else>
         {{ galleryMode === 'host-plants'
           ? 'No host plant occurrence images are available for the current plant filter.'
           : 'No specimens in the current filter have images attached.' }}
@@ -1438,7 +1443,7 @@ watch(currentIndex, () => {
                 <line x1="12" y1="8" x2="12" y2="12"/>
                 <line x1="12" y1="16" x2="12.01" y2="16"/>
               </svg>
-              <p>Failed to load image</p>
+              <p>{{ online ? 'Failed to load image' : 'Photo needs a connection' }}</p>
             </div>
 
             <!-- Image (hidden while loading) -->

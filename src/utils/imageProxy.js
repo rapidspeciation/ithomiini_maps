@@ -15,6 +15,7 @@
  * never route to R2; they use wsrv.nl in auto/r2/wsrv mode and fall back to their direct URL.
  */
 import { ref } from 'vue'
+import { isOffline, online } from './connectivity'
 
 export const DEFAULT_R2_MEDIA_BASE = 'https://wings-media.ithomiini-ikiam.com'
 
@@ -178,7 +179,7 @@ function buildR2HealthUrl() {
 }
 
 function probeR2Health(bustCache = false) {
-  if (!isR2Enabled() || typeof Image === 'undefined') return Promise.resolve()
+  if (!isR2Enabled() || typeof Image === 'undefined' || isOffline()) return Promise.resolve()
   if (r2ProbeInFlight) return Promise.resolve()
   r2ProbeInFlight = true
   r2LastProbeAt = Date.now()
@@ -241,7 +242,7 @@ function maybeScheduleR2RecoveryProbe() {
  * @param {string} [testFileId] - A known-public Google Drive file ID
  */
 export function checkAllTiers(testFileId) {
-  if (typeof Image === 'undefined') return Promise.resolve()
+  if (typeof Image === 'undefined' || isOffline()) return Promise.resolve()
   const probes = []
 
   if (isR2Enabled()) {
@@ -642,7 +643,8 @@ export function getDirectImageUrl(originalUrl) {
  * fallback tiers used when the preferred candidate fails or stalls.
  */
 export function getImageUrlCandidates(originalUrl, options = {}) {
-  if (!originalUrl) return []
+  // Photos are online only. Read reactively, so they come back with the connection.
+  if (!originalUrl || !online.value) return []
   const width = options.width || 2000
   const primary = resolveUrl(originalUrl, width)
   const mode = effectiveProxyMode()

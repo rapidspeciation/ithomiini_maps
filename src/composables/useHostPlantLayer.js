@@ -3,6 +3,7 @@ import { useHostPlantStore } from '../stores/hostPlants'
 import { useFilterStore } from '../stores/filterStore'
 import { removeLayerAndSource } from '../utils/mapHelpers'
 import { log } from '../utils/logger'
+import { online } from '../utils/connectivity'
 import { generateColoredShapeImage, getColoredShapeImageName } from '../utils/shapes'
 
 const SOURCE_PREFIX = 'host-plant-source'
@@ -214,6 +215,11 @@ export function useHostPlantLayer(map, options = {}) {
     ],
     () => { updateLayer().catch(error => log.map.error('Host plants: layer update failed', error)) }
   )
+
+  // Back online: ask again for the plants that were not on this device.
+  watch(online, connected => {
+    if (connected && hostPlantStore.occurrenceError) updateLayer().catch(error => log.map.error('Host plants: layer update failed', error))
+  })
 
   watch(
     () => hostPlantStore.opacity,

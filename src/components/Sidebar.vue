@@ -12,6 +12,7 @@ import DateFilter from './DateFilter.vue'
 import TimeSlider from './TimeSlider.vue'
 import SidebarMapSettings from './SidebarMapSettings.vue'
 import DatabaseUpdateSection from './DatabaseUpdateSection.vue'
+import { online } from '../utils/connectivity'
 import { useCamidAutocomplete } from '../composables/useCamidAutocomplete'
 import { displayStatusLabel, displayTribeLabel, getStatusTooltip } from '../utils/constants'
 import { SUITABILITY_RAMPS, colorbarGradient, novelHatch, zoneKeyColors } from '../utils/suitabilityRamp'
@@ -708,7 +709,7 @@ hostPlantStore.loadMetadata().catch(() => {})
         <p class="filter-hint" role="status" v-if="store.loadHint">{{ store.loadHint }}</p>
         <p class="filter-hint" role="alert" v-if="store.chunkError">
           {{ store.chunkError }}
-          <button class="filter-tile" type="button" :disabled="!!store.sourceLoading.size"
+          <button v-if="online" class="filter-tile" type="button" :disabled="!!store.sourceLoading.size"
             @click="store.retrySelection()">Retry</button>
         </p>
         <p class="filter-hint" v-if="store.filters.source.length === 0" style="margin-top: 6px;">
@@ -1252,6 +1253,9 @@ hostPlantStore.loadMetadata().catch(() => {})
               </div>
             </div>
 
+            <p v-if="!online && hostPlantStore.selectedTaxonSlugs.length > 0 && hostPlantStore.occurrenceError" class="filter-hint" role="status">
+              Plant records on the map need a connection.
+            </p>
             <p v-if="hostPlantStore.loading" class="filter-hint">Loading host plant metadata...</p>
             <p v-else-if="hostPlantTaxaForSelection.length === 0" class="filter-hint">
               No host plant associations with GBIF map points at this evidence level.

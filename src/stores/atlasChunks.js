@@ -12,9 +12,10 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
   let selection = null
   let settled
 
-  return function sync(manifest, sources, tribes) {
+  return function sync(manifest, sources, tribes, { again = false } = {}) {
     const key = JSON.stringify([sources, tribes])
-    if (selection === key) return settled
+    // `again` asks once more for the parts that came from a region's pack.
+    if (selection === key && !again) return settled
     failedChunks.clear()
     selection = key
     const current = ++generation

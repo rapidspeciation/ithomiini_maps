@@ -2,10 +2,14 @@
 import { defineAsyncComponent, ref, shallowRef, computed, onMounted, provide, watch } from 'vue'
 import { useDataStore } from './stores/data'
 import { usePlanningStore } from './stores/planning'
+import { useInstallPrompt } from './composables/useInstallPrompt'
 import { useMobileLayout } from './composables/useMobileLayout'
 import { Images, Map as MapIcon, Menu, Search, SlidersHorizontal, Table2, X } from 'lucide-vue-next'
 import ThemeMenu from './components/ThemeMenu.vue'
 import ThemeToggleButton from './components/ThemeToggleButton.vue'
+import InstallButton from './components/InstallButton.vue'
+import OfflinePacksButton from './components/OfflinePacksButton.vue'
+import UpdatePill from './components/UpdatePill.vue'
 import Sidebar from './components/Sidebar.vue'
 import MapEngine from './components/MapEngine.vue'
 import DataTable from './components/DataTable.vue'
@@ -26,6 +30,10 @@ import { checkAllTiers, extractGoogleDriveFileId } from './utils/imageProxy'
 import { log } from './utils/logger'
 import { linkedView, searchWithView } from './utils/viewParam'
 
+const OfflinePacksModal = defineAsyncComponent(() => import('./components/OfflinePacksModal.vue'))
+const IosInstallSheet = defineAsyncComponent(() => import('./components/IosInstallSheet.vue'))
+const { showIosSheet } = useInstallPrompt()
+const showOfflinePacks = ref(false)
 const SequencingCoverage = defineAsyncComponent(() => import('./components/SequencingCoverage.vue'))
 const store = useDataStore()
 const mobileLayout = useMobileLayout()
@@ -278,6 +286,7 @@ provide('openImageGallery', openImageGallery)
 provide('openExport', openExport)
 provide('directExportMap', directExportMap)
 provide('setView', setView)
+provide('openOfflinePacks', () => { showOfflinePacks.value = true })
 provide('mapRef', mapRef)
 
 onMounted(async () => {
@@ -416,6 +425,10 @@ onMounted(async () => {
       </Transition>
     </Teleport>
 
+    <OfflinePacksModal v-if="showOfflinePacks" @close="showOfflinePacks = false" />
+    <IosInstallSheet v-if="showIosSheet" />
+    <UpdatePill v-if="!editingFigure" />
+
     <!-- Command Palette Dialog (Ctrl+K / Cmd+K) -->
     <CommandPaletteDialog ref="commandPaletteRef" />
 
@@ -448,6 +461,8 @@ onMounted(async () => {
             <div class="mobile-menu-header">
               <ThemeMenu />
               <ThemeToggleButton class="mobile-theme-toggle" />
+              <OfflinePacksButton :icon-size="20" @open="showOfflinePacks = true" />
+              <InstallButton icon-only />
               <button class="mobile-sidebar-close" @click="showMobileSidebar = false" aria-label="Close menu">
                 <X aria-hidden="true" />
               </button>
@@ -634,9 +649,15 @@ onMounted(async () => {
   min-height: 44px;
 }
 
+/* Room for five controls of 44 px on the narrowest phones. */
+.mobile-menu-header .theme-menu-chevron {
+  display: none;
+}
+
 .mobile-sidebar-close,
 .mobile-theme-toggle {
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;

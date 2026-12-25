@@ -4,6 +4,7 @@
  * Has its own species selection, independent from the occurrence data filter.
  */
 import { defineStore } from 'pinia'
+import { isOffline } from '../utils/connectivity'
 import { ref, computed } from 'vue'
 
 export const useSDMStore = defineStore('sdm', () => {
@@ -56,7 +57,7 @@ export const useSDMStore = defineStore('sdm', () => {
   }
 
   async function fetchMetadata() {
-    if (metadata.value) return
+    if (metadata.value || isOffline()) return // the range models are online only
     loading.value = true
     try {
       const basePath = import.meta.env.BASE_URL || '/'

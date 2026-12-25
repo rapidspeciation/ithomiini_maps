@@ -1,4 +1,5 @@
 <script setup>
+import { online } from '../utils/connectivity'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Check, Crosshair, Download, Image as ImageIcon, Leaf, RotateCw, X } from 'lucide-vue-next'
 import { useAreaSummaryStore } from '../stores/areaSummary'
@@ -172,6 +173,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
             The plant records did not load.
             <button type="button" class="text-btn" data-screen-only @click="area.loadPlants()"><RotateCw :size="14" aria-hidden="true" /> Try again</button>
           </p>
+          <p v-else-if="area.plantsState === 'offline'" class="empty" role="status">Host plants of this area are not on this device. The Ecuador and Tropical Andes offline packs include them.</p>
           <p v-else-if="area.plantsState !== 'ready'" class="empty" role="status">Loading plant records…</p>
           <template v-else>
             <p v-if="!area.plants.records" class="empty">No mapped host-plant records within {{ area.radius }} km</p>
@@ -179,7 +181,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
               <p class="totals"><strong>{{ num(area.plants.plants.length) }}</strong> plant species <span>{{ plural(area.plants.records, 'GBIF record', 'GBIF records') }}</span></p>
               <ul class="rows">
                 <li v-for="plant in plantRows" :key="plant.name" class="plant-line">
-                  <a v-if="photoOf(plant) && !failedPhotos.has(plant.name)" class="thumb" :href="gbifOccurrenceUrl(photoOf(plant).gbifID)" target="_blank" rel="noopener noreferrer" :title="`Photo of ${plant.name}: see its GBIF record`">
+                  <a v-if="online && photoOf(plant) && !failedPhotos.has(plant.name)" class="thumb" :href="gbifOccurrenceUrl(photoOf(plant).gbifID)" target="_blank" rel="noopener noreferrer" :title="`Photo of ${plant.name}: see its GBIF record`">
                     <img :src="getTableThumbnailUrl(photoOf(plant).image_url)" :alt="`${plant.name}, photograph`" @error="failedPhotos.add(plant.name)" />
                   </a>
                   <span v-else class="thumb" aria-hidden="true"><Leaf :size="18" /></span>

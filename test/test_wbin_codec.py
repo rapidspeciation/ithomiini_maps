@@ -304,6 +304,58 @@ def test_release_check_accepts_a_good_build_and_finds_faults(small_public, compa
     broken("lab_app", lambda root: (root / "data" / "map_points_dore.json").unlink())
 
 
+def test_release_check_covers_the_installable_app(tmp_path):
+    """The app files a build needs to be installed and to start offline, each fault on its own."""
+    data = {"sources": {SANGER: {"default": True, "compact_path": "occurrences/s.wbin.gz"}},
+            "lite_field_summary": {"path": "packs/lite.json.gz"},
+            "basemaps": {name: {"path": f"geo/{name}.gz"} for name in ("americas_offline", "world_offline")}}
+    kept = ["index.html", "manifest.webmanifest", "assets/app.js", *(f"icons/{name}" for name in sorted(check_release.ICONS)),
+            "data/data_manifest.json", "data/offline_packs.json", "data/occurrences/s.wbin.gz", "data/packs/lite.json.gz",
+            "geo/americas_offline.gz", "geo/world_offline.gz"]
+
+    def worker(build="0123456789ab", files=kept):
+        listed = json.dumps(["./", *(f"./{file}" for file in files)], indent=2)
+        return f"const SHELL_CACHE = `${{SHELL_PREFIX}}{build}`\nconst CRITICAL_SHELL_ASSETS = {listed}\nconst BATCH = 8\n"
+
+    def app(name):
+        root = tmp_path / name
+        for file in kept:
+            (root / file).parent.mkdir(parents=True, exist_ok=True)
+            (root / file).write_bytes(b"x")
+        shutil.copy(ROOT / "public" / "manifest.webmanifest", root)
+        shutil.copytree(ROOT / "public" / "icons", root / "icons", dirs_exist_ok=True)
+        shutil.copy(ROOT / "index.html", root)
+        write(root / "data" / "data_manifest.json", data)
+        write(root / "version.json", {"build": "0123456789ab"})
+        (root / "sw.js").write_text(worker())
+        return root
+
+    check_release.validate_app(app("good"))
+
+    def absolute_start(root):
+        manifest = load(root / "manifest.webmanifest")
+        write(root / "manifest.webmanifest", {**manifest, "start_url": "/"})
+
+    faults = {
+        "no_manifest": lambda root: (root / "manifest.webmanifest").unlink(),
+        "absolute_start": absolute_start,
+        "no_icon": lambda root: (root / "icons" / "apple-touch-icon.png").unlink(),
+        "empty_icon": lambda root: (root / "icons" / "icon-192.png").write_bytes(b""),
+        "no_worker": lambda root: (root / "sw.js").unlink(),
+        "placeholder": lambda root: (root / "sw.js").write_text(worker("__BUILD_HASH__")),
+        "other_build": lambda root: (root / "sw.js").write_text(worker("ba9876543210")),
+        "no_version": lambda root: (root / "version.json").unlink(),
+        "listed_but_missing": lambda root: (root / "sw.js").write_text(worker(files=[*kept, "assets/gone.js"])),
+        "not_listed": lambda root: (root / "sw.js").write_text(worker(files=kept[:-1])),
+    }
+    for name, change in faults.items():
+        root = app(name)
+        change(root)
+        with pytest.raises((AssertionError, FileNotFoundError)):
+            check_release.validate_app(root)
+            pytest.fail(f"{name} passed")
+
+
 def test_the_built_site_passes_the_release_check():
     dist = ROOT / "dist"
     manifest = dist / "data" / "data_manifest.json"

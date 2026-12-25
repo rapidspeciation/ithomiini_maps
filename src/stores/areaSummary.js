@@ -5,7 +5,9 @@ import { SANGER } from '../utils/sequencing'
 import { placeLabel } from '../utils/popupFacts'
 import { useFilterStore } from './filterStore'
 import { useHostPlantStore } from './hostPlants'
+import { useOfflinePacksStore } from './offlinePacksStore'
 import { useViewStore } from './viewStore'
+import { fetchLocal, isOffline } from '../utils/connectivity'
 
 const DEFAULT_RADIUS = 15
 const FOLDER = `${import.meta.env.BASE_URL || '/'}data/host_plants/`
@@ -13,6 +15,7 @@ const FOLDER = `${import.meta.env.BASE_URL || '/'}data/host_plants/`
 export const useAreaSummaryStore = defineStore('areaSummary', () => {
   const filterStore = useFilterStore()
   const hostPlants = useHostPlantStore()
+  const offlinePacks = useOfflinePacksStore()
 
   const centre = ref(null) // { lat, lng }; null while the summary is closed
   const radius = ref(DEFAULT_RADIUS)
@@ -52,7 +55,7 @@ export const useAreaSummaryStore = defineStore('areaSummary', () => {
   })
 
   // ── Plants: at most four one-degree files ──
-  const plantsState = ref('idle') // loading, ready or error
+  const plantsState = ref('idle') // loading, ready, error, or offline when the place is in no installed pack
   const plantRecords = shallowRef([])
   const cells = new Map()
   let cellIndex = null
@@ -60,7 +63,7 @@ export const useAreaSummaryStore = defineStore('areaSummary', () => {
   let controller = null
 
   async function read(path, signal) {
-    const response = await fetch(FOLDER + path, { signal })
+    const response = await fetchLocal(FOLDER + path, { signal })
     if (!response.ok) throw new Error(`Unable to load ${path}`)
     return response.json()
   }
@@ -80,7 +83,14 @@ export const useAreaSummaryStore = defineStore('areaSummary', () => {
       ])
       cellIndex = index
       const present = names.filter(name => name in index.cells)
-      await Promise.all(present.filter(name => !cells.has(name)).map(async name => {
+      const packed = await offlinePacks.readAreaCells(present.filter(name => !cells.has(name)))
+      for (const [name, cell] of packed) cells.set(name, plantRows(cell))
+      const remote = present.filter(name => !cells.has(name))
+      if (remote.length && isOffline()) {
+        if (current === request) plantsState.value = 'offline'
+        return
+      }
+      await Promise.all(remote.map(async name => {
         cells.set(name, plantRows(await read(`area_cells/${name}.json`, signal)))
       }))
       if (current !== request) return
@@ -107,7 +117,7 @@ export const useAreaSummaryStore = defineStore('areaSummary', () => {
   const photos = shallowRef(new Map())
   let photosAsked = false
   async function loadPhotos() {
-    if (photosAsked) return
+    if (photosAsked || isOffline()) return
     photosAsked = true
     try {
       const { items } = await read('host_plant_gallery_preview.json')

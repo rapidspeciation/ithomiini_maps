@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { writeShell } from './scripts/pwa_shell.mjs'
 
 function sourceRevision() {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA
@@ -74,6 +75,18 @@ export default defineConfig({
       if (compact) {
         cpSync(COMPACT_DIR, dir, { recursive: true, filter: file => !path.basename(file).startsWith('.') })
       }
+    },
+  }, {
+    name: 'atlas-sw-manifest',
+    apply: 'build',
+    // After atlas-public-assets: the service worker lists and hashes the finished folder.
+    writeBundle: {
+      order: 'post',
+      sequential: true,
+      handler({ dir }) {
+        const { build, assets } = writeShell(dir)
+        this.info(`service worker ${build}: ${assets.length} files in the offline shell`)
+      },
     },
   }],
 

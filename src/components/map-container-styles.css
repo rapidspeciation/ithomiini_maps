@@ -1220,6 +1220,14 @@
     left: 0;
   }
 }
+/* "Offline" or a download's percentage makes the row longer. */
+@media (min-width: 1280px) and (max-width: 1359px) {
+  .map-layer-controls:has(.pill) .map-mode-switch--toolbar {
+    position: absolute;
+    top: 96px;
+    left: 0;
+  }
+}
 @media (min-width: 769px) {
   .panel-docked .map-mode-switch--toolbar {
     position: absolute;

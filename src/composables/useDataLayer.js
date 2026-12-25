@@ -744,9 +744,12 @@ export function useDataLayer(map, options = {}) {
     }
     const sourceSignature = JSON.stringify([sourceOptions.cluster, sourceOptions.clusterMaxZoom,
       sourceOptions.clusterRadius, Object.keys(clusterProperties || {})])
+    // New data while tiles of the old data still load (the startup layer followed at once by a pack) can leave MapLibre 5.16
+    // with new markers over the old feature list, and hovering or clicking them then fails. A new source cannot mix the two.
+    const stillLoading = Boolean(existingSource) && map.value.isSourceLoaded?.('points-source') === false
     const needsSourceRebuild = !existingSource ||
       sourceSignature !== lastSourceSignature ||
-      pointLayerTypeChanged
+      pointLayerTypeChanged || stillLoading
 
     for (const subscription of modeSubscriptions.splice(0)) subscription?.unsubscribe?.()
     if (hexHoverPopup) { hexHoverPopup.remove(); hexHoverPopup = null }

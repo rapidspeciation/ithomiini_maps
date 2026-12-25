@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+import struct
 import sys
 from collections import Counter
 from pathlib import Path
@@ -22,6 +23,7 @@ PACKS = {'lite-field', 'region-ecuador', 'region-tropical-andes', 'clade-ithomii
          'clade-haeterini', 'full-atlas', 'basemap-neotropics'}
 DORE_RECORDS = 19271
 DIST_LIMIT = 750_000_000
+ICONS = {'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'}
 
 
 def unpack(path, size, raw_size, raw_sha256):
@@ -124,6 +126,54 @@ def validate_compact(root, manifest, dore_records=DORE_RECORDS):
     assert present == referenced, f'Unreferenced or missing files: {sorted(present ^ referenced)}'
 
 
+def png_size(path):
+    """Width and height of a PNG, or None for any other file."""
+    head = path.read_bytes()[:24]
+    return struct.unpack('>II', head[16:24]) if head[:8] == b'\x89PNG\r\n\x1a\n' else None
+
+
+def validate_app(root):
+    """The files that make a build installable and usable offline."""
+    app = json.loads((root / 'manifest.webmanifest').read_text())
+    # The site lives in a sub-folder, so every address has to be relative.
+    for key in ('start_url', 'scope'):
+        assert app[key].startswith('./'), f'{key} is not relative: {app[key]}'
+    assert app['name'] and app['short_name'] and app['display'] == 'standalone'
+    for name in sorted(ICONS):
+        icon = root / 'icons' / name
+        assert icon.is_file() and icon.stat().st_size > 0, f'Missing icon {name}'
+        assert name.endswith('.svg') or png_size(icon), f'{name} is not a PNG'
+    for icon in app['icons']:
+        assert not re.match(r'/|[a-z]+:', icon['src']), f"Icon address is not relative: {icon['src']}"
+        path = root / icon['src']
+        assert path.is_file(), f"Missing icon {icon['src']}"
+        if path.suffix == '.png':
+            assert icon['sizes'] == '{}x{}'.format(*png_size(path)), f"{icon['src']} is not {icon['sizes']}"
+    assert {'192x192', '512x512'} <= {icon['sizes'] for icon in app['icons']}, 'Browsers ask for 192 and 512 px icons'
+    assert any('maskable' in icon.get('purpose', '') for icon in app['icons'])
+    page = (root / 'index.html').read_text()
+    assert 'rel="manifest"' in page and 'rel="apple-touch-icon"' in page
+
+    worker = (root / 'sw.js').read_text()
+    for placeholder in ('__BUILD_HASH__', '__CRITICAL_SHELL_ASSETS__'):
+        assert placeholder not in worker, f'sw.js still has {placeholder}'
+    build = json.loads((root / 'version.json').read_text())['build']
+    assert re.fullmatch(r'[0-9a-f]{12}', build), build
+    assert f'${{SHELL_PREFIX}}{build}`' in worker, 'sw.js and version.json are of different builds'
+    shell = json.loads(re.search(r'^const CRITICAL_SHELL_ASSETS = (\[.*?\])$', worker, re.S | re.M).group(1))
+    assert len(shell) == len(set(shell)) and shell[0] == './', 'Offline file list'
+    missing = [url for url in shell[1:] if not url.startswith('./') or not (root / url).is_file()]
+    assert not missing, f'The offline file list names files that are not in the build: {missing}'
+    manifest = json.loads((root / 'data' / 'data_manifest.json').read_text())
+    startup = next(info for info in manifest['sources'].values() if info.get('default'))
+    needed = {'./index.html', './manifest.webmanifest', './data/data_manifest.json', './data/offline_packs.json',
+              f"./data/{startup['compact_path']}", f"./data/{manifest['lite_field_summary']['path']}",
+              *(f"./{manifest['basemaps'][name]['path']}" for name in ('americas_offline', 'world_offline')),
+              *(f'./icons/{name}' for name in ICONS),
+              *(f'./assets/{path.name}' for path in (root / 'assets').iterdir() if path.suffix in {'.js', '.css'})}
+    assert needed <= set(shell), f'Not kept for offline use: {sorted(needed - set(shell))}'
+
+
 def validate(root):
     data = root / 'data'
     manifest = json.loads((data / 'data_manifest.json').read_text())
@@ -181,6 +231,7 @@ def validate(root):
         unwanted = caches | {'taxonomic_corrections_applied.json', 'taxonomic_curation_report.json', '.build_state.json'}
         assert not any(p.name in unwanted for p in files)
         validate_compact(root, manifest)
+        validate_app(root)
         size = sum(p.stat().st_size for p in files)
         assert size <= DIST_LIMIT, size
         print(f'{len(files)} files, {size / 1e6:.1f} MB')

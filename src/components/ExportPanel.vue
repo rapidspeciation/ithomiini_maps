@@ -1,4 +1,6 @@
 <script setup>
+import { useDatasetStore } from '../stores/datasetStore'
+import { coverageText } from '../stores/recordFiles'
 import { ref, computed, watch } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
@@ -8,6 +10,7 @@ import { log } from '../utils/logger'
 import { materializeRow } from '../utils/wbinDecode'
 
 const store = useDataStore()
+const dataset = useDatasetStore()
 const hostPlantStore = useHostPlantStore()
 
 const emit = defineEmits(['close', 'figure'])
@@ -68,6 +71,8 @@ const bibtexCitation = computed(() => {
 })
 
 // Export to CSV
+const coverageNote = computed(() => coverageText(dataset.regionalCoverage))
+
 const exportCSV = () => {
   isExporting.value = true
 
@@ -124,6 +129,7 @@ const exportGeoJSON = () => {
     const exportData = {
       type: 'FeatureCollection',
       metadata: {
+        ...(dataset.regionalCoverage.length && { regional_coverage: dataset.regionalCoverage }),
         title: 'Wings Atlas distribution data',
         version: shortHash,
         exportDate: new Date().toISOString(),
@@ -236,6 +242,7 @@ watch(activeTab, tab => {
           </div>
         </div>
 
+        <p v-if="coverageNote" class="coverage-note" role="status"><strong>Regional subset</strong> {{ coverageNote }}</p>
         <p v-if="store.exportBlockReason" role="alert">{{ store.exportBlockReason }}</p>
         <div v-else class="export-options">
           <button
@@ -869,4 +876,9 @@ watch(activeTab, tab => {
     flex-direction: column;
   }
 }
+</style>
+
+<style scoped>
+.coverage-note { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--color-warning-text); border-radius: 8px; color: var(--color-text-primary); font-size: 13px; }
+.coverage-note strong { margin-right: 4px; color: var(--color-warning-text); }
 </style>

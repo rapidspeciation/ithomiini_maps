@@ -2,6 +2,8 @@ import { ref } from 'vue'
 import { removeLayerAndSource } from '../utils/mapHelpers'
 import { MAP_STYLES } from '../utils/mapStyles'
 import { log } from '../utils/logger'
+import { isOffline } from '../utils/connectivity'
+import { loadOfflineCountries } from '../utils/offlineBasemap'
 
 // Built by scripts/build_country_borders.mjs from Natural Earth, and served with the app.
 const BOUNDARIES_URL = `${import.meta.env?.BASE_URL || '/'}geo/countries.json`
@@ -63,12 +65,22 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
   const loadBoundaries = async () => {
     if (boundariesData) return boundariesData
 
+    if (!isOffline()) {
+      try {
+        const response = await fetch(BOUNDARIES_URL)
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        boundariesData = await response.json()
+        boundariesFailed.value = false
+        return boundariesData
+      } catch (error) {
+        log.map.warn('Country boundaries not fetched, using the offline ones:', error)
+      }
+    }
     try {
-      const response = await fetch(BOUNDARIES_URL)
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      boundariesData = await response.json()
+      // Coarser, so not kept: the next request tries the full file again.
+      const data = await loadOfflineCountries()
       boundariesFailed.value = false
-      return boundariesData
+      return data
     } catch (error) {
       boundariesFailed.value = true
       log.map.error('Failed to load country boundaries:', error)
@@ -101,13 +113,13 @@ export function useCountryBoundaries(map, currentStyle, { figureWidth = () => nu
 
     const borderStyle = getBorderStyle(currentStyle.value)
     const width = figureWidth()
-    if (width) sharedData ??= sharedBorders(data)
+    const shared = width ? (data === boundariesData ? (sharedData ??= sharedBorders(data)) : sharedBorders(data)) : null
     const beforeLayer = ['points-halo', 'points-layer'].find(id => map.value.getLayer(id))
 
     try {
       map.value.addSource('country-boundaries', {
         type: 'geojson',
-        data: width ? sharedData : data,
+        data: width ? shared : data,
         // Printed at several times the screen resolution, simplified lines look angular.
         ...(width && { tolerance: 0.05 })
       })

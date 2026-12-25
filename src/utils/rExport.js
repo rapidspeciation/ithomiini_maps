@@ -1,3 +1,4 @@
+import { useDatasetStore } from '../stores/datasetStore'
 import { imageExportDimensions } from './mapImageExport'
 import { figureColors, figureFrame, isFigure, showsLegend } from './figureChrome'
 import { collectCountryBoundaries, computePixelRatio } from './mapSvgExport'
@@ -427,6 +428,8 @@ async function exportForRLocked(map) {
     rangeMethod: mode === 'ranges' ? rangeMethod : (isHeatmapHex ? 'hexbin' : null),
     colorBy: store.colorBy,
     colorAttribute: store.colorByAttribute,
+    // Sources that came from a region's offline pack instead of the complete files; empty when all are complete.
+    regional_coverage: useDatasetStore().regionalCoverage,
     basemapStyle: map.getStyle().name || 'See source style in the web app',
     projection: 'MapLibre projected CSS pixel coordinates; geographic source data remain in data.geojson',
     canvas: { width, height, pixelRatio },

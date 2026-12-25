@@ -1,11 +1,12 @@
 import { createChunkLoader } from './atlasChunks'
 import { createRecordReader, isCompactPath } from './recordFiles'
 import { defineStore } from 'pinia'
-import { ref, shallowRef, triggerRef, markRaw, reactive, computed } from 'vue'
+import { ref, shallowRef, triggerRef, markRaw, reactive, computed, watch } from 'vue'
 import { normalizeCountryName } from '../utils/clusterStats'
 import { usePhotoLookup } from './dataPhotoLookup'
 import { useGoatData } from './goatData'
 import { log } from '../utils/logger'
+import { OfflineError, online } from '../utils/connectivity'
 import { isWbinRow } from '../utils/wbinDecode'
 
 export const useDatasetStore = defineStore('dataset', () => {
@@ -110,8 +111,18 @@ export const useDatasetStore = defineStore('dataset', () => {
   const readRecords = createRecordReader({ onManifest: fresh => { manifest.value = fresh } })
 
   const failedChunks = reactive(new Map())
+  /** The failed files as "iNaturalist (Heliconiini, Haeterini)". */
+  function missingParts() {
+    const parts = new Map()
+    for (const [id, source] of failedChunks) {
+      const tribe = manifest.value?.chunks?.find(chunk => chunk.id === id)?.tribe
+      parts.set(source, [...(parts.get(source) || []), ...(tribe ? [tribe] : [])])
+    }
+    return [...parts].map(([source, tribes]) => (tribes.length ? `${source} (${tribes.join(', ')})` : source)).join('; ')
+  }
   const chunkError = computed(() => {
     const sources = [...new Set(failedChunks.values())].join(', ')
+    if (sources && !online.value) return `Not on this device: ${missingParts()}. Choose other sources or tribes, or connect to load it.`
     return sources ? `Incomplete data for ${sources}. Retry or deselect the affected source or tribe before exporting.` : ''
   })
   const exportBlockReason = computed(() => chunkError.value ||
@@ -137,12 +148,17 @@ export const useDatasetStore = defineStore('dataset', () => {
       const size = bytes ? ` (~${Math.round(bytes / 1e6)} MB)` : ''
       loadHint.value = count >= 50000 ? `Loading ${Math.round(count / 1000)}k GBIF records${size}` : ''
     },
-    onError: error => log.data.error(error),
+    onError: error => (error instanceof OfflineError ? log.data.info(error.message) : log.data.error(error)),
   })
 
+  let shownSelection = null
   const loadSelection = (sources, tribes) => {
+    shownSelection = [sources, tribes]
     return syncChunks(manifest.value, sources, tribes)
   }
+  watch(online, connected => { if (connected && failedChunks.size && shownSelection) loadSelection(...shownSelection) })
+  /** Back online: replaces the records of a region's pack with the complete ones. */
+  const loadFullRecords = () => shownSelection && syncChunks(manifest.value, ...shownSelection, { again: true })
 
   const loadMapData = async () => {
     loading.value = true
@@ -330,6 +346,7 @@ export const useDatasetStore = defineStore('dataset', () => {
     exportBlockReason,
     loadHint: computed(() => sourceLoading.size ? loadHint.value : ''),
     loadSelection,
+    loadFullRecords,
     loadMapData,
     loadSource,
   }
