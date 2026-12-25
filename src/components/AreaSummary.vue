@@ -4,7 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Check, Crosshair, Download, Image as ImageIcon, Leaf, RotateCw, X } from 'lucide-vue-next'
 import { useAreaSummaryStore } from '../stores/areaSummary'
 import { useDatasetStore } from '../stores/datasetStore'
-import { coverageText } from '../stores/recordFiles'
+import { coverageSuffix, coverageText } from '../stores/recordFiles'
 import { useFilterStore } from '../stores/filterStore'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { ANY_BUTTERFLY, AREA_CSV_COLUMNS, AREA_RADII, BUTTERFLIES_HERE, activeFilterLabels, areaTable, butterfliesByEvidence, filterDescription, nameShortener, parseCoordinates } from '../utils/areaSummary'
@@ -58,10 +58,11 @@ const hostOf = plant => butterfliesByEvidence(plant).map(({ evidence, names }) =
 const download = computed(() => hostPlants.manifest?.metadata?.gbif_download_doi)
 const failedPhotos = ref(new Set())
 
-const fileName = computed(() => `area_summary_${coordinates.value.replace(', ', '_')}_${area.radius}km`)
+const fileName = computed(() => `area_summary_${coordinates.value.replace(', ', '_')}_${area.radius}km${coverageSuffix(dataset.regionalCoverage)}`)
 function exportCsv() {
+  const filters = [filterDescription(filterStore.filters, filterStore.boundingBox), coverageNote.value].filter(Boolean).join('; ')
   const settings = {
-    map_filters: filterDescription(filterStore.filters, filterStore.boundingBox),
+    map_filters: filters,
     plants_shown_for: hostsOfText.value,
     evidence_levels: evidenceNames.value,
     location_uncertainty: area.hideUncertain
@@ -178,7 +179,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
             The plant records did not load.
             <button type="button" class="text-btn" data-screen-only @click="area.loadPlants()"><RotateCw :size="14" aria-hidden="true" /> Try again</button>
           </p>
-          <p v-else-if="area.plantsState === 'offline'" class="empty" role="status">Host plants of this area are not on this device. The Ecuador and Tropical Andes offline packs include them.</p>
+          <p v-else-if="area.plantsState === 'offline'" class="empty" role="status">Host plants of this area are not on this device. Offline packs cover Ecuador and the Tropical Andes only.</p>
           <p v-else-if="area.plantsState !== 'ready'" class="empty" role="status">Loading plant records…</p>
           <template v-else>
             <p v-if="!area.plants.records" class="empty">No mapped host-plant records within {{ area.radius }} km</p>

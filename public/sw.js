@@ -51,6 +51,14 @@ self.addEventListener('activate', event => {
     }))
     others.sort((a, b) => b.time - a.time)
     await Promise.all(others.slice(1).map(({ name }) => caches.delete(name)))
+    // Keep only immutable hashed assets (and the activation timestamp) in the previous shell so old tabs can load
+    // lazy chunks without ever serving stale unversioned JSON files to offline caches.match() lookups.
+    if (others[0]) {
+      const prev = await caches.open(others[0].name)
+      const keys = await prev.keys()
+      await Promise.all(keys.filter(req => !HASHED.test(new URL(req.url).pathname) && !new URL(req.url).pathname.endsWith('/__activated__'))
+        .map(req => prev.delete(req)))
+    }
     await self.clients.claim()
   })())
 })

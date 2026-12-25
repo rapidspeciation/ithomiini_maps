@@ -85,7 +85,12 @@ describe('sw.js', () => {
       open: async name => {
         if (!stores.has(name)) stores.set(name, new Map())
         const files = stores.get(name)
-        return { match: async request => files.get(key(request))?.clone(), put: async (request, response) => { files.set(key(request), response) } }
+        return {
+          match: async request => files.get(key(request))?.clone(),
+          put: async (request, response) => { files.set(key(request), response) },
+          keys: async () => [...files.keys()].map(url => ({ url })),
+          delete: async request => files.delete(key(request)),
+        }
       },
     }
     const source = readFileSync('public/sw.js', 'utf8').replace("'__CRITICAL_SHELL_ASSETS__'", JSON.stringify(['./', `./assets/chunk-${build}.js`]))
