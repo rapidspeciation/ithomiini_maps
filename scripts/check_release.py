@@ -14,6 +14,10 @@ def validate(root):
     validation = json.loads((data / 'gbif_taxon_key_validation.json').read_text())
     assert validation['download'] == citation['download_key']
     assert sum(row['raw_records'] for row in validation['validation']) == citation['total_records']
+    rings = {tribe: {'Unknown', 'Sex-dependent'} for tribe in manifest['tribes']}
+    for ring, tribes in manifest['ring_tribes'].items():
+        for tribe in tribes:
+            rings[tribe].add(ring)
     totals = Counter()
     by_tribe = Counter()
     ids, paths = set(), set()
@@ -29,6 +33,9 @@ def validate(root):
         assert 0 <= chunk['species_count'] <= len(rows)
         assert all(row['tribe'] == chunk['tribe'] and row['source'] == chunk['source']
                    for row in rows), path
+        used = {row.get(field) for row in rows
+                for field in ('mimicry_ring', 'mimicry_ring_male', 'mimicry_ring_female')} - {None}
+        assert used <= rings[chunk['tribe']], (path, used - rings[chunk['tribe']])
         totals[chunk['source']] += len(rows)
         by_tribe[chunk['tribe']] += len(rows)
     assert set(by_tribe) == set(manifest['tribes'])

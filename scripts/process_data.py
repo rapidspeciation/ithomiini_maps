@@ -8,6 +8,8 @@ Sources:
      scripts/fetch_dore_public_zenodo.py, never committed to git):
        - Grid-cell occurrences (10.5281/zenodo.5777452, 19,271 species-level rows)
        - Subspecies mimicry classification (10.5281/zenodo.5777463, 1,511 rows)
+     and the Heliconiini mimicry classification of Pérochon et al. (2025)
+     (scripts/fetch_perochon_public_zenodo.py, 10.5281/zenodo.17236958, 441 rows)
   2. Google Sheets (Meier Group / Sanger collection) - Live collection/sequencing data
   3. GBIF API - External occurrence enrichment
 
@@ -36,6 +38,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from scripts.curation.config import DORE_GENUS2_SUBSPECIES
 from scripts.fetch_dore_public_zenodo import ensure_dore_public_data
+from scripts.fetch_perochon_public_zenodo import EXPECTED_PEROCHON_TAXA, ensure_perochon_public_data
 from scripts.sheet_config import GOOGLE_SHEET_ID, SHEET_GIDS, get_google_export_url
 from scripts.spatial_qc import (
     DORE_SOURCE,
@@ -57,6 +60,8 @@ DORE_MIMICRY_SHEET = "Ithomiini Subspecies Taxonomy"
 EXPECTED_DORE_RECORDS = 19271
 DORE_SPATIAL_CHECK = "Not checked (0.25° grid centroid)"
 DORE_CURATION_DECISIONS_PATH = Path(__file__).with_name("dore_curation_decisions.json")
+PEROCHON_SHEET = "Heliconiini ssp classif"
+PEROCHON_DECISIONS_PATH = Path(__file__).with_name("perochon_curation_decisions.json")
 OUTPUT_DIR = str(_REPO_ROOT / "public" / "data")
 
 # GBIF Configuration
@@ -72,6 +77,12 @@ MIMICRY_LOOKUP = {}
 MIMICRY_PROVENANCE = {}
 # Cross-species index within each genus: (genus_lower, subspecies_lower) -> {sci_lower: (male, female)}
 GENUS_SUBSPECIES_RINGS = {}
+
+# Heliconiini sensu stricto, under the atlas backbone's genus names. GBIF's tribe also
+# holds the Argynnina fritillaries, which have no published mimicry rings.
+HELICONIINI_SS_GENERA = frozenset({
+    'Dione', 'Dryadula', 'Dryas', 'Eueides', 'Heliconius', 'Philaethria', 'Podotricha',
+})
 
 
 def build_mimicry_lookup(dore_df):
@@ -196,6 +207,143 @@ def load_mimicry_classification_df(cache_dir=None):
     """Load Doré et al. (2021) subspecies mimicry table from verified Zenodo 5777463."""
     paths = ensure_dore_public_data(cache_dir=cache_dir)
     return pd.read_excel(paths["mimicry_xlsx"], sheet_name=DORE_MIMICRY_SHEET)
+
+
+def load_perochon_classification_df(cache_dir=None):
+    """Load the Pérochon et al. (2025) Heliconiini table from verified Zenodo 17236958."""
+    path = ensure_perochon_public_data(cache_dir=cache_dir)
+    return pd.read_excel(path, sheet_name=PEROCHON_SHEET)
+
+
+def load_perochon_decisions(decisions_path=None):
+    """Load the reviewed Heliconiini crosswalk and sex rules."""
+    path = Path(decisions_path) if decisions_path else PEROCHON_DECISIONS_PATH
+    decisions = json.loads(path.read_text(encoding="utf-8"))
+    if decisions.get("source_doi") != "10.5281/zenodo.17236958":
+        raise ValueError(f"Unexpected source_doi in {path}: {decisions.get('source_doi')!r}")
+    return decisions
+
+
+def build_heliconiini_mimicry_lookup(perochon_df, decisions=None):
+    """
+    Build (lookup, provenance) for Heliconiini s.s. from Pérochon et al. (2025).
+
+    Keys and values have the shape of MIMICRY_LOOKUP / MIMICRY_PROVENANCE. The
+    workbook has one ring per taxon, so both sexes get it unless a reviewed sex rule
+    says otherwise. `source_taxon` keeps the workbook's own name.
+    """
+    decisions = load_perochon_decisions() if decisions is None else decisions
+    genus_crosswalk = decisions["genus_crosswalk"]
+    sex_rules = {rule["perochon_taxon"]: rule for rule in decisions["sex_rules"]}
+
+    lookup, provenance, entries_by_species = {}, {}, {}
+    by_source_taxon = {}
+    for taxon, ring in zip(perochon_df["Taxon_name"], perochon_df["PHENOTYPIC_GROUP"]):
+        taxon = " ".join(str(taxon).split())  # one row uses non-breaking spaces
+        ring = normalize_mimicry(ring)
+        genus, epithet, *rest = taxon.split()
+        crosswalk = genus_crosswalk.get(genus, {})
+        genus = crosswalk.get("atlas_genus", genus)
+        if genus not in HELICONIINI_SS_GENERA or ring == "Unknown":
+            raise ValueError(f"Unexpected Pérochon row: {taxon!r} / {ring!r}")
+        species = f"{genus} {epithet}"
+        subspecies = " ".join(rest).lower() or None
+        rule = sex_rules.get(taxon)
+        if rule and rule["male"] != ring:
+            raise ValueError(f"Sex rule for {taxon!r} disagrees with the workbook ring {ring!r}")
+        rings = (rule["male"], rule["female"]) if rule else (ring, ring)
+        if taxon in by_source_taxon:
+            raise ValueError(f"Duplicate Pérochon taxon: {taxon!r}")
+        by_source_taxon[taxon] = rings
+        entries_by_species.setdefault(species.lower(), []).append((subspecies, *rings, taxon))
+        if subspecies:
+            lookup[(species.lower(), subspecies)] = rings
+            provenance[(species.lower(), subspecies)] = {
+                "assignment_level": crosswalk.get("assignment_level", "exact_subspecies"),
+                "confidence": "exact",
+                "source_taxon": taxon,
+            }
+
+    missing_rules = set(sex_rules) - set(by_source_taxon)
+    if missing_rules:
+        raise ValueError(f"Sex rules for taxa absent from the workbook: {sorted(missing_rules)}")
+
+    for species, entries in entries_by_species.items():
+        male = get_unanimous_subspecies_ring(entries, ring_index=1)
+        female = get_unanimous_subspecies_ring(entries, ring_index=2)
+        if male == female == "Unknown":
+            continue
+        direct = all(entry[0] is None for entry in entries)
+        lookup[(species, None)] = (male, female)
+        provenance[(species, None)] = {
+            "assignment_level": "species_direct" if direct else "species_unambiguous_subspecies",
+            "confidence": "exact" if direct else "propagated_unambiguous",
+            "source_taxon": " ".join(entries[0][3].split()[:2]),
+        }
+
+    for entry in decisions["crosswalk"]:
+        genus, epithet, *rest = entry["atlas_name"].split()
+        key = (f"{genus} {epithet}".lower(), " ".join(rest).lower() or None)
+        rings = by_source_taxon.get(entry["perochon_taxon"])
+        if rings != (entry["ring"], entry["ring"]):
+            raise ValueError(f"Crosswalk {entry['atlas_name']!r} disagrees with the workbook: {rings}")
+        if key in lookup:
+            raise ValueError(f"Crosswalk {entry['atlas_name']!r} already has a ring in the workbook")
+        lookup[key] = rings
+        provenance[key] = {
+            "assignment_level": "exact_subspecies_crosswalk" if rest else "species_synonym_crosswalk",
+            "confidence": "exact",
+            "source_taxon": entry["perochon_taxon"],
+        }
+    return lookup, provenance
+
+
+def merge_perochon_mimicry_lookup(perochon_df=None, decisions=None):
+    """
+    Add the Heliconiini rings to the lookup built by `build_mimicry_lookup`.
+
+    Never changes a Doré entry: the two tables share no genus, and an overlap raises.
+    """
+    if perochon_df is None:
+        perochon_df = load_perochon_classification_df()
+        if len(perochon_df) != EXPECTED_PEROCHON_TAXA:
+            raise RuntimeError(
+                f"Pérochon taxon count mismatch: {len(perochon_df)} != {EXPECTED_PEROCHON_TAXA}"
+            )
+    lookup, provenance = build_heliconiini_mimicry_lookup(perochon_df, decisions)
+    overlap = {sci.split()[0] for sci, _ in lookup} & {sci.split()[0] for sci, _ in MIMICRY_LOOKUP}
+    if overlap:
+        raise ValueError(f"Pérochon genera already in the lookup: {sorted(overlap)}")
+    MIMICRY_LOOKUP.update(lookup)
+    MIMICRY_PROVENANCE.update(provenance)
+    for (species, subspecies), rings in lookup.items():
+        if subspecies is not None:
+            GENUS_SUBSPECIES_RINGS.setdefault((species.split()[0], subspecies), {})[species] = rings
+    print(f"   Added {len(lookup)} Heliconiini entries from Pérochon et al. (2025)")
+
+
+def ring_tribes():
+    """Map each ring of the loaded classifications to the sorted tribes that have it."""
+    tribes = {}
+    for (species, _), rings in MIMICRY_LOOKUP.items():
+        genus = species.split()[0].capitalize()
+        tribe = 'Heliconiini' if genus in HELICONIINI_SS_GENERA else 'Ithomiini'
+        for ring in rings:
+            if ring != 'Unknown':
+                tribes.setdefault(ring, set()).add(tribe)
+    return {ring: sorted(tribes[ring]) for ring in sorted(tribes)}
+
+
+def in_mimicry_scope(row):
+    """True for species-level records of a tribe with published rings (Ithomiini, Heliconiini s.s.)."""
+    tribe = row.get('tribe')
+    if tribe == 'Heliconiini':
+        name = str(row.get('scientific_name') or '').split()
+        if not name or name[0] not in HELICONIINI_SS_GENERA:
+            return False
+    elif tribe != 'Ithomiini':
+        return False
+    return is_species_level_row(row)
 
 
 def add_dore_aliases():
@@ -661,7 +809,8 @@ def get_mimicry_for_row(row):
 
 def get_mimicry_assignment_for_row(row):
     """Look up mimicry ring and assignment provenance for a DataFrame row."""
-    if row.get('tribe') not in (None, 'Ithomiini') or not is_species_level_row(row):
+    in_scope = is_species_level_row(row) if row.get('tribe') is None else in_mimicry_scope(row)
+    if not in_scope:
         return {
             'mimicry_ring': 'Unknown',
             'assignment_level': 'unassigned',
@@ -749,14 +898,14 @@ def reconcile_map_record(row):
 def assign_post_curation_mimicry(rec):
     """Assign mimicry ring after prep-time backbone curation, with pre-rename fallback.
 
-    Runs only on non-Doré Ithomiini species-level records:
+    Runs only on non-Doré species-level records of Ithomiini and Heliconiini s.s.:
       1. Look up the post-curation canonical `(scientific_name, subspecies, sex)`.
       2. If Unknown and the record was renamed, fall back to the pre-rename
          `(scientific_name_original, subspecies_original or subspecies, sex)` so
          no valid ring is lost when Doré's 2021 table indexes an older name.
     Returns True if a non-Unknown ring was assigned/updated, False otherwise.
     """
-    if rec.get("tribe") != "Ithomiini" or rec.get("source") == DORE_SOURCE or not is_species_level_row(rec):
+    if rec.get("source") == DORE_SOURCE or not in_mimicry_scope(rec):
         return False
 
     cur_sci = " ".join(str(rec.get("scientific_name") or "").split())
@@ -812,8 +961,8 @@ def load_display_name_rules(name_corr_path=None):
 def apply_display_rule_mimicry(rec, display_rules):
     """
     C1 pipeline-order fix: evaluate mimicry lookup against the post-display-rule
-    taxon for non-Doré Ithomiini species-level records without mutating stored
-    source names.
+    taxon for non-Doré species-level records of Ithomiini and Heliconiini s.s.
+    without mutating stored source names.
 
     Intentional fallback: if the target display name has no lookup entry in
     Zenodo 5777463 (e.g., Placidina euryanassa -> Pagyris euryanassa, where
@@ -823,7 +972,7 @@ def apply_display_rule_mimicry(rec, display_rules):
     """
     if not display_rules:
         return False
-    if rec.get("tribe") != "Ithomiini" or rec.get("source") == DORE_SOURCE or not is_species_level_row(rec):
+    if rec.get("source") == DORE_SOURCE or not in_mimicry_scope(rec):
         return False
     sci = " ".join(str(rec.get("scientific_name") or "").split())
     ssp = " ".join(str(rec.get("subspecies") or "").split())
@@ -1725,6 +1874,7 @@ def main(argv=None):
     if df_local.empty:
         print("\nWARNING: Dore data not loaded - mimicry lookup will be empty!")
         print("   Other data sources will have 'Unknown' mimicry rings.")
+    merge_perochon_mimicry_lookup()
     
     # ═══════════════════════════════════════════════════════════════════════
     # STEP 2: Load other sources (uses mimicry lookup)

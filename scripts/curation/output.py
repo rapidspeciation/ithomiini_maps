@@ -102,7 +102,8 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
 
     # Run post-curation mimicry assignment (with pre-rename fallback and
     # Pagyris euryanassa <- Placidina euryanassa crosswalk) against Doré's
-    # public Zenodo 5777463 subspecies classification.
+    # public Zenodo 5777463 subspecies classification, and Heliconiini s.s. rings
+    # against Pérochon's (Zenodo 17236958).
     from scripts.process_data import (
         DORE_CURATION_DECISIONS_PATH,
         DORE_SPATIAL_CHECK,
@@ -110,11 +111,13 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
         assign_post_curation_mimicry,
         build_mimicry_lookup,
         load_mimicry_classification_df,
+        merge_perochon_mimicry_lookup,
         normalize_mimicry,
         reconcile_map_record,
     )
 
     build_mimicry_lookup(load_mimicry_classification_df())
+    merge_perochon_mimicry_lookup()
     for rec in curated_records:
         reconcile_map_record(rec)
         assign_post_curation_mimicry(rec)
@@ -169,7 +172,8 @@ def write_app_outputs(curated_records, corrections_log, records, stats,
 def _write_image_supplement(curated_records, source_groups):
     """
     Generate image supplement: non-Sanger records filling Sanger image gaps.
-    iNaturalist images preferred over GBIF.
+    iNaturalist images preferred over GBIF. Ring gaps are filled per tribe, so a ring
+    shared by Ithomiini and Heliconiini keeps a photo of each.
     """
     sanger_records = source_groups.get("Sanger Institute", [])
 
@@ -184,10 +188,10 @@ def _write_image_supplement(curated_records, source_groups):
             sanger_has_image.add(key)
             ring = rec.get("mimicry_ring")
             if ring and ring != "Unknown":
-                sanger_ring_images.add(ring)
+                sanger_ring_images.add((rec.get("tribe"), ring))
 
     species_needing_images = sanger_species - sanger_has_image
-    all_rings = {rec.get("mimicry_ring") for rec in curated_records
+    all_rings = {(rec.get("tribe"), rec["mimicry_ring"]) for rec in curated_records
                  if rec.get("mimicry_ring") and rec["mimicry_ring"] != "Unknown"}
     rings_needing_images = all_rings - sanger_ring_images
 
@@ -204,7 +208,7 @@ def _write_image_supplement(curated_records, source_groups):
 
     for rec in non_sanger_with_img:
         key = (rec.get("scientific_name", ""), rec.get("subspecies", ""))
-        ring = rec.get("mimicry_ring", "")
+        ring = (rec.get("tribe"), rec.get("mimicry_ring", ""))
         need_species = key in species_needing_images and key not in filled_species
         need_ring = ring in rings_needing_images and ring not in filled_rings
         if need_species or need_ring:
@@ -318,7 +322,7 @@ def _write_dore_curation_decisions(dore_rows, decisions_path, spatial_check):
 
 def _write_manifest(source_groups):
     """Version 2 retains single-file metadata for Sanger and Doré."""
-    from scripts.process_data import EXPECTED_DORE_RECORDS
+    from scripts.process_data import EXPECTED_DORE_RECORDS, ring_tribes
 
     if set(source_groups) - SOURCE_DATA_FILES.keys():
         raise ValueError("Unrecognized source")
@@ -354,7 +358,7 @@ def _write_manifest(source_groups):
         info["chunks"] = [c["id"] for c in chunks if c["source"] == source]
 
     manifest = dict(version=2, tribes=list(TRIBES), sources=sources, chunks=chunks,
-                    taxa=tribe_taxa(source_groups),
+                    taxa=tribe_taxa(source_groups), ring_tribes=ring_tribes(),
                     image_supplement=IMAGE_SUPPLEMENT_FILE.name,
                     generated_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
     MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n")

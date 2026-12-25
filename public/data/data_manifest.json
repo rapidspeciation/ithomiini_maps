@@ -130,40 +130,40 @@
       "tribe": "Heliconiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_001.json",
-      "count": 19096,
-      "bytes": 19998957,
+      "count": 18678,
+      "bytes": 19999968,
       "species_count": 55,
-      "gzip_bytes": 1213029
+      "gzip_bytes": 1252037
     },
     {
       "id": "heliconiini_gbif_other_002",
       "tribe": "Heliconiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_002.json",
-      "count": 19129,
-      "bytes": 19999695,
+      "count": 18678,
+      "bytes": 19999081,
       "species_count": 64,
-      "gzip_bytes": 1132985
+      "gzip_bytes": 1197788
     },
     {
       "id": "heliconiini_gbif_other_003",
       "tribe": "Heliconiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_003.json",
-      "count": 19967,
-      "bytes": 19999895,
+      "count": 19529,
+      "bytes": 19999937,
       "species_count": 77,
-      "gzip_bytes": 1043602
+      "gzip_bytes": 1063796
     },
     {
       "id": "heliconiini_gbif_other_004",
       "tribe": "Heliconiini",
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_004.json",
-      "count": 14813,
-      "bytes": 15403762,
+      "count": 16120,
+      "bytes": 17157936,
       "species_count": 70,
-      "gzip_bytes": 857299
+      "gzip_bytes": 980037
     },
     {
       "id": "haeterini_gbif_other_001",
@@ -200,60 +200,60 @@
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_001.json",
-      "count": 18751,
-      "bytes": 19999416,
+      "count": 18280,
+      "bytes": 19999140,
       "species_count": 72,
-      "gzip_bytes": 1816790
+      "gzip_bytes": 1858001
     },
     {
       "id": "heliconiini_inaturalist_002",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_002.json",
-      "count": 18757,
-      "bytes": 19999518,
-      "species_count": 73,
-      "gzip_bytes": 1820955
+      "count": 18284,
+      "bytes": 19999433,
+      "species_count": 72,
+      "gzip_bytes": 1861655
     },
     {
       "id": "heliconiini_inaturalist_003",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_003.json",
-      "count": 18736,
-      "bytes": 19999779,
+      "count": 18272,
+      "bytes": 19999773,
       "species_count": 71,
-      "gzip_bytes": 1818708
+      "gzip_bytes": 1859705
     },
     {
       "id": "heliconiini_inaturalist_004",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_004.json",
-      "count": 18744,
-      "bytes": 19999021,
-      "species_count": 75,
-      "gzip_bytes": 1816828
+      "count": 18265,
+      "bytes": 19998924,
+      "species_count": 76,
+      "gzip_bytes": 1858728
     },
     {
       "id": "heliconiini_inaturalist_005",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_005.json",
-      "count": 18749,
-      "bytes": 19999689,
+      "count": 18272,
+      "bytes": 19998978,
       "species_count": 76,
-      "gzip_bytes": 1815398
+      "gzip_bytes": 1855819
     },
     {
       "id": "heliconiini_inaturalist_006",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_006.json",
-      "count": 4977,
-      "bytes": 5304607,
-      "species_count": 67,
-      "gzip_bytes": 483466
+      "count": 7341,
+      "bytes": 8028030,
+      "species_count": 68,
+      "gzip_bytes": 747343
     },
     {
       "id": "haeterini_inaturalist_001",
@@ -917,6 +917,232 @@
         "Unknown"
       ]
     }
+  },
+  "ring_tribes": {
+    "Acrisione": [
+      "Ithomiini"
+    ],
+    "Agnosia": [
+      "Ithomiini"
+    ],
+    "Amalda": [
+      "Ithomiini"
+    ],
+    "Amalfreda": [
+      "Heliconiini"
+    ],
+    "Aureliana": [
+      "Ithomiini"
+    ],
+    "Banjana-M": [
+      "Ithomiini"
+    ],
+    "Charithonia": [
+      "Heliconiini"
+    ],
+    "Chestertonii": [
+      "Heliconiini"
+    ],
+    "Chioneus": [
+      "Heliconiini"
+    ],
+    "Confusa": [
+      "Ithomiini"
+    ],
+    "Cordula": [
+      "Heliconiini"
+    ],
+    "Cretacea": [
+      "Heliconiini"
+    ],
+    "Cydnides": [
+      "Heliconiini"
+    ],
+    "Cyrbia": [
+      "Heliconiini"
+    ],
+    "Dercyllidas": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Dido": [
+      "Heliconiini"
+    ],
+    "Dilucida": [
+      "Ithomiini"
+    ],
+    "Doto": [
+      "Ithomiini"
+    ],
+    "Duessa": [
+      "Ithomiini"
+    ],
+    "Duillia": [
+      "Ithomiini"
+    ],
+    "Egra": [
+      "Ithomiini"
+    ],
+    "Eurimedia": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Excelsa": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Hemixanthe": [
+      "Ithomiini"
+    ],
+    "Hermathena": [
+      "Heliconiini"
+    ],
+    "Hermias": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Heurippa": [
+      "Heliconiini"
+    ],
+    "Hewitsoni": [
+      "Ithomiini"
+    ],
+    "Humboldt": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Hydara": [
+      "Heliconiini"
+    ],
+    "Illinissa": [
+      "Ithomiini"
+    ],
+    "Iulia": [
+      "Heliconiini"
+    ],
+    "Lerida": [
+      "Ithomiini"
+    ],
+    "Leuce": [
+      "Heliconiini"
+    ],
+    "Libethris": [
+      "Ithomiini"
+    ],
+    "Longarena": [
+      "Heliconiini"
+    ],
+    "Lybia": [
+      "Heliconiini"
+    ],
+    "Lysimnia": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Maelus": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Mamercus": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Mantineus": [
+      "Ithomiini"
+    ],
+    "Mestra": [
+      "Ithomiini"
+    ],
+    "Mothone": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Notabilis": [
+      "Heliconiini"
+    ],
+    "Ocna": [
+      "Ithomiini"
+    ],
+    "Orestes": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Ozia": [
+      "Ithomiini"
+    ],
+    "Pachinus": [
+      "Heliconiini"
+    ],
+    "Panthyale": [
+      "Ithomiini"
+    ],
+    "Parallelis": [
+      "Ithomiini"
+    ],
+    "Pavana": [
+      "Heliconiini"
+    ],
+    "Pavonii": [
+      "Heliconiini",
+      "Ithomiini"
+    ],
+    "Phyllis": [
+      "Heliconiini"
+    ],
+    "Polita": [
+      "Ithomiini"
+    ],
+    "Praestans": [
+      "Ithomiini"
+    ],
+    "Praxilla": [
+      "Ithomiini"
+    ],
+    "Quintina": [
+      "Ithomiini"
+    ],
+    "Ricini": [
+      "Heliconiini"
+    ],
+    "Salvinii": [
+      "Heliconiini"
+    ],
+    "Sinilia": [
+      "Ithomiini"
+    ],
+    "Susiana": [
+      "Ithomiini"
+    ],
+    "Telesiphe": [
+      "Heliconiini"
+    ],
+    "Thabena-F": [
+      "Ithomiini"
+    ],
+    "Thelxiope": [
+      "Heliconiini"
+    ],
+    "Theudelinda": [
+      "Ithomiini"
+    ],
+    "Ticida-M": [
+      "Ithomiini"
+    ],
+    "Umbrosa": [
+      "Ithomiini"
+    ],
+    "Vanillae": [
+      "Heliconiini"
+    ],
+    "Vestilla": [
+      "Ithomiini"
+    ],
+    "Wallacei": [
+      "Heliconiini"
+    ],
+    "Xenoclea": [
+      "Heliconiini"
+    ]
   },
   "image_supplement": "map_points_images.json",
   "generated_at": "2026-12-24T02:16:27Z"
