@@ -1,6 +1,7 @@
 /* Wings Atlas service worker. vite.config.js fills in the two placeholders after the build.
  *
  * wings-atlas-shell-<build>  the app, its startup data and the basic offline map; one per build, replaced as a whole.
+ *                            The build before it stays for tabs that still run it.
  * wings-atlas-packs-v1       the offline packs the visitor downloaded (src/stores/offlinePacksStore.js). Never deleted here.
  */
 const SHELL_PREFIX = 'wings-atlas-shell-'
@@ -10,16 +11,20 @@ const CRITICAL_SHELL_ASSETS = '__CRITICAL_SHELL_ASSETS__'
 const BATCH = 8
 
 // Names that carry a content hash never change meaning, so any cached copy is right.
-const HASHED = /\.[0-9a-f]{12}\.(wbin|topojson|json)\.gz$/
+const HASHED = /\/assets\/[^/]+$|\.[0-9a-f]{12}\.(wbin|topojson|json)\.gz$/
 const MANIFESTS = /\/data\/(data_manifest|offline_packs)\.json$/
+const ACTIVATED = './__activated__' // when a build took over, kept in its own cache
 const ANY_QUERY = { ignoreSearch: true, ignoreVary: true }
 
 async function precache(cache, url) {
-  const response = await fetch(new Request(url, { cache: 'reload' }))
+  // The page has just loaded most hashed files: take them from the browser's cache, not from the network again.
+  const response = await fetch(new Request(url, { cache: HASHED.test(url) ? 'default' : 'reload' }))
   if (!response.ok || response.type === 'opaque') throw new Error(`${url} returned ${response.status}`)
   // A navigation cannot be answered with a redirected response.
   await cache.put(url, response.redirected ? new Response(response.body, { headers: response.headers }) : response)
 }
+
+const otherShells = async () => (await caches.keys()).filter(name => name.startsWith(SHELL_PREFIX) && name !== SHELL_CACHE)
 
 // All or nothing: a broken deploy must not replace a shell that works.
 self.addEventListener('install', event => {
@@ -38,9 +43,14 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const names = await caches.keys()
-    await Promise.all(names.filter(name => name.startsWith(SHELL_PREFIX) && name !== SHELL_CACHE)
-      .map(name => caches.delete(name)))
+    await (await caches.open(SHELL_CACHE)).put(ACTIVATED, new Response(String(Date.now())))
+    // Open tabs may still run the last build in charge. One that only waited never had a tab, so it has no time.
+    const others = await Promise.all((await otherShells()).map(async name => {
+      const mark = await (await caches.open(name)).match(ACTIVATED)
+      return { name, time: mark ? Number(await mark.text()) : 0 }
+    }))
+    others.sort((a, b) => b.time - a.time)
+    await Promise.all(others.slice(1).map(({ name }) => caches.delete(name)))
     await self.clients.claim()
   })())
 })
@@ -65,7 +75,13 @@ async function page(request, isApp) {
 
 async function hashedFile(request) {
   const packed = await (await caches.open(PACKS_CACHE)).match(request, ANY_QUERY)
-  return packed || (await fromShell(request)) || fetch(request)
+  const kept = packed || (await fromShell(request))
+  if (kept) return kept
+  for (const name of await otherShells()) {
+    const old = await (await caches.open(name)).match(request, ANY_QUERY)
+    if (old) return old
+  }
+  return fetch(request)
 }
 
 async function freshManifest(request) {

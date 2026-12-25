@@ -16,6 +16,7 @@ import {
   getBasemapPair,
   useLocationSearch,
   useDataLayer,
+  createStyleRecovery,
   useStyleSwitcher,
   useCountryBoundaries,
   useBoundingBoxSelection
@@ -472,6 +473,7 @@ const basemapChosen = ref(Boolean(store.basemap))
 const selectMapStyle = (styleKey) => {
   basemapChosen.value = true
   store.basemap = styleKey
+  styleRecovery.cancel()
   onlineStyle = isOffline() && !MAP_STYLES[styleKey].offline ? styleKey : null
   switchStyle(styleKey)
   showMapLayerDropdown.value = false
@@ -602,18 +604,22 @@ watch(() => themeStore.currentMode, (mode) => {
 })
 
 // The connection comes and goes: the map on this device stands in, and the visitor's basemap returns with it.
+function returnToOnlineStyle() {
+  if (!map.value || store.exportMode || !onlineStyle) return
+  const back = onlineStyle
+  onlineStyle = null
+  if (MAP_STYLES[currentStyle.value]?.offline) switchStyle(back)
+}
+const styleRecovery = createStyleRecovery({ target: () => onlineStyle, restore: returnToOnlineStyle })
 watch(online, connected => {
+  styleRecovery.cancel()
   if (!map.value || store.exportMode) return
   if (!connected && !MAP_STYLES[currentStyle.value]?.offline) {
     onlineStyle = currentStyle.value
     switchStyle(offlineStyleFor(onlineStyle))
-  } else if (connected && onlineStyle) {
-    const back = onlineStyle
-    onlineStyle = null
-    if (MAP_STYLES[currentStyle.value]?.offline) switchStyle(back)
-  }
+  } else if (connected) returnToOnlineStyle()
 })
-watch(() => offlinePacks.basemapInstalled, installed => setOfflineDetail(installed, map.value), { immediate: true })
+watch(() => offlinePacks.basemapUrl, url => setOfflineDetail(url, map.value), { immediate: true })
 
 // A basemap that never arrives (its server is down, or a connection in name only) must not leave the map blank.
 const STYLE_PATIENCE = 8000
@@ -624,6 +630,7 @@ function guardFirstStyle(target) {
     stop()
     onlineStyle = currentStyle.value
     switchStyle(offlineStyleFor(onlineStyle))
+    if (!isOffline()) styleRecovery.start()
   }
   const stop = () => {
     clearTimeout(firstStyleTimer)
@@ -772,6 +779,7 @@ onUnmounted(() => {
   localityLayer.cleanup()
   if (addDataLayerTimer) clearTimeout(addDataLayerTimer)
   clearTimeout(firstStyleTimer)
+  styleRecovery.cancel()
   if (map.value) {
     map.value.remove()
     map.value = null

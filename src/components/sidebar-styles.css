@@ -138,6 +138,14 @@
   margin-left: 6px;
 }
 
+.record-count .coverage {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-warning-text);
+}
+
 /* Bounding Box Indicator */
 .bbox-indicator {
   display: flex;

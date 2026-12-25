@@ -125,6 +125,7 @@ describe('offline basemap styles', () => {
         if (url.endsWith('data_manifest.json')) {
           return { ok: true, json: async () => ({ basemaps: { americas_offline: { path: 'geo/a' }, world_offline: { path: 'geo/w' }, neotropics_relief: { path: 'geo/n' } } }) }
         }
+        if (url.endsWith('gone')) return { ok: false, status: 404 }
         return { ok: true, arrayBuffer: async () => gzipSync(strToU8(JSON.stringify(files[url.at(-1)]))).buffer }
       }))
       vi.resetModules()
@@ -143,10 +144,22 @@ describe('offline basemap styles', () => {
       expect((await read('names')).features).toEqual([])
       expect(asked).toEqual([])
       const setData = vi.fn()
-      setOfflineDetail(true, { getSource: () => ({ setData }) })
+      setOfflineDetail('geo/n', { getSource: () => ({ setData }) })
       expect(setData.mock.calls.flat()).toEqual(['atlas-offline://grid', 'atlas-offline://names'])
       expect((await read('names')).features[0].properties.name).toBe('Ecuador')
       expect((await read('grid')).features).toEqual([])
+      expect(asked).toEqual(['/geo/n'])
+    })
+
+    it('reads the installed file of an earlier build, another one after an update, and the current one if it is gone', async () => {
+      setOfflineDetail('geo/old-n')
+      expect((await read('names')).features).toHaveLength(1)
+      setOfflineDetail('geo/new-n')
+      await read('names')
+      expect(asked).toEqual(['/geo/old-n', '/geo/new-n'])
+      setOfflineDetail('geo/gone')
+      expect((await read('names')).features).toHaveLength(1)
+      expect(asked.slice(2)).toEqual(['/geo/gone', '/data/data_manifest.json', '/geo/n'])
     })
   })
 })

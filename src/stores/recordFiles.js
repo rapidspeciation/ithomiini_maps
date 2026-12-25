@@ -106,20 +106,46 @@ export async function readInstalled(wanted, file, signal) {
   return { rows, coverage: { region: file.id, countries: file.countries, tribe, source: wanted.source } }
 }
 
-/** One entry per region in use: `{ region, countries, sources }`. */
-export function summarizeCoverage(parts) {
+/**
+ * One entry per region in use. `pairs` are the limited records' tribes and sources; `mixed_sources` are the sources that
+ * also show other tribes in full or from another region, so naming the source alone would say too much.
+ * @param {{ region: string, countries: string[], tribe: string, source: string }[]} parts
+ * @param {{ tribe: string, source: string }[]} shown every tribe and source on the map, limited or not
+ */
+export function summarizeCoverage(parts, shown = parts) {
   const regions = new Map()
-  for (const { region, countries, source } of parts) {
-    if (!regions.has(region)) regions.set(region, { region, countries, sources: [] })
-    const { sources } = regions.get(region)
+  for (const { region, countries, tribe, source } of parts) {
+    if (!regions.has(region)) regions.set(region, { region, countries, sources: [], pairs: [], mixed_sources: [] })
+    const { sources, pairs } = regions.get(region)
     if (!sources.includes(source)) sources.push(source)
+    pairs.push({ tribe, source })
+  }
+  for (const entry of regions.values()) {
+    const limited = ({ tribe, source }) => entry.pairs.some(pair => pair.tribe === tribe && pair.source === source)
+    entry.mixed_sources = entry.sources.filter(source => shown.some(part => part.source === source && !limited(part)))
   }
   return [...regions.values()]
 }
 
 const REGION_NAMES = { region_ecuador: 'Ecuador', region_tropical_andes: 'Tropical Andes' }
 export const regionName = id => REGION_NAMES[id] || id
+const SHORT_SOURCES = { 'GBIF (Museums & other)': 'GBIF', iNaturalist: 'iNaturalist', 'Dore et al. (2022)': 'Doré' }
+const SOURCE_ORDER = Object.keys(SHORT_SOURCES)
 
-/** Which records an export made from regional packs is limited to, in words; empty when every source is complete. */
-export const coverageText = coverage => coverage
-  .map(({ region, sources }) => `${sources.join(', ')}: only records from ${regionName(region)} (offline pack).`).join(' ')
+/**
+ * Which records are limited to an offline pack's region, in words; empty when every source is complete.
+ * "GBIF, iNaturalist: Ecuador only (offline pack)", or with the tribes when a source is complete for the others.
+ */
+export const coverageText = coverage => coverage.flatMap(({ region, sources, pairs, mixed_sources: mixed }) => {
+  const groups = new Map() // tribes, or '' for a source limited as a whole -> its sources
+  for (const source of [...sources].sort((a, b) => SOURCE_ORDER.indexOf(a) - SOURCE_ORDER.indexOf(b))) {
+    const tribes = mixed.includes(source) ? pairs.filter(pair => pair.source === source).map(pair => pair.tribe).join(' & ') : ''
+    groups.set(tribes, [...(groups.get(tribes) || []), SHORT_SOURCES[source] || source])
+  }
+  return [...groups].map(([tribes, names]) =>
+    `${tribes ? `${tribes} (${names.join(', ')})` : names.join(', ')}: ${regionName(region)} only (offline pack)`)
+}).join('; ')
+
+/** File name ending of an export limited to a region's pack, as "_ecuador_offline"; empty when every source is complete. */
+export const coverageSuffix = coverage => (coverage.length
+  ? `_${coverage.map(({ region }) => region.replace(/^region_/, '')).join('_')}_offline` : '')

@@ -48,9 +48,11 @@ export function createChunkLoader({ normalize, publish, loading, loaded, progres
     // including when rows are evicted during a rapid change of selection.
     const complete = group => group.every(c => chunks.get(c.id)?.rows)
     const refresh = () => {
-      const shown = [...groups.values()].filter(complete).flatMap(group => group.map(c => chunks.get(c.id)))
-      onCoverage(summarizeCoverage(shown.map(entry => entry.coverage).filter(Boolean)))
-      publish(shown.flatMap(entry => entry.rows))
+      const shown = [...groups.values()].filter(complete).flat()
+      const entries = shown.map(c => chunks.get(c.id))
+      onCoverage(summarizeCoverage(entries.map(entry => entry.coverage).filter(Boolean),
+        shown.map(({ tribe = 'Ithomiini', source }) => ({ tribe, source }))))
+      publish(entries.flatMap(entry => entry.rows))
     }
     const pending = wanted.filter(c => !chunks.get(c.id)?.rows)
     onStart(pending)

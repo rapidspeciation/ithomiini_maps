@@ -7,14 +7,17 @@ import { useHostPlantStore } from '../stores/hostPlants'
 import { fetchLocal } from '../utils/connectivity'
 import { readGzipJson } from '../utils/gzipPayload'
 import { formatChromosomeCount } from '../utils/goatHelpers'
+import { hostNames, sequencingText } from '../utils/fieldLookup'
 
 const MAX_ROWS = 40
+const HOSTS_SHOWN = 8
 const dataset = useDatasetStore()
 const hostPlants = useHostPlantStore()
 const species = shallowRef([])
 const failed = ref(false)
 const query = ref('')
 const chosen = ref('')
+const allHosts = ref(false)
 
 async function load() {
   failed.value = false
@@ -37,9 +40,10 @@ const matches = computed(() => species.value.filter(entry => {
 const byCount = counts => Object.entries(counts).sort((a, b) => b[1] - a[1])
 const plural = (count, one, many) => `${count.toLocaleString('en')} ${count === 1 ? one : many}`
 
-function hostsOf(name) {
-  const plants = hostPlants.associations.filter(entry => entry.butterfly_taxon === name).map(entry => entry.host_taxon_name)
-  return [...new Set(plants)].sort()
+const hosts = computed(() => hostNames(hostPlants.associations.filter(entry => entry.butterfly_taxon === chosen.value)))
+function toggle(name) {
+  chosen.value = chosen.value === name ? '' : name
+  allHosts.value = false
 }
 function genomeOf(name) {
   const facts = dataset.getGoatForSpecies(name)
@@ -58,8 +62,8 @@ const facts = computed(() => {
   return [
     ['Countries', byCount(entry.countries).map(([name, count]) => `${name} ${count.toLocaleString('en')}`).join(', ')],
     ['Mimicry rings', entry.mimicry_rings.join(', ')],
-    ['Sequencing', byCount(entry.sequencing).map(([status, count]) => `${status} ${count.toLocaleString('en')}`).join(', ')],
-    ['Host plants', hostsOf(entry.scientific_name).join(', ')],
+    ['Sequencing', sequencingText(entry.sequencing)],
+    ['Host plants', (allHosts.value ? hosts.value : hosts.value.slice(0, HOSTS_SHOWN)).join(', ')],
     ['Genome', genomeOf(entry.scientific_name).join(', ')],
     ['Subspecies', entry.subspecies.join(', ')],
   ]
@@ -77,11 +81,12 @@ const facts = computed(() => {
       <p class="count" role="status">{{ plural(matches.length, 'species', 'species') }}<template v-if="matches.length > MAX_ROWS">, first {{ MAX_ROWS }} shown</template></p>
       <ul v-if="rows.length">
         <li v-for="entry in rows" :key="entry.scientific_name" :class="{ open: chosen === entry.scientific_name }">
-          <button type="button" class="species" :aria-expanded="chosen === entry.scientific_name" @click="chosen = chosen === entry.scientific_name ? '' : entry.scientific_name">
+          <button type="button" class="species" :aria-expanded="chosen === entry.scientific_name" @click="toggle(entry.scientific_name)">
             <em>{{ entry.scientific_name }}</em><span class="tribe">{{ entry.tribe }}</span><span class="records">{{ plural(entry.record_count, 'record', 'records') }}</span>
           </button>
           <dl v-if="chosen === entry.scientific_name">
-            <template v-for="[label, text] in facts" :key="label"><div><dt>{{ label }}</dt><dd :class="{ none: !text }">{{ text || 'None recorded' }}</dd></div></template>
+            <template v-for="[label, text] in facts" :key="label"><div><dt>{{ label }}</dt><dd :class="{ none: !text }">{{ text || 'None recorded' }}
+              <button v-if="label === 'Host plants' && hosts.length > HOSTS_SHOWN" type="button" class="more" :aria-expanded="allHosts" @click="allHosts = !allHosts">{{ allHosts ? 'Show fewer' : `Show all ${hosts.length} host plants` }}</button></dd></div></template>
           </dl>
         </li>
       </ul>
@@ -105,6 +110,8 @@ li.open { box-shadow: inset 4px 0 0 var(--color-accent); }
 dl { padding: 2px 14px 12px 18px; font-size: 13.5px; }
 dl div { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--color-border); }
 dt { color: var(--color-text-secondary); }
+.more { display: block; min-height: 24px; color: var(--color-accent-text); font-weight: 600; cursor: pointer; }
+.more:hover { text-decoration: underline; }
 .none { color: var(--color-text-secondary); }
-@media (max-width: 600px) { .records { min-width: 0; } dl div { grid-template-columns: 92px 1fr; } }
+@media (max-width: 600px) { .records { min-width: 0; } dl div { grid-template-columns: 92px 1fr; } .more, .empty button { min-height: 44px; } }
 </style>

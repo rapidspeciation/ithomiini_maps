@@ -6,6 +6,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAreaSummaryStore } from '../areaSummary'
 import { useDatasetStore } from '../datasetStore'
+import { coverageSuffix, coverageText } from '../recordFiles'
+import { shellStatus } from '../../composables/usePwaUpdate'
 import { PACKS_CACHE, STORAGE_KEY, useOfflinePacksStore, verifyFile } from '../offlinePacksStore'
 
 const INAT = 'iNaturalist'
@@ -326,13 +328,29 @@ describe('records without a connection', () => {
       expect(dataset.chunkError).toBe('')
       expect(dataset.regionalCoverage.map(part => part.region)).toEqual([region])
       expect(dataset.regionalCoverage[0].sources.toSorted()).toEqual([DORE, GBIF, INAT].toSorted())
+      expect(coverageText(dataset.regionalCoverage)).toBe(`GBIF, iNaturalist, Doré: ${region === 'region_ecuador' ? 'Ecuador' : 'Tropical Andes'} only (offline pack)`)
     })
 
   it('takes each tribe and source from one place: full chunk, then Tropical Andes, then Ecuador', async () => {
     const rows = await offlineWith(['region-ecuador', 'region-tropical-andes', 'clade-ithomiini'])
     for (const source of [INAT, GBIF, DORE]) expect(count(rows, 'Ithomiini', source)).toBe(9)
     for (const tribe of ['Heliconiini', 'Haeterini']) expect(count(rows, tribe, INAT)).toBe(5)
-    expect(dataset.regionalCoverage).toEqual([{ region: 'region_tropical_andes', countries: ['Ecuador', 'Peru'], sources: [INAT, GBIF] }])
+    expect(dataset.regionalCoverage).toMatchObject([{ region: 'region_tropical_andes', countries: ['Ecuador', 'Peru'], sources: [INAT, GBIF] }])
+  })
+
+  it('names only the tribes limited to Ecuador when Ithomiini is here in full', async () => {
+    await offlineWith(['region-ecuador', 'clade-ithomiini'])
+    const [entry] = dataset.regionalCoverage
+    expect(entry.pairs).toHaveLength(4)
+    expect(entry.pairs.map(pair => pair.tribe)).not.toContain('Ithomiini')
+    expect(coverageText(dataset.regionalCoverage)).toBe('Heliconiini & Haeterini (GBIF, iNaturalist): Ecuador only (offline pack)')
+    expect(coverageSuffix(dataset.regionalCoverage)).toBe('_ecuador_offline')
+    // With only a limited tribe chosen, the source says it all.
+    await dataset.loadSelection([INAT], ['Haeterini'])
+    expect(coverageText(dataset.regionalCoverage)).toBe('iNaturalist: Ecuador only (offline pack)')
+    await dataset.loadSelection([INAT], ['Ithomiini'])
+    expect(coverageText(dataset.regionalCoverage)).toBe('')
+    expect(coverageSuffix(dataset.regionalCoverage)).toBe('')
   })
 
   it('shows a tribe pack in full, and says which tribes are missing without asking the network', async () => {
@@ -416,5 +434,13 @@ describe('host plants of an area', () => {
 
   it('say they need a pack when none is installed', async () => {
     expect((await openOffline(null)).plantsState).toBe('offline')
+  })
+})
+
+describe('the included pack', () => {
+  afterEach(() => { shellStatus.value = 'unavailable' })
+  it.each(['preparing', 'unavailable', 'ready'])('is %s with the app itself', state => {
+    shellStatus.value = state
+    expect(packs.statusOf(packs.packs.find(pack => pack.included))).toBe(state)
   })
 })

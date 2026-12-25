@@ -1,6 +1,8 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useDataStore } from '../stores/data'
+import { useDatasetStore } from '../stores/datasetStore'
+import { coverageText } from '../stores/recordFiles'
 import { usePersistenceStore } from '../stores/persistence'
 import { useLegendStore } from '../stores/legend'
 import { useSDMStore } from '../stores/sdm'
@@ -31,6 +33,8 @@ const props = defineProps({
 const emit = defineEmits(['open-export', 'open-mimicry', 'open-gallery', 'open-map-export', 'set-view', 'open-global-search'])
 
 const store = useDataStore()
+const dataset = useDatasetStore()
+const coverageNote = computed(() => coverageText(dataset.regionalCoverage))
 const persistenceStore = usePersistenceStore()
 const legendStore = useLegendStore()
 const sdmStore = useSDMStore()
@@ -607,6 +611,7 @@ hostPlantStore.loadMetadata().catch(() => {})
       <div class="record-count">
         <span class="count">{{ filteredRecords.toLocaleString() }}</span>
         <span class="label">of {{ totalRecords.toLocaleString() }} {{ ['sequencing', 'reports'].includes(currentView) ? 'map records' : 'records' }}</span>
+        <p v-if="coverageNote" class="coverage" role="status">{{ coverageNote }}</p>
       </div>
 
       <!-- Bounding Box Active Indicator -->

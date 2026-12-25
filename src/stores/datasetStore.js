@@ -106,7 +106,7 @@ export const useDatasetStore = defineStore('dataset', () => {
 
   // File entries (offline_packs.json) of the offline packs installed on this device.
   const installedPackDescriptors = shallowRef([])
-  // The regions the shown records are limited to while offline: [{ region, countries, sources }], empty when complete.
+  // The regions the shown records are limited to while offline: see summarizeCoverage; empty when complete.
   const regionalCoverage = shallowRef([])
   const readRecords = createRecordReader({ onManifest: fresh => { manifest.value = fresh } })
 

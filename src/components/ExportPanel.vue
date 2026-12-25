@@ -1,6 +1,6 @@
 <script setup>
 import { useDatasetStore } from '../stores/datasetStore'
-import { coverageText } from '../stores/recordFiles'
+import { coverageSuffix, coverageText } from '../stores/recordFiles'
 import { ref, computed, watch } from 'vue'
 import { useDataStore } from '../stores/data'
 import { useHostPlantStore } from '../stores/hostPlants'
@@ -102,7 +102,7 @@ const exportCSV = () => {
     }))
     // Omit UTF-8 BOM and keep LF line endings so R read.csv and pandas.read_csv read clean headers.
     const csv = rowsToCsv(headers, data, { newline: '\n' })
-    downloadCsv(`ithomiini_data_${shortHash}_${Date.now()}.csv`, csv, { bom: false })
+    downloadCsv(`ithomiini_data_${shortHash}_${Date.now()}${coverageSuffix(dataset.regionalCoverage)}.csv`, csv, { bom: false })
 
     exportSuccess.value = true
     setTimeout(() => { exportSuccess.value = false }, 3000)

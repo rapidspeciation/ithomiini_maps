@@ -159,3 +159,20 @@ it('exports blank/null subspecies for species-only rows like CAM070560 after loa
   const geoObj = JSON.parse(await blobs[1].text())
   expect(geoObj.features[0].properties.subspecies).toBeNull()
 })
+
+it('names the region in the CSV file when an offline pack limits the records', async () => {
+  mount('export')
+  await nextTick()
+  const dataset = useDatasetStore(pinia)
+  dataset.loading = false
+  dataset.allFeatures = [{ id: 'A', scientific_name: 'Mechanitis polymnia', tribe: 'Ithomiini', source: 'Sanger Institute', country: 'Ecuador', lat: -1, lng: -77.6 }]
+  dataset.regionalCoverage = [{ region: 'region_ecuador', countries: ['Ecuador'], sources: ['iNaturalist'], pairs: [{ tribe: 'Haeterini', source: 'iNaturalist' }], mixed_sources: [] }]
+  await nextTick()
+  expect(host.querySelector('.coverage-note').textContent).toContain('iNaturalist: Ecuador only (offline pack)')
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test')
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  const names = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { names.push(this.download) })
+  ;[...host.querySelectorAll('button')].find(b => b.textContent.includes('CSV')).click()
+  expect(names[0]).toMatch(/_ecuador_offline\.csv$/)
+})

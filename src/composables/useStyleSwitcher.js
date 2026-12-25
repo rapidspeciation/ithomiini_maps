@@ -2,6 +2,49 @@ import { ref } from 'vue'
 import { MAP_STYLES, offlineStyleFor } from '../utils/mapStyles'
 import { isOffline } from '../utils/connectivity'
 
+/**
+ * Asks again for a basemap that did not arrive in time while the browser says it is online, and calls `restore` once its
+ * style file answers. `target` gives the key of the basemap wanted, or null when nothing is.
+ */
+export function createStyleRecovery({ target, restore, delays = [5000, 15000, 45000], patience = 8000 }) {
+  let stop = () => {}
+  function start() {
+    stop()
+    const controller = new AbortController()
+    let timer = null
+    stop = () => { clearTimeout(timer); controller.abort() }
+    const reachable = async () => {
+      const { style } = MAP_STYLES[target()]
+      if (typeof style !== 'string') return true // written in the app, nothing to ask for
+      const attempt = new AbortController()
+      const giveUp = () => attempt.abort()
+      const limit = setTimeout(giveUp, patience)
+      controller.signal.addEventListener('abort', giveUp, { once: true })
+      try {
+        const response = await fetch(style, { signal: attempt.signal })
+        await response.text() // a server that only sends headers is not back
+        return response.ok
+      } catch {
+        return false
+      } finally {
+        clearTimeout(limit)
+      }
+    }
+    const tryAfter = ([delay, ...later]) => {
+      if (delay === undefined) return
+      timer = setTimeout(async () => {
+        if (isOffline() || !MAP_STYLES[target()]) return
+        const back = await reachable()
+        if (controller.signal.aborted) return
+        if (back) restore()
+        else tryAfter(later)
+      }, delay)
+    }
+    tryAfter(delays)
+  }
+  return { start, cancel: () => stop() }
+}
+
 export function useStyleSwitcher(map, addDataLayer, callbacks = {}) {
   const currentStyle = ref(callbacks.initialStyle && MAP_STYLES[callbacks.initialStyle] ? callbacks.initialStyle : 'dark')
   const { recreateClusterExtentCircle, setStyleChanging, onStyleStart, onStyleReady, onStyleIdle } = callbacks

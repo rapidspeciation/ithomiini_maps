@@ -3,6 +3,8 @@ import { online } from '../utils/connectivity'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Check, Crosshair, Download, Image as ImageIcon, Leaf, RotateCw, X } from 'lucide-vue-next'
 import { useAreaSummaryStore } from '../stores/areaSummary'
+import { useDatasetStore } from '../stores/datasetStore'
+import { coverageText } from '../stores/recordFiles'
 import { useFilterStore } from '../stores/filterStore'
 import { useHostPlantStore } from '../stores/hostPlants'
 import { ANY_BUTTERFLY, AREA_CSV_COLUMNS, AREA_RADII, BUTTERFLIES_HERE, activeFilterLabels, areaTable, butterfliesByEvidence, filterDescription, nameShortener, parseCoordinates } from '../utils/areaSummary'
@@ -17,6 +19,8 @@ const TOP = 5
 const area = useAreaSummaryStore()
 const filterStore = useFilterStore()
 const hostPlants = useHostPlantStore()
+const dataset = useDatasetStore()
+const coverageNote = computed(() => coverageText(dataset.regionalCoverage))
 
 const num = value => value.toLocaleString()
 const plural = (count, one, many) => `${num(count)} ${count === 1 ? one : many}`
@@ -120,6 +124,7 @@ onMounted(() => panel.value?.focus({ preventScroll: true }))
             <span>Only <em>{{ filterLabels.join(', ') }}</em></span>
             <button type="button" class="text-btn" data-screen-only @click="filterStore.resetAllFilters()">Clear filters</button>
           </p>
+          <p v-if="coverageNote" class="area-coverage" role="status">{{ coverageNote }}</p>
         </header>
 
         <section class="area-box specimens" aria-labelledby="area-specimens">
@@ -250,6 +255,7 @@ h2 { font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhe
 .radius button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
 .radius button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
 .area-filters { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--color-text-secondary); }
+.area-coverage { color: var(--color-warning-text); font-weight: 600; }
 .text-btn { display: inline-flex; flex: none; align-items: center; gap: 4px; min-height: 24px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--color-accent-text); font-weight: 600; }
 .text-btn:hover { text-decoration: underline; }
 

@@ -246,6 +246,11 @@ def test_basemaps_carry_names_labels_and_grid(compact):
     andes = next(f for f in topology_features(topology, "regions") if f["properties"]["name"] == "Andes")
     assert andes["properties"]["approximate"] is True
 
+    # The world outline is part of the app's own offline files, so the basemap pack does not hold it again.
+    packs = {pack["id"]: [file["id"] for file in pack["files"]] for pack in load(compact / "data" / "offline_packs.json")["packs"]}
+    assert packs["basemap-neotropics"] == ["neotropics_relief"]
+    assert {"americas_offline", "world_offline"} <= set(packs["lite-field"])
+
 
 def test_unchanged_input_is_not_rebuilt_and_changed_input_leaves_no_old_file(small_public, compact, tmp_path):
     public, out = tmp_path / "public", tmp_path / "out"

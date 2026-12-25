@@ -3,6 +3,7 @@ import { computed, reactive, ref, shallowRef } from 'vue'
 import { readGzipJson, readGzipPayload } from '../utils/gzipPayload'
 import { isOffline, online } from '../utils/connectivity'
 import { log } from '../utils/logger'
+import { checkShell, shellStatus } from '../composables/usePwaUpdate'
 import { useDatasetStore } from './datasetStore'
 
 export const PACKS_CACHE = 'wings-atlas-packs-v1'
@@ -127,9 +128,9 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
   /** Bytes still to download for a pack; files shared with an installed pack are not counted. */
   const bytesToGet = pack => missingFiles(pack.files).reduce((sum, file) => sum + file.download_bytes, 0)
 
-  /** included, downloading, installed, update, incomplete (some files are gone or a download stopped) or available. */
+  /** The included pack: ready, preparing or unavailable, as the app's own offline copy. Others: downloading, installed, update, incomplete (some files are gone or a download stopped) or available. */
   function statusOf(pack) {
-    if (pack.included) return 'included'
+    if (pack.included) return shellStatus.value
     if (jobs[pack.id]) return 'downloading'
     const own = installed.value[pack.id]
     if (own) {
@@ -303,7 +304,7 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     const total = all.reduce((sum, job) => sum + job.total, 0)
     return total ? Math.min(1, all.reduce((sum, job) => sum + job.loaded, 0) / total) : 0
   })
-  const basemapInstalled = computed(() => dataset.installedPackDescriptors.some(file => file.id === 'neotropics_relief'))
+  const basemapUrl = computed(() => dataset.installedPackDescriptors.find(file => file.id === 'neotropics_relief')?.url || null)
 
   readSaved()
   refreshCached().catch(() => {})
@@ -317,7 +318,7 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
 
   return {
     online, supported, catalog, catalogError, packs, installed, partial, cachedUrls, jobs, errors, estimate,
-    downloading, progress, basemapInstalled,
-    loadCatalog, refreshCached, refreshEstimate, bytesToGet, statusOf, install, cancel, remove, readFile, readAreaCells,
+    downloading, progress, basemapUrl, shellStatus,
+    checkShell, loadCatalog, refreshCached, refreshEstimate, bytesToGet, statusOf, install, cancel, remove, readFile, readAreaCells,
   }
 })

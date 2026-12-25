@@ -367,7 +367,7 @@ describe('loading compact files', () => {
       dataset.installedPackDescriptors = [ecuador, andes]
       await dataset.loadSelection([INAT, DORE], [])
       expect(dataset.recordCount).toBe(9)
-      expect(dataset.regionalCoverage).toEqual([{ region: 'region_tropical_andes', countries: ['Ecuador', 'Peru'], sources: [INAT, DORE] }])
+      expect(dataset.regionalCoverage).toMatchObject([{ region: 'region_tropical_andes', countries: ['Ecuador', 'Peru'], sources: [INAT, DORE] }])
     })
 
     it('prefers an installed full chunk, even of an earlier version', async () => {

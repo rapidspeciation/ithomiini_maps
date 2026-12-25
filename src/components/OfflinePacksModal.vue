@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
-import { Check, CloudOff, Database, Download, Leaf, Map as MapIcon, MapPin, RefreshCw, Trash2, X } from 'lucide-vue-next'
+import { Check, CloudOff, Database, Download, HardDriveDownload, Leaf, Map as MapIcon, MapPin, RefreshCw, Trash2, X } from 'lucide-vue-next'
 import { useOfflinePacksStore } from '../stores/offlinePacksStore'
 import { useDatasetStore } from '../stores/datasetStore'
 import { regionName } from '../stores/recordFiles'
@@ -15,7 +15,7 @@ const dataset = useDatasetStore()
 const { isIosSafari, isStandalone } = useInstallPrompt()
 
 const TIERS = {
-  included: { icon: Check },
+  included: { icon: HardDriveDownload },
   regional: { title: 'Regions', icon: MapPin },
   clade: { title: 'Tribes', icon: Leaf },
   full: { title: 'Everything', icon: Database },
@@ -40,6 +40,13 @@ const groups = computed(() => Object.entries(TIERS).map(([tier, info]) => ({
   }),
 })).filter(group => group.packs.length))
 
+// The included pack is the app itself: green only once the browser keeps all of it.
+const SHELL_TEXT = {
+  ready: 'Included, ready offline',
+  preparing: 'Preparing offline shell…',
+  unavailable: !window.isSecureContext ? 'Offline unavailable (requires HTTPS)'
+    : 'serviceWorker' in navigator ? 'Offline unavailable: reload the page to try again' : 'Offline unavailable in this browser or private window',
+}
 const ACTIONS = {
   available: { label: 'Download', icon: Download },
   update: { label: 'Update', icon: RefreshCw },
@@ -53,6 +60,7 @@ const tab = ref('packs')
 function refresh() {
   store.loadCatalog({ fresh: true })
   store.refreshCached().catch(() => {})
+  store.checkShell()
   store.refreshEstimate()
 }
 onMounted(refresh)
@@ -92,19 +100,20 @@ watch(() => store.online, connected => { if (connected) refresh() })
             <section v-for="group in groups" :key="group.tier">
               <h3 v-if="group.title">{{ group.title }}</h3>
               <article v-for="pack in group.packs" :key="pack.id" class="pack" :class="[`tier-${pack.tier}`, `is-${pack.status}`]" :data-pack="pack.id">
-                <span class="pack-icon"><component :is="['installed', 'included'].includes(pack.status) ? Check : group.icon" :size="18" aria-hidden="true" /></span>
+                <span class="pack-icon"><component :is="['installed', 'ready'].includes(pack.status) ? Check : pack.status === 'unavailable' ? CloudOff : group.icon" :size="18" aria-hidden="true" /></span>
                 <div class="pack-text">
                   <h4>{{ pack.title }}</h4>
                   <p>{{ pack.description }}</p>
                   <p class="facts">
                     <span v-if="pack.record_count">{{ pack.record_count.toLocaleString('en') }} records</span>
-                    <span v-if="pack.status === 'included'">Included, {{ mb(pack.download_bytes) }}</span>
+                    <span v-if="pack.included" class="shell" role="status">{{ SHELL_TEXT[pack.status] }}</span>
+                    <span v-if="pack.included">{{ mb(pack.download_bytes) }}</span>
                     <span v-else-if="pack.status === 'installed'">On this device, {{ mb(pack.download_bytes) }}</span>
                     <span v-else class="size">Download: {{ mb(pack.left) }}</span>
                     <span v-if="pack.shared">the rest is already here</span>
                   </p>
                 </div>
-                <div v-if="pack.status !== 'included'" class="actions">
+                <div v-if="!pack.included" class="actions">
                   <button v-if="pack.job" type="button" class="action" @click="store.cancel(pack.id)">Cancel</button>
                   <button v-else-if="ACTIONS[pack.status]" type="button" class="action primary" :disabled="!store.online || !store.supported"
                     :aria-label="`${ACTIONS[pack.status].label} ${pack.title}`" @click="store.install(pack.id)">
@@ -160,12 +169,14 @@ h3 { margin-bottom: 6px; color: var(--color-text-secondary); font-size: 12px; fo
 .tier-full { --tier: var(--color-warning-text); }
 .tier-basemap { --tier: var(--color-sex-female); }
 .pack-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--tier); background: color-mix(in srgb, var(--tier) 14%, transparent); }
-.is-installed .pack-icon, .is-included .pack-icon { color: var(--color-on-accent); background: var(--color-accent); }
+.is-installed .pack-icon, .is-ready .pack-icon { color: var(--color-on-accent); background: var(--color-accent); }
 h4 { font-size: 14.5px; font-weight: 650; }
 .pack-text p { color: var(--color-text-secondary); font-size: 13px; line-height: 1.4; }
 .pack-text .facts { display: flex; flex-wrap: wrap; margin-top: 3px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .facts span + span::before { content: '·'; margin: 0 6px; }
 .facts .size { color: var(--color-text-primary); font-weight: 600; }
+.is-ready .shell { color: var(--color-accent-text); font-weight: 600; }
+.is-unavailable .shell { color: var(--color-warning-text); font-weight: 600; }
 .actions { display: flex; gap: 6px; }
 .action { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--color-border-control); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .action:hover:not(:disabled) { border-color: var(--color-accent); }
@@ -191,6 +202,7 @@ footer { display: grid; gap: 2px; padding-top: 10px; border-top: 1px solid var(-
   .is-installed .actions { grid-column: auto; margin-top: 0; }
   .action { min-height: 44px; flex: 1; }
   .action.icon { flex: 0 0 44px; }
-  .close, .tab { min-width: 44px; min-height: 44px; }
+  .close, .tab, header .install { min-width: 44px; min-height: 44px; }
+  .link { display: inline-flex; align-items: center; min-height: 44px; }
 }
 </style>

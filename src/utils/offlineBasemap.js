@@ -9,25 +9,29 @@ const BASE = import.meta.env?.BASE_URL || '/'
 const EMPTY = { type: 'FeatureCollection', features: [] }
 
 let manifest = null
-const topologies = new Map()
+const topologies = new Map() // url -> decoded file
 
-async function readTopology(name) {
+async function currentUrl(name) {
   manifest ??= fetchLocal(`${BASE}data/data_manifest.json`)
     .then(response => {
       if (!response.ok) throw new Error(`data_manifest.json returned ${response.status}`)
       return response.json()
     })
     .catch(error => { manifest = null; throw error })
-  if (!topologies.has(name)) {
-    topologies.set(name, (async () => {
-      const path = (await manifest).basemaps?.[name]?.path
-      if (!path) throw new Error(`This build has no ${name}`)
-      const response = await fetchLocal(BASE + path, { what: 'The offline map' })
-      if (!response.ok) throw new Error(`${path} returned ${response.status}`)
+  const path = (await manifest).basemaps?.[name]?.path
+  if (!path) throw new Error(`This build has no ${name}`)
+  return path
+}
+
+function readTopology(url) {
+  if (!topologies.has(url)) {
+    topologies.set(url, (async () => {
+      const response = await fetchLocal(BASE + url, { what: 'The offline map' })
+      if (!response.ok) throw new Error(`${url} returned ${response.status}`)
       return readGzipJson(await response.arrayBuffer())
-    })().catch(error => { topologies.delete(name); throw error }))
+    })().catch(error => { topologies.delete(url); throw error }))
   }
-  return topologies.get(name)
+  return topologies.get(url)
 }
 
 const polygonsOf = ({ geometry }) => (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates)
@@ -69,8 +73,8 @@ export function outsideAmericas(world, americas) {
   }) }
 }
 
-export const loadAmericas = async () => topojsonFeatures(await readTopology('americas_offline'), 'countries')
-const loadWorld = async () => topojsonFeatures(await readTopology('world_offline'), 'countries')
+export const loadAmericas = async () => topojsonFeatures(await readTopology(await currentUrl('americas_offline')), 'countries')
+const loadWorld = async () => topojsonFeatures(await readTopology(await currentUrl('world_offline')), 'countries')
 
 /** Every country's outline, for the borders overlay when its own file cannot be fetched. */
 export async function loadOfflineCountries() {
@@ -79,8 +83,13 @@ export async function loadOfflineCountries() {
 }
 
 // --- the detail that comes with the basemap pack ---
-let detailInstalled = false
-const loadDetail = async name => (detailInstalled ? topojsonFeatures(await readTopology('neotropics_relief'), name) : EMPTY)
+let detailUrl = null
+async function loadDetail(name) {
+  if (!detailUrl) return EMPTY
+  // The installed file first: after a deploy, or offline, it is the one on this device.
+  const topology = await readTopology(detailUrl).catch(async () => readTopology(await currentUrl('neotropics_relief')))
+  return topojsonFeatures(topology, name)
+}
 
 const SOURCES = {
   land: loadOfflineCountries,
@@ -93,10 +102,10 @@ export function registerOfflineProtocol(maplibregl) {
   maplibregl.addProtocol?.(PROTOCOL, async ({ url }) => ({ data: await SOURCES[url.slice(PROTOCOL.length + 3)]() }))
 }
 
-/** Says whether the basemap pack is on this device and, if the map shows an offline style, draws or drops its detail. */
-export function setOfflineDetail(installed, map) {
-  if (detailInstalled === installed) return
-  detailInstalled = installed
+/** Takes the url of the basemap pack's file on this device, or null, and redraws its detail if the map shows an offline style. */
+export function setOfflineDetail(url, map) {
+  if (detailUrl === url) return
+  detailUrl = url
   for (const name of ['grid', 'names']) map?.getSource?.(`offline-${name}`)?.setData(`${PROTOCOL}://${name}`)
 }
 
