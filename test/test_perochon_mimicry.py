@@ -297,6 +297,32 @@ def test_argynnina_and_haeterini_stay_unknown(merged, name, tribe):
     assert rec == before
 
 
+def test_excluded_recorded_name_stays_unknown(merged):
+    # synonym_map.csv curates H. peruana to H. numata aristiona, but its records show H. peruvianus.
+    curated = record("Heliconius numata", "aristiona")
+    wrong = record("Heliconius numata", "aristiona", scientific_name_original="Heliconius peruana",
+                   mimicry_ring="Mothone", mimicry_assignment_level="exact_subspecies",
+                   mimicry_assignment_confidence="exact",
+                   mimicry_source_taxon="Heliconius numata aristiona")
+    assert pipeline.assign_post_curation_mimicry(curated) is True
+    assert curated["mimicry_ring"] == "Mothone"
+    assert pipeline.assign_post_curation_mimicry(dict(wrong)) is False
+    assert pipeline.get_mimicry_for_row(wrong) == "Unknown"
+    rules = {"Heliconius numata aristiona": "Heliconius numata aristiona"}
+    assert pipeline.apply_display_rule_mimicry(dict(wrong), rules) is False
+    apply_script.assign_rings([wrong])
+    assert wrong == record("Heliconius numata", "aristiona",
+                           scientific_name_original="Heliconius peruana", **apply_script.UNASSIGNED)
+
+
+def test_ring_counts_cover_every_ring_and_all_sources(merged):
+    rows = {"iNaturalist": [record("Dryas iulia", mimicry_ring="Iulia"), record("Dryas iulia")],
+            "Doré": [record("Mechanitis polymnia", tribe="Ithomiini", mimicry_ring="Hermias")]}
+    counts = output.ring_record_counts(rows, pipeline.ring_tribes())
+    assert len(counts) == 72 and list(counts) == sorted(counts)  # 71 rings and Sex-dependent
+    assert {ring: n for ring, n in counts.items() if n} == {"Hermias": 1, "Iulia": 1}
+
+
 def test_genus_level_heliconiini_stay_unknown(merged):
     rec = record("Dryas sp.", taxon_rank="GENUS")
     assert pipeline.assign_post_curation_mimicry(rec) is False

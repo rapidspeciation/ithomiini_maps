@@ -131,9 +131,9 @@
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_001.json",
       "count": 18678,
-      "bytes": 19999968,
+      "bytes": 19999939,
       "species_count": 55,
-      "gzip_bytes": 1252037
+      "gzip_bytes": 1252029
     },
     {
       "id": "heliconiini_gbif_other_002",
@@ -141,9 +141,9 @@
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_002.json",
       "count": 18678,
-      "bytes": 19999081,
+      "bytes": 19999052,
       "species_count": 64,
-      "gzip_bytes": 1197788
+      "gzip_bytes": 1197778
     },
     {
       "id": "heliconiini_gbif_other_003",
@@ -151,9 +151,9 @@
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_003.json",
       "count": 19529,
-      "bytes": 19999937,
+      "bytes": 19999850,
       "species_count": 77,
-      "gzip_bytes": 1063796
+      "gzip_bytes": 1063772
     },
     {
       "id": "heliconiini_gbif_other_004",
@@ -161,9 +161,9 @@
       "source": "GBIF (Museums & other)",
       "path": "occurrences/heliconiini_gbif_other_004.json",
       "count": 16120,
-      "bytes": 17157936,
+      "bytes": 17157849,
       "species_count": 70,
-      "gzip_bytes": 980037
+      "gzip_bytes": 979999
     },
     {
       "id": "haeterini_gbif_other_001",
@@ -200,10 +200,10 @@
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_001.json",
-      "count": 18280,
-      "bytes": 19999140,
+      "count": 18281,
+      "bytes": 19999934,
       "species_count": 72,
-      "gzip_bytes": 1858001
+      "gzip_bytes": 1858010
     },
     {
       "id": "heliconiini_inaturalist_002",
@@ -211,9 +211,9 @@
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_002.json",
       "count": 18284,
-      "bytes": 19999433,
+      "bytes": 19999060,
       "species_count": 72,
-      "gzip_bytes": 1861655
+      "gzip_bytes": 1861497
     },
     {
       "id": "heliconiini_inaturalist_003",
@@ -221,39 +221,39 @@
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_003.json",
       "count": 18272,
-      "bytes": 19999773,
+      "bytes": 19999412,
       "species_count": 71,
-      "gzip_bytes": 1859705
+      "gzip_bytes": 1859571
     },
     {
       "id": "heliconiini_inaturalist_004",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_004.json",
-      "count": 18265,
-      "bytes": 19998924,
+      "count": 18266,
+      "bytes": 19999800,
       "species_count": 76,
-      "gzip_bytes": 1858728
+      "gzip_bytes": 1858711
     },
     {
       "id": "heliconiini_inaturalist_005",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_005.json",
-      "count": 18272,
-      "bytes": 19998978,
+      "count": 18273,
+      "bytes": 19999780,
       "species_count": 76,
-      "gzip_bytes": 1855819
+      "gzip_bytes": 1855861
     },
     {
       "id": "heliconiini_inaturalist_006",
       "tribe": "Heliconiini",
       "source": "iNaturalist",
       "path": "occurrences/heliconiini_inaturalist_006.json",
-      "count": 7341,
-      "bytes": 8028030,
+      "count": 7338,
+      "bytes": 8024581,
       "species_count": 68,
-      "gzip_bytes": 747343
+      "gzip_bytes": 746985
     },
     {
       "id": "haeterini_inaturalist_001",
@@ -1143,6 +1143,80 @@
     "Xenoclea": [
       "Heliconiini"
     ]
+  },
+  "ring_counts": {
+    "Acrisione": 30,
+    "Agnosia": 11629,
+    "Amalda": 266,
+    "Amalfreda": 185,
+    "Aureliana": 531,
+    "Banjana-M": 846,
+    "Charithonia": 19920,
+    "Chestertonii": 354,
+    "Chioneus": 438,
+    "Confusa": 5616,
+    "Cordula": 142,
+    "Cretacea": 6,
+    "Cydnides": 513,
+    "Cyrbia": 671,
+    "Dercyllidas": 343,
+    "Dido": 1211,
+    "Dilucida": 4756,
+    "Doto": 333,
+    "Duessa": 86,
+    "Duillia": 215,
+    "Egra": 100,
+    "Eurimedia": 6284,
+    "Excelsa": 3085,
+    "Hemixanthe": 353,
+    "Hermathena": 0,
+    "Hermias": 12419,
+    "Heurippa": 38,
+    "Hewitsoni": 456,
+    "Humboldt": 64,
+    "Hydara": 1887,
+    "Illinissa": 19,
+    "Iulia": 26085,
+    "Lerida": 13428,
+    "Leuce": 1676,
+    "Libethris": 391,
+    "Longarena": 49,
+    "Lybia": 821,
+    "Lysimnia": 3722,
+    "Maelus": 665,
+    "Mamercus": 10381,
+    "Mantineus": 289,
+    "Mestra": 242,
+    "Mothone": 1276,
+    "Notabilis": 134,
+    "Ocna": 221,
+    "Orestes": 395,
+    "Ozia": 289,
+    "Pachinus": 872,
+    "Panthyale": 427,
+    "Parallelis": 232,
+    "Pavana": 266,
+    "Pavonii": 404,
+    "Phyllis": 10742,
+    "Polita": 286,
+    "Praestans": 6,
+    "Praxilla": 75,
+    "Quintina": 94,
+    "Ricini": 4096,
+    "Salvinii": 133,
+    "Sex-dependent": 2025,
+    "Sinilia": 95,
+    "Susiana": 170,
+    "Telesiphe": 385,
+    "Thabena-F": 76,
+    "Thelxiope": 2096,
+    "Theudelinda": 93,
+    "Ticida-M": 42,
+    "Umbrosa": 81,
+    "Vanillae": 44101,
+    "Vestilla": 19,
+    "Wallacei": 3069,
+    "Xenoclea": 18
   },
   "image_supplement": "map_points_images.json",
   "generated_at": "2026-12-24T02:16:27Z"

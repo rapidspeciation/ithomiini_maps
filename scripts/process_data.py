@@ -30,6 +30,7 @@ import re
 import os
 import json
 import sys
+from functools import cache
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -224,6 +225,12 @@ def load_perochon_decisions(decisions_path=None):
     return decisions
 
 
+@cache
+def excluded_recorded_names():
+    """Heliconiini names whose curated taxon is wrong, so its ring must not be used."""
+    return frozenset(entry["recorded_name"] for entry in load_perochon_decisions()["excluded_recorded_names"])
+
+
 def build_heliconiini_mimicry_lookup(perochon_df, decisions=None):
     """
     Build (lookup, provenance) for Heliconiini s.s. from Pérochon et al. (2025).
@@ -335,11 +342,16 @@ def ring_tribes():
 
 
 def in_mimicry_scope(row):
-    """True for species-level records of a tribe with published rings (Ithomiini, Heliconiini s.s.)."""
+    """
+    True for species-level records of a tribe with published rings (Ithomiini, Heliconiini s.s.),
+    except those recorded under a reviewed excluded name.
+    """
     tribe = row.get('tribe')
     if tribe == 'Heliconiini':
         name = str(row.get('scientific_name') or '').split()
         if not name or name[0] not in HELICONIINI_SS_GENERA:
+            return False
+        if ' '.join(str(row.get('scientific_name_original') or '').split()) in excluded_recorded_names():
             return False
     elif tribe != 'Ithomiini':
         return False

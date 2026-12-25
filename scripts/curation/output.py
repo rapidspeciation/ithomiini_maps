@@ -277,6 +277,12 @@ def tribe_taxa(source_groups):
             for tribe, taxa in index.items()}
 
 
+def ring_record_counts(source_groups, ring_tribes):
+    """Records per ring over all sources, so the app can tell an unloaded ring from an empty one."""
+    counts = Counter(row.get("mimicry_ring") for rows in source_groups.values() for row in rows)
+    return {ring: counts[ring] for ring in sorted([*ring_tribes, "Sex-dependent"])}
+
+
 def _write_dore_curation_decisions(dore_rows, decisions_path, spatial_check):
     """Persist deterministic species-level curation decisions for Zenodo 5777452."""
     decisions = {}
@@ -357,8 +363,10 @@ def _write_manifest(source_groups):
             chunks.extend(write_chunks(group, stem, tribe, source))
         info["chunks"] = [c["id"] for c in chunks if c["source"] == source]
 
+    tribes_of_ring = ring_tribes()
     manifest = dict(version=2, tribes=list(TRIBES), sources=sources, chunks=chunks,
-                    taxa=tribe_taxa(source_groups), ring_tribes=ring_tribes(),
+                    taxa=tribe_taxa(source_groups), ring_tribes=tribes_of_ring,
+                    ring_counts=ring_record_counts(source_groups, tribes_of_ring),
                     image_supplement=IMAGE_SUPPLEMENT_FILE.name,
                     generated_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
     MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n")

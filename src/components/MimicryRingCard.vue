@@ -26,6 +26,10 @@ const props = defineProps({
   subspeciesCount: { type: Number, default: 0 },
   /** Number of occurrence records for this ring */
   recordCount: { type: Number, default: 0 },
+  /** Shown instead of the plain record count, e.g. a tribe's share or why there are none */
+  countLabel: { type: String, default: '' },
+  /** Tooltip of the count */
+  countHint: { type: String, default: undefined },
   /** Optional 1-line clarifying subtitle shown below the ring name */
   subtitle: { type: String, default: '' },
   /** Whether Ithomiini and Heliconiini share this ring */
@@ -76,11 +80,11 @@ const cropImgStyle = computed(() => {
   }
 })
 
-// "Name / iNaturalist (CC-BY-4.0)": a long name is shortened, the licence never is.
+// "Name / iNaturalist (CC-BY-4.0)": a long credit wraps, with the licence kept in one piece.
 const credit = computed(() => {
   const text = props.currentRep?.credit
   if (!text) return null
-  const [, name, license] = text.match(/^(.*\S)( \([^()]*\))$/) || [null, text, '']
+  const [, name, license] = text.match(/^(.*\S) (\([^()]*\))$/) || [null, text, '']
   return { text, name, license, url: props.currentRep.observation_url }
 })
 
@@ -205,9 +209,8 @@ const photoType = computed(() => {
       <span class="ring-name">{{ ring }}</span>
       <span v-if="crossTribe" class="tribe-tag" title="Shared by Ithomiini and Heliconiini">Cross-tribe</span>
       <span v-if="subtitle" class="ring-subtitle">{{ subtitle }}</span>
-      <span v-if="!recordCount" class="ring-count">{{ currentRep ? 'Photos only' : 'No records' }}</span>
-      <span v-else-if="unavailable" class="ring-count unavailable-text">Not in filter</span>
-      <span v-else class="ring-count">{{ recordCount.toLocaleString() }} {{ recordCount === 1 ? 'record' : 'records' }}</span>
+      <span v-if="recordCount && unavailable" class="ring-count unavailable-text">Not in filter</span>
+      <span v-else class="ring-count" :title="countHint">{{ countLabel || `${recordCount.toLocaleString()} ${recordCount === 1 ? 'record' : 'records'}` }}</span>
       <component
         :is="credit.url ? 'a' : 'span'"
         v-if="credit"
@@ -215,7 +218,7 @@ const photoType = computed(() => {
         v-bind="credit.url ? { href: credit.url, target: '_blank', rel: 'noopener noreferrer' } : {}"
         :title="credit.text"
         @click.stop
-      ><span class="credit-name">{{ credit.name }}</span><span class="credit-license">{{ credit.license }}</span></component>
+      ><span><span class="credit-name">{{ credit.name }}</span>{{ ' ' }}<span class="credit-license">{{ credit.license }}</span></span></component>
     </div>
 
     <!-- Selection indicator -->
@@ -524,20 +527,13 @@ const photoType = computed(() => {
   margin: 2px auto -6px;
   border-radius: 4px;
   font-size: 0.7rem;
-  line-height: 1.3;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   color: var(--color-text-secondary);
 }
 
-.credit-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .credit-license {
-  flex-shrink: 0;
-  white-space: pre;
+  white-space: nowrap;
 }
 
 a.photo-credit {
@@ -561,7 +557,7 @@ a.photo-credit:focus-visible {
 @media (pointer: coarse) {
   a.photo-credit {
     min-height: 44px;
-    margin: 0 auto -10px;
+    margin: 0 auto -8px;
   }
 }
 

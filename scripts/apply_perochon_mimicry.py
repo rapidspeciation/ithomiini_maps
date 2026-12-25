@@ -7,7 +7,8 @@ already curated files, without a GBIF or Google Sheets refresh:
   - public/data/occurrences/heliconiini_*.json (re-split at the 20 MB chunk limit)
   - Heliconiini rows of public/data/map_points_sanger.json
   - public/data/map_points_images.json (one photo per ring or species without a Sanger photo)
-  - public/data/data_manifest.json (chunk sizes and the `ring_tribes` summary)
+  - public/data/data_manifest.json (chunk sizes, `ring_tribes` and `ring_counts`)
+  - `ring_counts` in public/data/mimicry_representatives.json (used without the manifest)
 
 Only the mimicry fields change. Records of other tribes keep their exact bytes, and a
 second run changes nothing.
@@ -32,6 +33,7 @@ from scripts.curation import output
 from scripts.spatial_qc import DORE_SOURCE, SANGER_SOURCE
 
 TRIBE = "Heliconiini"
+CATALOG_FILE = output.OUTPUT_DIR / "mimicry_representatives.json"
 UNASSIGNED = {
     "mimicry_ring": "Unknown",
     "mimicry_assignment_level": "unassigned",
@@ -113,10 +115,13 @@ def main():
 
     manifest["chunks"] = chunks
     ring_tribes = pipeline.ring_tribes()
-    # Same key order as output._write_manifest: ring_tribes follows taxa.
+    ring_counts = output.ring_record_counts(source_groups, ring_tribes)
+    # Same key order as output._write_manifest: the ring tables follow taxa.
     tail = {key: manifest.pop(key) for key in ("image_supplement", "generated_at")}
-    manifest.update(ring_tribes=ring_tribes, **tail)
+    manifest.update(ring_tribes=ring_tribes, ring_counts=ring_counts, **tail)
     output.MANIFEST_FILE.write_text(json.dumps(manifest, indent=2) + "\n")
+    catalog = json.loads(CATALOG_FILE.read_bytes())
+    CATALOG_FILE.write_bytes(_dump({**catalog, "ring_counts": ring_counts}))
 
     heliconiini = [
         row for rows in source_groups.values() for row in rows if row.get("tribe") == TRIBE

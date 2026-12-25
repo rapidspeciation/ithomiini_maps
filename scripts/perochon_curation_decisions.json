@@ -351,5 +351,12 @@
       "reason": "Species absent from the workbook (see Philaethria pygmalion)."
     }
   ],
+  "excluded_recorded_names": [
+    {
+      "recorded_name": "Heliconius peruana",
+      "atlas_records": 67,
+      "reason": "data/taxonomy/synonym_map.csv maps this name to Heliconius numata aristiona (Mothone), but the checked Ecuador and Peru photos show Heliconius peruvianus, a black butterfly with pale stripes and not the tiger pattern of Mothone. The records stay Unknown until the synonym is corrected."
+    }
+  ],
   "unassigned_policy": "A species with several rings and no subspecies label stays Unknown. Hybrids, colour-form labels and conflicting labels stay Unknown."
 }

@@ -19,6 +19,7 @@ def validate(root):
         for tribe in tribes:
             rings[tribe].add(ring)
     totals = Counter()
+    ring_counts = Counter()
     by_tribe = Counter()
     ids, paths = set(), set()
     for chunk in manifest['chunks']:
@@ -37,6 +38,7 @@ def validate(root):
                 for field in ('mimicry_ring', 'mimicry_ring_male', 'mimicry_ring_female')} - {None}
         assert used <= rings[chunk['tribe']], (path, used - rings[chunk['tribe']])
         totals[chunk['source']] += len(rows)
+        ring_counts.update(row['mimicry_ring'] for row in rows)
         by_tribe[chunk['tribe']] += len(rows)
     assert set(by_tribe) == set(manifest['tribes'])
     for row in validation['validation']:
@@ -44,10 +46,16 @@ def validate(root):
     assert paths == set((data / 'occurrences').glob('*.json'))
     for source, info in manifest['sources'].items():
         if 'file' in info:
-            totals[source] = len(json.loads((data / info['file']).read_bytes()))
+            rows = json.loads((data / info['file']).read_bytes())
+            totals[source] = len(rows)
+            ring_counts.update(row['mimicry_ring'] for row in rows)
         else:
             assert info['chunks'] == [c['id'] for c in manifest['chunks'] if c['source'] == source]
         assert totals[source] == info['records'], source
+    if 'ring_counts' in manifest:
+        assert set(manifest['ring_counts']) == {*manifest['ring_tribes'], 'Sex-dependent'}
+        for ring, count in manifest['ring_counts'].items():
+            assert ring_counts[ring] == count, (ring, count, ring_counts[ring])
     assert totals.get('Dore et al. (2022)') == 19271, totals.get('Dore et al. (2022)')
     assert set(totals) == set(manifest['sources'])
     assert set(totals) == {'Sanger Institute', 'Dore et al. (2022)', 'iNaturalist', 'GBIF (Museums & other)'}, set(totals)

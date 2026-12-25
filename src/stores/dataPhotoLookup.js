@@ -18,9 +18,12 @@ export function usePhotoLookup(allFeatures, imageSupplement, manifest) {
   const gbifCitation = ref(null)
   let hasRankedPhotos = false
 
-  // Tribes that share each ring. The photo catalog carries the same table for older manifests.
+  // Tribes that share each ring, and its records over all sources, loaded or not.
+  // The photo catalog carries the same tables for older manifests.
   const catalogRingTribes = ref({})
   const mimicryRingTribes = computed(() => manifest?.value?.ring_tribes || catalogRingTribes.value)
+  const catalogRingCounts = ref({})
+  const atlasRingCounts = computed(() => manifest?.value?.ring_counts || catalogRingCounts.value)
 
   // This catalog covers all sources, including rings with no verified photo.
   // Use the map-based builders only when the catalog is unavailable.
@@ -28,7 +31,7 @@ export function usePhotoLookup(allFeatures, imageSupplement, manifest) {
     try {
       const response = await fetch(`${import.meta.env.BASE_URL || '/'}data/mimicry_representatives.json`)
       if (!response.ok) return
-      const { schema_version, rings, ring_tribes } = await response.json()
+      const { schema_version, rings, ring_tribes, ring_counts } = await response.json()
       if (schema_version !== 1 || !rings || Array.isArray(rings)) return
       const entries = Object.entries(rings)
       if (!entries.length || !entries.every(([, reps]) => Array.isArray(reps))) return
@@ -36,6 +39,7 @@ export function usePhotoLookup(allFeatures, imageSupplement, manifest) {
         [ring, { representatives, currentIndex: 0 }]
       ))
       catalogRingTribes.value = ring_tribes || {}
+      catalogRingCounts.value = ring_counts || {}
       hasRankedPhotos = true
     } catch (error) {
       log.photo.warn('Mimicry representatives unavailable:', error)
@@ -227,6 +231,7 @@ export function usePhotoLookup(allFeatures, imageSupplement, manifest) {
     photoLookup,
     mimicryPhotoLookup,
     mimicryRingTribes,
+    atlasRingCounts,
     gbifCitation,
     rebuildPhotoLookups,
     addPhotosFromData,

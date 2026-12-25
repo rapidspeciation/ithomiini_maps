@@ -22,9 +22,10 @@ const allRings = computed(() => {
 const isCrossTribe = ring => store.mimicryRingTribes[ring]?.length > 1
 
 // Sex-dependent is not a ring, so it is shown under All but not counted.
+const RING_TRIBES = ['Ithomiini', 'Heliconiini']
 const TRIBE_FILTERS = [
   { value: 'All', matches: () => true, counts: ring => ring !== 'Sex-dependent' },
-  ...['Ithomiini', 'Heliconiini'].map(tribe => ({
+  ...RING_TRIBES.map(tribe => ({
     value: tribe, matches: ring => !!store.mimicryRingTribes[ring]?.includes(tribe),
   })),
   { value: 'Cross-tribe', matches: isCrossTribe },
@@ -84,7 +85,8 @@ const selectFromDropdown = (ring) => {
 }
 
 // The species the user stepped to, per ring. Unset rings show their default cover.
-const ringSpeciesIndex = reactive({})
+// A name, not a position: the order differs under Cross-tribe.
+const ringSpecies = reactive({})
 // { species, index }: a subspecies position belongs to the species it was chosen on.
 const ringSubspeciesIndex = reactive({})
 
@@ -103,19 +105,21 @@ const groupedReps = computed(() => {
   return rings
 })
 
-const getSpeciesList = ring => groupedReps.value.get(ring) || []
+const firstHeliconiini = list => list.findIndex(({ subspecies }) => subspecies[0].tribe === 'Heliconiini')
 
-// The ranked cover, or under Heliconiini the first Heliconiini co-mimic of a shared ring.
-const defaultSpeciesIndex = (list) => {
-  if (tribeFilter.value !== 'Heliconiini') return 0
-  return Math.max(0, list.findIndex(({ subspecies }) => subspecies[0].tribe === 'Heliconiini'))
+// Under Cross-tribe the first Heliconiini co-mimic follows the cover, one step away.
+const getSpeciesList = (ring) => {
+  const list = groupedReps.value.get(ring) || []
+  const comimic = tribeFilter.value === 'Cross-tribe' ? firstHeliconiini(list) : -1
+  return comimic > 1 ? [list[0], list[comimic], ...list.slice(1, comimic), ...list.slice(comimic + 1)] : list
 }
 
-// Get current species index for a ring
+// The stepped species, else the ranked cover, or under Heliconiini the first Heliconiini co-mimic.
 const getSpeciesIndex = (ring) => {
   const list = getSpeciesList(ring)
-  const idx = ringSpeciesIndex[ring] ?? defaultSpeciesIndex(list)
-  return Math.max(0, Math.min(idx, list.length - 1))
+  const stepped = list.findIndex(({ species }) => species === ringSpecies[ring])
+  if (stepped >= 0) return stepped
+  return tribeFilter.value === 'Heliconiini' ? Math.max(0, firstHeliconiini(list)) : 0
 }
 
 // Get current subspecies index for a ring
@@ -151,7 +155,7 @@ const prevSpecies = (ring) => {
   const list = getSpeciesList(ring)
   if (list.length <= 1) return
   const current = getSpeciesIndex(ring)
-  ringSpeciesIndex[ring] = (current - 1 + list.length) % list.length
+  ringSpecies[ring] = list[(current - 1 + list.length) % list.length].species
   ringSubspeciesIndex[ring] = null // Reset subspecies when species changes
 }
 
@@ -159,7 +163,7 @@ const nextSpecies = (ring) => {
   const list = getSpeciesList(ring)
   if (list.length <= 1) return
   const current = getSpeciesIndex(ring)
-  ringSpeciesIndex[ring] = (current + 1) % list.length
+  ringSpecies[ring] = list[(current + 1) % list.length].species
   ringSubspeciesIndex[ring] = null // Reset subspecies when species changes
 }
 
@@ -184,16 +188,37 @@ const nextSubspecies = (ring) => {
   }
 }
 
-// Count records per mimicry ring
-const ringCounts = computed(() => {
-  const counts = {}
+// Count loaded records per mimicry ring, in total and per tribe
+const loadedCounts = computed(() => {
+  const total = {}
+  const byTribe = Object.fromEntries(RING_TRIBES.map(tribe => [tribe, {}]))
   const features = store.allFeatures || []
   features.forEach(f => {
     const ring = f.mimicry_ring || 'Unknown'
-    counts[ring] = (counts[ring] || 0) + 1
+    total[ring] = (total[ring] || 0) + 1
+    const counts = byTribe[f.tribe]
+    if (counts) counts[ring] = (counts[ring] || 0) + 1
   })
-  return counts
+  return { total, byTribe }
 })
+const ringCounts = computed(() => loadedCounts.value.total)
+const ringCountsByTribe = computed(() => loadedCounts.value.byTribe)
+
+// What the card and the dropdown say instead of the plain record total, or ''.
+const countLabel = (ring) => {
+  const total = ringCounts.value[ring]
+  if (!total) {
+    if (store.atlasRingCounts[ring]) return 'Not in loaded sources'
+    return getCurrentRep(ring) ? 'Photos only' : 'No records'
+  }
+  const tribe = tribeFilter.value
+  if (!RING_TRIBES.includes(tribe)) return ''
+  const count = ringCountsByTribe.value[tribe][ring] || 0
+  if (count === total && !isCrossTribe(ring)) return ''
+  return `${count.toLocaleString()} ${tribe} · ${total.toLocaleString()} total`
+}
+const countHint = ring => !ringCounts.value[ring] && store.atlasRingCounts[ring]
+  ? 'Turn on another data source in the sidebar to map this ring' : undefined
 
 // Available rings (would return results with current taxonomy filter)
 const availableRings = computed(() => {
@@ -274,7 +299,13 @@ const clearSelection = () => {
 
     <div class="selector-filters">
       <!-- Tribe Filter -->
-      <div v-if="hasRingTribes" class="tribe-pills" role="group" aria-label="Filter mimicry rings by tribe">
+      <div
+        v-if="hasRingTribes"
+        class="tribe-pills"
+        role="group"
+        aria-label="Filter mimicry rings by tribe"
+        :aria-describedby="RING_TRIBES.includes(tribeFilter) ? 'tribe-pills-hint' : undefined"
+      >
         <button
           v-for="pill in tribePills"
           :key="pill.value"
@@ -323,6 +354,7 @@ const clearSelection = () => {
               :key="ring"
               class="dropdown-option"
               :disabled="!ringCounts[ring]"
+              :title="countHint(ring)"
               :class="{ selected: selectedRings.includes(ring) }"
               @click="selectFromDropdown(ring)"
             >
@@ -332,8 +364,7 @@ const clearSelection = () => {
                 </svg>
               </span>
               <span class="option-name">{{ ring }}</span>
-              <span v-if="ringCounts[ring]" class="option-count">{{ ringCounts[ring].toLocaleString() }}</span>
-              <span v-else class="option-count">{{ getCurrentRep(ring) ? 'Photos only' : 'No records' }}</span>
+              <span class="option-count">{{ countLabel(ring) || ringCounts[ring].toLocaleString() }}</span>
             </button>
             <div v-if="filteredDropdownRings.length === 0" class="dropdown-empty">
               No {{ tribeFilter === 'All' ? '' : tribeFilter }} rings match "{{ searchQuery }}"
@@ -344,6 +375,10 @@ const clearSelection = () => {
         <!-- Click outside to close -->
         <div v-if="showDropdown" class="dropdown-backdrop" @click="closeDropdown"></div>
       </div>
+
+      <p v-if="RING_TRIBES.includes(tribeFilter)" id="tribe-pills-hint" class="tribe-pills-hint">
+        To map only one tribe, use the sidebar's Tribe filter.
+      </p>
     </div>
 
     <!-- Current Selection -->
@@ -385,6 +420,8 @@ const clearSelection = () => {
             :subspecies-index="getSubspeciesIndex(ring)"
             :subspecies-count="getCurrentSpecies(ring)?.subspecies.length || 0"
             :record-count="ringCounts[ring] || 0"
+            :count-label="countLabel(ring)"
+            :count-hint="countHint(ring)"
             :subtitle="ringSubtitle(ring)"
             :cross-tribe="isCrossTribe(ring)"
             @toggle="toggleRing(ring)"
@@ -418,6 +455,8 @@ const clearSelection = () => {
             :subspecies-index="getSubspeciesIndex(ring)"
             :subspecies-count="getCurrentSpecies(ring)?.subspecies.length || 0"
             :record-count="ringCounts[ring] || 0"
+            :count-label="countLabel(ring)"
+            :count-hint="countHint(ring)"
             :subtitle="ringSubtitle(ring)"
             :cross-tribe="isCrossTribe(ring)"
             @toggle="toggleRing(ring)"
@@ -441,11 +480,13 @@ const clearSelection = () => {
 
     <!-- Footer -->
     <div class="selector-footer">
-      <p class="footer-note">
-        <template v-if="selectedRings.includes('Sex-dependent')">
-          Sex-dependent records have unknown sex and are excluded from individual rings.
-        </template>
-        <template v-else>Rings from Doré et al. (2021, 2022) &amp; Pérochon et al. (2025) · Living butterfly photos shown first</template>
+      <p v-if="selectedRings.includes('Sex-dependent')" class="footer-note">
+        Sex-dependent records have unknown sex and are excluded from individual rings.
+      </p>
+      <p class="footer-note attribution">
+        Rings: <a href="https://doi.org/10.5281/zenodo.5777463" target="_blank" rel="noopener noreferrer">Doré et al. (2021, 2022)</a>
+        &amp; <a href="https://doi.org/10.5281/zenodo.17236958" target="_blank" rel="noopener noreferrer">Pérochon et al. (2025)</a>
+        (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC-BY-4.0</a>)
       </p>
       <div class="footer-actions">
         <button class="btn-clear" @click="clearSelection" :disabled="selectedRings.length === 0">
@@ -588,9 +629,18 @@ const clearSelection = () => {
 
 .tribe-pill:focus-visible,
 .dropdown-trigger:focus-visible,
-.selection-tag:focus-visible {
+.selection-tag:focus-visible,
+.footer-note a:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+.tribe-pills-hint {
+  flex: 1 0 100%;
+  margin: -4px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--color-text-secondary);
 }
 
 /* Dropdown Filter */
@@ -896,6 +946,20 @@ const clearSelection = () => {
   color: var(--color-text-muted);
   margin: 0 0 12px 0;
   font-style: italic;
+}
+
+.footer-note:has(+ .attribution) {
+  margin-bottom: 4px;
+}
+
+.footer-note a {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-note a:hover {
+  color: var(--color-accent-text);
 }
 
 .footer-actions {

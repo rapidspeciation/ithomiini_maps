@@ -1239,7 +1239,8 @@ def main() -> None:
         }
 
     # Build final compact JSON payload
-    ring_tribes = json.loads((DATA_DIR / "data_manifest.json").read_text())["ring_tribes"]
+    manifest = json.loads((DATA_DIR / "data_manifest.json").read_text())
+    ring_tribes = manifest["ring_tribes"]
     out_rings = add_heliconiini(out_rings, heliconiini, ring_tribes)
     write_plates(heliconiini)
     payload = {
@@ -1248,6 +1249,7 @@ def main() -> None:
         "crop_box_format": "[x, y, w, h] normalized 0..1 square in pixel coordinates",
         "ring_tribes": ring_tribes,
         "rings": out_rings,
+        "ring_counts": manifest["ring_counts"],
     }
     check_no_nan(payload)
     out_json = WORK_DIR / "mimicry_representatives.json"

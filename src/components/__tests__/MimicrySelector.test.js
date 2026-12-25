@@ -87,7 +87,7 @@ describe('Mimicry ring catalog', () => {
     app.mount(host)
     const card = [...host.querySelectorAll('.ring-card')].find(card =>
       card.querySelector('.ring-name').textContent === 'Aureliana')
-    expect(card.querySelector('.ring-count').textContent).toBe('Photos only')
+    expect(card.querySelector('.ring-count').textContent).toBe('Not in loaded sources')
     expect(card.querySelector('.ring-toggle')).toBeNull()
     const first = card.querySelector('.species-name').textContent
     card.querySelector('[title="Next species"]').click()
@@ -236,6 +236,29 @@ describe('Tribe filter pills', () => {
     }
   })
 
+  it('puts the first Heliconiini co-mimic one step from the cover under Cross-tribe only', async () => {
+    await loadData(catalog)
+    mountSelector()
+    await choose('Cross-tribe')
+    for (const ring of shared) {
+      const species = [...new Set(catalog.rings[ring].map(rep => rep.scientific_name))]
+      const comimic = catalog.rings[ring].find(rep => rep.tribe === 'Heliconiini').scientific_name
+      const seen = [speciesOf(ring)]
+      while (seen.length < species.length) {
+        card(ring).querySelector('[title="Next species"]').click()
+        await nextTick()
+        seen.push(speciesOf(ring))
+      }
+      expect(seen).toEqual([species[0], comimic, ...species.slice(1).filter(name => name !== comimic)])
+      expect(card(ring).querySelector('.nav-prefix').textContent).toBe(`Species ${species.length}/${species.length}`)
+    }
+    card('Hermias').querySelector('[title="Next species"]').click()
+    await choose('All')
+    card('Hermias').querySelector('[title="Next species"]').click()
+    await nextTick()
+    expect(speciesOf('Hermias')).toBe([...new Set(catalog.rings.Hermias.map(rep => rep.scientific_name))][1])
+  })
+
   it('keeps the species the user stepped to, and never carries a subspecies position to another species', async () => {
     await loadData(catalog)
     mountSelector()
@@ -273,6 +296,100 @@ describe('Tribe filter pills', () => {
   })
 })
 
+describe('Record counts and attribution', () => {
+  // Meier Group counts of 25 December 2026: Eurimedia has Ithomiini only, Hermias both tribes,
+  // Charithonia records in other sources only, and Hermathena none anywhere.
+  const records = [['Eurimedia', 'Ithomiini', 749], ['Hermias', 'Ithomiini', 387], ['Hermias', 'Heliconiini', 17],
+    ['Phyllis', 'Heliconiini', 2], ['Sex-dependent', 'Ithomiini', 1]].flatMap(([mimicry_ring, tribe, count]) =>
+    Array.from({ length: count }, (_, i) => ({ ...sanger, id: `${mimicry_ring}-${tribe}-${i}`, mimicry_ring, tribe })))
+  const card = ring => [...host.querySelectorAll('.ring-card')].find(el => el.querySelector('.ring-name').textContent === ring)
+  const option = ring => [...host.querySelectorAll('.dropdown-option')].find(el => el.querySelector('.option-name').textContent === ring)
+  const counts = ring => [card(ring).querySelector('.ring-count').textContent, option(ring).querySelector('.option-count').textContent]
+  const choose = async (tribe) => {
+    [...host.querySelectorAll('.tribe-pill')].find(pill => pill.textContent.trim().startsWith(tribe)).click()
+    await nextTick()
+  }
+  const mountSelector = async (representatives = catalog, atlasManifest = manifest) => {
+    const dataset = await loadData(representatives)
+    dataset.manifest = atlasManifest
+    dataset.allFeatures = records
+    app = createApp(MimicrySelector).use(pinia)
+    app.mount(host)
+    host.querySelector('.dropdown-trigger').click()
+    await nextTick()
+  }
+
+  it('gives the share of the chosen tribe on shared rings, and plain totals otherwise', async () => {
+    await mountSelector()
+    for (const tribe of ['All', 'Cross-tribe']) {
+      await choose(tribe)
+      expect(counts('Eurimedia')).toEqual(['749 records', '749'])
+      expect(counts('Hermias')).toEqual(['404 records', '404'])
+      expect(host.querySelector('.tribe-pills-hint')).toBeNull()
+    }
+    await choose('Heliconiini')
+    expect(counts('Eurimedia')).toEqual(Array(2).fill('0 Heliconiini · 749 total'))
+    expect(counts('Hermias')).toEqual(Array(2).fill('17 Heliconiini · 404 total'))
+    expect(counts('Phyllis')).toEqual(['2 records', '2'])
+    const hint = host.querySelector('.tribe-pills-hint')
+    expect(host.querySelector('.tribe-pills').getAttribute('aria-describedby')).toBe(hint.id)
+    await choose('Ithomiini')
+    expect(counts('Hermias')).toEqual(Array(2).fill('387 Ithomiini · 404 total'))
+  })
+
+  it('selects the whole ring whatever the pill', async () => {
+    await mountSelector()
+    await choose('Heliconiini')
+    card('Eurimedia').querySelector('.ring-toggle').click()
+    expect(useDataStore().filters.mimicry).toEqual(['Eurimedia'])
+  })
+
+  it('tells rings of an unloaded source from rings without any record', async () => {
+    expect(manifest.ring_counts.Charithonia).toBeGreaterThan(0)
+    expect(Object.keys(manifest.ring_counts).filter(ring => !manifest.ring_counts[ring])).toEqual(['Hermathena'])
+    expect(Object.keys(catalog.ring_counts).sort()).toEqual(Object.keys(catalog.rings).sort())
+    await mountSelector()
+    expect(counts('Charithonia')).toEqual(Array(2).fill('Not in loaded sources'))
+    expect(counts('Hermathena')).toEqual(Array(2).fill('Photos only'))
+    for (const ring of ['Charithonia', 'Hermathena']) {
+      expect(card(ring).querySelector('.ring-toggle')).toBeNull()
+      expect(option(ring).disabled).toBe(true)
+    }
+    expect(card('Charithonia').querySelector('.ring-count').title).toContain('another data source')
+    expect(option('Charithonia').title).toContain('another data source')
+    expect(card('Hermathena').querySelector('.ring-count').title).toBe('')
+  })
+
+  it('reads the atlas totals from the photo catalog, and says Photos only without them', async () => {
+    await mountSelector(catalog, null)
+    expect(counts('Charithonia')[0]).toBe('Not in loaded sources')
+    app.unmount()
+    const { ring_counts: _, ...older } = catalog
+    setActivePinia(pinia = createPinia())
+    await mountSelector(older, null)
+    expect(counts('Charithonia')).toEqual(Array(2).fill('Photos only'))
+  })
+
+  it('keeps the linked attribution when Sex-dependent is selected', async () => {
+    await mountSelector()
+    const links = () => [...host.querySelectorAll('.selector-footer a')].map(link => [link.textContent, link.getAttribute('href')])
+    const expected = [
+      ['Doré et al. (2021, 2022)', 'https://doi.org/10.5281/zenodo.5777463'],
+      ['Pérochon et al. (2025)', 'https://doi.org/10.5281/zenodo.17236958'],
+      ['CC-BY-4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+    ]
+    expect(links()).toEqual(expected)
+    expect(host.querySelector('.selector-footer').textContent).not.toContain('unknown sex')
+    card('Sex-dependent').querySelector('.ring-toggle').click()
+    await nextTick()
+    expect(host.querySelector('.selector-footer').textContent).toContain('unknown sex')
+    expect(links()).toEqual(expected)
+    for (const link of host.querySelectorAll('.selector-footer a')) {
+      expect([link.target, link.rel]).toEqual(['_blank', 'noopener noreferrer'])
+    }
+  })
+})
+
 describe('Photo credit', () => {
   const mountCard = (currentRep, onToggle = () => {}) => {
     app = createApp(MimicryRingCard, { ring: 'Phyllis', recordCount: 3, currentRep, onToggle })
@@ -299,13 +416,13 @@ describe('Photo credit', () => {
     expect(toggle).toHaveBeenCalledOnce()
   })
 
-  it('shortens the name but never the licence, for every credited photo', () => {
+  it('shows the whole credit with the licence in one piece, for every credited photo', () => {
     const credited = Object.values(catalog.rings).flat().filter(rep => rep.credit)
     expect(credited).toHaveLength(110)
     for (const rep of credited) {
       const link = mountCard(rep)
       expect(link.textContent).toBe(rep.credit)
-      expect(link.querySelector('.credit-license').textContent).toBe(` (${rep.license})`)
+      expect(link.querySelector('.credit-license').textContent).toBe(`(${rep.license})`)
       app.unmount()
     }
     app = null
