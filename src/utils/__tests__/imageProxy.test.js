@@ -36,6 +36,24 @@ describe('imageProxy', () => {
       .toBe('http://54.72.131.62/iiif/2/TCD52005.jpg/full/400,/0/default.jpg')
   })
 
+  it.each(['auto', 'r2', 'wsrv', 'lh3', 'thumbnail', 'off'])('serves local atlas images from the app base in %s mode', mode => {
+    setProxyMode(mode)
+    const path = 'images/mimicry/hermathena.webp'
+    const local = `${import.meta.env.BASE_URL || '/'}${path}`
+
+    expect(getThumbnailUrl(path)).toBe(local)
+    expect(getProxiedUrl(path)).toBe(local)
+    expect(getDirectImageUrl(path)).toBe(local)
+    expect(getImageUrlCandidates(path, { width: 400 })).toEqual([local])
+  })
+
+  it('does not treat absolute, protocol-relative or data URLs as local', () => {
+    for (const url of ['https://example.org/a.jpg', 'HTTP://example.org/a.jpg', '//example.org/a.jpg', 'data:image/png;base64,AA==']) {
+      expect(getDirectImageUrl(url)).toBe(url)
+    }
+    expect(getThumbnailUrl('https://example.org/a.jpg')).toContain('https://wsrv.nl/')
+  })
+
   it('resizes IIIF URLs directly when cache is off', () => {
     setProxyMode('off')
     const url = 'http://54.72.131.62/iiif/2/TCD52005.jpg/full/full/0/default.jpg'

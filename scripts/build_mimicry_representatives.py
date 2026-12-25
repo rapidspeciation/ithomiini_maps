@@ -30,6 +30,8 @@ import numpy as np
 import onnxruntime as ort
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from heliconiini_representatives import SELECTION_KEY, add_heliconiini, write_plates
+
 # ---------------------------------------------------------------------------
 # Paths & constants
 # ---------------------------------------------------------------------------
@@ -305,14 +307,17 @@ def _box_union(boxes: list[list[float]]) -> list[float]:
 
 class ButterflyDetectors:
     def __init__(self, threads: int = 4):
-        self.s2 = _make_ort(WINGSEG_S2_ONNX, threads=threads)
+        # Optional: without these weights the living and museum paths use the other detectors.
+        self.s2 = _make_ort(WINGSEG_S2_ONNX, threads=threads) if WINGSEG_S2_ONNX.exists() else None
         self.v6b = _make_ort(WINGSEG_V6B_ONNX, threads=threads)
         self.sanger_seg = _make_ort(WINGSEG_SANGER_ONNX, threads=threads)
         self.m1 = _make_ort(MUSEUM_DET_ONNX, threads=threads)
         self.wb_v6: dict[str, Any] = json.loads(WING_BOXES_V6_JSON.read_text())
 
     @staticmethod
-    def _run_yolo_seg(sess: ort.InferenceSession, im: Image.Image, conf: float = 0.20, S: int = 640) -> list[tuple[float, list[float]]]:
+    def _run_yolo_seg(sess: ort.InferenceSession | None, im: Image.Image, conf: float = 0.20, S: int = 640) -> list[tuple[float, list[float]]]:
+        if sess is None:
+            return []
         W, H = im.size
         r = min(S / W, S / H)
         nw, nh = int(round(W * r)), int(round(H * r))
@@ -661,6 +666,9 @@ def load_all_records() -> list[dict[str, Any]]:
         p = DATA_DIR / fn
         with p.open() as f:
             for r in json.load(f):
+                # Heliconiini photos are a curated selection (heliconiini_representatives.py).
+                if r.get("tribe") == "Heliconiini":
+                    continue
                 r["_file"] = fn
                 recs.append(r)
     return recs
@@ -1085,6 +1093,7 @@ def main() -> None:
 
     # Optional manual overrides (from visual audit)
     overrides = json.loads(args.overrides.read_text())
+    heliconiini = overrides.pop(SELECTION_KEY)
     print(f"      Loaded overrides from {args.overrides} for {len(overrides)} ring(s).")
 
     # Step 4: Assemble ring -> representatives[] sorted Living-First & Quality-First!
@@ -1230,10 +1239,14 @@ def main() -> None:
         }
 
     # Build final compact JSON payload
+    ring_tribes = json.loads((DATA_DIR / "data_manifest.json").read_text())["ring_tribes"]
+    out_rings = add_heliconiini(out_rings, heliconiini, ring_tribes)
+    write_plates(heliconiini)
     payload = {
         "schema_version": 1,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "crop_box_format": "[x, y, w, h] normalized 0..1 square in pixel coordinates",
+        "ring_tribes": ring_tribes,
         "rings": out_rings,
     }
     check_no_nan(payload)
