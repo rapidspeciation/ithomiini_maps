@@ -13,7 +13,7 @@ const urls = text => text.match(/https?:\/\/[^\s"]+/g) || []
 // The core file exists only after a build.
 const PACKS = resolve(import.meta.dirname, '../../../dist/data/packs')
 const coreFile = existsSync(PACKS) && readdirSync(PACKS).find(name => /^hostplant_guide_core\..*\.json\.gz$/.test(name))
-const AUDITOR = /HOSTS IDs?\b|raw location|merged? (?:in|additional).*ledger|ledger merges|non-independent|No exact same-rank|table cells joined|the host-plant list|local archive|batch metadata/i
+const AUDITOR = /HOSTS IDs?\b|raw location|Raw NHM HOSTS lists Location=|Lab Rearing=|merged? (?:in|additional).*ledger|ledger merges|non-independent|No exact same-rank|table cells joined|the host-plant list|local archive|batch metadata|thesis PDF was retrieved|no corroborating row in the table|no contradiction or error flag|in this audit|earlier ['"]captive only['"] label was wrong|Cite Hall \(1996\) for this row|\band row \d+\b/i
 const INTERNAL = /\b(?:assoc|hosts|mclellan|acg|primary)_\d+|\.(?:txt|xlsx|csv|json)\b|corroborating_evidence|\b[a-z]+_[a-z0-9_]+/i
 
 describe('sanitizeHostPlantNote', () => {
