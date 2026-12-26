@@ -104,17 +104,21 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     dataset.installedPackDescriptors = [...byUrl.values()]
   }
 
+  /** Returns false, and keeps what is already known, when the browser refuses to read its storage. */
   function readSaved() {
+    let raw
+    try { raw = localStorage.getItem(STORAGE_KEY) } catch { return false }
     let saved = null
-    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) } catch { /* unreadable: start empty */ }
+    try { saved = JSON.parse(raw) } catch { /* not a saved record: start empty */ }
     installed.value = saved?.packs || {}
     partial.value = saved?.partial || {}
     syncDescriptors()
+    return true
   }
 
   /** Changes one pack in the saved record, which another tab may have changed meanwhile. */
   function save(change) {
-    readSaved()
+    if (!readSaved()) throw new Error('The saved list of packs cannot be read')
     const next = { packs: { ...installed.value }, partial: { ...partial.value } }
     change(next)
     try {
@@ -356,7 +360,7 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
   async function remove(id) {
     cancel(id)
     delete errors[id]
-    // Wait only for this pack's own in-flight download so deleting pack A never blocks behind pack B.
+    // Wait only for this pack's own in-flight download so deleting an installed pack A never blocks behind pack B.
     await (runs.get(id) ?? Promise.resolve()).catch(() => {})
     try {
       save(next => {
@@ -420,6 +424,7 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     return hostPlantCore
   }
   async function loadHostPlantCore() {
+    let url = null
     try {
       let manifest = dataset.manifest
       if (!manifest?.host_plant_guide_pack) {
@@ -427,15 +432,24 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
         if (!response.ok) throw new Error(`data_manifest.json returned ${response.status}`)
         manifest = await response.json()
       }
-      const url = `data/${manifest.host_plant_guide_pack.core.path}`
+      url = `data/${manifest.host_plant_guide_pack.core.path}`
       const cached = await readFile({ url }).catch(() => null)
-      if (cached) return await readGzipJson(cached)
+      if (cached) {
+        try {
+          return await readGzipJson(cached)
+        } catch (error) {
+          // Damaged: without this copy the pack offers Resume, and the app's own copy or the network answers below.
+          log.data.warn('Offline host-plant guide:', error)
+          await caches.open(PACKS_CACHE).then(cache => cache.delete(BASE + url)).catch(() => {})
+          await refreshCached().catch(() => {})
+        }
+      }
       const response = await fetchLocal(BASE + url, { what: 'The host-plant guide' })
       if (!response.ok) throw new Error(`${url} returned ${response.status}`)
       return await readGzipJson(await response.arrayBuffer())
     } catch (error) {
       const installedCore = installedFile('hostplant-core')
-      if (!installedCore) throw error
+      if (!installedCore || installedCore.url === url) throw error // that file was already tried
       return readGzipJson(await readFile(installedCore))
     }
   }

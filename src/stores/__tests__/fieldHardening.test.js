@@ -236,16 +236,38 @@ describe('field low-memory & cache-integrity hardening', () => {
     expect(packs.errors['host-plants-guide']).toBeUndefined()
   })
 
+  it.each([CORE_URL, HIMG_URL])('waits for the write in progress when the host-plant pack is deleted while %s is stored', async url => {
+    let release, started
+    const writing = new Promise(resolve => { started = resolve })
+    const put = cache.put.bind(cache)
+    cache.put = async (key, response) => {
+      if (key === `/${url}`) await new Promise(resolve => { release = resolve; started() })
+      return put(key, response)
+    }
+    const installing = packs.install('host-plants-guide')
+    await writing
+    let settled = false
+    const removing = packs.remove('host-plants-guide').then(() => { settled = true })
+    await new Promise(resolve => setTimeout(resolve)) // a delete that does not wait would finish here
+    expect(settled).toBe(false)
+    release()
+    await Promise.all([removing, installing])
+    expect([...cache.entries.keys()]).toEqual([])
+    expect([packs.installed, packs.partial, packs.jobs]).toEqual([{}, {}, {}])
+  })
+
   it('removes installed pack A immediately while pack B is held mid-download', async () => {
     expect(await packs.install('region-ecuador')).toBe(true)
 
-    let releaseB
+    let releaseB, startedB
+    const askedB = new Promise(resolve => { startedB = resolve })
     const origFetch = globalThis.fetch
     vi.stubGlobal('fetch', vi.fn(async (url, init) => {
       const path = String(url).replace(/^\//, '')
       if (path.includes('region_tropical_andes')) {
         await new Promise((resolve, reject) => {
           releaseB = resolve
+          startedB()
           init?.signal?.addEventListener('abort', () => reject(init.signal.reason), { once: true })
         })
       }
@@ -253,30 +275,64 @@ describe('field low-memory & cache-integrity hardening', () => {
     }))
 
     const installingB = packs.install('region-tropical-andes')
-    await new Promise(resolve => setTimeout(resolve, 15))
+    await askedB
 
     // Removing pack A must finish right away without blocking behind pack B.
-    let removed = false
-    await packs.remove('region-ecuador').then(() => { removed = true })
-    expect(removed).toBe(true)
+    await packs.remove('region-ecuador')
     expect(packs.installed['region-ecuador']).toBeUndefined()
     expect([...cache.entries.keys()].some(u => u.includes('region_ecuador'))).toBe(false)
 
-    releaseB?.()
+    releaseB()
     expect(await installingB).toBe(true)
     expect(packs.installed['region-tropical-andes']).toBeTruthy()
   })
+
+  /** Makes the named localStorage methods throw. A spy on Storage.prototype does not reach happy-dom's localStorage. */
+  function blockStorage(...names) {
+    const real = localStorage
+    const blocked = Object.fromEntries(names.map(name => [name, vi.fn(() => { throw new DOMException('Blocked', 'QuotaExceededError') })]))
+    vi.stubGlobal('localStorage', { getItem: key => real.getItem(key), setItem: (key, value) => real.setItem(key, value), ...blocked })
+    return blocked
+  }
 
   it.each(['region-ecuador', 'host-plants-guide'])('still sweeps CacheStorage on remove(%s) even if localStorage throws QuotaExceededError', async id => {
     expect(await packs.install(id)).toBe(true)
     expect([...cache.entries.keys()].length).toBe(2)
 
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('Quota exceeded', 'QuotaExceededError')
-    })
-
+    const { setItem } = blockStorage('setItem')
     await expect(packs.remove(id)).resolves.toBeUndefined()
+    expect(setItem).toHaveBeenCalled()
     expect([...cache.entries.keys()]).toEqual([])
+  })
+
+  it('deletes only the chosen pack when localStorage can be neither read nor written', async () => {
+    expect(await packs.install('region-ecuador')).toBe(true)
+    expect(await packs.install('host-plants-guide')).toBe(true)
+    const guide = packs.installed['host-plants-guide']
+
+    const { getItem } = blockStorage('getItem', 'setItem')
+    await packs.remove('region-ecuador')
+    expect(getItem).toHaveBeenCalled()
+    expect([...cache.entries.keys()].sort()).toEqual([CORE_URL, HIMG_URL].map(url => absolute(`/${url}`)).sort())
+    expect(packs.installed).toEqual({ 'host-plants-guide': guide })
+    expect(packs.statusOf(packs.packs.find(pack => pack.id === 'host-plants-guide'))).toBe('installed')
+  })
+
+  it.each([true, false])('opens the guide from a sound copy when the installed records are damaged, and offers Resume (online: %s)', async onLine => {
+    server['data/data_manifest.json'] = strToU8(JSON.stringify({ host_plant_guide_pack: { core: { path: CORE_URL.replace('data/', '') } } }))
+    const pack = packs.packs.find(({ id }) => id === 'host-plants-guide')
+    expect(await packs.install(pack.id)).toBe(true)
+    await cache.put(`/${CORE_URL}`, new Response(DAMAGE['cut short'](coreBytes)))
+    // The app's own offline copy holds the same files as the server.
+    const shell = async url => (await cache.match(url)) || new Response(buffer(server[url.slice(1)]))
+    vi.stubGlobal('caches', { open: async () => cache, match: shell })
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(onLine)
+    fetch.mockClear()
+
+    expect(await packs.readHostPlantCore()).toEqual({ schema_version: '2.0.0', plants: ['Datura stramonium'] })
+    expect(fetch).toHaveBeenCalledTimes(onLine ? 2 : 0)
+    expect(await cache.match(`/${CORE_URL}`)).toBeUndefined()
+    expect(packs.statusOf(pack)).toBe('incomplete')
   })
 })
 
