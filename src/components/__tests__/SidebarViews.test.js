@@ -52,3 +52,20 @@ it('hides the map count and filters only while the host plants are open', async 
   for (const kept of ['.view-toggle', '.quick-actions', '.remember-settings', '.sidebar-footer']) expect(document.querySelector(kept)).not.toBeNull()
   expect(await shown('map')).toBeGreaterThan(4)
 })
+
+it('shows the Tribe filter only when a tribe is set from outside, and clears it there', async () => {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const store = useDataStore()
+  app = createApp({ render: () => h(Sidebar, { currentView: 'map' }) }).use(pinia)
+  app.config.warnHandler = () => {}
+  app.mount(document.body.appendChild(document.createElement('div')))
+  const tribeTag = () => [...document.querySelectorAll('.custom-filter-tag')].find(tag => tag.textContent.includes('Other Meier Group taxa'))
+  expect(document.querySelector('[role="group"][aria-label="Tribe"]')).toBeNull()
+  expect(tribeTag()).toBeUndefined()
+  store.filters.tribe = ['Other Sanger taxa']
+  await nextTick()
+  tribeTag().querySelector('.multiselect__tag-icon').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+  await nextTick()
+  expect(store.filters.tribe).toEqual([])
+})

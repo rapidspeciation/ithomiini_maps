@@ -204,13 +204,6 @@ const sourceIsLoading = (source) => store.sourceLoading?.has?.(source) ?? false
 const sourceIsActive = (source) => store.filters.source.includes(source)
 const sourceProgressValue = (source) => store.sourceProgress?.[source] ?? null
 
-const toggleTribe = tribe => {
-  const current = store.filters.tribe
-  store.filters.tribe = current.includes(tribe)
-    ? current.filter(value => value !== tribe)
-    : [...current, tribe]
-}
-
 const toggleSource = (source) => {
   const current = store.filters.source
   const idx = current.indexOf(source)
@@ -266,6 +259,10 @@ const toggleTaxonomyLevel = (key) => {
   else next.add(key)
   enabledTaxonomyLevels.value = next
 }
+// A tribe from a shared link or Smart Search shows its filter, so it can be cleared here.
+watch(() => store.filters.tribe, tribes => {
+  if (tribes.length > 0 && !enabledTaxonomyLevels.value.has('tribe')) toggleTaxonomyLevel('tribe')
+}, { immediate: true, deep: true })
 
 const OTHER_FILTERS = [
   { key: 'camid', label: 'CAM ID' },
@@ -564,10 +561,11 @@ hostPlantStore.loadMetadata().catch(() => {})
     <div class="sidebar-content">
       
       <!-- View Toggle -->
-      <div class="view-toggle">
+      <div class="view-toggle" :class="{ compact }" role="group" aria-label="View">
         <button
           v-if="!compact"
           :class="{ active: currentView === 'map' }"
+          :aria-pressed="currentView === 'map'"
           @click="emit('set-view', 'map')"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -580,6 +578,7 @@ hostPlantStore.loadMetadata().catch(() => {})
         <button
           v-if="!compact"
           :class="{ active: currentView === 'table' }"
+          :aria-pressed="currentView === 'table'"
           @click="emit('set-view', 'table')"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -667,19 +666,8 @@ hostPlantStore.loadMetadata().catch(() => {})
         </button>
       </div>
 
-      <!-- Tribe scope and data sources -->
+      <!-- Data sources -->
       <div v-show="!plantsView" class="filter-section">
-        <label class="section-label">Tribe</label>
-        <div class="filter-tile-row" role="group" aria-label="Tribe">
-          <button type="button" class="filter-tile" :aria-pressed="!store.filters.tribe.length"
-            :class="{ active: !store.filters.tribe.length }"
-            @click="store.filters.tribe = []">All</button>
-          <button v-for="tribe in [...(store.manifest?.tribes || []), 'Other Sanger taxa']" :key="tribe" type="button"
-            class="filter-tile" :aria-pressed="store.filters.tribe.includes(tribe)"
-            :class="{ active: store.filters.tribe.includes(tribe) }"
-            @click="toggleTribe(tribe)">{{ displayTribeLabel(tribe) }}</button>
-        </div>
-        <p class="filter-hint" style="margin-bottom: 12px">Doré records cover Ithomiini; mimicry rings cover Ithomiini and Heliconiini; distribution models cover Ithomiini, Heliconiini and Haeterini (Neotropical grid up to 25° N).</p>
         <div class="source-header">
           <label class="section-label">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -804,6 +792,7 @@ hostPlantStore.loadMetadata().catch(() => {})
               v-model="store.filters[level.storeKey]"
               :options="store[level.optionsKey]"
               :placeholder="level.placeholder"
+              :label-formatter="level.key === 'tribe' ? displayTribeLabel : null"
               :multiple="true"
               :show-count="level.key === 'species' || level.key === 'subspecies' || level.key === 'genus'"
             />
