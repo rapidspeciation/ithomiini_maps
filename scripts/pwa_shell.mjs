@@ -23,6 +23,8 @@ export function shellAssets(dist, files = walk(dist)) {
   const compact = manifest.compact_format ? [
     'data/offline_packs.json', `data/${startup.compact_path}`, `data/${manifest.lite_field_summary.path}`,
     manifest.basemaps.americas_offline.path, manifest.basemaps.world_offline.path,
+    // The records of the host-plant guide. Its photos are a pack that the visitor downloads.
+    `data/${manifest.host_plant_guide_pack.core.path}`,
   ] : [`data/${startup.file}`]
   const assets = [
     'index.html', 'manifest.webmanifest',

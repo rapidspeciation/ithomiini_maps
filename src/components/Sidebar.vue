@@ -9,7 +9,7 @@ import { useSDMStore } from '../stores/sdm'
 import { useHostPlantStore } from '../stores/hostPlants'
 import SpeciesSummary from './SpeciesSummary.vue'
 import FilterSelect from './FilterSelect.vue'
-import { Dna, Image as ImageIcon } from 'lucide-vue-next'
+import { Dna, Image as ImageIcon, Leaf } from 'lucide-vue-next'
 import DateFilter from './DateFilter.vue'
 import TimeSlider from './TimeSlider.vue'
 import SidebarMapSettings from './SidebarMapSettings.vue'
@@ -29,6 +29,9 @@ const props = defineProps({
     default: 'map'
   }
 })
+
+// The host-plant view has filters of its own; the map's filters do nothing there.
+const plantsView = computed(() => props.currentView === 'hostplants')
 
 const emit = defineEmits(['open-export', 'open-mimicry', 'open-gallery', 'open-map-export', 'set-view', 'open-global-search'])
 
@@ -597,6 +600,16 @@ hostPlantStore.loadMetadata().catch(() => {})
           Sequencing
         </button>
         <button
+          :class="{ active: currentView === 'hostplants' }"
+          :aria-pressed="currentView === 'hostplants'"
+          aria-label="Host Plants"
+          title="Host Plants"
+          @click="emit('set-view', 'hostplants')"
+        >
+          <Leaf aria-hidden="true" />
+          Plants
+        </button>
+        <button
           v-if="compact && currentView === 'map'"
           :class="{ active: store.exportSettings.enabled }"
           :aria-pressed="store.exportSettings.enabled"
@@ -608,14 +621,14 @@ hostPlantStore.loadMetadata().catch(() => {})
       </div>
 
       <!-- Record Count Banner -->
-      <div class="record-count">
+      <div v-show="!plantsView" class="record-count">
         <span class="count">{{ filteredRecords.toLocaleString() }}</span>
         <span class="label">of {{ totalRecords.toLocaleString() }} {{ ['sequencing', 'reports'].includes(currentView) ? 'map records' : 'records' }}</span>
         <p v-if="coverageNote" class="coverage" role="status">{{ coverageNote }}</p>
       </div>
 
       <!-- Bounding Box Active Indicator -->
-      <div v-if="store.boundingBox" class="bbox-indicator">
+      <div v-if="store.boundingBox && !plantsView" class="bbox-indicator">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
           <rect x="3" y="3" width="18" height="18" rx="0"/>
         </svg>
@@ -655,7 +668,7 @@ hostPlantStore.loadMetadata().catch(() => {})
       </div>
 
       <!-- Tribe scope and data sources -->
-      <div class="filter-section">
+      <div v-show="!plantsView" class="filter-section">
         <label class="section-label">Tribe</label>
         <div class="filter-tile-row" role="group" aria-label="Tribe">
           <button type="button" class="filter-tile" :aria-pressed="!store.filters.tribe.length"
@@ -723,7 +736,7 @@ hostPlantStore.loadMetadata().catch(() => {})
       </div>
 
       <!-- FILTERS: unified taxonomy + other filters with tile selectors -->
-      <div class="filter-section">
+      <div v-show="!plantsView" class="filter-section">
         <label class="section-label">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>
@@ -1217,7 +1230,7 @@ hostPlantStore.loadMetadata().catch(() => {})
       </div>
 
       <!-- Host Plant Filters -->
-      <div class="filter-section">
+      <div v-show="!plantsView" class="filter-section">
         <label class="section-label">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 4 13c0-4 3-7 8-9 5 2 8 5 8 9a7 7 0 0 1-7 7"/><path d="M12 14v8"/><path d="M8 14c1.5 1 3 1 4 0 1 1 2.5 1 4 0"/></svg>
           Host Plant Filters

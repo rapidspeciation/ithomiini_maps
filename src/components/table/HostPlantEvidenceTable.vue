@@ -1,6 +1,8 @@
 <script setup>
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
-import { confidenceClass, hostRankLabel } from '../../utils/hostPlantTable'
+import { hostRankLabel } from '../../utils/hostPlantTable'
+import { EVIDENCE_TIERS, LOCALITY_SCOPES } from '../../utils/hostPlantTiers'
+import EvidenceTierBadge from '../hostplants/EvidenceTierBadge.vue'
 import SortableHeaderCell from '../SortableHeaderCell.vue'
 
 defineProps({
@@ -67,9 +69,16 @@ const { columnFilters, setFilter } = useTableColumnFilters()
             @change="setFilter('confidence', $event.target.value)"
           >
             <option value="">All</option>
-            <option value="direct">Observed</option>
-            <option value="literature">Reported</option>
-            <option value="needs_check">Needs check</option>
+            <option v-for="tier in EVIDENCE_TIERS" :key="tier.key" :value="tier.key">{{ tier.en }}</option>
+          </select>
+          <select
+            v-else-if="col.key === 'locality_display'"
+            class="column-filter-select"
+            :value="columnFilters.locality_scope ?? ''"
+            @change="setFilter('locality_scope', $event.target.value)"
+          >
+            <option value="">All</option>
+            <option v-for="scope in LOCALITY_SCOPES" :key="scope.key" :value="scope.key">{{ scope.en }}</option>
           </select>
           <input
             v-else-if="col.key === 'source'"
@@ -114,14 +123,13 @@ const { columnFilters, setFilter } = useTableColumnFilters()
         </td>
         <td v-if="visibleColumns.family">{{ row.family }}</td>
         <td v-if="visibleColumns.evidence_level">
-          <span class="confidence-pill" :class="confidenceClass(row.evidence_level)">
-            {{ row.evidence_display }}
-          </span>
+          <EvidenceTierBadge :tier="row.evidence_tier" />
         </td>
         <td v-if="visibleColumns.evidence" class="cell-long-text">
           <p v-for="item in row.evidenceItems" :key="item" class="merged-item">{{ item }}</p>
           <span v-if="row.evidenceItems.length === 0">—</span>
         </td>
+        <td v-if="visibleColumns.locality_display">{{ row.locality_display || '—' }}</td>
         <td v-if="visibleColumns.source" class="cell-long-text">
           <p v-for="link in row.sourceLinks" :key="`${link.label}|${link.url}`" class="merged-item">
             <a

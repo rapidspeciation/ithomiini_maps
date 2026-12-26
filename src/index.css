@@ -61,6 +61,16 @@
   --color-scrim: rgba(0, 0, 0, 0.62);
   --color-on-scrim: #ffffff;
   --color-photo-mat: #e6e6e6;
+  --color-tier-vouchered: var(--color-success-text);
+  --color-tier-vouchered-bg: rgba(22, 101, 52, 0.09);
+  --color-tier-primary: var(--color-info-text);
+  --color-tier-primary-bg: rgba(29, 78, 216, 0.08);
+  --color-tier-catalogue: #334155;
+  --color-tier-catalogue-bg: rgba(51, 65, 85, 0.09);
+  --color-tier-captive: #6d28d9;
+  --color-tier-captive-bg: rgba(109, 40, 217, 0.08);
+  --color-tier-verify: var(--color-warning-text);
+  --color-tier-verify-bg: rgba(146, 64, 14, 0.09);
 }
 
 [data-mode="dark"] {
@@ -83,7 +93,24 @@
   --color-scrim: rgba(0, 0, 0, 0.62);
   --color-on-scrim: #ffffff;
   --color-photo-mat: #1e1e1e;
+  --color-tier-vouchered: var(--color-success-text);
+  --color-tier-vouchered-bg: rgba(134, 239, 172, 0.1);
+  --color-tier-primary: var(--color-info-text);
+  --color-tier-primary-bg: rgba(147, 197, 253, 0.1);
+  --color-tier-catalogue: #cbd5e1;
+  --color-tier-catalogue-bg: rgba(203, 213, 225, 0.1);
+  --color-tier-captive: #c4b5fd;
+  --color-tier-captive-bg: rgba(196, 181, 253, 0.1);
+  --color-tier-verify: var(--color-warning-text);
+  --color-tier-verify-bg: rgba(251, 191, 36, 0.1);
 }
+
+/* Host-plant evidence, wherever it is shown: the colour of its badge, card edge and filter. */
+.tier-field-vouchered { --tier-color: var(--color-tier-vouchered); --tier-fill: var(--color-tier-vouchered-bg); }
+.tier-primary-verified { --tier-color: var(--color-tier-primary); --tier-fill: var(--color-tier-primary-bg); }
+.tier-catalogue-record { --tier-color: var(--color-tier-catalogue); --tier-fill: var(--color-tier-catalogue-bg); }
+.tier-captive-experimental { --tier-color: var(--color-tier-captive); --tier-fill: var(--color-tier-captive-bg); }
+.tier-needs-verification { --tier-color: var(--color-tier-verify); --tier-fill: var(--color-tier-verify-bg); }
 
 /* ══════════════════════════════════════════════════════════════════════════════
    DEFAULT / EMERALD THEME

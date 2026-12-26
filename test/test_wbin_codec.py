@@ -1,12 +1,14 @@
 """The compact record format, the build that writes it and the release check that reads it back."""
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
 import pytest
 
 from scripts import build_compact_data, check_release, wbin_codec
+from scripts.host_plants import build_hostplant_offline_pack as offline_pack
 from scripts.topojson_codec import build_topology, topology_features
 from scripts.wbin_codec import (
     WbinError, decode_wbin, decode_wbin_gz, encode_rows, encode_wbin_gz, gunzip_if_needed, gzip_bytes)
@@ -185,6 +187,31 @@ def write(path, value):
     path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 
+def write_small_host_plants(data):
+    """The published files of the host plants, cut down to one plant with its three records and its photo."""
+    slug = "species_datura_stramonium"
+    table, manifest = (load(DATA / "host_plants" / f"host_plant_{name}.json") for name in ("associations", "layers_manifest"))
+    rows = [row for row in table["associations"] if row["host_taxon_slug"] == slug]
+    write(data / "host_plants" / "host_plant_associations.json", {**table, "associations": rows})
+    write(data / "host_plants" / "host_plant_layers_manifest.json", {
+        **manifest, "taxa": [taxon for taxon in manifest["taxa"] if taxon["slug"] == slug]})
+    write(data / "taxonomy_search_aliases.json", {"aliases": [
+        {"old_name": "Mechanitis menapis", "canonical_species": "Mechanitis polymnia"},
+        {"old_name": "Mechanitis lysimnia", "canonical_species": "Mechanitis polymnia"}]})
+    write(data / "taxonomy_synonyms.json", {"synonyms": [{"accepted": "Mechanitis polymnia", "synonym": "Papilio polymnia"}]})
+    write(data / "sdm" / "sdm_metadata.json", {"species": [{"species": "Mechanitis polymnia", "region": "Andes"}]})
+    offline, small = DATA / "hostplants_offline", data / "hostplants_offline"
+    elevation, thumbs = load(offline / "hostplant_elevation.json"), load(offline / "hostplant_thumbs_manifest.json")
+    write(small / "hostplant_elevation.json", elevation)
+    write(small / "hostplant_thumbs_manifest.json", {
+        **thumbs, "thumbnails": [thumb for thumb in thumbs["thumbnails"] if thumb["slug"] == slug]})
+    (small / "thumbs").mkdir()
+    shutil.copy(offline / "thumbs" / f"{slug}.webp", small / "thumbs")
+
+
+SMALL = {"dore_records": 9, "host_records": 3, "plant_photos": 1}
+
+
 @pytest.fixture(scope="module")
 def small_public(tmp_path_factory):
     public = tmp_path_factory.mktemp("site") / "public"
@@ -209,6 +236,7 @@ def small_public(tmp_path_factory):
             INAT: {"records": 36, "chunks": [c["id"] for c in chunks if c["source"] == INAT]}}})
     for name in build_compact_data.LITE_FILES:
         write(public / name, {"name": name})
+    write_small_host_plants(data)
     shutil.copy(DATA / "country_boundaries.json", data / "country_boundaries.json")
     (public / "geo").mkdir()
     shutil.copy(ROOT / "public" / "geo" / "countries.json", public / "geo" / "countries.json")
@@ -304,6 +332,51 @@ def test_unchanged_input_is_not_rebuilt_and_changed_input_leaves_no_old_file(sma
     assert sorted(path.name for path in tmp_path.iterdir()) == ["out", "public"]
 
 
+def test_the_host_plant_guide_is_a_pack_of_its_own(small_public, compact):
+    manifest, catalog = load(compact / "data" / "data_manifest.json"), load(compact / "data" / "offline_packs.json")
+    pack = next(pack for pack in catalog["packs"] if pack["id"] == "host-plants-guide")
+    assert pack["tier"] == "hostplants" and [file["kind"] for file in pack["files"]] == ["hostplant-core", "hostplant-thumbs"]
+    guide = manifest["host_plant_guide_pack"]
+    assert [f"data/{guide[part]['path']}" for part in ("core", "thumbs")] == [file["url"] for file in pack["files"]]
+    assert re.search(r"/hostplant_thumbs\.[0-9a-f]{12}\.himg$", pack["files"][1]["url"])
+
+    core = json.loads(gunzip_if_needed((compact / pack["files"][0]["url"]).read_bytes()))
+    rows = load(small_public / "data" / "host_plants" / "host_plant_associations.json")["associations"]
+    for row, entry in zip(rows, core["associations"], strict=True):
+        for field, value in offline_pack.expand_association(core, entry).items():
+            assert (value or None) == (row[field] or None), field
+    aliases = {butterfly["name"]: butterfly["aliases"] for butterfly in core["butterflies"]}
+    # A name that is itself a butterfly of the guide is not an alias of another one.
+    assert aliases["Mechanitis polymnia"] == ["Mechanitis menapis", "Papilio polymnia"]
+    [plant] = core["plants"]
+    assert plant["photos"] == core["gallery_photo_counts"][plant["slug"]] and plant["elev"]["bands"]
+
+    header, images = offline_pack.read_thumbs((compact / pack["files"][1]["url"]).read_bytes())
+    assert images == {plant["slug"]: (small_public / "data/hostplants_offline/thumbs" / f"{plant['slug']}.webp").read_bytes()}
+    assert offline_pack.thumb_errors(header["entries"]) == []
+
+
+def test_a_damaged_or_unlicensed_plant_photo_is_refused(small_public):
+    raw = offline_pack.pack_thumbs(small_public)
+    for damaged in (b"", b"HIMX" + raw[4:], raw[:-1], raw + b"x"):
+        with pytest.raises(ValueError):
+            offline_pack.read_thumbs(damaged)
+    entries = offline_pack.read_thumbs(raw)[0]["entries"]
+    for change in ({"license_code": "CC BY-SA 4.0"}, {"license_url": ""}, {"commercial_safe": None}, {"creator": "unknown"},
+                   {"creator": "CAM012345"}, {"source_name": "a@b.test"}):
+        assert offline_pack.thumb_errors({slug: {**entry, **change} for slug, entry in entries.items()}), change
+
+
+def test_every_published_plant_photo_is_licensed_and_in_its_gallery():
+    raw = offline_pack.pack_thumbs(ROOT / "public")
+    entries = offline_pack.read_thumbs(raw)[0]["entries"]
+    assert len(entries) == check_release.PLANT_PHOTOS and offline_pack.thumb_errors(entries) == []
+    for slug, entry in entries.items():
+        pages = (DATA / "host_plants" / "gallery_taxa" / slug).glob("page_*.json")
+        item = next(item for page in pages for item in load(page)["items"] if item["image_url"] == entry["image_url"])
+        assert (item["media_license"], item["media_creator"]) == (entry["license_code"], entry["creator"]), slug
+
+
 def test_a_folder_the_build_did_not_make_is_left_alone(small_public, tmp_path):
     (tmp_path / "mine.txt").write_text("keep")
     with pytest.raises(SystemExit):
@@ -322,7 +395,7 @@ def test_without_the_dore_file_only_that_layer_is_missing(small_public, tmp_path
 def test_release_check_accepts_a_good_build_and_finds_faults(small_public, compact, tmp_path):
     good = site(small_public, compact, tmp_path / "good")
     manifest = load(good / "data" / "data_manifest.json")
-    check_release.validate_compact(good, manifest, dore_records=9)
+    check_release.validate_compact(good, manifest, **SMALL)
     with pytest.raises(AssertionError):
         check_release.validate_compact(good, manifest)
 
@@ -330,12 +403,26 @@ def test_release_check_accepts_a_good_build_and_finds_faults(small_public, compa
         root = site(small_public, compact, tmp_path / name)
         change(root)
         with pytest.raises((AssertionError, FileNotFoundError, WbinError)):
-            check_release.validate_compact(root, load(root / "data" / "data_manifest.json"), dore_records=9)
+            check_release.validate_compact(root, load(root / "data" / "data_manifest.json"), **SMALL)
 
     def swap_content(root):
         path, = (root / "data" / "occurrences").glob("haeterini_inaturalist.*")
         path.write_bytes(encode_wbin_gz(decode_wbin_gz(path.read_bytes())[:-1]))
 
+    def change_json(root, name, change):
+        content = load(root / "data" / name)
+        change(content)
+        write(root / "data" / name, content)
+
+    associations = "host_plants/host_plant_associations.json"
+    broken("guide_table", lambda root: change_json(
+        root, associations, lambda table: table["associations"][0].update(evidence_tier="needs_verification")))
+    broken("guide_counts", lambda root: change_json(
+        root, "host_plants/host_plant_layers_manifest.json", lambda doc: doc["taxa"][0].update(eligible_photo_count=1)))
+    broken("guide_no_core", lambda root: next((root / "data" / "packs").glob("hostplant_guide_core.*")).unlink())
+    broken("guide_no_photos", lambda root: next((root / "data" / "packs").glob("hostplant_thumbs.*")).unlink())
+    broken("guide_photo", lambda root: next((root / "data" / "hostplants_offline" / "thumbs").iterdir()).write_bytes(b"x"))
+    broken("guide_stale", lambda root: (root / "data" / "packs" / "hostplant_thumbs.000000000000.himg").write_bytes(b"HIMG"))
     broken("raw", lambda root: write(root / "data" / "occurrences" / "left_over.json", []))
     broken("content", swap_content)
     broken("missing", lambda root: next((root / "data" / "packs").glob("region_ecuador.*")).unlink())
@@ -347,10 +434,11 @@ def test_release_check_covers_the_installable_app(tmp_path):
     """The app files a build needs to be installed and to start offline, each fault on its own."""
     data = {"sources": {SANGER: {"default": True, "compact_path": "occurrences/s.wbin.gz"}},
             "lite_field_summary": {"path": "packs/lite.json.gz"},
+            "host_plant_guide_pack": {"core": {"path": "packs/guide.json.gz"}},
             "basemaps": {name: {"path": f"geo/{name}.gz"} for name in ("americas_offline", "world_offline")}}
     kept = ["index.html", "manifest.webmanifest", "assets/app.js", *(f"icons/{name}" for name in sorted(check_release.ICONS)),
             "data/data_manifest.json", "data/offline_packs.json", "data/occurrences/s.wbin.gz", "data/packs/lite.json.gz",
-            "images/mimicry/plate.webp", "geo/americas_offline.gz", "geo/world_offline.gz"]
+            "data/packs/guide.json.gz", "images/mimicry/plate.webp", "geo/americas_offline.gz", "geo/world_offline.gz"]
 
     def worker(build="0123456789ab", files=kept):
         listed = json.dumps(["./", *(f"./{file}" for file in files)], indent=2)

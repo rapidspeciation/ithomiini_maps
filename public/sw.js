@@ -11,7 +11,7 @@ const CRITICAL_SHELL_ASSETS = '__CRITICAL_SHELL_ASSETS__'
 const BATCH = 8
 
 // Names that carry a content hash never change meaning, so any cached copy is right.
-const HASHED = /\/assets\/[^/]+$|\.[0-9a-f]{12}\.(wbin|topojson|json)\.gz$/
+const HASHED = /\/assets\/[^/]+$|\.[0-9a-f]{12}\.(?:(?:wbin|topojson|json)\.gz|himg)$/
 const MANIFESTS = /\/data\/(data_manifest|offline_packs)\.json$/
 const ACTIVATED = './__activated__' // when a build took over, kept in its own cache
 const ANY_QUERY = { ignoreSearch: true, ignoreVary: true }

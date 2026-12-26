@@ -7,6 +7,7 @@ import {
   hostLevelClass,
   hostPlantsByHostIdLevel,
 } from '../../utils/hostPlantTable'
+import HostPlantsLink from '../HostPlantsLink.vue'
 import SortableHeaderCell from '../SortableHeaderCell.vue'
 
 defineProps({
@@ -72,6 +73,7 @@ const { columnFilters, setFilter } = useTableColumnFilters()
               </svg>
             </button>
             <em>{{ row.butterfly }}</em>
+            <HostPlantsLink :butterfly="row.butterfly" icon-only />
           </td>
           <td v-if="visibleColumns.host_count" class="cell-host-plants">
             <div class="host-chip-list compact">

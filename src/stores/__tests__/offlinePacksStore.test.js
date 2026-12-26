@@ -8,7 +8,7 @@ import { useAreaSummaryStore } from '../areaSummary'
 import { useDatasetStore } from '../datasetStore'
 import { coverageSuffix, coverageText } from '../recordFiles'
 import { shellStatus } from '../../composables/usePwaUpdate'
-import { PACKS_CACHE, STORAGE_KEY, useOfflinePacksStore, verifyFile } from '../offlinePacksStore'
+import { PACKS_CACHE, STORAGE_KEY, openThumbBundle, useOfflinePacksStore, verifyFile } from '../offlinePacksStore'
 
 const INAT = 'iNaturalist'
 const GBIF = 'GBIF (Museums & other)'
@@ -442,5 +442,80 @@ describe('the included pack', () => {
   it.each(['preparing', 'unavailable', 'ready'])('is %s with the app itself', state => {
     shellStatus.value = state
     expect(packs.statusOf(packs.packs.find(pack => pack.included))).toBe(state)
+  })
+})
+
+describe('the host-plant photo file', () => {
+  const himg = images => {
+    let offset = 0
+    const entries = Object.fromEntries(Object.entries(images).map(([slug, bytes]) => {
+      const entry = [slug, { offset, length: bytes.length, creator: 'Ana' }]
+      offset += bytes.length
+      return entry
+    }))
+    const header = new TextEncoder().encode(JSON.stringify({ version: 1, entries }))
+    const out = new Uint8Array(8 + header.length + offset)
+    out.set(strToU8('HIMG'))
+    new DataView(out.buffer).setUint32(4, header.length, true)
+    out.set(header, 8)
+    Object.values(images).reduce((at, bytes) => { out.set(bytes, at); return at + bytes.length }, 8 + header.length)
+    return out
+  }
+  const PHOTOS = { species_a: new Uint8Array([1, 2, 3]), species_b: new Uint8Array([4, 5, 6, 7]) }
+  const url = 'data/packs/hostplant_thumbs.aaaaaaaaaaaa.himg'
+  const describeFile = bytes => ({ url, raw_bytes: bytes.length, raw_sha256: sha256(bytes) })
+  afterEach(() => vi.restoreAllMocks())
+
+  it('is accepted only with its own first bytes, size and checksum', async () => {
+    const good = himg(PHOTOS)
+    await expect(verifyFile(describeFile(good), buffer(good))).resolves.toBeUndefined()
+    const other = good.slice(); other[0] = 88
+    await expect(verifyFile(describeFile(other), buffer(other))).rejects.toThrow('not a photo file')
+    await expect(verifyFile(describeFile(good), buffer(good.slice(0, -1)))).rejects.toThrow('Incomplete')
+    const changed = good.slice(); changed[changed.length - 1] ^= 1
+    await expect(verifyFile(describeFile(good), buffer(changed))).rejects.toThrow('checksum')
+  })
+
+  it('gives each plant its own bytes as WebP, once, and ends every URL when closed', async () => {
+    const made = []
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(blob => `blob:${made.push(blob)}`)
+    const revoked = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const bundle = await openThumbBundle(new Blob([himg(PHOTOS)]))
+    expect(bundle.entries.species_b.creator).toBe('Ana')
+    expect([bundle.url('species_b'), bundle.url('species_b'), bundle.url('species_a')]).toEqual(['blob:1', 'blob:1', 'blob:2'])
+    expect([...new Uint8Array(await made[0].arrayBuffer())]).toEqual([4, 5, 6, 7])
+    expect(made[0].type).toBe('image/webp')
+    expect([bundle.url('species_none'), bundle.url('constructor')]).toEqual([null, null])
+    bundle.close()
+    expect(revoked.mock.calls.flat()).toEqual(['blob:1', 'blob:2'])
+    expect(bundle.url('species_a')).toBe(null)
+  })
+
+  it('is read from the installed pack and let go when the pack is removed', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x')
+    const revoked = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    expect(await packs.readHostPlantThumbBundle()).toBe(null)
+    const cache = await caches.open(PACKS_CACHE)
+    await cache.put(`/${url}`, new Response(himg(PHOTOS)))
+    const dataset = useDatasetStore()
+    dataset.installedPackDescriptors = [{ kind: 'hostplant-thumbs', url }]
+    const bundle = await packs.readHostPlantThumbBundle()
+    expect(bundle.url('species_a')).toBe('blob:x')
+    expect(await packs.readHostPlantThumbBundle()).toBe(bundle)
+    dataset.installedPackDescriptors = []
+    await Promise.resolve(); await Promise.resolve()
+    expect(revoked).toHaveBeenCalledWith('blob:x')
+    expect(await packs.readHostPlantThumbBundle()).toBe(null)
+  })
+
+  it('reads the guide records from the device, also when the site has moved on', async () => {
+    const core = tag => zip({ schema_version: '2.0.0', tag })
+    const cache = await caches.open(PACKS_CACHE)
+    await cache.put('/data/packs/hostplant_guide_core.old.json.gz', new Response(core('installed')))
+    const dataset = useDatasetStore()
+    dataset.manifest = { host_plant_guide_pack: { core: { path: 'packs/hostplant_guide_core.new.json.gz' } } }
+    dataset.installedPackDescriptors = [{ kind: 'hostplant-core', url: 'data/packs/hostplant_guide_core.old.json.gz' }]
+    connect(false)
+    expect((await packs.readHostPlantCore()).tag).toBe('installed')
   })
 })

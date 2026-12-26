@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.host_plants.build_hostplant_offline_pack import (  # noqa: E402
+    FOLDER as HOST_GUIDE_FOLDER, expand_association, read_thumbs, thumb_errors)
+from scripts.host_plants.publish_audited_associations import EVIDENCE_TIERS, private_text  # noqa: E402
 from scripts.topojson_codec import topology_features  # noqa: E402
 from scripts.wbin_codec import decode_wbin, gunzip_if_needed  # noqa: E402
 
@@ -20,8 +23,10 @@ SOURCES = {SANGER, DORE, 'iNaturalist', 'GBIF (Museums & other)'}
 COMPACT_CHUNKS = {f'{tribe}_{source}' for tribe in ('ithomiini', 'heliconiini', 'haeterini')
                   for source in ('gbif_other', 'inaturalist')}
 PACKS = {'lite-field', 'region-ecuador', 'region-tropical-andes', 'clade-ithomiini', 'clade-heliconiini',
-         'clade-haeterini', 'full-atlas', 'basemap-neotropics'}
+         'clade-haeterini', 'full-atlas', 'basemap-neotropics', 'host-plants-guide'}
 DORE_RECORDS = 19271
+HOST_RECORDS = 2546
+PLANT_PHOTOS = 481
 DIST_LIMIT = 750_000_000
 ICONS = {'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'}
 
@@ -39,7 +44,34 @@ def unpack(path, size, raw_size, raw_sha256):
     return raw
 
 
-def validate_compact(root, manifest, dore_records=DORE_RECORDS):
+def validate_guide_core(raw, file, data, host_records):
+    """The records of the offline host-plant guide against the table and the photo counts shipped beside it."""
+    core = json.loads(raw)
+    table = json.loads((data / 'host_plants' / 'host_plant_associations.json').read_bytes())['associations']
+    taxa = json.loads((data / 'host_plants' / 'host_plant_layers_manifest.json').read_bytes())['taxa']
+    assert len(core['associations']) == len(table) == file['host_record_count'] == host_records, len(core['associations'])
+    assert [tier['key'] for tier in core['evidence_tiers']] == list(EVIDENCE_TIERS)
+    for row, entry in zip(table, core['associations']):
+        for field, value in expand_association(core, entry).items():
+            assert (value or None) == (row[field] or None), f"{row['id']}: {field} differs from the table"
+    assert not private_text(core), private_text(core)
+    counts = {taxon['slug']: {'total': taxon['eligible_photo_count'], 'commercial_safe': taxon['commercial_safe_photo_count']}
+              for taxon in taxa if taxon.get('eligible_photo_count')}
+    assert core['gallery_photo_counts'] == counts, 'Photo counts of the host-plant guide'
+    return {plant['slug'] for plant in core['plants'] if plant['thumb']}
+
+
+def validate_guide_photos(raw, file, data, plant_photos):
+    """The offline plant photos: whole, licensed and credited, and the same as the single files."""
+    header, images = read_thumbs(raw)
+    assert len(images) == file['photo_count'] == plant_photos, len(images)
+    assert not thumb_errors(header['entries']), thumb_errors(header['entries'])[:5]
+    folder = data.parent / HOST_GUIDE_FOLDER / 'thumbs'
+    assert {path.stem: path.read_bytes() for path in folder.iterdir()} == images, 'Single plant photos differ from the pack'
+    return set(images)
+
+
+def validate_compact(root, manifest, dore_records=DORE_RECORDS, host_records=HOST_RECORDS, plant_photos=PLANT_PHOTOS):
     """Every compact file of a build, against the manifest, the pack catalog and the plain JSON kept beside them."""
     data = root / 'data'
     assert manifest['compact_format'] == 'wbin-gz-v1'
@@ -74,7 +106,7 @@ def validate_compact(root, manifest, dore_records=DORE_RECORDS):
     assert catalog['compact_format'] == manifest['compact_format'] and re.fullmatch(r'[0-9a-f]{16}', catalog['build_id'])
     packs = {pack['id']: pack for pack in catalog['packs']}
     assert set(packs) == PACKS and len(catalog['packs']) == len(PACKS), sorted(packs)
-    checked = {}
+    checked, pictured = {}, {}
     for pack in catalog['packs']:
         files = pack['files']
         assert files and len({file['url'] for file in files}) == len(files), pack['id']
@@ -87,6 +119,14 @@ def validate_compact(root, manifest, dore_records=DORE_RECORDS):
         if file['kind'] == 'json':
             raw = (root / url).read_bytes()
             assert len(raw) == file['raw_bytes'] and hashlib.sha256(raw).hexdigest() == file['raw_sha256'], url
+            continue
+        if file['kind'] == 'hostplant-thumbs':
+            raw = (root / url).read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            assert len(raw) == file['raw_bytes'] == file['download_bytes'] and digest == file['raw_sha256'], url
+            assert url.endswith(f'.{digest[:12]}.himg'), f'{url} is not named after its content'
+            referenced.add(url)
+            pictured['photos'] = validate_guide_photos(raw, file, data, plant_photos)
             continue
         raw = unpack(root / url, file['download_bytes'], file['raw_bytes'], file['raw_sha256'])
         referenced.add(url)
@@ -114,15 +154,21 @@ def validate_compact(root, manifest, dore_records=DORE_RECORDS):
         elif file['kind'] == 'basemap':
             topology = json.loads(raw)
             assert all(topology_features(topology, layer) for layer in topology['objects']), url
+        elif file['kind'] == 'hostplant-core':
+            pictured['core'] = validate_guide_core(raw, file, data, host_records)
         else:
             assert file['kind'] == 'occurrences', file['kind']
+    assert pictured['core'] == pictured['photos'], 'The guide and its photo file name different plants'
+    guide = manifest['host_plant_guide_pack']
+    assert [f"data/{guide[part]['path']}" for part in ('core', 'thumbs')] == [
+        file['url'] for file in packs[guide['id']]['files']], 'host_plant_guide_pack'
     assert set(manifest['basemaps']) == {'americas_offline', 'world_offline', 'neotropics_relief'}
     assert {info['path'] for info in manifest['basemaps'].values()} <= set(checked)
     assert f"data/{manifest['lite_field_summary']['path']}" in checked
 
     present = {path.relative_to(root).as_posix() for path in root.rglob('*')
-               if path.is_file() and re.search(r'\.(wbin|topojson|json)(\.gz)?$', path.name)
-               and (path.suffix == '.gz' or path.parent == data / 'occurrences')}
+               if path.is_file() and re.search(r'\.((wbin|topojson|json)(\.gz)?|himg)$', path.name)
+               and (path.suffix in {'.gz', '.himg'} or path.parent == data / 'occurrences')}
     assert present == referenced, f'Unreferenced or missing files: {sorted(present ^ referenced)}'
 
 
@@ -168,6 +214,7 @@ def validate_app(root):
     startup = next(info for info in manifest['sources'].values() if info.get('default'))
     needed = {'./index.html', './manifest.webmanifest', './data/data_manifest.json', './data/offline_packs.json',
               f"./data/{startup['compact_path']}", f"./data/{manifest['lite_field_summary']['path']}",
+              f"./data/{manifest['host_plant_guide_pack']['core']['path']}",
               *(f"./{manifest['basemaps'][name]['path']}" for name in ('americas_offline', 'world_offline')),
               *(f'./icons/{name}' for name in ICONS), *(f'./{url}' for url in local_photos(root)),
               *(f'./assets/{path.name}' for path in (root / 'assets').iterdir() if path.suffix in {'.js', '.css'})}

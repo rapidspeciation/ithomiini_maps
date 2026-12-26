@@ -16,6 +16,7 @@ import { panzoomInteractionMode, SCALE_EPSILON, shouldPanzoomCapturePointer } fr
 import GallerySidebar from './GallerySidebar.vue'
 import GalleryThumbnailStrip from './GalleryThumbnailStrip.vue'
 import GalleryPhotoLightbox from './GalleryPhotoLightbox.vue'
+import HostPlantPhotoLightbox from './HostPlantPhotoLightbox.vue'
 import WingPhoto from './WingPhoto.vue'
 import SplitWingComposite from './SplitWingComposite.vue'
 import { useWingPhoto, ventralPhoto } from '../composables/useWingPhoto'
@@ -1609,8 +1610,16 @@ watch(currentIndex, () => {
         </div>
       </div>
 
-      <GalleryPhotoLightbox
+      <HostPlantPhotoLightbox
+        v-if="galleryMode === 'host-plants' && currentSpecimen?.host_taxon_slug"
         :open="lightboxOpen"
+        :slug="currentSpecimen.host_taxon_slug"
+        :plant-name="hostPlantStore.taxaBySlug.get(currentSpecimen.host_taxon_slug)?.canonical_name || currentSpecimen.scientific_name"
+        :initial-photo-url="currentSpecimen.image_url"
+        @close="closePhotoLightbox"
+      />
+      <GalleryPhotoLightbox
+        :open="lightboxOpen && galleryMode === 'butterflies'"
         :src="lightboxSrc"
         :original-url="lightboxPhoto?.image_url || ''"
         :alt="currentSpecimen?.scientific_name || ''"

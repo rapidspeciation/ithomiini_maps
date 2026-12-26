@@ -93,7 +93,7 @@ describe('host plant rows', () => {
     expect(row).toMatchObject({
       host_id_level: 'species',
       evidence_level: 'direct',
-      evidence_display: 'Observed',
+      evidence_display: 'Primary literature (verified)',
       confidence: 'high',
       source_record_count: 3,
       source_ids: ['b', 'c', 'a'],
@@ -175,17 +175,17 @@ describe('host plant rows on the published data', () => {
     expect([covered('family').length, records(covered('family'))]).toEqual([47, 61])
     expect(kept).toHaveLength(1588)
     expect(countBy(kept, 'host_id_level')).toEqual({ species: 1537, genus: 49, family: 2 })
-    expect(countBy(rows, 'evidence_level')).toEqual({ direct: 295, literature: 1114, needs_check: 355 })
+    expect(countBy(rows, 'evidence_level')).toEqual({ direct: 526, literature: 1035, needs_check: 203 })
 
     const polymnia = rowsFor(kept, 'Mechanitis polymnia')
     expect(records(rowsFor(rows, 'Mechanitis polymnia'))).toBe(98)
     expect(countBy(polymnia, 'host_id_level')).toEqual({ species: 55, family: 1 })
-    expect(countBy(polymnia, 'evidence_level')).toEqual({ direct: 18, literature: 35, needs_check: 3 })
+    expect(countBy(polymnia, 'evidence_level')).toEqual({ direct: 27, literature: 27, needs_check: 2 })
     const loreta = rowsFor(kept, 'Dircenna loreta')
     expect(records(rowsFor(rows, 'Dircenna loreta'))).toBe(6)
     expect(countBy(loreta, 'host_id_level')).toEqual({ species: 5 })
-    expect(countBy(loreta, 'evidence_level')).toEqual({ literature: 5 })
-    expect(countBy(rowsFor(kept, 'Heliconius charithonia'), 'evidence_level')).toEqual({ direct: 7, literature: 8, needs_check: 22 })
+    expect(countBy(loreta, 'evidence_level')).toEqual({ direct: 4, literature: 1 })
+    expect(countBy(rowsFor(kept, 'Heliconius charithonia'), 'evidence_level')).toEqual({ direct: 8, literature: 29 })
     expect(countBy(rowsFor(kept, 'Haetera piera'), 'evidence_level')).toEqual({ direct: 3, needs_check: 1 })
     expect(countBy(rowsFor(kept, 'Yramea cytheris'), 'evidence_level')).toEqual({ literature: 1 })
   })
@@ -226,7 +226,8 @@ describe('host plant rows on the published data', () => {
       return
     }
     expect(rows.filter(row => row.hides_stronger_genus_record).map(row => row.butterfly).sort())
-      .toEqual(['Euptoieta claudia', 'Haetera piera', 'Hypoleria ocalea', 'Scada karschina'])
+      .toEqual(['Aeria eurimedia', 'Dircenna adina', 'Greta andromica', 'Haetera piera', 'Hypoleria ocalea', 'Ithomia iphianassa',
+        'Ithomia salapia', 'Pseudoscada timna', 'Pteronymia artena', 'Pteronymia vestilla', 'Scada karschina', 'Scada zibia'])
     expect(polymnia.consolidation)
       .toBe('Consolidated from 98 source records (36 additional records for listed hosts, 5 overlapping genus-only records, 1 overlapping family-only record)')
     expect(rows.find(row => row.butterfly === 'Dircenna loreta').consolidation)
@@ -258,7 +259,7 @@ describe('host plant rows on the published data', () => {
     expect(options.size).toBe(193)
     for (const row of table) expect(options.get(row.butterfly).hostIdCounts).toEqual(row.counts)
     expect(options.get('Mechanitis polymnia').meta)
-      .toBe('18 observed · 35 reported · 3 needs check')
+      .toBe('27 observed · 27 reported · 2 needs check')
     // The map's genus overlay still finds the covered genera.
     expect(store.getTaxaForButterflies(['Mechanitis polymnia'], {
       hostIdLevels: ['genus'], evidenceLevels: ['direct', 'literature', 'needs_check'],
@@ -267,5 +268,45 @@ describe('host plant rows on the published data', () => {
 
   it('groups without a taxon list', () => {
     expect(groupHostPlantAssociations(associations).filter(group => !group.overlap)).toHaveLength(1588)
+  })
+})
+
+describe('the five evidence tiers of the audited table', () => {
+  const data = readData('host_plant_associations.json').associations
+  let store
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    store = useHostPlantStore()
+    store.associations = data
+    store.taxa = readData('host_plant_layers_manifest.json').taxa
+  })
+  const rowsFor = names => buildHostPlantEvidenceRows(new Set(names), store)
+  const all = () => rowsFor(data.map(row => row.butterfly_taxon))
+
+  it('gives every record its tier and locality', () => {
+    const rows = all()
+    const count = (key, value) => rows.filter(row => row[key] === value).length
+    expect(store.evidenceTiers.map(({ key }) => count('evidence_tier', key))).toEqual([307, 279, 1709, 52, 199])
+    expect(store.localityScopes.map(({ key }) => count('locality_scope', key))).toEqual([2129, 235, 117, 15, 50])
+    expect(rows.every(row => row.locality_display)).toBe(true)
+  })
+  it('filters by tier, by locality and by the older evidence value', () => {
+    const rows = all()
+    expect(filterHostPlantEvidenceRows(rows, { confidence: 'captive_experimental' })).toHaveLength(52)
+    expect(filterHostPlantEvidenceRows(rows, { confidence: 'needs_check' })).toHaveLength(251)
+    expect(filterHostPlantEvidenceRows(rows, { locality_scope: 'nearctic_only' })).toHaveLength(15)
+  })
+  it('shows the three Datura stramonium records as plain catalogue records', () => {
+    const datura = data.filter(row => row.host_taxon_name === 'Datura stramonium')
+    const rows = rowsFor(datura.map(row => row.butterfly_taxon)).filter(row => row.host === 'Datura stramonium')
+    expect(rows.map(row => row.id).sort()).toEqual(['assoc_0500', 'assoc_0572', 'assoc_0714'])
+    for (const row of rows) {
+      expect(row).toMatchObject({ evidence_tier: 'catalogue_record', evidence_display: 'Authoritative catalogue', evidence_level: 'literature' })
+      expect([row.evidence_display, row.evidence, row.notes, row.locality_display].join(' ')).not.toMatch(/doubtful|needs check|needs verif/i)
+    }
+  })
+  it('says why a doubted record is doubted', () => {
+    const doubted = all().filter(row => row.evidence_tier === 'needs_verification')
+    expect(doubted.filter(row => !row.noteItems.length)).toEqual([])
   })
 })
