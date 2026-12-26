@@ -96,6 +96,11 @@ async function page(request, isApp) {
 }
 
 async function hashedFile(request) {
+  // The page asks this way to replace a damaged copy, so no kept copy may answer while the network can.
+  if (request.cache === 'reload') {
+    const fresh = await fetch(request).catch(() => null)
+    if (fresh?.ok) return fresh
+  }
   const packed = await (await caches.open(PACKS_CACHE)).match(request, ANY_QUERY)
   const kept = packed || (await fromShell(request))
   if (kept) return kept

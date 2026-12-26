@@ -34,8 +34,8 @@ export function useHostPlantThumbs() {
   }
   let previewing = null // asked for once, and again when the connection is back
   let current = 0
-  // The pack may be installed, updated or removed while the guide is open.
-  watch(() => packs.hostPlantThumbsUrl, () => {
+  // The pack may be installed, updated, repaired or removed while the guide is open.
+  watch(() => [packs.hostPlantThumbsUrl, packs.hostPlantThumbsVersion], () => {
     const mine = ++current
     bundle.value = null
     reading = packs.readHostPlantThumbBundle().then(async found => {

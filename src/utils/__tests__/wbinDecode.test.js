@@ -194,6 +194,33 @@ describe('decoding in a worker', () => {
     expect((await decodeWbinPayload(buffer(inatFile))).rowCount).toBe(inatRows.length)
   })
 
+  it('decodes one file at a time, and starts a new thread after an unreadable message', async () => {
+    vi.resetModules()
+    const made = []
+    vi.stubGlobal('Worker', class {
+      constructor() {
+        made.push(this)
+        this.sent = []
+        this.terminate = vi.fn()
+        setTimeout(() => this.onmessage({ data: { ready: true } }))
+      }
+      postMessage(data) { this.sent.push(data) }
+    })
+    const { decodeWbinPayload: decode } = await import('../wbinClient')
+    const first = decode(buffer(inatFile))
+    const second = decode(buffer(inatFile))
+    const failed = expect(first).rejects.toThrow('unreadable message')
+    await vi.waitFor(() => expect(made[0]?.sent).toHaveLength(1))
+    await new Promise(resolve => setTimeout(resolve, 10))
+    expect(made[0].sent, 'the second file waits for the first').toHaveLength(1)
+    made[0].onmessageerror()
+    await failed
+    expect(made[0].terminate).toHaveBeenCalled()
+    await vi.waitFor(() => expect(made[1]?.sent).toHaveLength(1))
+    made[1].onmessage({ data: { id: made[1].sent[0].id, parsed: parseWbin(gunzipSync(inatFile)) } })
+    expect((await second).rowCount).toBe(inatRows.length)
+  })
+
   it('hands over each buffer once', () => {
     const buffers = wbinTransferables(parseWbin(gunzipSync(inatFile)))
     expect(new Set(buffers).size).toBe(buffers.length)

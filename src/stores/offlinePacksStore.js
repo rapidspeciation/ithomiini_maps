@@ -181,16 +181,22 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
   }
 
   // --- downloads ---
+  /**
+   * Whether the stored copy is the file the catalog describes; a damaged one is deleted. The tags, written when a file
+   * was stored, settle a stale or cut-short copy cheaply. They cannot vouch for the bytes, so those are always checked:
+   * .gz files unpacked, .himg photo files as they are. Files stored before the tags existed are kept when they pass.
+   */
   async function isCachedFileIntact(cache, file) {
     const hit = await cache.match(BASE + file.url)
-    if (!hit || !hit.ok || hit.type === 'opaque') return false
-    const tagSha = hit.headers?.get?.(VERIFIED_SHA_HEADER)
-    const tagBytes = hit.headers?.get?.(VERIFIED_BYTES_HEADER)
-    if (file.raw_sha256 && tagSha === file.raw_sha256 && (!tagBytes || file.download_bytes === undefined || Number(tagBytes) === file.download_bytes)) {
-      return true
-    }
+    if (!hit) return false
     try {
-      await verifyFile(file, await hit.arrayBuffer())
+      if (!hit.ok || hit.type === 'opaque') throw new Error(`${file.url} is not a stored file`)
+      const tagSha = hit.headers.get(VERIFIED_SHA_HEADER)
+      const tagBytes = hit.headers.get(VERIFIED_BYTES_HEADER)
+      if (tagSha && file.raw_sha256 && tagSha !== file.raw_sha256) throw new Error(`${file.url} is another version`)
+      const buffer = await hit.arrayBuffer()
+      if (tagBytes && buffer.byteLength !== Number(tagBytes)) throw new Error(`Incomplete ${file.url}`)
+      await verifyFile(file, buffer)
       return true
     } catch {
       await cache.delete(BASE + file.url).catch(() => {})
@@ -290,6 +296,11 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
       next.packs[id] = { files: pack.files, installedAt: Date.now() }
       delete next.partial[id]
     })
+    // A repaired photo file keeps its name, so an open guide has to be told to read it again.
+    if (wanted.some(file => file.kind === 'hostplant-thumbs')) {
+      closeThumbBundle()
+      hostPlantThumbsVersion.value++
+    }
     await sweep()
   }
 
@@ -452,6 +463,7 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     }
     return thumbBundle.ready
   }
+  const hostPlantThumbsVersion = ref(0) // goes up when the photo file is stored, also under the same name
   const hostPlantThumbsUrl = computed(() => installedFile('hostplant-thumbs')?.url || null)
   watch(hostPlantThumbsUrl, url => { if (thumbBundle && thumbBundle.url !== url) closeThumbBundle() }, { flush: 'sync' })
 
@@ -477,6 +489,6 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     online, supported, catalog, catalogError, packs, installed, partial, cachedUrls, jobs, errors, estimate,
     downloading, progress, basemapUrl, shellStatus,
     checkShell, loadCatalog, refreshCached, refreshEstimate, bytesToGet, statusOf, install, cancel, remove, readFile, readAreaCells,
-    readHostPlantCore, readHostPlantThumbBundle, hostPlantThumbsUrl,
+    readHostPlantCore, readHostPlantThumbBundle, hostPlantThumbsUrl, hostPlantThumbsVersion,
   }
 })

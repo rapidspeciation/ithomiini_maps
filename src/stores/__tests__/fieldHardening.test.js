@@ -5,7 +5,9 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync, gzipSync, strToU8 } from 'fflate'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PACKS_CACHE, STORAGE_KEY, useOfflinePacksStore } from '../offlinePacksStore'
+import { effectScope, nextTick } from 'vue'
+import { useHostPlantThumbs } from '../../composables/useHostPlantThumbs'
+import { PACKS_CACHE, useOfflinePacksStore } from '../offlinePacksStore'
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 const buffer = bytes => bytes.slice().buffer
@@ -20,6 +22,21 @@ function encodeTinyWbinGz(id = 'r1') {
   return new Uint8Array(Buffer.from(b64, 'base64'))
 }
 
+/** A host-plant photo file: "HIMG", the header's length, the JSON header, the images. It is not gzipped. */
+function encodeTinyHimg(image) {
+  const header = strToU8(JSON.stringify({ version: 1, entries: { species_a: { offset: 0, length: image.length, creator: 'Ana' } } }))
+  const out = new Uint8Array(8 + header.length + image.length)
+  out.set(strToU8('HIMG'))
+  new DataView(out.buffer).setUint32(4, header.length, true)
+  out.set(header, 8)
+  out.set(image, 8 + header.length)
+  return out
+}
+
+const CORE_URL = 'data/packs/hostplant_guide_core.0123456789ab.json.gz'
+const HIMG_URL = 'data/packs/hostplant_thumbs.ba9876543210.himg'
+const WBIN_URL = 'data/packs/region_ecuador.a.wbin.gz'
+
 const absolute = url => new URL(url, location.href).href
 class FakeCache {
   entries = new Map()
@@ -30,7 +47,7 @@ class FakeCache {
 }
 
 describe('field low-memory & cache-integrity hardening', () => {
-  let cache, server, packs, wbinBytes, andesBytes, jsonGzBytes
+  let cache, server, packs, wbinBytes, andesBytes, jsonGzBytes, coreBytes, himgBytes
 
   beforeEach(async () => {
     localStorage.clear()
@@ -38,6 +55,9 @@ describe('field low-memory & cache-integrity hardening', () => {
     wbinBytes = encodeTinyWbinGz('ec1')
     andesBytes = encodeTinyWbinGz('an1')
     jsonGzBytes = gzipSync(strToU8(JSON.stringify({ N00_W077: { taxa: ['a'], rows: [] } })))
+    coreBytes = gzipSync(strToU8(JSON.stringify({ schema_version: '2.0.0', plants: ['Datura stramonium'] })))
+    himgBytes = encodeTinyHimg(new Uint8Array([1, 2, 3, 4, 5]))
+    const coreRaw = gunzipSync(coreBytes)
     const wbinRaw = gunzipSync(wbinBytes)
     const andesRaw = gunzipSync(andesBytes)
     const jsonRaw = gunzipSync(jsonGzBytes)
@@ -91,6 +111,16 @@ describe('field low-memory & cache-integrity hardening', () => {
             },
           ],
         },
+        {
+          id: 'host-plants-guide',
+          tier: 'guide',
+          title: 'Host plants',
+          download_bytes: coreBytes.length + himgBytes.length,
+          files: [
+            { id: 'hostplant_guide_core', kind: 'hostplant-core', url: CORE_URL, download_bytes: coreBytes.length, raw_bytes: coreRaw.length, raw_sha256: sha256(coreRaw) },
+            { id: 'hostplant_thumbs', kind: 'hostplant-thumbs', url: HIMG_URL, download_bytes: himgBytes.length, raw_bytes: himgBytes.length, raw_sha256: sha256(himgBytes) },
+          ],
+        },
       ],
     }
 
@@ -99,6 +129,8 @@ describe('field low-memory & cache-integrity hardening', () => {
       'data/packs/region_ecuador.a.wbin.gz': wbinBytes,
       'data/packs/area_cells_ecuador.a.json.gz': jsonGzBytes,
       'data/packs/region_tropical_andes.a.wbin.gz': andesBytes,
+      [CORE_URL]: coreBytes,
+      [HIMG_URL]: himgBytes,
     }
 
     vi.stubGlobal('caches', {
@@ -132,6 +164,78 @@ describe('field low-memory & cache-integrity hardening', () => {
     expect(repaired.headers.get('x-raw-sha256')).toBeTruthy()
   })
 
+  const stored = async url => new Uint8Array(await (await cache.match(`/${url}`)).arrayBuffer())
+  const asked = () => fetch.mock.calls.map(([url, init]) => [String(url).replace(/^\//, ''), init?.cache])
+
+  const DAMAGE = {
+    'cut short': bytes => bytes.slice(0, -3),
+    'changed in one byte': bytes => { const out = bytes.slice(); out[out.length - 9] ^= 1; return out },
+    'replaced by a page': () => strToU8('<!doctype html><title>404</title>'),
+    'emptied': () => new Uint8Array(0),
+  }
+  const FILES = [['region-ecuador', WBIN_URL], ['host-plants-guide', HIMG_URL], ['host-plants-guide', CORE_URL]]
+  const CASES = FILES.flatMap(([id, url]) => Object.keys(DAMAGE).flatMap(damage => [true, false].map(tagged => ({ id, url, damage, tagged }))))
+
+  it.each(CASES)('fetches $url again when its copy is $damage (tagged: $tagged), and only that file', async ({ id, url, damage, tagged }) => {
+    expect(await packs.install(id)).toBe(true)
+    const good = await stored(url)
+    const { headers } = await cache.match(`/${url}`)
+    expect([headers.get('x-raw-sha256'), headers.get('x-download-bytes')]).toEqual([
+      packs.packs.find(pack => pack.id === id).files.find(file => file.url === url).raw_sha256, String(good.length)])
+
+    await cache.put(`/${url}`, new Response(DAMAGE[damage](good), tagged ? { headers } : {}))
+    fetch.mockClear()
+    expect(await packs.install(id)).toBe(true)
+    expect(asked()).toEqual([[url, 'reload']])
+    expect(await stored(url)).toEqual(good)
+    expect((await cache.match(`/${url}`)).headers.get('x-raw-sha256')).toBe(headers.get('x-raw-sha256'))
+  })
+
+  it('keeps sound files stored before the tags existed, without downloading them again', async () => {
+    await cache.put(`/${CORE_URL}`, new Response(buffer(coreBytes)))
+    await cache.put(`/${HIMG_URL}`, new Response(buffer(himgBytes)))
+    fetch.mockClear()
+    expect(await packs.install('host-plants-guide')).toBe(true)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(packs.statusOf(packs.packs.find(pack => pack.id === 'host-plants-guide'))).toBe('installed')
+  })
+
+  it('shows the photos of a repaired .himg in a guide that is already open', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    expect(await packs.install('host-plants-guide')).toBe(true)
+    await cache.put(`/${HIMG_URL}`, new Response('damaged'))
+    const photo = { slug: 'species_a', thumb: true }
+    const scope = effectScope()
+    const thumbs = scope.run(() => useHostPlantThumbs())
+    await vi.waitFor(async () => { await nextTick(); expect(await packs.readHostPlantThumbBundle()).toBe(null) })
+    expect(thumbs.saved(photo)).toBe(false)
+
+    expect(await packs.install('host-plants-guide')).toBe(true)
+    await vi.waitFor(() => expect(thumbs.saved(photo)).toBe(true))
+    expect(thumbs.src(photo)).toBe('blob:photo')
+    scope.stop()
+  })
+
+  it('leaves nothing behind when the host-plant pack is deleted while its photos download', async () => {
+    const reply = globalThis.fetch
+    let started
+    const photosAsked = new Promise(resolve => { started = resolve })
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+      if (!String(url).endsWith('.himg')) return reply(url, init)
+      started()
+      return new Promise((resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true }))
+    }))
+    const installing = packs.install('host-plants-guide')
+    await photosAsked
+    expect([...cache.entries.keys()]).toEqual([absolute(`/${CORE_URL}`)])
+    await packs.remove('host-plants-guide')
+    expect(await installing).toBe(false)
+    expect([...cache.entries.keys()]).toEqual([])
+    expect([packs.installed, packs.partial, packs.jobs]).toEqual([{}, {}, {}])
+    expect(packs.errors['host-plants-guide']).toBeUndefined()
+  })
+
   it('removes installed pack A immediately while pack B is held mid-download', async () => {
     expect(await packs.install('region-ecuador')).toBe(true)
 
@@ -163,15 +267,15 @@ describe('field low-memory & cache-integrity hardening', () => {
     expect(packs.installed['region-tropical-andes']).toBeTruthy()
   })
 
-  it('still sweeps CacheStorage on remove() even if localStorage throws QuotaExceededError', async () => {
-    expect(await packs.install('region-ecuador')).toBe(true)
+  it.each(['region-ecuador', 'host-plants-guide'])('still sweeps CacheStorage on remove(%s) even if localStorage throws QuotaExceededError', async id => {
+    expect(await packs.install(id)).toBe(true)
     expect([...cache.entries.keys()].length).toBe(2)
 
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError')
     })
 
-    await expect(packs.remove('region-ecuador')).resolves.toBeUndefined()
+    await expect(packs.remove(id)).resolves.toBeUndefined()
     expect([...cache.entries.keys()]).toEqual([])
   })
 })
@@ -210,6 +314,12 @@ describe('sw.js resume and incomplete-shell safety', () => {
         on[name]({ waitUntil: p => { out = p } })
         return out
       },
+      get: (path, init) => {
+        let out
+        const request = { url: `https://atlas.test/maps/${path}`, method: 'GET', headers: new Headers(), mode: 'cors', ...init }
+        on.fetch({ request, respondWith: p => { out = p } })
+        return out
+      },
     }
   }
 
@@ -241,5 +351,44 @@ describe('sw.js resume and incomplete-shell safety', () => {
     const sw2 = loadWorker('b2', ['./index.html', './assets/app-123.js'], stores2, failingNet)
     await expect(sw2.run('install')).rejects.toThrow()
     expect(stores2.has('wings-atlas-shell-b2')).toBe(false)
+  })
+
+  const CORE = `./${CORE_URL}`
+  const gz = (body = 'core') => new Response(body, { headers: { 'content-type': 'application/gzip' } })
+  const page = () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } })
+  const shell = entries => new Map([['wings-atlas-shell-b1', new Map(entries.map(([path, body]) => [`https://atlas.test/maps/${path}`, body]))]])
+
+  it('reuses the hashed host-plant records on resume, but not a page stored under their name', async () => {
+    const assets = [CORE, './data/data_manifest.json']
+    const network = vi.fn(async () => gz('from the network'))
+    await loadWorker('b1', assets, shell([[CORE_URL, gz()]]), network).run('install')
+    expect(network.mock.calls.map(([request]) => request.url)).toEqual(['./data/data_manifest.json'])
+
+    network.mockClear()
+    const stores = shell([[CORE_URL, page()]])
+    await loadWorker('b1', assets, stores, network).run('install')
+    expect(network.mock.calls.map(([request]) => request.url).sort()).toEqual([CORE, './data/data_manifest.json'].sort())
+    expect(await stores.get('wings-atlas-shell-b1').get(`https://atlas.test/maps/${CORE_URL}`).text()).toBe('from the network')
+  })
+
+  it('refuses a build whose host-plant records come back as a page, and keeps a shell that already took over', async () => {
+    const stores = new Map()
+    await expect(loadWorker('b1', [CORE], stores, async () => page()).run('install')).rejects.toThrow()
+    expect([...stores.keys()]).toEqual([])
+    const active = shell([['__activated__', new Response('1')], [CORE_URL, gz()]])
+    await expect(loadWorker('b1', [CORE, './index.html'], active, async () => new Response('', { status: 503 })).run('install')).rejects.toThrow()
+    expect(active.get('wings-atlas-shell-b1').size).toBe(2)
+  })
+
+  it('answers a repair from the network, and from a kept copy only when the network cannot', async () => {
+    const stores = shell([[CORE_URL, gz('kept')]])
+    let online = true
+    const network = vi.fn(async () => { if (!online) throw new TypeError('offline'); return gz('fresh') })
+    const sw = loadWorker('b1', [], stores, network)
+    expect(await (await sw.get(CORE_URL)).text()).toBe('kept')
+    expect(network).not.toHaveBeenCalled()
+    expect(await (await sw.get(CORE_URL, { cache: 'reload' })).text()).toBe('fresh')
+    online = false
+    expect(await (await sw.get(CORE_URL, { cache: 'reload' })).text()).toBe('kept')
   })
 })
