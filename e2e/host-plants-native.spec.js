@@ -308,10 +308,15 @@ test.describe('Native Host Plants view', () => {
     await expect(obsLink).toBeVisible()
     expect(await obsLink.getAttribute('href')).toMatch(/^https?:\/\//)
 
-    // Verify object-fit: contain on main photo.
+    // Verify object-fit: contain AND that the photo box stays strictly contained inside .stage (uncropped).
     const photo = dialog.locator('.photo-layer img.photo')
     await expect(photo).toBeVisible()
     expect(await photo.evaluate(el => getComputedStyle(el).objectFit)).toBe('contain')
+    const [stageBox, photoBox] = await Promise.all([dialog.locator('.stage').boundingBox(), photo.boundingBox()])
+    expect(stageBox).not.toBeNull()
+    expect(photoBox).not.toBeNull()
+    expect(photoBox.width).toBeLessThanOrEqual(stageBox.width + 1)
+    expect(photoBox.height).toBeLessThanOrEqual(stageBox.height + 1)
 
     // Next button must be >= 44x44 px.
     const nextBtn = dialog.locator('button.next')

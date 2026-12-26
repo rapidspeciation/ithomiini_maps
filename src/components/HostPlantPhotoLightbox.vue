@@ -285,8 +285,8 @@ h2 { flex: 1; min-width: 0; font-size: 17px; font-weight: 650; overflow: hidden;
 .control:disabled { opacity: 0.4; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
 .stage { position: relative; min-height: 0; overflow: hidden; }
-.photo-layer { display: grid; place-items: center; width: 100%; height: 100%; }
-.photo { display: block; width: 100%; height: 100%; object-fit: contain; background: center / contain no-repeat; user-select: none; }
+.photo-layer { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.photo { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; background: center / contain no-repeat; user-select: none; }
 .message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #e4e4e7; font-size: 15px; }
 .step { position: absolute; top: 50%; width: 48px; height: 56px; margin-top: -28px; }
 .previous { left: 12px; }
