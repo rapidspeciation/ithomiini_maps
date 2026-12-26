@@ -19,7 +19,7 @@ const info = computed(() => evidenceTier(props.tier))
   align-items: center;
   padding: 2px 8px;
   border: 1px solid color-mix(in srgb, var(--tier-color) 45%, transparent);
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--tier-color);
   background: var(--tier-fill);
   font-size: 12px;

@@ -69,7 +69,7 @@ const hidden = computed(() => (rows.value.length ? 0 : butterflyRows(props.targe
 <style scoped src="./guide-results.css"></style>
 <style scoped>
 .genera { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
-.genera button { min-height: 32px; padding: 3px 12px; border: 1px solid var(--color-border-control); border-radius: 999px; color: var(--color-text-primary); background: var(--color-bg-secondary); font-size: 13px; font-weight: 600; transition: border-color 0.15s, transform 0.1s; }
+.genera button { min-height: 32px; padding: 3px 10px; border: 1px solid var(--color-border-control); border-radius: 999px; color: var(--color-text-primary); background: var(--color-bg-secondary); font-size: 13px; font-weight: 600; transition: border-color 0.15s, transform 0.1s; }
 .genera button:hover { border-color: var(--color-accent-text); }
 .genera button:active { transform: scale(0.97); }
 .genera button[aria-pressed="true"], .segments button[aria-pressed="true"] { border-color: var(--color-accent-text); color: var(--color-on-accent); background: var(--color-accent); }

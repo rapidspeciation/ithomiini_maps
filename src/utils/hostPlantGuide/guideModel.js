@@ -1,7 +1,7 @@
 // The host-plant guide's data, read from the core file (schema 2.0.0) of build_hostplant_offline_pack.py, whose
 // expand_association() is the reference for the keys used here.
 import { sanitizeHostPlantNote } from '../hostPlantNotes'
-import { tierStrength } from '../hostPlantTiers'
+import { DEFAULT_TIERS, tierStrength } from '../hostPlantTiers'
 
 export const RANKS = ['species', 'genus', 'family']
 const byName = (a, b) => a.name.localeCompare(b.name)
@@ -95,7 +95,11 @@ export function describeRecord(core, record) {
     return found.citation || found.quote || found.url || found.page ? found : null
   }
   // The butterfly's published name has its own line (butterflyAs), so the note need not say it again.
-  const note = [`Recorded as ${entry.vb}.`, `Recorded in source as ${entry.vb}.`]
+  const verified = proof(entry)
+  const corroborating = entry.ce ? proof(entry.ce) : null
+  // So does the second source, which has a box with its page.
+  const second = corroborating && `Independently corroborated by ${corroborating.citation}`
+  const note = [`Recorded as ${entry.vb}.`, `Recorded in source as ${entry.vb}.`, ...(second ? [`${second} (${corroborating.page}).`, second] : [])]
     .reduce((left, repeated) => left.replace(repeated, ''), text('n')).trim()
   const doubtful = record.tier === 'needs_verification'
   const asPrinted = (value, name) => (value && value !== name ? sanitizeHostPlantNote(value) : '')
@@ -106,7 +110,7 @@ export function describeRecord(core, record) {
     // Why a record is in its tier matters to a reader only when the record is in doubt.
     note: doubtful ? '' : note || text('d'),
     reason: doubtful ? text('ar') || note : '',
-    verified: proof(entry), corroborating: entry.ce ? proof(entry.ce) : null,
+    verified, corroborating,
     place: entry.co === undefined ? '' : core.regions[entry.co].name,
     captive: entry.cx === 'captive', stage: entry.ls || '', page: text('p'), reference: text('r'),
     plantAs: asPrinted(entry.vh === undefined ? core.plants[entry.h].name : entry.vh, record.host.name),
@@ -141,6 +145,13 @@ export function hostGroups(butterfly, { tiers, scope = '', rank = '' }) {
     .filter(group => !rank || group.host.rank === rank)
     .sort((a, b) => byStrength(a, b) || RANKS.indexOf(a.host.rank) - RANKS.indexOf(b.host.rank) || byName(a.host, b.host))
 }
+
+/** The hosts on a butterfly's page. "Solanum sp." waits behind its button when a named Solanum is there. */
+export const shownHosts = (butterfly, filters) => hostGroups(butterfly, filters).filter(group => filters.rank || !group.covered)
+
+/** The evidence a link opens a butterfly with: the usual kinds, and the others too when those would leave it empty. */
+export const openingTiers = butterfly => (butterfly.records.some(record => DEFAULT_TIERS.includes(record.tier)) ? [...DEFAULT_TIERS]
+  : unique([...DEFAULT_TIERS, ...butterfly.records.map(record => record.tier)]))
 
 /** The butterflies on a plant, genus or family. `ownOnly` keeps the records that name just the genus or family. */
 export function butterflyRows(target, filters, ownOnly = false) {

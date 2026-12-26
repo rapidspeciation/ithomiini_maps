@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import PanzoomImport from '@panzoom/panzoom'
 import { ChevronLeft, ChevronRight, ExternalLink, ImageOff, Leaf, LoaderCircle, Minus, Plus, RotateCcw, ScrollText, X } from 'lucide-vue-next'
 import { useHostPlantStore } from '../stores/hostPlants'
@@ -43,7 +43,7 @@ const slide = computed(() => slides.value[active.value] || null)
 const total = computed(() => (gallery.value.complete ? slides.value.length
   : Math.max(slides.value.length, props.commercialSafeOnly ? gallery.value.safeTotal : gallery.value.total)))
 const remaining = computed(() => total.value - slides.value.length)
-const canLoadMore = computed(() => !gallery.value.complete && remaining.value > 0 && online.value)
+const canLoadMore = computed(() => !gallery.value.complete && remaining.value > 0 && online.value && !(loading.value && !gallery.value.read))
 const kind = item => text.value[item.context]
 
 // --- the photo's address ---
@@ -64,7 +64,7 @@ async function loadMore() {
   const before = gallery.value.photos.length
   loading.value = true
   try {
-    await store.loadMoreGalleryForSlug(props.slug, STEP, { keep: true })
+    await store.loadGalleryPagesForSlug(props.slug, gallery.value.read + STEP)
   } finally {
     if (mine === session) loading.value = false
   }
@@ -81,7 +81,7 @@ async function start() {
   loading.value = true
   const find = () => (wanted ? slides.value.findIndex(item => item.url === wanted) : 0)
   try {
-    await store.preloadGalleryForSlugs([props.slug], { keep: true })
+    await store.loadGalleryPagesForSlug(props.slug, STEP)
   } finally {
     if (mine === session) loading.value = false
   }
@@ -178,7 +178,6 @@ function close() {
   if (ownsHistory && window.history.state?.hostPlantPhotos) window.history.back()
   else emit('close')
 }
-const lastRestored = shallowRef(null)
 function teardown() {
   session++
   stopZoom()
@@ -188,7 +187,6 @@ function teardown() {
   // Closed by its parent: take the added step away without asking to close again.
   if (ownsHistory && window.history.state?.hostPlantPhotos) window.history.back()
   ownsHistory = false
-  lastRestored.value = opener
   opener?.focus?.({ preventScroll: true })
   opener = null
 }
@@ -215,9 +213,7 @@ onBeforeUnmount(() => { if (props.open) teardown() })
     <div v-if="open" ref="dialog" class="plant-lightbox" role="dialog" aria-modal="true" tabindex="-1" :lang="locale" :aria-label="text.photos(plantName)">
       <header>
         <h2><em>{{ plantName }}</em></h2>
-        <p v-if="slides.length" class="counter" role="status">
-          {{ text.counter(active + 1, total) }}<small v-if="remaining > 0">{{ text.loaded(slides.length) }}</small>
-        </p>
+        <p v-if="slides.length" class="counter" role="status">{{ text.counter(active + 1, total) }}</p>
         <button type="button" class="control close" :aria-label="text.close" :title="text.close" @click="close"><X :size="22" aria-hidden="true" /></button>
       </header>
 
@@ -278,7 +274,6 @@ onBeforeUnmount(() => { if (props.open) teardown() })
 header { display: flex; align-items: center; gap: 14px; padding: max(8px, env(safe-area-inset-top)) 10px 8px 18px; border-bottom: 1px solid #3f3f46; }
 h2 { flex: 1; min-width: 0; font-size: 17px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .counter { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.counter small { margin-left: 8px; color: #d4d4d8; font-size: 12px; font-weight: 400; }
 .control { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid #8b8b95; border-radius: 10px; color: #f4f4f5; background: #27272a; cursor: pointer; transition: background 0.15s, transform 0.1s; }
 .control:hover:not(:disabled) { background: #3f3f46; }
 .control:active:not(:disabled) { transform: scale(0.95); }
@@ -316,7 +311,6 @@ dd { font-weight: 600; overflow-wrap: anywhere; }
 @keyframes plant-spin { to { transform: rotate(1turn); } }
 @media (max-width: 640px) {
   header { gap: 8px; padding-left: 12px; }
-  .counter small { display: none; }
   .step { width: 44px; height: 48px; }
   .previous { left: 6px; }
   .next { right: 6px; }

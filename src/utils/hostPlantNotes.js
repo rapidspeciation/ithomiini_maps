@@ -45,6 +45,21 @@ const REWRITES = [
   [/\bkept in catalogue_record as\b/gi, 'kept as'],
   [/\b(corroborated) in (?:the )?(?:live |host-plant )?table by:?/gi, '$1 by'],
   [/\bin (?:the )?live table\b/gi, 'in this table'],
+  // What the auditors wrote for each other: catalogue numbers, merges, and searches that found nothing.
+  [/\s*\(HOSTS IDs? \d[^()]*\)/g, ''],
+  [/\bLedger merges additional genus-downgraded HOSTS entr(?:y|ies): ([^.]*)\./g, (_, names) => `Includes the HOSTS entries for ${names.replace(/ \(HOSTS \d+\)/g, '')}.`],
+  [/\b(?:merged )?HOSTS IDs? \d+(?:, \d+)*/g, 'HOSTS'],
+  [/\s*\(non-independent catalogue overlap\)/gi, ''],
+  [/\bAdditional same-source synonym\/variant entry merged in ledger\.?/gi, ''],
+  [/\bNo exact same-rank corroborating rows in the published table\.?/gi, ''],
+  [/\s*\(table cells joined with ' \| '\)/gi, ''],
+  [/\bRaw NHM HOSTS location: '[^']*'\./g, ''],
+  [/\s*\(grouped under Heliconiini in batch metadata\)/g, ''],
+  [/[;,] local archive(?=\))|\s*\(local archive\)| or in local archive\b/g, ''],
+  [/\bin local archive copy of\b/g, 'in'],
+  [/ is (not freely|a copyrighted monograph not freely) retrievable in the local archive; retained as an authoritative Passifloraceae catalogue record/g, ' is $1 available'],
+  // A catalogue row without the catalogue's question mark is just a row of that catalogue.
+  [/,?\s*with(?:out a| no) doubt mark/gi, ''],
   [/\b(?:Host_plants|Panama_data)(?:\.xlsx)?\s+(?=omits|does not|gives|lists)/g, 'The source table '],
 ]
 const RECORD_IDS = `${RECORD_ID.source}(?:(?:, and |, | and | & |; | \\/ |\\/)${RECORD_ID.source})*`
@@ -66,7 +81,10 @@ const REFERENCES = [
   // Elsewhere the sentence holds a fact, so only the ID goes.
   [new RegExp(RECORD_IDS, 'gi'), ids => (ids.match(new RegExp(RECORD_ID.source, 'gi')).length > 1 ? 'other records' : 'another record')],
   // The spreadsheets of McLellan & Montgomery (2024), when the sentence is about them.
-  [/\bHost_plants(?:\.xlsx)?(?: rows? \d[\d, –-]*\d)?/g, 'the host-plant list'],
+  // On its own it is no page to look up.
+  [/^\s*(?:Host_plants|Panama_data)(?:\.xlsx)?(?: rows? \d[\d, –-]*)?\s*$/, ''],
+  [/(^|[.!?]\s+)Host_plants(?:\.xlsx)?(?: rows? \d[\d, –-]*\d)?/g, '$1The published host list'],
+  [/\bHost_plants(?:\.xlsx)?(?: rows? \d[\d, –-]*\d)?/g, 'the published host list'],
   [/\bPanama_data(?:\.xlsx)?(?: rows? \d[\d, –-]*\d)?/g, 'the Panama data'],
 ]
 // A link may hold balanced brackets: ".../1982-36(2)136-Mallet.pdf".

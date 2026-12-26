@@ -1,11 +1,12 @@
 // The five evidence tiers of the audited host-plant table and, separately, where each record is from.
-// `level` is the older three-way value that the map filters and shared links still use.
+// `level` is the older three-way value that the map filters and shared links still use. `esShort` is for the filter
+// buttons: the Spanish names in full need a second row on a laptop.
 export const EVIDENCE_TIERS = [
-  { key: 'field_vouchered', level: 'direct', defaultOn: true, en: 'Field-observed / Vouchered', es: 'Observado en campo / Voucher', enHint: 'Wild eggs, larvae or oviposition, with a voucher or a checked field record.', esHint: 'Huevos, larvas u oviposición silvestres, con voucher o registro de campo comprobado.' },
-  { key: 'primary_verified', level: 'direct', defaultOn: true, en: 'Primary literature (verified)', es: 'Literatura primaria (verificada)', enHint: 'Read in the original publication.', esHint: 'Leído en la publicación original.' },
+  { key: 'field_vouchered', level: 'direct', defaultOn: true, en: 'Field-observed / Vouchered', es: 'Observado en campo / Voucher', esShort: 'Campo / Voucher', enHint: 'Wild eggs, larvae or oviposition, with a voucher or a checked field record.', esHint: 'Huevos, larvas u oviposición silvestres, con voucher o registro de campo comprobado.' },
+  { key: 'primary_verified', level: 'direct', defaultOn: true, en: 'Primary literature (verified)', es: 'Literatura primaria (verificada)', esShort: 'Lit. primaria', enHint: 'Read in the original publication.', esHint: 'Leído en la publicación original.' },
   { key: 'catalogue_record', level: 'literature', defaultOn: true, en: 'Authoritative catalogue', es: 'Catálogo autorizado', enHint: 'Listed as a larval host in a reference catalogue or a published synthesis.', esHint: 'Planta hospedera según un catálogo de referencia o una síntesis publicada.' },
-  { key: 'captive_experimental', level: 'needs_check', defaultOn: false, en: 'Captive / Experimental', es: 'Cautiverio / Experimental', enHint: 'Larvae fed on it in an insectary, greenhouse or trial.', esHint: 'Las larvas la comieron en insectario, invernadero o ensayo.' },
-  { key: 'needs_verification', level: 'needs_check', defaultOn: false, en: 'Needs verification / Doubtful', es: 'Requiere verificación / Dudoso', enHint: 'The plant or the butterfly may be misidentified, or the source is in doubt.', esHint: 'La planta o la mariposa puede estar mal identificada, o la fuente es dudosa.' },
+  { key: 'captive_experimental', level: 'needs_check', defaultOn: false, en: 'Captive / Experimental', es: 'Cautiverio / Experimental', esShort: 'Cautiverio / Lab.', enHint: 'Larvae fed on it in an insectary, greenhouse or trial.', esHint: 'Las larvas la comieron en insectario, invernadero o ensayo.' },
+  { key: 'needs_verification', level: 'needs_check', defaultOn: false, en: 'Needs verification / Doubtful', es: 'Requiere verificación / Dudoso', esShort: 'Por verificar', enHint: 'The plant or the butterfly may be misidentified, or the source is in doubt.', esHint: 'La planta o la mariposa puede estar mal identificada, o la fuente es dudosa.' },
 ]
 export const DEFAULT_TIERS = EVIDENCE_TIERS.filter(tier => tier.defaultOn).map(tier => tier.key)
 

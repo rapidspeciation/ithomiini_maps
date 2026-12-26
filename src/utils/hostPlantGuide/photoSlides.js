@@ -1,9 +1,12 @@
 /** One photo for the viewer, from a gallery item or from an entry of the offline photo file. */
 export function toSlide(item, localUrl = null) {
   const basis = item.media_creator_basis ?? item.creator_basis ?? null
-  // A CC0 photo without a named author has a collection, never an invented author.
-  const creator = basis === 'cc0_uncredited' ? null : (item.media_creator ?? item.creator ?? null)
-  const rights = item.media_rights_holder ?? item.rights_holder ?? null
+  // A CC0 photo without a named author has a collection, never an invented author. A herbarium that holds the rights
+  // did not take the photo either.
+  const named = basis === 'cc0_uncredited' ? null : (item.media_creator ?? item.creator ?? null)
+  const holdsRights = basis === 'media.rightsHolder'
+  const creator = holdsRights ? null : named
+  const rights = item.media_rights_holder ?? item.rights_holder ?? (holdsRights ? named : null)
   const collection = item.institution_code || item.source || item.source_name || null
   const license = item.media_license ?? item.license_code ?? null
   return {

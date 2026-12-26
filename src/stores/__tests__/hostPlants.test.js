@@ -460,6 +460,36 @@ describe('useHostPlantStore', () => {
     expect(fetchMock.mock.calls.some(call => String(call[0]).includes('gallery_taxa/species_prestonia_coalita/page_001'))).toBe(true)
   })
 
+  it('reads the photos of one plant on a fresh store without touching the gallery list', async () => {
+    const slug = 'species_x'
+    const page = n => ({ items: Array.from({ length: 40 }, (_, i) => ({ image_url: `https://example.org/${n}-${i}.jpg`, host_taxon_slug: slug })) })
+    const files = {
+      'host_plant_layers_manifest.json': { metadata: { gallery_initial_limit: 10, gallery_indexes_by_taxon: { [slug]: 'x/index.json' } }, taxa: [] },
+      'x/index.json': { page_size: 40, total_images: 80, eligible_photo_count: 80, pages: ['x/1.json', 'x/2.json'] },
+      'x/1.json': page(1), 'x/2.json': page(2),
+    }
+    vi.stubGlobal('fetch', vi.fn(async url => ({ ok: true, json: async () => files[String(url).split('data/host_plants/')[1]] })))
+    const store = useHostPlantStore()
+    await store.loadGalleryPagesForSlug(slug)
+    expect(store.galleryPhotosForSlug(slug)).toMatchObject({ read: 40, total: 80, complete: false })
+    expect(store.galleryDataset).toBeNull()
+    await store.loadMoreGalleryForSlug(slug, 10)
+    expect(store.galleryVisibleLimitBySlug[slug]).toBe(50)
+    expect(store.galleryDataset.items).toHaveLength(50)
+  })
+
+  it('preloads the gallery of a plant on a fresh store', async () => {
+    const files = {
+      'host_plant_layers_manifest.json': { metadata: { gallery_initial_limit: 10, gallery_indexes_by_taxon: { species_x: 'x/index.json' } }, taxa: [] },
+      'x/index.json': { page_size: 40, total_images: 1, pages: ['x/1.json'] },
+      'x/1.json': { items: [{ image_url: 'https://example.org/1.jpg', host_taxon_slug: 'species_x' }] },
+    }
+    vi.stubGlobal('fetch', vi.fn(async url => ({ ok: true, json: async () => files[String(url).split('data/host_plants/')[1]] })))
+    const store = useHostPlantStore()
+    await store.preloadGalleryForSlugs(['species_x'])
+    expect(store.galleryDataset.items).toHaveLength(1)
+  })
+
   it('loads compact gallery and occurrence core without fetching the full occurrence GeoJSON', async () => {
     const gallery = {
       metadata: { item_count: 1, total_records: 2, records_without_images: 1 },

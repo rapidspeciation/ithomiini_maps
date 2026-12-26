@@ -7,6 +7,7 @@ const zoom = vi.hoisted(() => ({ zoomIn: vi.fn(), zoomOut: vi.fn(), reset: vi.fn
 vi.mock('@panzoom/panzoom', () => ({ default: (el, options) => { zoom.options = options; zoom.el = el; return zoom } }))
 
 import HostPlantPhotoLightbox from '../HostPlantPhotoLightbox.vue'
+import { useHostPlantStore } from '../../stores/hostPlants'
 import { online } from '../../utils/connectivity'
 
 const SLUG = 'species_datura_stramonium'
@@ -22,7 +23,7 @@ const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(reso
 const $ = selector => document.querySelector(selector)
 const button = label => $(`.plant-lightbox [aria-label="${label}"]`)
 const key = (name, options) => document.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...options }))
-const counter = () => $('.counter').firstChild.textContent.trim()
+const counter = () => $('.counter').textContent.trim()
 
 let app
 let props
@@ -70,7 +71,6 @@ describe('HostPlantPhotoLightbox', () => {
   it('opens on the clicked photo and moves through the others by button, key and thumbnail', async () => {
     await open({ initialPhotoUrl: item(3).image_url })
     expect(counter()).toBe('Photo 3 of 95')
-    expect($('.counter small').textContent).toBe('40 loaded')
     button('Next photo').click()
     await settle()
     expect(counter()).toBe('Photo 4 of 95')
@@ -94,11 +94,33 @@ describe('HostPlantPhotoLightbox', () => {
   it('reads more photos near the end of the loaded ones and from the last tile', async () => {
     await open()
     $('.strip .more').click(); await settle()
-    expect($('.counter small').textContent).toBe('80 loaded')
+    expect(document.querySelectorAll('.strip .thumb:not(.more)')).toHaveLength(80)
+    expect(counter()).toBe('Photo 1 of 95')
     document.querySelectorAll('.strip .thumb')[77].click(); await settle()
     expect(document.querySelectorAll('.strip .thumb')).toHaveLength(95)
     expect($('.strip .more')).toBe(null)
     expect(counter()).toBe('Photo 78 of 95')
+  })
+
+  it('leaves the list of the atlas gallery alone', async () => {
+    await open()
+    const store = useHostPlantStore()
+    const dataset = store.galleryDataset = { metadata: { preview: true }, items: [item(1)] }
+    $('.strip .more').click(); await settle()
+    button('Next photo').click(); await settle()
+    expect(store.galleryDataset).toBe(dataset)
+    expect(store.galleryVisibleLimitBySlug).toEqual({})
+  })
+
+  it('does not offer more photos before the first ones are read', async () => {
+    let release
+    const answer = fetch.getMockImplementation()
+    fetch.mockImplementation(async url => { if (url.includes('page_1')) await new Promise(done => { release = done }); return answer(url) })
+    await open({ fallbackThumb: { url: 'thumb.webp', image_url: item(1).image_url } })
+    expect(counter()).toBe('Photo 1 of 95')
+    expect($('.strip')).toBe(null)
+    release(); await settle()
+    expect($('.strip .more').textContent.trim()).toBe('+40 more')
   })
 
   it('finds a clicked photo that is on a later page', async () => {
@@ -171,6 +193,13 @@ describe('HostPlantPhotoLightbox', () => {
     props.locale = 'es'; await nextTick()
     expect($('[data-fact="collection"] dt').textContent).toBe('Colección')
     expect(counter()).toBe('Foto 1 de 95')
+  })
+
+  it('names a herbarium that holds the rights under Rights, not as the photographer', async () => {
+    pages['gallery_taxa/x/page_1.json'].items[0] = { ...item(1), media_creator: 'Royal Botanic Gardens, Kew', media_creator_basis: 'media.rightsHolder', institution_code: 'K' }
+    await open()
+    expect($('[data-fact="creator"]')).toBe(null)
+    expect($('[data-fact="rights"]').textContent).toBe('RightsRoyal Botanic Gardens, Kew')
   })
 
   it('shows no license badge for a photo without a media license', async () => {

@@ -8,6 +8,7 @@ import {
 } from '../utils/hostPlantTable'
 import { makeRegionTest } from '../utils/countryLookup'
 import { fetchLocal } from '../utils/connectivity'
+import { buildGuideModel, openingTiers, shownHosts } from '../utils/hostPlantGuide/guideModel'
 import { EVIDENCE_TIERS, LOCALITY_SCOPES } from '../utils/hostPlantTiers'
 import { log } from '../utils/logger'
 import { useOfflinePacksStore } from './offlinePacksStore'
@@ -59,7 +60,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
   const autoSlugsByButterfly = ref(new Map())
   // Plants named by a shared link, kept until the metadata can resolve them.
   const pendingURLTaxa = ref(null)
-  // Host plants per butterfly, from the small guide file: a popup need not read the whole table.
+  // Host plants per butterfly as its page opens, from the small guide file: a popup need not read the whole table.
   const hostCounts = shallowRef(new Map())
   let urlRead = false
   const countryBoundaries = shallowRef(null)
@@ -150,7 +151,10 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
   function loadHostCounts() {
     if (hostCounts.value.size) return Promise.resolve()
     pendingCounts ??= useOfflinePacksStore().readHostPlantCore()
-      .then(core => { hostCounts.value = new Map(core.butterflies.map(b => [b.name, b.host_counts.total_unique])) })
+      .then(core => {
+        hostCounts.value = new Map(buildGuideModel(core).butterflies
+          .map(butterfly => [butterfly.name, shownHosts(butterfly, { tiers: openingTiers(butterfly) }).length]))
+      })
       .catch(error => log.data.warn('Host plant counts:', error))
       .finally(() => { pendingCounts = null })
     return pendingCounts
@@ -732,28 +736,32 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     }
   }
 
-  async function preloadGalleryForSlugs(slugs = selectedTaxonSlugs.value, options) {
+  async function preloadGalleryForSlugs(slugs = selectedTaxonSlugs.value) {
     const selected = [...new Set((slugs || []).filter(Boolean))]
     if (selected.length === 0) return null
+    await loadGalleryManifest()
     const galleryIndexes = manifest.value?.metadata?.gallery_indexes_by_taxon || {}
     const galleryShards = manifest.value?.metadata?.gallery_shards_by_taxon || {}
     const hasLazyGallery = selected.some(slug => galleryIndexes[slug] || galleryShards[slug])
     if (!hasLazyGallery) return null
-    return loadGallery(selected, options)
+    return loadGallery(selected)
   }
 
   /** Every photo of a plant read so far, once each, and how many it has in all. */
   function galleryPhotosForSlug(slug) {
     const index = galleryIndexCache.value[slug]
     const byUrl = new Map()
+    let read = 0
     for (const path of index?.pages || []) {
       for (const item of galleryPageCache.value[path]?.items || []) {
+        read++
         if (item.image_url && !byUrl.has(item.image_url)) byUrl.set(item.image_url, item)
       }
     }
     const complete = Boolean(index) && (index.pages || []).every(path => galleryPageCache.value[path])
     return {
       photos: [...byUrl.values()],
+      read,
       total: complete ? byUrl.size : index?.eligible_photo_count ?? index?.total_images ?? 0,
       safeTotal: index?.commercial_safe_photo_count ?? 0,
       complete,
@@ -854,8 +862,29 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     galleryPageCache.value = { ...galleryPageCache.value, ...Object.fromEntries(loadedPages) }
   }
 
-  /** `keep` leaves the photos of other plants in the gallery, for one plant opened on its own. */
-  async function loadGallery(slugs = selectedTaxonSlugs.value, { keep = false } = {}) {
+  async function ensureGalleryIndexes(slugs) {
+    const paths = manifest.value?.metadata?.gallery_indexes_by_taxon || {}
+    const missing = slugs.filter(slug => paths[slug] && !galleryIndexCache.value[slug])
+    if (missing.length === 0) return
+    const loaded = await Promise.all(missing.map(async slug => [slug, await fetchJson(paths[slug])]))
+    galleryIndexCache.value = { ...galleryIndexCache.value, ...Object.fromEntries(loaded) }
+  }
+
+  /**
+   * Reads the first `limit` photos of one plant for galleryPhotosForSlug(). The atlas gallery keeps its own list: were
+   * that rebuilt here, the gallery would go back to its first photo and reopen the viewer on another plant.
+   */
+  async function loadGalleryPagesForSlug(slug, limit = 40) {
+    try {
+      await loadGalleryManifest()
+      await ensureGalleryIndexes([slug])
+      await ensureGalleryPagesForLimit(slug, limit)
+    } catch (error) {
+      log.data.warn('Host plant photos:', error)
+    }
+  }
+
+  async function loadGallery(slugs = selectedTaxonSlugs.value) {
     await loadGalleryManifest()
     const selected = [...new Set((slugs || []).filter(Boolean))]
     const galleryIndexes = manifest.value?.metadata?.gallery_indexes_by_taxon || {}
@@ -891,11 +920,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
       galleryLoading.value = true
       galleryError.value = null
       try {
-        const missingIndexes = sourceSlugs.filter(slug => galleryIndexes[slug] && !galleryIndexCache.value[slug])
-        const loadedIndexes = await Promise.all(missingIndexes.map(async slug => [slug, await fetchJson(galleryIndexes[slug])]))
-        if (loadedIndexes.length > 0) {
-          galleryIndexCache.value = { ...galleryIndexCache.value, ...Object.fromEntries(loadedIndexes) }
-        }
+        await ensureGalleryIndexes(sourceSlugs)
         const defaultLimit = manifest.value?.metadata?.gallery_initial_limit || 10
         for (const slug of sourceSlugs) {
           if (!galleryVisibleLimitBySlug.value[slug]) {
@@ -903,7 +928,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
           }
           await ensureGalleryPagesForLimit(slug, galleryVisibleLimitBySlug.value[slug])
         }
-        rebuildGalleryDatasetFromPages(sourceSlugs, { preserveExisting: keep })
+        rebuildGalleryDatasetFromPages(sourceSlugs)
         return galleryDataset.value
       } catch (error) {
         galleryError.value = error instanceof Error ? error.message : String(error)
@@ -971,24 +996,21 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     }
   }
 
-  async function loadMoreGalleryForSlug(slug, increment = 10, { keep = false } = {}) {
+  async function loadMoreGalleryForSlug(slug, increment = 10) {
     await loadGalleryManifest()
-    const galleryIndexes = manifest.value?.metadata?.gallery_indexes_by_taxon || {}
     const currentLoadedForSlug = (galleryDataset.value?.items || [])
       .filter(item => item?.host_taxon_slug === slug)
       .length
-    const current = galleryVisibleLimitBySlug.value[slug] || currentLoadedForSlug || 0
+    // The photo viewer may have read further than the gallery shows.
+    const current = Math.max(galleryVisibleLimitBySlug.value[slug] || 0, currentLoadedForSlug, galleryPhotosForSlug(slug).photos.length)
     const next = current + increment
     galleryLoading.value = true
     galleryError.value = null
     try {
-      if (galleryIndexes[slug] && !galleryIndexCache.value[slug]) {
-        const index = await fetchJson(galleryIndexes[slug])
-        galleryIndexCache.value = { ...galleryIndexCache.value, [slug]: index }
-      }
+      await ensureGalleryIndexes([slug])
       galleryVisibleLimitBySlug.value = { ...galleryVisibleLimitBySlug.value, [slug]: next }
       await ensureGalleryPagesForLimit(slug, next)
-      rebuildGalleryDatasetFromPages([slug], { preserveExisting: keep || Boolean(galleryDataset.value?.metadata?.preview) })
+      rebuildGalleryDatasetFromPages([slug], { preserveExisting: Boolean(galleryDataset.value?.metadata?.preview) })
       return galleryDataset.value
     } catch (error) {
       galleryError.value = error instanceof Error ? error.message : String(error)
@@ -1099,6 +1121,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     loadOccurrences,
     occurrenceShardNamesForSlugs,
     loadGallery,
+    loadGalleryPagesForSlug,
     loadMoreGalleryForSlug,
     preloadGalleryForSlugs,
     getPhotoForOccurrence,

@@ -16,12 +16,12 @@ export const HOST_BUTTERFLY_COLUMNS = [
 ]
 
 export const HOST_EVIDENCE_COLUMNS = [
-  { key: 'butterfly', label: 'Butterfly species', width: '210px' },
-  { key: 'host', label: 'Host plant', width: '220px' },
-  { key: 'reported_as', label: 'Reported as', width: '220px' },
-  { key: 'host_rank', label: 'Plant rank', width: '120px' },
-  { key: 'family', label: 'Family', width: '130px' },
-  { key: 'evidence_level', label: 'Evidence', width: '190px' },
+  { key: 'butterfly', label: 'Butterfly species', width: '170px' },
+  { key: 'host', label: 'Host plant', width: '185px' },
+  { key: 'reported_as', label: 'Reported as', width: '160px' },
+  { key: 'host_rank', label: 'Plant rank', width: '90px' },
+  { key: 'family', label: 'Family', width: '110px' },
+  { key: 'evidence_level', label: 'Evidence', width: '195px' },
   { key: 'evidence', label: 'Evidence basis', width: '280px' },
   { key: 'locality_display', label: 'Locality', width: '170px', title: 'Where the source places the record; separate from how strong the evidence is' },
   { key: 'source', label: 'Source', width: '280px' },

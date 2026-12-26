@@ -21,19 +21,19 @@ article.open { border-color: var(--tier-color); }
 h3 { margin: 0; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
 p { margin: 0; }
 .meta { margin-top: 2px; color: var(--color-text-secondary); font-size: 13px; overflow-wrap: anywhere; }
-.actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 9px; border-top: 1px solid var(--color-border); }
+.actions { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 9px; border-top: 1px solid var(--color-border); }
 .actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 32px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border: 1px solid var(--color-border-control);
   border-radius: 8px;
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s, transform 0.1s;

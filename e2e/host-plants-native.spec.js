@@ -163,10 +163,11 @@ test.describe('Native Host Plants view', () => {
       await expect(datura).toHaveCount(1)
       await expect(datura).toHaveClass(/tier-catalogue-record/)
       await expect(datura).toContainText('Authoritative catalogue')
-      const cardText = (await datura.innerText()).toLowerCase()
-      expect(cardText).not.toContain('doubtful')
-      expect(cardText).not.toContain('needs check')
-      expect(cardText).not.toContain('needs verification')
+      // The drawer too: its source notes once said "without a doubt mark".
+      await datura.locator('button.sources-toggle').click()
+      await expect(datura.locator('ul.sources > li.source').first()).toBeVisible()
+      await expect(datura.locator('ul.sources')).toContainText(/Beccaloni|Drummond/)
+      expect(await datura.innerText()).not.toMatch(/doubt|needs? (check|verification)|HOSTS IDs|raw location|ledger/i)
     }
 
     // Synonym alias search: Agraulis vanillae -> Dione vanillae.
@@ -249,7 +250,7 @@ test.describe('Native Host Plants view', () => {
     await page.locator('button[data-locale="es"]').click()
     await expect(page.locator('section.plant-guide')).toHaveAttribute('lang', 'es')
     await ensureFiltersOpen(page, isMobile)
-    await expect(page.locator('#host-plant-filters button[data-tier="field_vouchered"]')).toContainText('Observado en campo / Voucher')
+    await expect(page.locator('#host-plant-filters button[data-tier="field_vouchered"]')).toContainText('Campo / Voucher')
     await expect(page.locator('#host-plant-filters button[data-tier="catalogue_record"]')).toContainText('Catálogo autorizado')
     await closeFiltersIfMobile(page, isMobile)
 
@@ -272,6 +273,51 @@ test.describe('Native Host Plants view', () => {
     // Switch back to English
     await page.locator('button[data-locale="en"]').click()
     await expect(page.locator('section.plant-guide')).toHaveAttribute('lang', 'en')
+  })
+
+  test('a "Host plants (N)" link opens on N plants, also for a butterfly with only evidence that is off at first', async ({ page, isMobile }) => {
+    for (const [butterfly, plants] of [['Podotricha telesiphe', 23], ['Mechanitis polymnia', 54]]) {
+      await page.goto(`./?species=${encodeURIComponent(butterfly)}`)
+      await expect(page.locator('.maplibregl-canvas')).toBeVisible()
+      if (isMobile) await page.locator('.mobile-menu-btn').click()
+      const link = page.locator('.sidebar:visible .species-summary button.host-plants-link').first()
+      await expect(link).toContainText(`Host plants (${plants})`, { timeout: 15000 })
+      await link.click()
+      await expect(page.locator('[data-result-title]')).toContainText(butterfly)
+      await expect(page.locator('.taxon-head')).toContainText(`${plants} plants`)
+      await expect(page.locator('article.host-card')).toHaveCount(plants)
+    }
+  })
+
+  test('the atlas gallery keeps its plant while the photo viewer reads more photos', async ({ page, isMobile }) => {
+    test.setTimeout(60000)
+    await page.goto('./')
+    await expect(page.locator('.maplibregl-canvas')).toBeVisible()
+    const opener = isMobile ? page.locator('.mobile-quick-bar').getByRole('button', { name: /Gallery/ })
+      : page.locator('.sidebar:visible .quick-actions').getByRole('button', { name: /Gallery/ })
+    await opener.click()
+    await page.getByRole('button', { name: 'Host Plants', exact: true }).filter({ visible: true }).last().click()
+    const enlarge = page.locator('img.gallery-image[aria-label^="Enlarge"]').first()
+    await expect(enlarge).toBeVisible({ timeout: 20000 })
+    await enlarge.press('Enter')
+    const dialog = page.locator('.plant-lightbox[role="dialog"]')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.locator('.strip button.thumb:not(.more)').nth(3)).toBeVisible({ timeout: 15000 })
+    const plant = await dialog.locator('h2').innerText()
+    const counter = dialog.locator('.counter')
+    const [, first, total] = (await counter.innerText()).match(/^Photo (\d+) of (\d+)$/)
+    // The same dialog has to stay: the viewer once reopened itself on another plant, without end.
+    await dialog.evaluate(element => { element.dataset.opened = 'once' })
+    for (let step = 1; step <= 3; step++) {
+      await dialog.locator('button.next').click()
+      await expect(counter).toHaveText(`Photo ${Number(first) + step} of ${total}`)
+    }
+    await page.waitForTimeout(2500)
+    await expect(dialog).toHaveAttribute('data-opened', 'once')
+    await expect(dialog.locator('h2')).toHaveText(plant)
+    await expect(counter).toHaveText(`Photo ${Number(first) + 3} of ${total}`)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
   })
 
   test('Multi-photo lightbox regression guard: real component pair, stepping, keyboard, strip, zoom, contain, Escape & mobile Back', async ({ page, isMobile }) => {

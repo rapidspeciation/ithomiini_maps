@@ -13,6 +13,7 @@ vi.mock('../HostPlantPhotoLightbox.vue', () => ({ default: {
 
 import HostPlantGuideView from '../HostPlantGuideView.vue'
 import { useDataStore } from '../../stores/data'
+import { online } from '../../utils/connectivity'
 import { useHostPlantStore } from '../../stores/hostPlants'
 import { useOfflinePacksStore } from '../../stores/offlinePacksStore'
 
@@ -20,7 +21,7 @@ import { useOfflinePacksStore } from '../../stores/offlinePacksStore'
 const core = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../__tests__/fixtures/hostPlantCore.sample.json'), 'utf8'))
 const lead = slug => ({ slug, creator: 'A. Botanist', creator_basis: 'media.creator', license_code: 'CC BY 4.0', image_url: `https://photos.example/${slug}.jpg` })
 const INTERNAL = /\b(?:assoc|hosts|mclellan|acg|primary)_\d+|\.(?:txt|xlsx|csv|json)\b|corroborating_evidence/i
-const DOUBT = /doubtful|dudoso|needs? (?:check|verification)|why it needs/i
+const DOUBT = /doubt|dudoso|needs? (?:check|verification)|why it needs/i
 
 let app
 let props
@@ -40,11 +41,11 @@ const rows = () => $$('.butterfly-row').map(row => row.dataset.butterfly)
 const names = () => $$('.picker [data-option] .option').map(option => option.firstElementChild.textContent)
 const tier = key => $(`[data-tier="${key}"]`)
 
-async function open({ request = null, bundle = null, species = [], failing = 0 } = {}) {
+async function open({ request = null, bundle = null, species = [], failing = 0, data = core } = {}) {
   const pinia = createPinia()
   setActivePinia(pinia)
   packs = useOfflinePacksStore()
-  packs.readHostPlantCore = vi.fn(async () => { if (failing-- > 0) throw new Error('offline'); return core })
+  packs.readHostPlantCore = vi.fn(async () => { if (failing-- > 0) throw new Error('offline'); return data })
   packs.readHostPlantThumbBundle = vi.fn(async () => bundle)
   useDataStore().filters.species = species
   props = reactive({ request })
@@ -57,6 +58,7 @@ async function open({ request = null, bundle = null, species = [], failing = 0 }
 
 beforeEach(() => {
   viewer.props = null
+  online.value = true
   localStorage.clear()
   vi.stubGlobal('fetch', vi.fn(async url => ({
     ok: String(url).endsWith('hostplant_thumbs_manifest.json'),
@@ -67,6 +69,7 @@ beforeEach(() => {
 afterEach(() => {
   app?.unmount()
   app = null
+  online.value = true
   document.body.innerHTML = ''
   vi.clearAllMocks()
   vi.unstubAllGlobals()
@@ -146,6 +149,29 @@ describe('butterfly to host plants', () => {
     await click('.empty button')
     expect(pressed()).toHaveLength(5)
     expect(cards().length).toBeGreaterThan(before.length)
+  })
+
+  it('opens a butterfly that has only evidence that is off at first with that evidence on', async () => {
+    const index = core.butterflies.findIndex(b => b.name === 'Mechanitis menapis')
+    const captive = core.evidence_tiers.findIndex(t => t.key === 'captive_experimental')
+    const data = { ...core, associations: core.associations.filter(a => a.b !== index || a.t === captive) }
+    await open({ data })
+    props.request = { butterfly: 'Mechanitis menapis' }
+    await settle()
+    expect(cards().length).toBeGreaterThan(0)
+    expect(tier('captive_experimental').getAttribute('aria-pressed')).toBe('true')
+    expect(tier('needs_verification').getAttribute('aria-pressed')).toBe('false')
+    props.request = { butterfly: 'Mechanitis polymnia' }
+    await settle()
+    expect(tier('captive_experimental').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('names a second source once, in its own box', async () => {
+    await open({ request: { butterfly: 'Dione juno' } })
+    const confirmed = $$('.host-card').find(plant => plant.querySelector('.confirmed'))
+    await click(confirmed.querySelector('.sources-toggle'))
+    const source = confirmed.querySelector('.proof.corroborated').closest('.source')
+    expect(source.textContent.split(source.querySelector('.corroborated .citation').textContent)).toHaveLength(2)
   })
 
   it('shows Datura stramonium calmly as a catalogue record', async () => {
@@ -341,6 +367,47 @@ describe('photos, language and offline use', () => {
     expect(fetch.mock.calls.filter(([url]) => String(url).includes('hostplants_offline'))).toEqual([])
     await click(datura.querySelector('[data-photos]'))
     expect(viewer.props.fallbackThumb.url).toBe('blob:species_datura_stramonium')
+  })
+
+  it('offers offline only the photos saved on the device', async () => {
+    online.value = false
+    const bundle = { entries: { species_datura_stramonium: lead('species_datura_stramonium') }, url: slug => (bundle.entries[slug] ? `blob:${slug}` : null), close() {} }
+    await open({ request: { butterfly: 'Pagyris euryanassa' }, bundle })
+    const datura = card('Datura stramonium')
+    expect(datura.querySelector('.count').textContent).toBe('Saved photo')
+    await click(datura.querySelector('[data-photos]'))
+    expect(viewer.props.fallbackThumb.url).toBe('blob:species_datura_stramonium')
+    const other = $$('.host-card').find(plant => plant.querySelector('.plant-thumb .none'))
+    expect(other.querySelector('[data-photos]')).toBeNull()
+    expect(other.textContent).toContain('Photo needs a connection')
+    expect(fetch.mock.calls.filter(([url]) => /hostplants_offline|host_plants/.test(url))).toEqual([])
+  })
+
+  it('has no photo to open offline without the pack, and shows them when the connection is back', async () => {
+    online.value = false
+    await open({ request: { butterfly: 'Pagyris euryanassa' } })
+    expect($$('[data-photos], .plant-thumb img')).toEqual([])
+    expect(fetch.mock.calls.filter(([url]) => /hostplants_offline|host_plants/.test(url))).toEqual([])
+    online.value = true
+    await settle()
+    expect(card('Datura stramonium').querySelector('.count').textContent).toContain('+119 photos')
+    expect(card('Datura stramonium').querySelector('.credit').textContent).toBe('A. Botanist, CC BY 4.0')
+  })
+
+  it('shows the first gallery photo of a plant without a small copy, with its credit', async () => {
+    const slug = 'species_datura_stramonium'
+    const data = { ...core, plants: core.plants.map(plant => (plant.slug === slug ? { ...plant, thumb: null } : plant)) }
+    const answer = fetch.getMockImplementation()
+    fetch.mockImplementation(async url => (String(url).endsWith('host_plant_gallery_preview.json')
+      ? { ok: true, json: async () => ({ items: [1, 2].map(n => ({ host_taxon_slug: slug, image_url: `https://photos.example/preview${n}.jpg`, media_license: 'CC0 1.0', media_creator: 'Conveyor Belt', media_creator_basis: 'media.creator', institution_code: 'US' })) }) }
+      : answer(url)))
+    await open({ request: { butterfly: 'Pagyris euryanassa' }, data })
+    const datura = card('Datura stramonium')
+    expect(decodeURIComponent(datura.querySelector('img').src)).toContain('photos.example/preview1.jpg')
+    expect(datura.querySelector('.credit').textContent).toBe('Conveyor Belt (US), CC0 1.0')
+    await click(datura.querySelector('[data-photos]'))
+    expect(viewer.props).toMatchObject({ initialPhotoUrl: 'https://photos.example/preview1.jpg', fallbackThumb: null })
+    expect(fetch.mock.calls.filter(([url]) => String(url).includes('preview'))).toHaveLength(1)
   })
 
   it('speaks English and Spanish', async () => {

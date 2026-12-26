@@ -32,8 +32,8 @@ const toggle = key => emit('change', {
   <div class="filters">
     <div class="tiers" role="group" :aria-label="text.evidence">
       <button v-for="tier in EVIDENCE_TIERS" :key="tier.key" type="button" class="tier" :class="tierClass(tier.key)" :data-tier="tier.key"
-        :aria-pressed="filters.tiers.includes(tier.key)" :title="tier[`${locale}Hint`]" @click="toggle(tier.key)">
-        <i aria-hidden="true" />{{ tier[locale] }}<b>{{ tierCounts[tier.key] || 0 }}</b>
+        :aria-pressed="filters.tiers.includes(tier.key)" :title="`${tier[locale]}. ${tier[`${locale}Hint`]}`" @click="toggle(tier.key)">
+        <i aria-hidden="true" />{{ tier[`${locale}Short`] || tier[locale] }}<b>{{ tierCounts[tier.key] || 0 }}</b>
       </button>
     </div>
     <div class="selects">

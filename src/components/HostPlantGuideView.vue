@@ -6,7 +6,7 @@ import { useHostPlantStore } from '../stores/hostPlants'
 import { useOfflinePacksStore } from '../stores/offlinePacksStore'
 import { useHostPlantThumbs } from '../composables/useHostPlantThumbs'
 import { DEFAULT_TIERS, EVIDENCE_TIERS } from '../utils/hostPlantTiers'
-import { buildGuideModel, butterflyPasses, butterflyRows, hostGroups, mapSlug } from '../utils/hostPlantGuide/guideModel'
+import { buildGuideModel, butterflyPasses, butterflyRows, mapSlug, openingTiers, shownHosts } from '../utils/hostPlantGuide/guideModel'
 import { createGuideSearch } from '../utils/hostPlantGuide/guideSearch'
 import { GUIDE_TEXT } from '../utils/hostPlantGuide/guideText'
 import { getStorage, setStorage } from '../utils/storageHelpers'
@@ -111,7 +111,10 @@ function showRequest({ butterfly: name }) {
   resetFilters()
   filtersOpen.value = false
   closePhotos()
-  if (found) return goButterfly(found)
+  if (found) {
+    filters.tiers = openingTiers(found)
+    return goButterfly(found)
+  }
   mode.value = 'butterfly'
   query.value = name || ''
 }
@@ -128,7 +131,7 @@ const rowsOn = item => butterflyRows(item, filters).length
 const plantCounts = computed(() => (mode.value === 'plant' ? new Map((model.value?.targets || []).map(item => [item.key, rowsOn(item)])) : new Map()))
 // The same number as on the page the name opens.
 const hostCounts = computed(() => (mode.value === 'butterfly' ? new Map((model.value?.butterflies || [])
-  .map(item => [item.id, hostGroups(item, filters).filter(group => filters.rank || !group.covered).length])) : new Map()))
+  .map(item => [item.id, shownHosts(item, filters).length])) : new Map()))
 const butterflyHits = value => onlyVisible(search.value.butterflies(value))
 // The whole list leaves out plants without results. A search still finds them.
 const plantHits = value => search.value.plants(value).filter(({ item }) => (value ? !(filters.tribe || filters.country) : plantCounts.value.get(item.key)) ||
@@ -154,17 +157,17 @@ const choose = item => (mode.value === 'butterfly' ? goButterfly(item) : goPlant
 /** How many results each kind of evidence holds, whether it is switched on or not. */
 const tierCounts = computed(() => Object.fromEntries(EVIDENCE_TIERS.map(({ key }) => {
   const only = { ...filters, tiers: [key] }
-  return [key, mode.value === 'butterfly' ? hostGroups(butterfly.value, only).filter(group => filters.rank || !group.covered).length : butterflyRows(target.value, only, ownOnly.value).length]
+  return [key, mode.value === 'butterfly' ? shownHosts(butterfly.value, only).length : butterflyRows(target.value, only, ownOnly.value).length]
 })))
 
 // --- photos ---
 const photos = shallowRef(null)
 const lightboxOpen = ref(false)
 async function openPhotos(photo, name) {
-  const credit = photo.thumb ? await thumbs.creditWhenRead(photo.slug) : null
+  const credit = await thumbs.creditWhenRead(photo)
   photos.value = {
     slug: photo.slug, plantName: name, initialPhotoUrl: credit?.image_url || null,
-    fallbackThumb: credit && { ...credit, url: thumbs.src(photo.slug) },
+    fallbackThumb: photo.thumb && credit ? { ...credit, url: thumbs.src(photo) } : null,
   }
   lightboxOpen.value = true
 }
