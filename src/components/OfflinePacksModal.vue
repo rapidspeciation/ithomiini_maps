@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
-import { Check, CloudOff, Database, Download, HardDriveDownload, Leaf, Map as MapIcon, MapPin, RefreshCw, Trash2, X } from 'lucide-vue-next'
+import { Check, CloudOff, Database, Download, HardDriveDownload, Leaf, Map as MapIcon, MapPin, RefreshCw, Sprout, Trash2, X } from 'lucide-vue-next'
 import { useOfflinePacksStore } from '../stores/offlinePacksStore'
 import { useDatasetStore } from '../stores/datasetStore'
 import { regionName } from '../stores/recordFiles'
@@ -18,6 +18,7 @@ const TIERS = {
   included: { icon: HardDriveDownload },
   regional: { title: 'Regions', icon: MapPin },
   clade: { title: 'Tribes', icon: Leaf },
+  hostplants: { title: 'Host plants', icon: Sprout },
   full: { title: 'Everything', icon: Database },
   basemap: { title: 'Basemap', icon: MapIcon },
 }
@@ -35,6 +36,9 @@ const groups = computed(() => Object.entries(TIERS).map(([tier, info]) => ({
       ...pack, status, job, left,
       percent: job?.total ? Math.round(100 * job.loaded / job.total) : 0,
       // Files shared with a pack already here are not downloaded again.
+      // The guide's own counts are on its files; a pack's record_count is of butterfly records.
+      hostRecords: pack.files.find(file => file.host_record_count)?.host_record_count,
+      photos: pack.files.find(file => file.photo_count)?.photo_count,
       shared: status === 'available' && left < pack.download_bytes,
     }
   }),
@@ -106,6 +110,8 @@ watch(() => store.online, connected => { if (connected) refresh() })
                   <p>{{ pack.description }}</p>
                   <p class="facts">
                     <span v-if="pack.record_count">{{ pack.record_count.toLocaleString('en') }} records</span>
+                    <span v-if="pack.hostRecords">{{ pack.hostRecords.toLocaleString('en') }} host records</span>
+                    <span v-if="pack.photos">{{ pack.photos.toLocaleString('en') }} photos</span>
                     <span v-if="pack.included" class="shell" role="status">{{ SHELL_TEXT[pack.status] }}</span>
                     <span v-if="pack.included">{{ mb(pack.download_bytes) }}</span>
                     <span v-else-if="pack.status === 'installed'">On this device, {{ mb(pack.download_bytes) }}</span>
@@ -131,7 +137,7 @@ watch(() => store.online, connected => { if (connected) refresh() })
               </article>
             </section>
             <footer>
-              <p>Species range models (118.5 MB) and specimen photos are online only.</p>
+              <p>Species range models (118.5 MB), butterfly specimen photos and the full plant galleries are online only. The host-plant pack keeps one photo of each plant.</p>
               <p v-if="storage">{{ storage }}</p>
             </footer>
           </TabsContent>
@@ -167,6 +173,7 @@ h3 { margin-bottom: 6px; color: var(--color-text-secondary); font-size: 12px; fo
 .pack + .pack { margin-top: 8px; }
 .tier-regional { --tier: var(--color-info-text); }
 .tier-full { --tier: var(--color-warning-text); }
+.tier-hostplants { --tier: var(--color-success-text); }
 .tier-basemap { --tier: var(--color-sex-female); }
 .pack-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--tier); background: color-mix(in srgb, var(--tier) 14%, transparent); }
 .is-installed .pack-icon, .is-ready .pack-icon { color: var(--color-on-accent); background: var(--color-accent); }

@@ -9,7 +9,7 @@ import { useSDMStore } from '../stores/sdm'
 import { useHostPlantStore } from '../stores/hostPlants'
 import SpeciesSummary from './SpeciesSummary.vue'
 import FilterSelect from './FilterSelect.vue'
-import { Dna, Image as ImageIcon } from 'lucide-vue-next'
+import { Dna, Image as ImageIcon, Leaf } from 'lucide-vue-next'
 import DateFilter from './DateFilter.vue'
 import TimeSlider from './TimeSlider.vue'
 import SidebarMapSettings from './SidebarMapSettings.vue'
@@ -597,6 +597,16 @@ hostPlantStore.loadMetadata().catch(() => {})
           Sequencing
         </button>
         <button
+          :class="{ active: currentView === 'hostplants' }"
+          :aria-pressed="currentView === 'hostplants'"
+          aria-label="Host Plants"
+          title="Host Plants"
+          @click="emit('set-view', 'hostplants')"
+        >
+          <Leaf aria-hidden="true" />
+          Plants
+        </button>
+        <button
           v-if="compact && currentView === 'map'"
           :class="{ active: store.exportSettings.enabled }"
           :aria-pressed="store.exportSettings.enabled"
@@ -610,7 +620,7 @@ hostPlantStore.loadMetadata().catch(() => {})
       <!-- Record Count Banner -->
       <div class="record-count">
         <span class="count">{{ filteredRecords.toLocaleString() }}</span>
-        <span class="label">of {{ totalRecords.toLocaleString() }} {{ ['sequencing', 'reports'].includes(currentView) ? 'map records' : 'records' }}</span>
+        <span class="label">of {{ totalRecords.toLocaleString() }} {{ ['sequencing', 'reports', 'hostplants'].includes(currentView) ? 'map records' : 'records' }}</span>
         <p v-if="coverageNote" class="coverage" role="status">{{ coverageNote }}</p>
       </div>
 

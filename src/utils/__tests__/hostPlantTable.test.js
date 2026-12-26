@@ -93,7 +93,7 @@ describe('host plant rows', () => {
     expect(row).toMatchObject({
       host_id_level: 'species',
       evidence_level: 'direct',
-      evidence_display: 'Observed',
+      evidence_display: 'Primary literature (verified)',
       confidence: 'high',
       source_record_count: 3,
       source_ids: ['b', 'c', 'a'],
@@ -268,5 +268,45 @@ describe('host plant rows on the published data', () => {
 
   it('groups without a taxon list', () => {
     expect(groupHostPlantAssociations(associations).filter(group => !group.overlap)).toHaveLength(1588)
+  })
+})
+
+describe('the five evidence tiers of the audited table', () => {
+  const data = readData('host_plant_associations.json').associations
+  let store
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    store = useHostPlantStore()
+    store.associations = data
+    store.taxa = readData('host_plant_layers_manifest.json').taxa
+  })
+  const rowsFor = names => buildHostPlantEvidenceRows(new Set(names), store)
+  const all = () => rowsFor(data.map(row => row.butterfly_taxon))
+
+  it('gives every record its tier and locality', () => {
+    const rows = all()
+    const count = (key, value) => rows.filter(row => row[key] === value).length
+    expect(store.evidenceTiers.map(({ key }) => count('evidence_tier', key))).toEqual([307, 279, 1709, 52, 199])
+    expect(store.localityScopes.map(({ key }) => count('locality_scope', key))).toEqual([2129, 235, 117, 15, 50])
+    expect(rows.every(row => row.locality_display)).toBe(true)
+  })
+  it('filters by tier, by locality and by the older evidence value', () => {
+    const rows = all()
+    expect(filterHostPlantEvidenceRows(rows, { confidence: 'captive_experimental' })).toHaveLength(52)
+    expect(filterHostPlantEvidenceRows(rows, { confidence: 'needs_check' })).toHaveLength(251)
+    expect(filterHostPlantEvidenceRows(rows, { locality_scope: 'nearctic_only' })).toHaveLength(15)
+  })
+  it('shows the three Datura stramonium records as plain catalogue records', () => {
+    const datura = data.filter(row => row.host_taxon_name === 'Datura stramonium')
+    const rows = rowsFor(datura.map(row => row.butterfly_taxon)).filter(row => row.host === 'Datura stramonium')
+    expect(rows.map(row => row.id).sort()).toEqual(['assoc_0500', 'assoc_0572', 'assoc_0714'])
+    for (const row of rows) {
+      expect(row).toMatchObject({ evidence_tier: 'catalogue_record', evidence_display: 'Authoritative catalogue', evidence_level: 'literature' })
+      expect([row.evidence_display, row.evidence, row.notes, row.locality_display].join(' ')).not.toMatch(/doubtful|needs check|needs verif/i)
+    }
+  })
+  it('says why a doubted record is doubted', () => {
+    const doubted = all().filter(row => row.evidence_tier === 'needs_verification')
+    expect(doubted.filter(row => !row.noteItems.length)).toEqual([])
   })
 })

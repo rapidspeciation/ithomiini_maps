@@ -1,4 +1,5 @@
 <script>
+import HostPlantsLink from './HostPlantsLink.vue'
 import { ref as moduleRef } from 'vue'
 // Shared by every popup instance: whether the genome line starts expanded.
 const genomeExpandedPreference = moduleRef(false)
@@ -617,6 +618,7 @@ const bioprojects = computed(() => {
         <div class="location-meta">
           <span v-if="currentIndividual?.observation_date" class="record-date" :title="currentIndividual.observation_date">{{ formatRecordDate(currentIndividual.observation_date) }}</span>
           <span class="coords">{{ recordCoordinates.lat.toFixed(4) }}, {{ recordCoordinates.lng.toFixed(4) }}</span>
+          <HostPlantsLink :butterfly="selectedSpecies" />
           <button type="button" class="summarise-btn" @click="area.open(recordCoordinates)"><CircleDot :size="14" aria-hidden="true" /> Summarise this area</button>
         </div>
         <!-- One species with several records: what the overview would say about the site. -->

@@ -3,7 +3,8 @@
 
 export function linkedView(view) {
   if (view === 'coverage') return 'sequencing'
-  return ['table', 'sequencing', 'reports'].includes(view) ? view : 'map'
+  if (view === 'hostguide') return 'hostplants'
+  return ['table', 'sequencing', 'reports', 'hostplants'].includes(view) ? view : 'map'
 }
 
 export function searchWithView(search, view) {

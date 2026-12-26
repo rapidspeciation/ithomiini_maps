@@ -8,6 +8,9 @@ import {
 } from '../utils/hostPlantTable'
 import { makeRegionTest } from '../utils/countryLookup'
 import { fetchLocal } from '../utils/connectivity'
+import { EVIDENCE_TIERS, LOCALITY_SCOPES } from '../utils/hostPlantTiers'
+import { log } from '../utils/logger'
+import { useOfflinePacksStore } from './offlinePacksStore'
 import { useViewStore } from './viewStore'
 
 const HOST_ID_KEYS = ['species', 'genus', 'family']
@@ -56,6 +59,8 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
   const autoSlugsByButterfly = ref(new Map())
   // Plants named by a shared link, kept until the metadata can resolve them.
   const pendingURLTaxa = ref(null)
+  // Host plants per butterfly, from the small guide file: a popup need not read the whole table.
+  const hostCounts = shallowRef(new Map())
   let urlRead = false
   const countryBoundaries = shallowRef(null)
 
@@ -68,7 +73,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
   const evidenceLevels = [
     { key: 'direct', label: 'Observed', description: 'Observed host use: eggs, larvae, feeding, oviposition, or rearing.' },
     { key: 'literature', label: 'Reported', description: 'Host use reported by a catalogue, paper or expert source, without checked direct-use details.' },
-    { key: 'needs_check', label: 'Needs check', description: 'The source names the plant, but natural use in the Neotropics is not confirmed: for example captive rearing only, uncertain plant identity, or no locality given.' },
+    { key: 'needs_check', label: 'Needs check', description: 'Captive or experimental feeding only, or a record whose plant or butterfly is in doubt.' },
   ]
 
   const galleryPhotoContextOptions = [
@@ -127,6 +132,28 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     } finally {
       loading.value = false
     }
+  }
+
+  // Photos need only the manifest, not the 7 MB table behind loadMetadata.
+  let galleryManifest
+  async function loadGalleryManifest() {
+    if (manifest.value) return
+    galleryManifest ??= fetchJson('host_plant_layers_manifest.json').finally(() => { galleryManifest = null })
+    const json = await galleryManifest
+    if (manifest.value) return
+    manifest.value = json
+    taxa.value = json.taxa || []
+  }
+
+  let pendingCounts
+  /** Fills `hostCounts`. Quiet when it cannot: the links to the host plants are then not shown. */
+  function loadHostCounts() {
+    if (hostCounts.value.size) return Promise.resolve()
+    pendingCounts ??= useOfflinePacksStore().readHostPlantCore()
+      .then(core => { hostCounts.value = new Map(core.butterflies.map(b => [b.name, b.host_counts.total_unique])) })
+      .catch(error => log.data.warn('Host plant counts:', error))
+      .finally(() => { pendingCounts = null })
+    return pendingCounts
   }
 
   function confidenceBucket(confidence) {
@@ -705,14 +732,32 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     }
   }
 
-  async function preloadGalleryForSlugs(slugs = selectedTaxonSlugs.value) {
+  async function preloadGalleryForSlugs(slugs = selectedTaxonSlugs.value, options) {
     const selected = [...new Set((slugs || []).filter(Boolean))]
     if (selected.length === 0) return null
     const galleryIndexes = manifest.value?.metadata?.gallery_indexes_by_taxon || {}
     const galleryShards = manifest.value?.metadata?.gallery_shards_by_taxon || {}
     const hasLazyGallery = selected.some(slug => galleryIndexes[slug] || galleryShards[slug])
     if (!hasLazyGallery) return null
-    return loadGallery(selected)
+    return loadGallery(selected, options)
+  }
+
+  /** Every photo of a plant read so far, once each, and how many it has in all. */
+  function galleryPhotosForSlug(slug) {
+    const index = galleryIndexCache.value[slug]
+    const byUrl = new Map()
+    for (const path of index?.pages || []) {
+      for (const item of galleryPageCache.value[path]?.items || []) {
+        if (item.image_url && !byUrl.has(item.image_url)) byUrl.set(item.image_url, item)
+      }
+    }
+    const complete = Boolean(index) && (index.pages || []).every(path => galleryPageCache.value[path])
+    return {
+      photos: [...byUrl.values()],
+      total: complete ? byUrl.size : index?.eligible_photo_count ?? index?.total_images ?? 0,
+      safeTotal: index?.commercial_safe_photo_count ?? 0,
+      complete,
+    }
   }
 
   function getGalleryPhotoForSlug(slug) {
@@ -809,8 +854,9 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     galleryPageCache.value = { ...galleryPageCache.value, ...Object.fromEntries(loadedPages) }
   }
 
-  async function loadGallery(slugs = selectedTaxonSlugs.value) {
-    await loadMetadata()
+  /** `keep` leaves the photos of other plants in the gallery, for one plant opened on its own. */
+  async function loadGallery(slugs = selectedTaxonSlugs.value, { keep = false } = {}) {
+    await loadGalleryManifest()
     const selected = [...new Set((slugs || []).filter(Boolean))]
     const galleryIndexes = manifest.value?.metadata?.gallery_indexes_by_taxon || {}
 
@@ -857,7 +903,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
           }
           await ensureGalleryPagesForLimit(slug, galleryVisibleLimitBySlug.value[slug])
         }
-        rebuildGalleryDatasetFromPages(sourceSlugs)
+        rebuildGalleryDatasetFromPages(sourceSlugs, { preserveExisting: keep })
         return galleryDataset.value
       } catch (error) {
         galleryError.value = error instanceof Error ? error.message : String(error)
@@ -925,8 +971,8 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     }
   }
 
-  async function loadMoreGalleryForSlug(slug, increment = 10) {
-    await loadMetadata()
+  async function loadMoreGalleryForSlug(slug, increment = 10, { keep = false } = {}) {
+    await loadGalleryManifest()
     const galleryIndexes = manifest.value?.metadata?.gallery_indexes_by_taxon || {}
     const currentLoadedForSlug = (galleryDataset.value?.items || [])
       .filter(item => item?.host_taxon_slug === slug)
@@ -942,7 +988,7 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
       }
       galleryVisibleLimitBySlug.value = { ...galleryVisibleLimitBySlug.value, [slug]: next }
       await ensureGalleryPagesForLimit(slug, next)
-      rebuildGalleryDatasetFromPages([slug], { preserveExisting: Boolean(galleryDataset.value?.metadata?.preview) })
+      rebuildGalleryDatasetFromPages([slug], { preserveExisting: keep || Boolean(galleryDataset.value?.metadata?.preview) })
       return galleryDataset.value
     } catch (error) {
       galleryError.value = error instanceof Error ? error.message : String(error)
@@ -1024,6 +1070,11 @@ export const useHostPlantStore = defineStore('hostPlants', () => {
     galleryDateOrder,
     hostIdLevels,
     evidenceLevels,
+    evidenceTiers: EVIDENCE_TIERS,
+    localityScopes: LOCALITY_SCOPES,
+    hostCounts,
+    loadHostCounts,
+    galleryPhotosForSlug,
     galleryPhotoContextOptions,
     taxaBySlug,
     activeTaxa,

@@ -1,4 +1,6 @@
 import { compareValues } from '../composables/useTableSort'
+import { sanitizeHostPlantNote } from './hostPlantNotes'
+import { LOCALITY_SCOPES, evidenceTier, tierLevel, tierOf, tierStrength } from './hostPlantTiers'
 
 export const HOST_BUTTERFLY_ANCHOR = 'butterfly'
 
@@ -19,8 +21,9 @@ export const HOST_EVIDENCE_COLUMNS = [
   { key: 'reported_as', label: 'Reported as', width: '220px' },
   { key: 'host_rank', label: 'Plant rank', width: '120px' },
   { key: 'family', label: 'Family', width: '130px' },
-  { key: 'evidence_level', label: 'Evidence', width: '110px' },
+  { key: 'evidence_level', label: 'Evidence', width: '190px' },
   { key: 'evidence', label: 'Evidence basis', width: '280px' },
+  { key: 'locality_display', label: 'Locality', width: '170px', title: 'Where the source places the record; separate from how strong the evidence is' },
   { key: 'source', label: 'Source', width: '280px' },
   {
     key: 'gbif_records',
@@ -39,10 +42,9 @@ export const HOST_RECORDS_CSV_COLUMN = { key: 'source_record_count', label: 'Rec
 export const evidenceRank = { direct: 3, literature: 2, needs_check: 1, unknown: 0 }
 
 const HOST_LEVELS = ['species', 'genus', 'family']
-const CSV_TODO_NOTE = /\s*Exact butterfly-host-rank key appears \d+ times in current CSV; UI should merge citations or deduplicate display\.?/gi
 
-/** Drop the data pipeline's reminder to itself; the rest of the note stays. */
-export const cleanHostNote = (text) => String(text || '').replace(CSV_TODO_NOTE, '').trim()
+/** A note without the data pipeline's own references; see hostPlantNotes.js. */
+export const cleanHostNote = sanitizeHostPlantNote
 
 export const normalizeHostName = (name) => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase()
 
@@ -66,6 +68,7 @@ export function hostIdLevelForAssociation(association) {
 }
 
 export function evidenceLevelForAssociation(association) {
+  if (association?.evidence_tier) return tierLevel(association.evidence_tier)
   if (evidenceRank[association?.evidence_level]) return association.evidence_level
   return { high: 'direct', medium: 'literature' }[association?.confidence] || 'needs_check'
 }
@@ -117,7 +120,8 @@ export function groupHostPlantAssociations(associations, taxaBySlug = new Map())
   }
   for (const group of groups.values()) {
     group.associations.sort((a, b) =>
-      evidenceRank[evidenceLevelForAssociation(b)] - evidenceRank[evidenceLevelForAssociation(a)])
+      evidenceRank[evidenceLevelForAssociation(b)] - evidenceRank[evidenceLevelForAssociation(a)]
+      || tierStrength(tierOf(b)) - tierStrength(tierOf(a)))
     group.evidence_level = evidenceLevelForAssociation(group.associations[0])
     if (group.host_id_level === 'species') for (const genus of group.genera) cover(group, 'genus', genus)
     if (group.host_id_level !== 'family') cover(group, 'family', group.family)
@@ -208,13 +212,17 @@ function hostPlantRow(group, associations, hostPlantStore, labelFor) {
   const taxon = hostPlantStore.taxaBySlug.get(association.host_taxon_slug)
   const accepted = acceptedHostName(taxon)
   const evidenceLevel = evidenceLevelForAssociation(association)
-  const evidenceDisplay = hostPlantStore.evidenceLevels.find(level => level.key === evidenceLevel)?.label || 'Needs check'
+  const tier = evidenceTier(tierOf(association))
   const family = association.host_plant_family || taxon?.family || '—'
   // One record can already carry several reported names.
   const reportedAs = distinct(associations.flatMap(a => String(a.host_plant_name_verbatim || '').split('; ')))
   const evidenceItems = distinct(associations.map(a =>
     cleanHostNote(a.evidence_detail) || cleanHostNote(a.evidence_basis) || a.evidence_type))
-  const noteItems = distinct(associations.map(a => cleanHostNote(a.notes_for_web_app) || cleanHostNote(a.caveats)))
+  const noteItems = distinct(associations.flatMap(a => [
+    cleanHostNote(a.notes_for_web_app) || cleanHostNote(a.caveats),
+    // Why a doubted record is doubted is the one thing its reader needs.
+    a.evidence_tier === 'needs_verification' && cleanHostNote(a.audit_reason),
+  ]))
   const sourceLinks = associationSourceLinks(associations, labelFor)
   const source = distinct(sourceLinks.map(link => link.label)).join('; ')
   return {
@@ -230,7 +238,10 @@ function hostPlantRow(group, associations, hostPlantStore, labelFor) {
     host_rank: association.host_taxon_rank,
     family,
     evidence_level: evidenceLevel,
-    evidence_display: evidenceDisplay,
+    evidence_tier: tier.key,
+    evidence_display: tier.en,
+    locality_scope: association.locality_scope || null,
+    locality_display: LOCALITY_SCOPES.find(scope => scope.key === association.locality_scope)?.en || '',
     host_id_level: group.host_id_level,
     confidence: association.confidence === 'needs_check' ? 'needs check' : association.confidence,
     confidence_display: hostPlantStore.confidenceDisplayLabel(association.confidence),
@@ -317,6 +328,7 @@ export function buildHostPlantButterflyRows(taxonRows, { includeOverlapping = fa
       confidence: row.confidence,
       confidence_bucket: row.confidence_bucket,
       evidence_level: row.evidence_level,
+      evidence_tier: row.evidence_tier,
       evidence_display: row.evidence_display,
       evidence_detail: row.evidence,
       host_id_level: row.host_id_level,
@@ -326,7 +338,7 @@ export function buildHostPlantButterflyRows(taxonRows, { includeOverlapping = fa
       source_record_count: row.source_record_count,
       overlap: row.overlap,
     })).sort((a, b) =>
-      evidenceRank[b.evidence_level] - evidenceRank[a.evidence_level] || a.name.localeCompare(b.name))
+      tierStrength(b.evidence_tier) - tierStrength(a.evidence_tier) || a.name.localeCompare(b.name))
     const byLevel = hostPlantsByHostIdLevel(hosts)
     // Sources and families come from every record, so a merged one is never lost.
     const sources = new Map()
@@ -379,7 +391,8 @@ export function filterHostPlantEvidenceRows(data, filters) {
     if (butterfly && !row.butterfly.toLowerCase().includes(butterfly)) return false
     // Match either the originally reported host name or the corrected/accepted one.
     if (host && !`${row.host} ${row.accepted_host || ''}`.toLowerCase().includes(host)) return false
-    if (confidence && row.evidence_level.toLowerCase() !== confidence) return false
+    if (confidence && ![row.evidence_tier, row.evidence_level].includes(confidence)) return false
+    if (filters.locality_scope && row.locality_scope !== filters.locality_scope) return false
     if (family && row.family.toLowerCase() !== family) return false
     if (source && !row.source.toLowerCase().includes(source)) return false
     if (mapped === 'yes' && !row.mapped) return false
@@ -420,8 +433,8 @@ export function compareHostPlantEvidenceRows(a, b, col, direction) {
     valA = a.gbif_records
     valB = b.gbif_records
   } else if (col === 'evidence_level') {
-    valA = evidenceRank[a.evidence_level] || 0
-    valB = evidenceRank[b.evidence_level] || 0
+    valA = tierStrength(a.evidence_tier)
+    valB = tierStrength(b.evidence_tier)
   } else {
     valA = String(valA || '').toLowerCase()
     valB = String(valB || '').toLowerCase()

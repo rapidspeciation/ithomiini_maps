@@ -8,6 +8,7 @@ import {
   formatChromosomeCount,
 } from '../utils/goatHelpers'
 import WingPhoto from './WingPhoto.vue'
+import HostPlantsLink from './HostPlantsLink.vue'
 
 const openGallery = inject('openImageGallery', null)
 const store = useDataStore()
@@ -78,6 +79,7 @@ function toggleModel() {
         :aria-pressed="sdm.selectedSpecies.includes(name)" @click="toggleModel">
         {{ sdm.selectedSpecies.includes(name) ? 'Hide' : 'Show' }} distribution model
       </button>
+      <HostPlantsLink :butterfly="name" class="summary-link" />
     </div>
   </section>
 </template>
@@ -105,6 +107,7 @@ strong { color: var(--color-text-primary); font-size: 14px; }
 }
 .specimen img { display: block; width: 100%; height: 100%; object-fit: contain; }
 button { margin-top: 5px; }
+.summary-link { margin-top: 5px; }
 .filter-tile {
   padding: 5px 9px;
   font-weight: 600;

@@ -2,6 +2,7 @@
 import { useDataStore } from '../../stores/data'
 import { useTableColumnFilters, useTableColumnResize } from '../../composables/useTableContext'
 import { formatAssemblyAutosomes, formatAssemblyAutosomesTooltip } from '../../utils/goatHelpers'
+import HostPlantsLink from '../HostPlantsLink.vue'
 import SortableHeaderCell from '../SortableHeaderCell.vue'
 
 defineProps({
@@ -125,7 +126,7 @@ const onChromosomeInput = (key, value) => {
     </thead>
     <tbody>
       <tr v-for="sp in rows" :key="sp.scientific_name">
-        <td class="cell-species"><em>{{ sp.scientific_name }}</em></td>
+        <td class="cell-species"><em>{{ sp.scientific_name }}</em> <HostPlantsLink :butterfly="sp.scientific_name" icon-only /></td>
         <td class="cell-records">{{ sp.records }}</td>
         <td class="cell-genome">
           <a

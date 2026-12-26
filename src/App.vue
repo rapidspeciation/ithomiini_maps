@@ -34,6 +34,7 @@ const OfflinePacksModal = defineAsyncComponent(() => import('./components/Offlin
 const IosInstallSheet = defineAsyncComponent(() => import('./components/IosInstallSheet.vue'))
 const { showIosSheet } = useInstallPrompt()
 const showOfflinePacks = ref(false)
+const HostPlantGuideView = defineAsyncComponent(() => import('./components/HostPlantGuideView.vue'))
 const SequencingCoverage = defineAsyncComponent(() => import('./components/SequencingCoverage.vue'))
 const store = useDataStore()
 const mobileLayout = useMobileLayout()
@@ -78,6 +79,15 @@ const setView = (view) => {
   if (search !== window.location.search) {
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`)
   }
+}
+
+// The host plants of one butterfly, from a popup, the species summary or a table row.
+// A new object each time, so asking again for the same butterfly shows it again.
+const hostPlantRequest = shallowRef(null)
+const openHostPlants = (butterfly) => {
+  hostPlantRequest.value = { butterfly }
+  showMobileSidebar.value = false
+  setView('hostplants')
 }
 
 // Modal controls
@@ -286,6 +296,7 @@ provide('openImageGallery', openImageGallery)
 provide('openExport', openExport)
 provide('directExportMap', directExportMap)
 provide('setView', setView)
+provide('openHostPlants', openHostPlants)
 provide('openOfflinePacks', () => { showOfflinePacks.value = true })
 provide('mapRef', mapRef)
 
@@ -380,6 +391,15 @@ onMounted(async () => {
         v-if="!store.loading && currentView === 'table'"
         class="view-container"
       />
+
+      <!-- Host plants: kept alive, so a look at the map loses neither the search nor the place in the list -->
+      <KeepAlive>
+        <HostPlantGuideView
+          v-if="currentView === 'hostplants'"
+          class="view-container"
+          :request="hostPlantRequest"
+        />
+      </KeepAlive>
     </main>
 
     <!-- MODALS -->

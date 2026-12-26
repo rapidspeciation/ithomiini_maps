@@ -291,7 +291,7 @@ it('switches host plants between deduplicated and all source records, in the tab
     expect(host.querySelector('.merged-records').textContent).toBe('2 records')
     expect([...host.querySelectorAll('.evidence-table .source-link')].map(a => a.getAttribute('href')))
       .toEqual(['https://example.org/b', 'https://example.org/a'])
-    expect(host.querySelector('.evidence-table .confidence-pill').textContent.trim()).toBe('Observed')
+    expect(host.querySelector('.evidence-table .tier-badge').textContent.trim()).toBe('Primary literature (verified)')
     csv = await exportCsv()
     expect(csv.name).toMatch(/_host_plants_evidence_/)
     expect(csv.lines).toHaveLength(2)

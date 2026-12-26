@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { computed, reactive, ref, shallowRef } from 'vue'
+import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { readGzipJson, readGzipPayload } from '../utils/gzipPayload'
-import { isOffline, online } from '../utils/connectivity'
+import { fetchLocal, isOffline, online } from '../utils/connectivity'
 import { log } from '../utils/logger'
 import { checkShell, shellStatus } from '../composables/usePwaUpdate'
 import { useDatasetStore } from './datasetStore'
@@ -27,11 +27,46 @@ export async function verifyFile(file, buffer) {
   if (/\.wbin(\.gz)?$/.test(file.url) && String.fromCharCode(...raw.subarray(0, 4)) !== 'WBIN') {
     throw new Error(`${file.url} is not a record file`)
   }
+  if (/\.himg$/.test(file.url) && String.fromCharCode(...raw.subarray(0, 4)) !== 'HIMG') {
+    throw new Error(`${file.url} is not a photo file`)
+  }
   if (file.raw_bytes !== undefined && raw.length !== file.raw_bytes) throw new Error(`Incomplete ${file.url}`)
   if (!file.raw_sha256 || !globalThis.crypto?.subtle) return
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', raw))
   const hex = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
   if (hex !== file.raw_sha256) throw new Error(`${file.url} does not match its checksum`)
+}
+
+/**
+ * The photos of a .himg file: "HIMG", the header's length (uint32, little-endian), a JSON header, then the images.
+ * Each entry's offset counts from the end of the header. The images stay in the browser's own storage; a photo is cut
+ * out and given a URL when it is first shown.
+ */
+export async function openThumbBundle(blob) {
+  const start = new Uint8Array(await blob.slice(0, 8).arrayBuffer())
+  if (start.length < 8 || String.fromCharCode(...start.subarray(0, 4)) !== 'HIMG') throw new Error('Not a photo file')
+  const dataStart = 8 + new DataView(start.buffer).getUint32(4, true)
+  const { entries } = JSON.parse(await blob.slice(8, dataStart).text())
+  const urls = new Map()
+  let open = true
+  return {
+    entries,
+    /** The photo's object URL, or null when the plant has none here. */
+    url(slug) {
+      const entry = open && Object.hasOwn(entries, slug) ? entries[slug] : null
+      if (!entry) return null
+      if (!urls.has(slug)) {
+        const from = dataStart + entry.offset
+        urls.set(slug, URL.createObjectURL(blob.slice(from, from + entry.length, 'image/webp')))
+      }
+      return urls.get(slug)
+    },
+    close() {
+      open = false
+      for (const url of urls.values()) URL.revokeObjectURL(url)
+      urls.clear()
+    },
+  }
 }
 
 /**
@@ -298,6 +333,62 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     return found
   }
 
+  // --- the host-plant guide ---
+  const installedFile = kind => dataset.installedPackDescriptors.find(file => file.kind === kind) || null
+
+  let hostPlantCore = null
+  /** The host-plant guide's records: the current file from this device or the network, else the installed pack's. */
+  function readHostPlantCore() {
+    hostPlantCore ??= loadHostPlantCore().catch(error => { hostPlantCore = null; throw error })
+    return hostPlantCore
+  }
+  async function loadHostPlantCore() {
+    try {
+      let manifest = dataset.manifest
+      if (!manifest?.host_plant_guide_pack) {
+        const response = await fetchLocal(`${BASE}data/data_manifest.json`, { what: 'The host-plant guide' })
+        if (!response.ok) throw new Error(`data_manifest.json returned ${response.status}`)
+        manifest = await response.json()
+      }
+      const url = `data/${manifest.host_plant_guide_pack.core.path}`
+      const cached = await readFile({ url }).catch(() => null)
+      if (cached) return await readGzipJson(cached)
+      const response = await fetchLocal(BASE + url, { what: 'The host-plant guide' })
+      if (!response.ok) throw new Error(`${url} returned ${response.status}`)
+      return await readGzipJson(await response.arrayBuffer())
+    } catch (error) {
+      const installedCore = installedFile('hostplant-core')
+      if (!installedCore) throw error
+      return readGzipJson(await readFile(installedCore))
+    }
+  }
+
+  let thumbBundle = null // { url, ready }
+  const closeThumbBundle = () => {
+    thumbBundle?.ready.then(bundle => bundle?.close(), () => {})
+    thumbBundle = null
+  }
+  /** The installed pack's plant photos, or null without the pack. Their URLs end when the pack is removed or updated. */
+  function readHostPlantThumbBundle() {
+    const file = installedFile('hostplant-thumbs')
+    if (!file || !supported) return Promise.resolve(null)
+    if (thumbBundle?.url !== file.url) {
+      closeThumbBundle()
+      const ready = caches.open(PACKS_CACHE).then(cache => cache.match(BASE + file.url)).then(async response => {
+        if (!response) throw new Error(`${file.url} is not on this device`)
+        return openThumbBundle(await response.blob())
+      }).catch(error => {
+        if (thumbBundle?.ready === ready) thumbBundle = null
+        log.data.warn('Offline plant photos:', error)
+        return null
+      })
+      thumbBundle = { url: file.url, ready }
+    }
+    return thumbBundle.ready
+  }
+  const hostPlantThumbsUrl = computed(() => installedFile('hostplant-thumbs')?.url || null)
+  watch(hostPlantThumbsUrl, url => { if (thumbBundle && thumbBundle.url !== url) closeThumbBundle() }, { flush: 'sync' })
+
   const downloading = computed(() => Object.keys(jobs).length > 0)
   const progress = computed(() => {
     const all = Object.values(jobs)
@@ -320,5 +411,6 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     online, supported, catalog, catalogError, packs, installed, partial, cachedUrls, jobs, errors, estimate,
     downloading, progress, basemapUrl, shellStatus,
     checkShell, loadCatalog, refreshCached, refreshEstimate, bytesToGet, statusOf, install, cancel, remove, readFile, readAreaCells,
+    readHostPlantCore, readHostPlantThumbBundle, hostPlantThumbsUrl,
   }
 })

@@ -177,7 +177,7 @@ describe('useHostPlantStore', () => {
 
   it('explains captive records under Needs check, where they are classified', () => {
     const text = Object.fromEntries(useHostPlantStore().evidenceLevels.map(level => [level.key, level.description]))
-    expect(text.needs_check).toBe('The source names the plant, but natural use in the Neotropics is not confirmed: for example captive rearing only, uncertain plant identity, or no locality given.')
+    expect(text.needs_check).toBe('Captive or experimental feeding only, or a record whose plant or butterfly is in doubt.')
     expect(text.direct + text.literature).not.toMatch(/captive|lab/i)
   })
 
