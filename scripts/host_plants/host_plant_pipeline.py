@@ -85,10 +85,11 @@ MAP_METADATA_KEYS = (
     "occurrence_chunks", "unique_occurrence_count", "gallery_page_size", "gallery_initial_limit",
     "occurrence_core_shards_by_taxon", "occurrence_core_shard_strategy", "gallery_shards_by_taxon",
     "gallery_shard_strategy", "gallery_preview_dataset", "gallery_preview_per_category",
-    "gallery_photo_context_order", "gallery_photo_contexts",
+    "gallery_photo_context_order", "gallery_photo_contexts", "gallery_license_policy",
 )
 MAP_TAXON_KEYS = ("gbif_resolution", "gbif_taxon_key", "gbif_status", "occurrence_count", "occurrence_mode",
-                  "gbif_record_count", "gallery_count", "gallery_total_records", "occurrence_file")
+                  "gbif_record_count", "gallery_count", "gallery_total_records", "eligible_photo_count",
+                  "commercial_safe_photo_count", "occurrence_file")
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()

@@ -28,12 +28,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.host_plants import build_hostplant_offline_pack as host_guide  # noqa: E402
 from scripts.topojson_codec import build_topology  # noqa: E402
 from scripts.wbin_codec import decode_wbin, encode_rows, gzip_bytes  # noqa: E402
 
 FORMAT = "wbin-gz-v1"
 STATE_FILE = ".build_state.json"
-CODE = ("build_compact_data.py", "topojson_codec.py", "wbin_codec.py")
+CODE = ("build_compact_data.py", "topojson_codec.py", "wbin_codec.py", "host_plants/build_hostplant_offline_pack.py",
+        "host_plants/publish_audited_associations.py")
 
 SANGER = "Sanger Institute"
 DORE = "Dore et al. (2022)"
@@ -109,6 +111,8 @@ def _inputs(public: Path) -> list[Path]:
         paths.append(dore)
     paths += [public / name for name in LITE_FILES]
     paths += (data / "host_plants" / "area_cells").glob("*.json")
+    paths += [data / "sdm" / "sdm_metadata.json", *(public / host_guide.FOLDER).glob("*.json"),
+              *(public / host_guide.FOLDER / "thumbs").glob("*.webp")]
     return sorted(set(paths))
 
 
@@ -153,6 +157,15 @@ def _write(out: Path, folder: str, stem: str, extension: str, raw: bytes) -> dic
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(packed)
     return {"url": url, "download_bytes": len(packed), "raw_bytes": len(raw), "raw_sha256": sha}
+
+
+def _write_raw(out: Path, folder: str, stem: str, extension: str, raw: bytes) -> dict:
+    """Like _write, without gzip: for images, which do not get smaller."""
+    sha = hashlib.sha256(raw).hexdigest()
+    url = f"{folder}/{stem}.{sha[:12]}.{extension}"
+    (out / folder).mkdir(parents=True, exist_ok=True)
+    (out / url).write_bytes(raw)
+    return {"url": url, "download_bytes": len(raw), "raw_bytes": len(raw), "raw_sha256": sha}
 
 
 def _encode_checked(rows: list[dict], order: str) -> bytes:
@@ -488,12 +501,21 @@ def compile_data(public: Path, out: Path, workers: int) -> None:
     basemaps = {name: _write(out, "geo", name, "topojson", _dump(topology))
                 for name, topology in _basemaps(public).items()}
 
+    guide = host_guide.build_core(public, summary["species"])
+    guide_file = _write(out, "data/packs", "hostplant_guide_core", "json", _dump(guide))
+    photos_file = _write_raw(out, "data/packs", "hostplant_thumbs", "himg", host_guide.pack_thumbs(public))
+
     def located(file, path):
         return {"path": path, "bytes": file["download_bytes"], "raw_bytes": file["raw_bytes"], "raw_sha256": file["raw_sha256"]}
 
     compact = {**manifest, "compact_format": FORMAT, "sources": sources, "chunks": chunks,
                # Like the chunk paths, relative to data/. The basemaps are relative to the site root.
                "lite_field_summary": located(summary_file, summary_file["url"].removeprefix("data/")),
+               "host_plant_guide_pack": {
+                   "id": "host-plants-guide", "record_count": guide["counts"]["associations"],
+                   "photo_count": guide["counts"]["plant_thumbnails"],
+                   "core": located(guide_file, guide_file["url"].removeprefix("data/")),
+                   "thumbs": located(photos_file, photos_file["url"].removeprefix("data/"))},
                "basemaps": {name: located(file, file["url"]) for name, file in basemaps.items()}}
     (out / "data" / "data_manifest.json").write_bytes(_dump(compact))
 
@@ -531,7 +553,14 @@ def compile_data(public: Path, out: Path, workers: int) -> None:
               [file for files in clades.values() for file in files], tribes=manifest["tribes"]),
         _pack("basemap-neotropics", "basemap", "Offline Neotropics Basemap",
               "Country names and 5°/10° orientation grid for the offline map.",
-              [basemap["neotropics_relief"]])]
+              [basemap["neotropics_relief"]]),
+        _pack("host-plants-guide", "hostplants", "Host-plant guide & photos",
+              f"All {guide['counts']['associations']:,} audited host-plant records, synonym search, and "
+              f"{guide['counts']['plant_thumbnails']} verified plant photos offline.",
+              [_descriptor("hostplant-core", guide_file, id="hostplant_guide_core",
+                           host_record_count=guide["counts"]["associations"]),
+               _descriptor("hostplant-thumbs", photos_file, id="hostplant_thumbs",
+                           photo_count=guide["counts"]["plant_thumbnails"])])]
     catalog = {"version": 1, "compact_format": FORMAT, "generated_at": manifest["generated_at"], "packs": packs}
     catalog["build_id"] = hashlib.sha256(_dump([catalog, compact])).hexdigest()[:16]
     (out / "data" / "offline_packs.json").write_bytes(_dump(catalog))

@@ -8,7 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from scripts.host_plants.build_host_plant_taxon_shards import build_maps, cell, pack_chunks, thin
+from scripts.host_plants.build_host_plant_taxon_shards import (
+    build_maps, cell, pack_chunks, rebuild_galleries, thin)
 from scripts.host_plants.host_plant_pipeline import (
     MAP_EXTENT,
     STUDY_EXTENT,
@@ -20,12 +21,19 @@ from scripts.host_plants.host_plant_pipeline import (
     resolve_taxon,
     taxa_to_download,
 )
+from scripts.host_plants.media_license import parse_media_credit, parse_media_license
+from scripts.host_plants.publish_audited_associations import check_audit_of_december_2026, check_rows
 from scripts.host_plants.validate_host_plant_outputs import MAP_BOUNDS, validate
+from scripts.host_plants.verify_gallery_media_licenses import item_errors, verify
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = PROJECT_ROOT / "scripts" / "host_plants"
 LIVE = PROJECT_ROOT / "public" / "data" / "host_plants"
+MEDIA_HEADER = ["gbifID", "type", "format", "identifier", "license", "creator", "rightsHolder", "publisher"]
+BY = "http://creativecommons.org/licenses/by/4.0/"
+BY_NC = "http://creativecommons.org/licenses/by-nc/4.0/"
+CC0_URL = "http://creativecommons.org/publicdomain/zero/1.0/"
 SOURCES = {
     "paper_a": {"short_citation": "Author 2001", "full_citation": "Author (2001). Paper A.", "url": "https://doi.org/10.1/a"},
     "paper_b": {"short_citation": "Writer 2002", "full_citation": "Writer (2002). Paper B.", "url": None},
@@ -307,11 +315,12 @@ class MapPointTests(unittest.TestCase):
     def build(self, folder, rows, media, taxa, kept_genera=frozenset()):
         columns = ["gbifID", "taxonKey", "acceptedTaxonKey", "speciesKey", "genusKey", "species", "acceptedScientificName",
                    "decimalLongitude", "decimalLatitude", "coordinateUncertaintyInMeters", "basisOfRecord", "eventDate",
-                   "countryCode", "datasetName", "publisher", "occurrenceStatus"]
+                   "countryCode", "datasetName", "publisher", "occurrenceStatus", "institutionCode", "license",
+                   "rightsHolder", "recordedBy"]
         defaults = {"decimalLongitude": "-78", "decimalLatitude": "-1", "basisOfRecord": "HUMAN_OBSERVATION",
                     "eventDate": "2020-01-02T10:00", "countryCode": "EC", "occurrenceStatus": "PRESENT"}
         table = [columns] + [[{**defaults, **row}.get(column, "") for column in columns] for row in rows]
-        photos = [["gbifID", "type", "format", "identifier"]] + media
+        photos = [MEDIA_HEADER] + [row + [BY, "A. Person", "", ""] if len(row) == 4 else row for row in media]
         archive = Path(folder) / "download.zip"
         with zipfile.ZipFile(archive, "w") as handle:
             handle.writestr("occurrence.txt", "".join("\t".join(row) + "\n" for row in table))
@@ -420,6 +429,181 @@ class MapPointTests(unittest.TestCase):
 
         self.assertEqual(len(items), 4)
         self.assertEqual({item["gbifID"] for item in items}, {"1", "2", "3"})
+
+
+class PhotoLicenseTests(unittest.TestCase):
+    """A photo is published only under an open license and a name that GBIF gives for the image itself."""
+
+    build, plant = MapPointTests.build, staticmethod(MapPointTests.plant)
+
+    @staticmethod
+    def photo(gbif_id, license_url, creator="", holder="", publisher="", name="a"):
+        return [gbif_id, "StillImage", "image/jpeg", f"https://example.test/{gbif_id}{name}.jpg",
+                license_url, creator, holder, publisher]
+
+    def published(self, media, rows=None):
+        """The items of one plant. By default the specimen records are as open and as well credited as can be."""
+        ids = sorted({row[0] for row in media}, key=int)
+        rows = rows or [{"gbifID": i, "speciesKey": "2", "decimalLatitude": f"-{i}", "license": CC0_URL,
+                         "rightsHolder": "Open Museum", "recordedBy": "B. Collector", "institutionCode": "OPEN"} for i in ids]
+        with TemporaryDirectory() as folder:
+            taxa = [self.plant("species", "Solanum crinitum", 2)]
+            metadata, _shown, out = self.build(folder, rows, media, taxa)
+            index = out / "gallery_taxa/species_solanum_crinitum/index.json"
+            items = json.loads(index.with_name("page_001.json").read_text())["items"] if index.exists() else []
+            chunk = json.loads((out / "occurrence_chunks/chunk_001.json").read_text())["records"]
+            return items, taxa[0], json.loads(index.read_text()) if index.exists() else None, metadata, chunk
+
+    def test_the_license_list_is_closed(self):
+        for url, code, commercial in (
+                ("http://creativecommons.org/publicdomain/zero/1.0/", "CC0 1.0", True),
+                ("http://creativecommons.org/licenses/by/4.0/", "CC BY 4.0", True),
+                ("https://www.creativecommons.org/licenses/by/3.0/legalcode", "CC BY 3.0", True),
+                ("HTTP://creativecommons.org/licenses/BY-NC/2.0", "CC BY-NC 2.0", False)):
+            found = parse_media_license(url)
+            self.assertEqual((found["media_license"], found["media_commercial_safe"]), (code, commercial))
+            self.assertTrue(found["media_license_url"].startswith("https://creativecommons.org/"))
+        for url in ("", None, "Copyright", "Usage Conditions Apply", "Creative Commons", "CC BY-NC 4.0",
+                    "(c) Field Museum of Natural History - CC BY-NC 4.0", "Someone (cc-by-sa)",
+                    "http://creativecommons.org/licenses/by-sa/4.0/", "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+                    "http://creativecommons.org/licenses/by-nd/4.0/", "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+                    "http://creativecommons.org/licenses/by/9.0/", "http://creativecommons.org/licenses/by/2.5/",
+                    "https://example.test/?x=http://creativecommons.org/licenses/by/4.0/"):
+            self.assertIsNone(parse_media_license(url), url)
+
+    def test_unlicensed_sharealike_noderivatives_and_uncredited_photos_are_left_out(self):
+        media = [
+            self.photo("1", BY, "Ana Vega"),
+            self.photo("2", "", "Ana Vega"),
+            self.photo("3", "http://creativecommons.org/licenses/by-nc-sa/4.0/", "Ana Vega"),
+            self.photo("4", "http://creativecommons.org/licenses/by-nd/4.0/", "Ana Vega"),
+            self.photo("5", "Copyright", "Ana Vega"),
+            self.photo("6", "Usage Conditions Apply", "Ana Vega"),
+            self.photo("7", BY),
+            self.photo("8", BY_NC, "unknown", "Anonymous"),
+            self.photo("9", BY_NC, "", "Herbario QCA"),
+        ]
+        items, taxon, index, metadata, _chunk = self.published(media)
+
+        self.assertEqual({item["gbifID"] for item in items}, {"1", "9"})
+        self.assertEqual((taxon["occurrence_count"], taxon["gallery_count"]), (9, 2))
+        self.assertEqual((index["total_images"], index["eligible_photo_count"], index["commercial_safe_photo_count"]), (2, 2, 1))
+        self.assertEqual(index["license_counts"], {"CC BY 4.0": 1, "CC BY-NC 4.0": 1})
+        self.assertEqual((taxon["eligible_photo_count"], taxon["commercial_safe_photo_count"]), (2, 1))
+        self.assertIn("never used", metadata["gallery_license_policy"]["text"])
+
+    def test_the_specimen_record_never_lends_its_license_or_names_to_a_photo(self):
+        items, _taxon, index, _metadata, chunk = self.published([self.photo("1", ""), self.photo("2", BY)])
+        self.assertEqual((items, index), ([], None))
+
+        [item], _taxon, _index, _metadata, chunk = self.published([self.photo("1", CC0_URL)])
+        self.assertNotIn("media_creator", item)
+        self.assertEqual((item["media_creator_basis"], item["institution_code"]), ("cc0_uncredited", "OPEN"))
+        for name in ("Open Museum", "B. Collector"):
+            self.assertNotIn(name, json.dumps(item))
+        self.assertNotIn("institutionCode", chunk[0])
+
+    def test_creator_and_a_different_rights_holder_are_both_kept(self):
+        self.assertEqual(parse_media_credit(" Ana  Vega ", "Herbario QCA", "CC BY 4.0"), {
+            "media_creator": "Ana Vega", "media_creator_basis": "media.creator", "media_rights_holder": "Herbario QCA"})
+        self.assertNotIn("media_rights_holder", parse_media_credit("Ana Vega", "Ana Vega", "CC BY 4.0"))
+        self.assertEqual(parse_media_credit("s.n.", "MBG", "CC BY 4.0"),
+                         {"media_creator": "MBG", "media_creator_basis": "media.rightsHolder"})
+
+    def test_photos_with_a_specimen_code_or_an_email_are_left_out(self):
+        media = [self.photo("1", BY, "Ana Vega"), self.photo("2", BY, "CAM012345"), self.photo("3", BY, "Ana", "FS-1234"),
+                 self.photo("4", CC0_URL, "ana@example.test"), self.photo("5", BY, "Ana", "", "FD_9876")]
+        self.assertEqual({item["gbifID"] for item in self.published(media)[0]}, {"1"})
+        row = {"gbifID": "1", "speciesKey": "2", "institutionCode": "CAM012345"}
+        items, taxon, _index, _metadata, _chunk = self.published(media[:1], [row])
+        self.assertEqual((items, taxon["gallery_count"]), ([], 0))
+
+    def test_an_image_listed_under_two_terms_is_left_out(self):
+        for terms in ((BY, "Copyright"), ("Copyright", BY)):
+            media = [self.photo("1", url, "Ana Vega") for url in terms] + [self.photo("1", BY, "Ana Vega", name="b")]
+            self.assertEqual([item["image_url"] for item in self.published(media)[0]], ["https://example.test/1b.jpg"])
+
+    def test_the_rebuild_changes_photos_and_nothing_else(self):
+        rows = [{"gbifID": str(i), "speciesKey": "2", "decimalLatitude": f"-{i}", "institutionCode": "QCA",
+                 "datasetName": "Plants"} for i in range(1, 4)]
+        media = [self.photo(str(i), BY, "Ana Vega") for i in range(1, 4)]
+        taxa = [self.plant("species", "Solanum crinitum", 2)]
+        with TemporaryDirectory() as folder:
+            metadata, _shown, out = self.build(folder, rows, media, taxa)
+            for name in ("host_plant_layers_manifest.json", "host_plant_taxa.json"):
+                (out / name).write_text(json.dumps({"metadata": {**metadata, "study_extent": MAP_EXTENT}, "taxa": taxa}))
+            (out / "host_plant_associations.json").write_text("{}")
+
+            def content():
+                return {path.relative_to(out).as_posix(): path.read_bytes() for path in out.rglob("*") if path.is_file()}
+
+            before = content()
+            for name in list(before):
+                if name.startswith("gallery_taxa/"):
+                    (out / name).write_text("{}")
+            archive = Path(folder) / f"{metadata['gbif_download_key']}.zip"
+            (Path(folder) / "download.zip").rename(archive)
+            rebuild_galleries(archive, out)
+            after = content()
+            changing = {"host_plant_layers_manifest.json", "host_plant_taxa.json", "host_plant_gallery_preview.json"}
+            self.assertEqual({k: v for k, v in after.items() if k not in changing},
+                             {k: v for k, v in before.items() if k not in changing})
+            self.assertEqual(json.loads(after["host_plant_taxa.json"])["taxa"], taxa)
+            self.assertEqual(validate(out), [])
+            self.assertEqual(verify(out, archive)[0], [])
+
+            page = out / "gallery_taxa/species_solanum_crinitum/page_001.json"
+            good = json.loads(page.read_text())
+            for change, message in (
+                    ({"media_license": None}, "license is None"), ({"media_license": "CC BY-SA 4.0"}, "license is"),
+                    ({"media_commercial_safe": False}, "media_commercial_safe"), ({"media_creator": "unknown"}, "creator is"),
+                    ({"source": "CAM012345"}, "specimen code"), ({"source": "a@b.test"}, "email")):
+                page.write_text(json.dumps({"items": [{**good["items"][0], **change}, *good["items"][1:]]}))
+                self.assertTrue(any(message in error for error in validate(out)), change)
+            # A real license and name that are not the ones GBIF gives for this image: only the archive shows it.
+            page.write_text(json.dumps({"items": [{**good["items"][0], "media_creator": "Open Museum"}, *good["items"][1:]]}))
+            self.assertEqual(item_errors(json.loads(page.read_text())["items"][0]), [])
+            self.assertTrue(any("GBIF's media.creator is not" in error for error in verify(out, archive)[0]))
+
+    def test_the_published_photos_pass_and_the_maps_kept_every_point(self):
+        errors, summary = verify(LIVE)
+        self.assertEqual(errors, [])
+        self.assertEqual((summary["photos"], summary["plants_with_photos"], summary["plants_with_commercial_safe_photos"]),
+                         (39122, 487, 476))
+        metadata = json.loads((LIVE / "host_plant_layers_manifest.json").read_text())["metadata"]
+        self.assertEqual((metadata["unique_occurrence_count"], metadata["gallery_index_count"]), (208813, 487))
+
+
+class AuditedTableTests(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.live = json.loads((LIVE / "host_plant_associations.json").read_text(encoding="utf-8"))
+
+    def test_the_published_table_has_the_agreed_tiers_and_no_private_text(self):
+        rows = self.live["associations"]
+        self.assertEqual(check_rows(rows), [])
+        self.assertEqual(check_audit_of_december_2026(rows), [])
+        metadata = self.live["metadata"]
+        for key in ("source_ledger", "source_registry", "tombstones", "excluded_policy"):
+            self.assertTrue(metadata[key], key)
+        self.assertEqual(len(metadata["host_filter_schema"]["evidence_tier"]), 5)
+        self.assertEqual(len(metadata["host_filter_schema"]["locality_scope"]), 5)
+        self.assertEqual(metadata["host_filter_schema"]["evidence_level"], ["direct", "literature", "needs_check"])
+
+    def test_a_wrong_level_a_leftover_audit_field_and_private_text_are_caught(self):
+        good = self.live["associations"][0]
+        for change in ({"evidence_level": "direct", "evidence_tier": "needs_verification"}, {"audit_batch": "x"},
+                       {"corroborating_evidence": {"local_file": "x.txt"}}, {"audit_note": "See CAM012345."},
+                       {"audit_note": "Write to a@b.test."}, {"audit_note": "In /home/someone/x."}, {"locality_scope": "mars"}):
+            self.assertTrue(check_rows([{**good, **change}]), change)
+
+    def test_the_plant_counts_of_both_files_follow_the_table(self):
+        self.assertEqual(validate(LIVE), [])
+        taxa = json.loads((LIVE / "host_plant_taxa.json").read_text())["taxa"]
+        [datura] = [taxon for taxon in taxa if taxon["slug"] == "species_datura_stramonium"]
+        self.assertEqual(datura["evidence_tier_counts"], {"catalogue_record": 3})
+        self.assertEqual(datura["evidence_counts"], {"literature": 3})
 
 
 if __name__ == "__main__":

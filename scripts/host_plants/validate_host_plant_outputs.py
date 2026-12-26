@@ -6,9 +6,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from scripts.host_plants.verify_gallery_media_licenses import index_errors, item_errors  # noqa: E402
+
 HOST_PLANT_DIR = PROJECT_ROOT / "public" / "data" / "host_plants"
 # The butterfly grid. Written out here, not imported, so a change in the builder cannot pass unnoticed.
 MAP_BOUNDS = {"min_lon": -120, "max_lon": -30, "min_lat": -40, "max_lat": 25}
@@ -57,12 +63,30 @@ def validate(output_dir: Path = HOST_PLANT_DIR, asset_dir: Path | None = None) -
         if slug not in slugs:
             errors.append(f"Association references unknown host taxon slug: {slug}")
 
+    validate_evidence_counts(associations_doc.get("associations", []), taxa + taxa_doc.get("taxa", []), errors)
+
     if metadata.get("occurrence_store_version") == 2:
         validate_v2(asset_dir, metadata, taxa, slugs, errors)
     else:
         validate_legacy(output_dir, metadata, taxa, slugs, errors)
 
     return errors
+
+
+def validate_evidence_counts(associations: list[dict], taxa: list[dict], errors: list[str]) -> None:
+    """The evidence counts of every plant against the records themselves."""
+    fields = {"evidence_counts": "evidence_level", "confidence_counts": "confidence", "evidence_tier_counts": "evidence_tier"}
+    # The rows of the ledger have no tiers until publish_audited_associations.py adds them.
+    if not any("evidence_tier" in association for association in associations):
+        del fields["evidence_tier_counts"]
+    by_slug: dict[str, list[dict]] = {}
+    for association in associations:
+        by_slug.setdefault(association.get("host_taxon_slug"), []).append(association)
+    for taxon in taxa:
+        for name, field in fields.items():
+            expected = dict(Counter(a.get(field) for a in by_slug.get(taxon.get("slug"), [])))
+            if expected and taxon.get(name) != expected:
+                errors.append(f"{taxon.get('canonical_name')} has {name} {taxon.get(name)}, its records give {expected}.")
 
 
 def validate_v2(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[str], errors: list[str]) -> None:
@@ -120,6 +144,10 @@ def validate_v2(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[s
         if taxon.get("rank") == "family" and mapped_count:
             errors.append(f"Family-level taxon {taxon.get('canonical_name')} has mapped occurrences.")
 
+    photo_counts = {taxon.get("slug"): taxon for taxon in taxa}
+    for slug, taxon in photo_counts.items():
+        if taxon.get("eligible_photo_count") and slug not in gallery_indexes:
+            errors.append(f"{taxon.get('canonical_name')} has photos in the manifest but no gallery index.")
     for slug, rel_path in gallery_indexes.items():
         if slug not in slugs:
             errors.append(f"Gallery index references unknown slug: {slug}")
@@ -128,19 +156,26 @@ def validate_v2(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[s
             errors.append(f"Missing gallery index file: {path}")
             continue
         index_doc = load_json(path)
+        gallery: list[dict] = []
         for page in index_doc.get("pages", []):
             page_path = output_dir / page
             if not page_path.exists():
                 errors.append(f"Missing gallery page: {page_path}")
                 continue
             page_doc = load_json(page_path)
+            gallery += page_doc.get("items", [])
             for item_index, item in enumerate(page_doc.get("items", [])):
+                errors.extend(f"{page_path} item {item_index}: {problem}" for problem in item_errors(item))
                 if item.get("host_taxon_slug") != slug:
                     errors.append(f"{page_path} item {item_index} has wrong host taxon slug.")
                 if not item.get("image_url"):
                     errors.append(f"{page_path} item {item_index} lacks image_url.")
                 if not in_map_bounds(item.get("lng"), item.get("lat")):
                     errors.append(f"{page_path} item {item_index} is outside the map extent.")
+        errors.extend(f"{path}: {problem}" for problem in index_errors(index_doc, gallery))
+        for key in ("eligible_photo_count", "commercial_safe_photo_count"):
+            if photo_counts.get(slug, {}).get(key) != index_doc.get(key):
+                errors.append(f"{path} and the manifest disagree on {key}.")
 
 
 def validate_legacy(output_dir: Path, metadata: dict, taxa: list[dict], slugs: set[str], errors: list[str]) -> None:

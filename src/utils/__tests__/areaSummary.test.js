@@ -36,9 +36,9 @@ describe('the area around Pozo Cuyabeno', () => {
   })
 
   it.each([
-    [10, [20, 55], [18, 53], [7, 22], [1, 1], [1, 1]],
-    [15, [27, 86], [24, 82], [11, 32], [3, 3], [3, 3]],
-    [25, [39, 116], [35, 110], [22, 68], [7, 10], [8, 14]],
+    [10, [20, 55], [19, 54], [7, 22], [1, 1], [1, 1]],
+    [15, [27, 86], [25, 83], [11, 32], [3, 3], [3, 3]],
+    [25, [39, 116], [37, 113], [22, 68], [7, 10], [8, 14]],
   ])('counts the plant species and records within %i km', (km, any, anyDefault, local, pair, pairAll) => {
     const pairNames = ['Mechanitis polymnia', 'Godyris zavaleta']
     expect(plants(km, null, ALL)).toEqual(any)
