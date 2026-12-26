@@ -78,14 +78,15 @@ test.describe('Native Host Plants view', () => {
     if (!isMobile) {
       await page.locator('.sidebar:visible .view-toggle').getByRole('button', { name: 'Map' }).click()
       await expect(page.locator('.maplibregl-canvas')).toBeVisible()
+      // What App.vue provides to its children: Vue keeps app._instance only in development builds.
       await page.waitForFunction(() => {
-        const map = document.querySelector('#app')?.__vue_app__?._instance?.setupState?.mapRef
+        const map = document.querySelector('#app')?._vnode?.component?.provides.mapRef.value
         if (!map || !map.getLayer('points-layer') || !map.loaded()) return false
         const features = map.queryRenderedFeatures({ layers: ['points-layer'] })
         return features.length > 0
       }, { timeout: 15000 })
       const clickPoint = await page.evaluate(() => {
-        const map = document.querySelector('#app').__vue_app__._instance.setupState.mapRef
+        const map = document.querySelector('#app')._vnode.component.provides.mapRef.value
         const canvas = map.getCanvas()
         const rect = canvas.getBoundingClientRect()
         const features = map.queryRenderedFeatures({ layers: ['points-layer'] })
