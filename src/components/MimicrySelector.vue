@@ -377,7 +377,7 @@ const clearSelection = () => {
       </div>
 
       <p v-if="RING_TRIBES.includes(tribeFilter)" id="tribe-pills-hint" class="tribe-pills-hint">
-        To map only one tribe, turn on Tribe under Filters in the sidebar.
+        To map only one tribe, choose it under Filters → Taxonomy → Tribe in the sidebar.
       </p>
     </div>
 
