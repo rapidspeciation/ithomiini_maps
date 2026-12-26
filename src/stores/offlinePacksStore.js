@@ -11,8 +11,11 @@ export const STORAGE_KEY = 'wings-atlas-offline-packs-v1'
 const BASE = import.meta.env.BASE_URL || '/'
 const RETRIES = 3
 const REGION_ORDER = ['area_cells_tropical_andes', 'area_cells_ecuador']
+const VERIFIED_SHA_HEADER = 'x-raw-sha256'
+const VERIFIED_BYTES_HEADER = 'x-download-bytes'
 
-const isQuotaError = error => error?.name === 'QuotaExceededError' || error?.code === 22
+const isQuotaError = error =>
+  error?.name === 'QuotaExceededError' || error?.code === 22 || /quota/i.test(`${error?.name || ''} ${error?.message || ''}`)
 const wait = (ms, signal) => new Promise((resolve, reject) => {
   const timer = setTimeout(resolve, ms)
   signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason) }, { once: true })
@@ -85,6 +88,7 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
   const errors = reactive({}) // pack id -> message
   const estimate = shallowRef(null) // { usage, quota } as the browser reports it
   const controllers = new Map()
+  const runs = new Map()
   let queue = Promise.resolve()
 
   const supported = typeof caches !== 'undefined'
@@ -132,12 +136,12 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
 
   /** Deletes cached files that no installed pack and no unfinished download needs. */
   async function sweep() {
+    const cache = await caches.open(PACKS_CACHE)
+    await refreshCached()
     const needed = new Set([
       ...Object.values(installed.value).flatMap(({ files }) => files.map(file => file.url)),
       ...Object.values(partial.value).flat(),
     ])
-    const cache = await caches.open(PACKS_CACHE)
-    await refreshCached()
     await Promise.all([...cachedUrls.value].filter(url => !needed.has(url)).map(url => cache.delete(BASE + url)))
     await refreshCached()
   }
@@ -177,14 +181,37 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
   }
 
   // --- downloads ---
-  async function fetchFile(file, signal, onProgress) {
+  async function isCachedFileIntact(cache, file) {
+    const hit = await cache.match(BASE + file.url)
+    if (!hit || !hit.ok || hit.type === 'opaque') return false
+    const tagSha = hit.headers?.get?.(VERIFIED_SHA_HEADER)
+    const tagBytes = hit.headers?.get?.(VERIFIED_BYTES_HEADER)
+    if (file.raw_sha256 && tagSha === file.raw_sha256 && (!tagBytes || file.download_bytes === undefined || Number(tagBytes) === file.download_bytes)) {
+      return true
+    }
+    try {
+      await verifyFile(file, await hit.arrayBuffer())
+      return true
+    } catch {
+      await cache.delete(BASE + file.url).catch(() => {})
+      return false
+    }
+  }
+
+  async function fetchFile(file, signal, onProgress, { forceReload = false } = {}) {
     for (let attempt = 0; ; attempt++) {
       try {
-        const response = await fetch(BASE + file.url, { signal, ...(attempt && { cache: 'reload' }) })
+        const response = await fetch(BASE + file.url, { signal, ...((attempt || forceReload) && { cache: 'reload' }) })
         if (!response.ok) throw Object.assign(new Error(`${file.url} returned ${response.status}`), { status: response.status })
         const buffer = await readBody(response, onProgress)
         await verifyFile(file, buffer)
-        return new Response(buffer, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(buffer.byteLength) } })
+        const headers = {
+          'Content-Type': 'application/octet-stream',
+          'Content-Length': String(buffer.byteLength),
+          [VERIFIED_BYTES_HEADER]: String(buffer.byteLength),
+          ...(file.raw_sha256 ? { [VERIFIED_SHA_HEADER]: file.raw_sha256 } : {}),
+        }
+        return new Response(buffer, { headers })
       } catch (error) {
         // A missing file will not appear by asking again.
         if (signal.aborted || attempt >= RETRIES || [404, 410].includes(error.status)) throw error
@@ -205,7 +232,13 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
       parts.push(value)
       onProgress(size += value.length)
     }
-    return new Blob(parts).arrayBuffer()
+    const merged = new Uint8Array(size)
+    let offset = 0
+    for (const part of parts) {
+      merged.set(part, offset)
+      offset += part.length
+    }
+    return merged.buffer
   }
 
   async function download(id, signal) {
@@ -214,19 +247,37 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     const cache = await caches.open(PACKS_CACHE)
     // The files wanted are recorded first, so nothing sweeps them away and a stopped download can go on later.
     save(next => { next.partial[id] = pack.files.map(file => file.url) })
+
+    // Verify any already-cached files so a truncated or corrupted entry is repaired instead of skipped.
+    const wanted = []
+    const repaired = new Set()
+    for (const file of pack.files) {
+      signal.throwIfAborted()
+      const hadEntry = Boolean(await cache.match(BASE + file.url))
+      if (hadEntry && await isCachedFileIntact(cache, file)) continue
+      if (hadEntry) repaired.add(file.url)
+      wanted.push(file)
+    }
     await refreshCached()
 
-    const wanted = missingFiles(pack.files)
     const job = jobs[id]
     job.total = wanted.reduce((sum, file) => sum + file.download_bytes, 0)
     await refreshEstimate()
     const { quota, usage } = estimate.value || {}
-    if (quota && job.total > quota - usage) throw new PackError('The browser has no room for this pack. Delete another pack first.')
+    const remaining = quota ? Math.max(0, quota - (usage || 0)) : null
+    if (remaining !== null && Math.ceil(job.total * 1.1) > remaining) {
+      throw new PackError('The browser has no room for this pack. Delete another pack first.')
+    }
 
     let finished = 0
     for (const file of wanted) {
-      if (await cache.match(BASE + file.url)) continue
-      const response = await fetchFile(file, signal, bytes => { job.loaded = finished + Math.min(bytes, file.download_bytes) })
+      if (await isCachedFileIntact(cache, file)) continue
+      const response = await fetchFile(
+        file,
+        signal,
+        bytes => { job.loaded = finished + Math.min(bytes, file.download_bytes) },
+        { forceReload: repaired.has(file.url) },
+      )
       signal.throwIfAborted()
       await cache.put(BASE + file.url, response)
       cachedUrls.value = new Set(cachedUrls.value).add(file.url)
@@ -259,7 +310,7 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
     controllers.set(id, controller)
     // Best effort: the browser may refuse, and packs still work.
     if (!Object.keys(installed.value).length) navigator.storage?.persist?.().catch(() => {})
-    const run = queue.then(async () => {
+    const run = queue.catch(() => {}).then(async () => {
       try {
         controller.signal.throwIfAborted()
         jobs[id].waiting = false
@@ -279,10 +330,12 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
         return false
       } finally {
         controllers.delete(id)
+        if (runs.get(id) === run) runs.delete(id)
         delete jobs[id]
         await Promise.all([refreshCached(), refreshEstimate()]).catch(() => {})
       }
     })
+    runs.set(id, run)
     queue = run
     return run
   }
@@ -292,10 +345,23 @@ export const useOfflinePacksStore = defineStore('offlinePacks', () => {
   async function remove(id) {
     cancel(id)
     delete errors[id]
-    save(next => {
-      delete next.packs[id]
-      delete next.partial[id]
-    })
+    // Wait only for this pack's own in-flight download so deleting pack A never blocks behind pack B.
+    await (runs.get(id) ?? Promise.resolve()).catch(() => {})
+    try {
+      save(next => {
+        delete next.packs[id]
+        delete next.partial[id]
+      })
+    } catch {
+      // Even if localStorage is full or blocked, still free CacheStorage so the visitor can reclaim space.
+      const nextPacks = { ...installed.value }
+      const nextPartial = { ...partial.value }
+      delete nextPacks[id]
+      delete nextPartial[id]
+      installed.value = nextPacks
+      partial.value = nextPartial
+      syncDescriptors()
+    }
     await sweep()
     await refreshEstimate()
   }

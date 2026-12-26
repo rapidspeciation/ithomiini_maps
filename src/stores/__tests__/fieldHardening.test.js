@@ -1,0 +1,245 @@
+// @vitest-environment happy-dom
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { gunzipSync, gzipSync, strToU8 } from 'fflate'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PACKS_CACHE, STORAGE_KEY, useOfflinePacksStore } from '../offlinePacksStore'
+
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
+const buffer = bytes => bytes.slice().buffer
+
+function encodeTinyWbinGz(id = 'r1') {
+  const rows = [
+    { id, scientific_name: 'Ithomia agnosia', tribe: 'Ithomiini', source: 'iNaturalist', country: 'Ecuador', lat: -0.5, lng: -78.1 },
+  ]
+  const code = 'import json, sys, base64; sys.path.insert(0, "."); from scripts.wbin_codec import encode_wbin_gz; '
+    + 'print(base64.b64encode(encode_wbin_gz(json.load(sys.stdin))).decode())'
+  const b64 = execFileSync('python3', ['-c', code], { input: JSON.stringify(rows), encoding: 'utf8' }).trim()
+  return new Uint8Array(Buffer.from(b64, 'base64'))
+}
+
+const absolute = url => new URL(url, location.href).href
+class FakeCache {
+  entries = new Map()
+  async match(url) { return this.entries.get(absolute(url))?.clone() }
+  async put(url, response) { this.entries.set(absolute(url), response) }
+  async delete(url) { return this.entries.delete(absolute(url)) }
+  async keys() { return [...this.entries.keys()].map(url => ({ url })) }
+}
+
+describe('field low-memory & cache-integrity hardening', () => {
+  let cache, server, packs, wbinBytes, andesBytes, jsonGzBytes
+
+  beforeEach(async () => {
+    localStorage.clear()
+    cache = new FakeCache()
+    wbinBytes = encodeTinyWbinGz('ec1')
+    andesBytes = encodeTinyWbinGz('an1')
+    jsonGzBytes = gzipSync(strToU8(JSON.stringify({ N00_W077: { taxa: ['a'], rows: [] } })))
+    const wbinRaw = gunzipSync(wbinBytes)
+    const andesRaw = gunzipSync(andesBytes)
+    const jsonRaw = gunzipSync(jsonGzBytes)
+
+    const catalog = {
+      version: 1,
+      packs: [
+        {
+          id: 'region-ecuador',
+          tier: 'regional',
+          title: 'Ecuador',
+          download_bytes: wbinBytes.length + jsonGzBytes.length,
+          files: [
+            {
+              id: 'region_ecuador',
+              kind: 'regional-occurrences',
+              url: 'data/packs/region_ecuador.a.wbin.gz',
+              download_bytes: wbinBytes.length,
+              raw_bytes: wbinRaw.length,
+              raw_sha256: sha256(wbinRaw),
+              countries: ['Ecuador'],
+              record_count: 1,
+              record_counts: [{ tribe: 'Ithomiini', source: 'iNaturalist', count: 1 }],
+            },
+            {
+              id: 'area_cells_ecuador',
+              kind: 'area-cells',
+              url: 'data/packs/area_cells_ecuador.a.json.gz',
+              download_bytes: jsonGzBytes.length,
+              raw_bytes: jsonRaw.length,
+              raw_sha256: sha256(jsonRaw),
+            },
+          ],
+        },
+        {
+          id: 'region-tropical-andes',
+          tier: 'regional',
+          title: 'Tropical Andes',
+          download_bytes: andesBytes.length,
+          files: [
+            {
+              id: 'region_tropical_andes',
+              kind: 'regional-occurrences',
+              url: 'data/packs/region_tropical_andes.a.wbin.gz',
+              download_bytes: andesBytes.length,
+              raw_bytes: andesRaw.length,
+              raw_sha256: sha256(andesRaw),
+              countries: ['Ecuador', 'Peru'],
+              record_count: 1,
+              record_counts: [{ tribe: 'Ithomiini', source: 'iNaturalist', count: 1 }],
+            },
+          ],
+        },
+      ],
+    }
+
+    server = {
+      'data/offline_packs.json': strToU8(JSON.stringify(catalog)),
+      'data/packs/region_ecuador.a.wbin.gz': wbinBytes,
+      'data/packs/area_cells_ecuador.a.json.gz': jsonGzBytes,
+      'data/packs/region_tropical_andes.a.wbin.gz': andesBytes,
+    }
+
+    vi.stubGlobal('caches', {
+      open: async name => { expect(name).toBe(PACKS_CACHE); return cache },
+      match: async url => cache.match(url),
+    })
+    vi.stubGlobal('fetch', vi.fn(async url => {
+      const path = String(url).replace(/^\//, '')
+      const body = server[path]
+      return body ? new Response(buffer(body)) : new Response('', { status: 404 })
+    }))
+
+    setActivePinia(createPinia())
+    packs = useOfflinePacksStore()
+    await packs.loadCatalog()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('detects and heals an untagged corrupted cached .wbin.gz entry during pack install', async () => {
+    const targetUrl = '/data/packs/region_ecuador.a.wbin.gz'
+    await cache.put(targetUrl, new Response(new Uint8Array([0x1f, 0x8b, 0, 0, 0]), { status: 200 }))
+    await packs.refreshCached()
+
+    expect(await packs.install('region-ecuador')).toBe(true)
+    const repaired = await cache.match(targetUrl)
+    expect((await repaired.arrayBuffer()).byteLength).toBe(wbinBytes.length)
+    expect(repaired.headers.get('x-raw-sha256')).toBeTruthy()
+  })
+
+  it('removes installed pack A immediately while pack B is held mid-download', async () => {
+    expect(await packs.install('region-ecuador')).toBe(true)
+
+    let releaseB
+    const origFetch = globalThis.fetch
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+      const path = String(url).replace(/^\//, '')
+      if (path.includes('region_tropical_andes')) {
+        await new Promise((resolve, reject) => {
+          releaseB = resolve
+          init?.signal?.addEventListener('abort', () => reject(init.signal.reason), { once: true })
+        })
+      }
+      return origFetch(url, init)
+    }))
+
+    const installingB = packs.install('region-tropical-andes')
+    await new Promise(resolve => setTimeout(resolve, 15))
+
+    // Removing pack A must finish right away without blocking behind pack B.
+    let removed = false
+    await packs.remove('region-ecuador').then(() => { removed = true })
+    expect(removed).toBe(true)
+    expect(packs.installed['region-ecuador']).toBeUndefined()
+    expect([...cache.entries.keys()].some(u => u.includes('region_ecuador'))).toBe(false)
+
+    releaseB?.()
+    expect(await installingB).toBe(true)
+    expect(packs.installed['region-tropical-andes']).toBeTruthy()
+  })
+
+  it('still sweeps CacheStorage on remove() even if localStorage throws QuotaExceededError', async () => {
+    expect(await packs.install('region-ecuador')).toBe(true)
+    expect([...cache.entries.keys()].length).toBe(2)
+
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    })
+
+    await expect(packs.remove('region-ecuador')).resolves.toBeUndefined()
+    expect([...cache.entries.keys()]).toEqual([])
+  })
+})
+
+describe('sw.js resume and incomplete-shell safety', () => {
+  function loadWorker(build, assets, stores, network) {
+    const on = {}
+    const key = request => new URL(request.url || request, 'https://atlas.test/maps/').href
+    const cachesApi = {
+      keys: async () => [...stores.keys()],
+      delete: async name => stores.delete(name),
+      open: async name => {
+        if (!stores.has(name)) stores.set(name, new Map())
+        const files = stores.get(name)
+        return {
+          match: async request => files.get(key(request))?.clone(),
+          put: async (request, response) => { files.set(key(request), response) },
+          keys: async () => [...files.keys()].map(url => ({ url })),
+          delete: async request => files.delete(key(request)),
+        }
+      },
+    }
+    const source = readFileSync('public/sw.js', 'utf8')
+      .replace("'__CRITICAL_SHELL_ASSETS__'", JSON.stringify(assets))
+      .replace('__BUILD_HASH__', build)
+    const self = {
+      addEventListener: (name, run) => { on[name] = run },
+      clients: { claim: async () => {} },
+      location: { href: 'https://atlas.test/maps/sw.js', origin: 'https://atlas.test' },
+    }
+    class FakeRequest { constructor(url, init) { Object.assign(this, { url, ...init }) } }
+    new Function('self', 'caches', 'fetch', 'Request', source)(self, cachesApi, network, FakeRequest)
+    return {
+      run: async name => {
+        let out
+        on[name]({ waitUntil: p => { out = p } })
+        return out
+      },
+    }
+  }
+
+  it('re-fetches unhashed index.html on resume, reuses hashed assets, and deletes incomplete shells on failure', async () => {
+    const stores = new Map()
+    const cacheName = 'wings-atlas-shell-b1'
+    const prefilled = new Map([
+      ['https://atlas.test/maps/index.html', new Response('stale build html', { status: 200, headers: { 'content-type': 'text/html' } })],
+      ['https://atlas.test/maps/assets/app-123.js', new Response('cached js', { status: 200, headers: { 'content-type': 'application/javascript' } })],
+    ])
+    stores.set(cacheName, prefilled)
+
+    const fetched = []
+    const network = vi.fn(async req => {
+      fetched.push(req.url)
+      if (req.url === './index.html') return new Response('fresh build html', { status: 200, headers: { 'content-type': 'text/html' } })
+      return new Response('ok', { status: 200, headers: { 'content-type': 'application/javascript' } })
+    })
+
+    const sw = loadWorker('b1', ['./index.html', './assets/app-123.js'], stores, network)
+    await sw.run('install')
+    // Hashed asset reused without refetching; unhashed index.html re-fetched fresh!
+    expect(fetched).toEqual(['./index.html'])
+    expect(await stores.get(cacheName).get('https://atlas.test/maps/index.html').text()).toBe('fresh build html')
+
+    // If a resumed incomplete shell fails during install, the partial cache must be deleted!
+    const stores2 = new Map([['wings-atlas-shell-b2', new Map([['https://atlas.test/maps/assets/app-123.js', new Response('js')]])]])
+    const failingNet = vi.fn(async () => new Response('err', { status: 503 }))
+    const sw2 = loadWorker('b2', ['./index.html', './assets/app-123.js'], stores2, failingNet)
+    await expect(sw2.run('install')).rejects.toThrow()
+    expect(stores2.has('wings-atlas-shell-b2')).toBe(false)
+  })
+})

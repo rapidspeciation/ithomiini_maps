@@ -16,10 +16,22 @@ const MANIFESTS = /\/data\/(data_manifest|offline_packs)\.json$/
 const ACTIVATED = './__activated__' // when a build took over, kept in its own cache
 const ANY_QUERY = { ignoreSearch: true, ignoreVary: true }
 
-async function precache(cache, url) {
+function validResponse(url, response) {
+  if (!response?.ok || response.type === 'opaque') return false
+  const contentType = response.headers?.get?.('content-type') || ''
+  if (contentType.includes('text/html')) return url === './' || url.endsWith('.html')
+  return true
+}
+
+async function precache(cache, url, resuming) {
+  // Reuse only immutable hashed assets on resume so unhashed HTML/JSON can never mix builds.
+  if (resuming && HASHED.test(url)) {
+    const existing = await cache.match(url)
+    if (existing && validResponse(url, existing)) return
+  }
   // The page has just loaded most hashed files: take them from the browser's cache, not from the network again.
   const response = await fetch(new Request(url, { cache: HASHED.test(url) ? 'default' : 'reload' }))
-  if (!response.ok || response.type === 'opaque') throw new Error(`${url} returned ${response.status}`)
+  if (!validResponse(url, response)) throw new Error(`${url} returned ${response.status}`)
   // A navigation cannot be answered with a redirected response.
   await cache.put(url, response.redirected ? new Response(response.body, { headers: response.headers }) : response)
 }
@@ -29,13 +41,15 @@ const otherShells = async () => (await caches.keys()).filter(name => name.starts
 // All or nothing: a broken deploy must not replace a shell that works.
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    const resuming = (await caches.keys()).includes(SHELL_CACHE)
     const cache = await caches.open(SHELL_CACHE)
+    const complete = Boolean(await cache.match(ACTIVATED))
     try {
       for (let i = 0; i < CRITICAL_SHELL_ASSETS.length; i += BATCH) {
-        await Promise.all(CRITICAL_SHELL_ASSETS.slice(i, i + BATCH).map(url => precache(cache, url)))
+        await Promise.all(CRITICAL_SHELL_ASSETS.slice(i, i + BATCH).map(url => precache(cache, url, resuming)))
       }
     } catch (error) {
-      await caches.delete(SHELL_CACHE)
+      if (!complete) await caches.delete(SHELL_CACHE).catch(() => {})
       throw error
     }
   })())
