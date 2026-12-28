@@ -7,11 +7,11 @@
   ],
   "sources": {
     "Sanger Institute": {
-      "records": 8736,
+      "records": 8737,
       "default": true,
       "file": "map_points_sanger.json",
       "by_tribe": {
-        "Ithomiini": 6841,
+        "Ithomiini": 6842,
         "Unassigned": 227,
         "Haeterini": 181,
         "Arctiini": 25,
@@ -103,7 +103,7 @@
       "count": 19058,
       "bytes": 19999438,
       "species_count": 198,
-      "gzip_bytes": 1293692
+      "gzip_bytes": 1292725
     },
     {
       "id": "ithomiini_gbif_other_002",
@@ -113,7 +113,7 @@
       "count": 19500,
       "bytes": 19999467,
       "species_count": 295,
-      "gzip_bytes": 1096325
+      "gzip_bytes": 1093565
     },
     {
       "id": "ithomiini_gbif_other_003",
@@ -123,7 +123,7 @@
       "count": 13947,
       "bytes": 14421628,
       "species_count": 312,
-      "gzip_bytes": 959555
+      "gzip_bytes": 957310
     },
     {
       "id": "heliconiini_gbif_other_001",
@@ -133,7 +133,7 @@
       "count": 18678,
       "bytes": 19999939,
       "species_count": 55,
-      "gzip_bytes": 1252029
+      "gzip_bytes": 1252472
     },
     {
       "id": "heliconiini_gbif_other_002",
@@ -143,7 +143,7 @@
       "count": 18678,
       "bytes": 19999052,
       "species_count": 64,
-      "gzip_bytes": 1197778
+      "gzip_bytes": 1197011
     },
     {
       "id": "heliconiini_gbif_other_003",
@@ -153,7 +153,7 @@
       "count": 19529,
       "bytes": 19999850,
       "species_count": 77,
-      "gzip_bytes": 1063772
+      "gzip_bytes": 1061346
     },
     {
       "id": "heliconiini_gbif_other_004",
@@ -163,7 +163,7 @@
       "count": 16120,
       "bytes": 17157849,
       "species_count": 70,
-      "gzip_bytes": 979999
+      "gzip_bytes": 978638
     },
     {
       "id": "haeterini_gbif_other_001",
@@ -173,7 +173,7 @@
       "count": 3411,
       "bytes": 3470301,
       "species_count": 26,
-      "gzip_bytes": 179733
+      "gzip_bytes": 179707
     },
     {
       "id": "ithomiini_inaturalist_001",
@@ -183,7 +183,7 @@
       "count": 18632,
       "bytes": 19998964,
       "species_count": 272,
-      "gzip_bytes": 1992746
+      "gzip_bytes": 1992385
     },
     {
       "id": "ithomiini_inaturalist_002",
@@ -193,7 +193,7 @@
       "count": 6075,
       "bytes": 6527720,
       "species_count": 234,
-      "gzip_bytes": 652429
+      "gzip_bytes": 652296
     },
     {
       "id": "heliconiini_inaturalist_001",
@@ -203,7 +203,7 @@
       "count": 18281,
       "bytes": 19999934,
       "species_count": 72,
-      "gzip_bytes": 1858010
+      "gzip_bytes": 1855058
     },
     {
       "id": "heliconiini_inaturalist_002",
@@ -213,7 +213,7 @@
       "count": 18284,
       "bytes": 19999060,
       "species_count": 72,
-      "gzip_bytes": 1861497
+      "gzip_bytes": 1858861
     },
     {
       "id": "heliconiini_inaturalist_003",
@@ -223,7 +223,7 @@
       "count": 18272,
       "bytes": 19999412,
       "species_count": 71,
-      "gzip_bytes": 1859571
+      "gzip_bytes": 1856787
     },
     {
       "id": "heliconiini_inaturalist_004",
@@ -233,7 +233,7 @@
       "count": 18266,
       "bytes": 19999800,
       "species_count": 76,
-      "gzip_bytes": 1858711
+      "gzip_bytes": 1855975
     },
     {
       "id": "heliconiini_inaturalist_005",
@@ -243,7 +243,7 @@
       "count": 18273,
       "bytes": 19999780,
       "species_count": 76,
-      "gzip_bytes": 1855861
+      "gzip_bytes": 1853073
     },
     {
       "id": "heliconiini_inaturalist_006",
@@ -253,7 +253,7 @@
       "count": 7338,
       "bytes": 8024581,
       "species_count": 68,
-      "gzip_bytes": 746985
+      "gzip_bytes": 745914
     },
     {
       "id": "haeterini_inaturalist_001",
@@ -263,7 +263,7 @@
       "count": 6273,
       "bytes": 6536176,
       "species_count": 27,
-      "gzip_bytes": 531518
+      "gzip_bytes": 531064
     }
   ],
   "taxa": {
@@ -1146,15 +1146,15 @@
   },
   "ring_counts": {
     "Acrisione": 30,
-    "Agnosia": 11629,
+    "Agnosia": 11627,
     "Amalda": 266,
     "Amalfreda": 185,
-    "Aureliana": 531,
+    "Aureliana": 530,
     "Banjana-M": 846,
     "Charithonia": 19920,
     "Chestertonii": 354,
     "Chioneus": 438,
-    "Confusa": 5616,
+    "Confusa": 5614,
     "Cordula": 142,
     "Cretacea": 6,
     "Cydnides": 513,
@@ -1166,11 +1166,11 @@
     "Duessa": 86,
     "Duillia": 215,
     "Egra": 100,
-    "Eurimedia": 6284,
-    "Excelsa": 3085,
+    "Eurimedia": 6285,
+    "Excelsa": 3084,
     "Hemixanthe": 353,
     "Hermathena": 0,
-    "Hermias": 12419,
+    "Hermias": 12418,
     "Heurippa": 38,
     "Hewitsoni": 456,
     "Humboldt": 64,
@@ -1184,7 +1184,7 @@
     "Lybia": 821,
     "Lysimnia": 3722,
     "Maelus": 665,
-    "Mamercus": 10381,
+    "Mamercus": 10379,
     "Mantineus": 289,
     "Mestra": 242,
     "Mothone": 1276,
@@ -1219,5 +1219,5 @@
     "Xenoclea": 18
   },
   "image_supplement": "map_points_images.json",
-  "generated_at": "2026-12-24T02:16:27Z"
+  "generated_at": "2026-12-28T15:51:20Z"
 }

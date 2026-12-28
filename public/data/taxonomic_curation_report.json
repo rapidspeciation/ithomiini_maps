@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-24 02:16:18 UTC",
+    "generated_at": "2026-12-28 15:51:11 UTC",
     "backbone": "Self-contained Wings Atlas taxonomy backbone (data/taxonomy/)",
     "backbone_taxa_count": 17577,
     "synonym_rules_count": 433,
@@ -10,17 +10,17 @@
     "api_fallback_calls": 0,
     "gbif_ids_sha256": "2e30245c8e01eb210e1e7f9e1f2d6990aff2a6bf4f5b0d5fd2f8097f20633f0b",
     "raw_dwca_sha256": "2c738284e1883fab7bc07b7c9562b256a6dfeca5745440627f87623d235a38fc",
-    "gbif_replay_path": "Path A (immutable DWCA 0007348-261214114630708.zip, DOI 10.15468/dl.kmaz7q, SHA-256 3cf5308b73222855452b94f79ac04f87940206ac5d380ee5607527d7b30b01ce)",
+    "gbif_replay_path": "GBIF Download API (key 0007348-261214114630708, DOI 10.15468/dl.kmaz7q)",
     "spatial_qc": {
       "gbif_raw_dwca_records": 270779,
       "gbif_after_verified_dedup": 270771,
       "max_uncertainty_m": 10000,
       "missing_uncertainty_retained": true,
-      "ocean_mask_label": "2c7c07b GSHHS +5km buffer ID parity",
+      "ocean_mask_label": "GSHHS +5km buffer",
       "gbif_input_records": 270771,
-      "gbif_removed_ocean_or_bbox": 3718,
-      "gbif_after_spatial_filter": 267053,
-      "gbif_removed_over_10km": 8438,
+      "gbif_removed_ocean_or_bbox": 1668,
+      "gbif_after_spatial_filter": 269103,
+      "gbif_removed_over_10km": 10488,
       "gbif_retained_final": 258615
     },
     "duplicate_audit_c082": {
@@ -110,10 +110,10 @@
     }
   },
   "quality_assessment": {
-    "total_records": 286622,
+    "total_records": 286623,
     "unique_genera": 215,
     "unique_species": 1094,
-    "unique_subspecies": 1441,
+    "unique_subspecies": 1457,
     "unique_scientific_names": 1094
   },
   "quality_issues": {
@@ -217,22 +217,22 @@
     }
   },
   "curation_summary": {
-    "total_curated": 2532,
+    "total_curated": 2548,
     "statuses": {
       "verified": 1561,
       "synonym_resolved": 350,
       "provisional": 22,
       "dore_crosswalk_resolved": 5,
       "verified_nominotypical": 270,
-      "subspecies_unresolved": 223,
+      "subspecies_unresolved": 237,
       "retained_color_form": 33,
-      "spelling_corrected": 68
+      "spelling_corrected": 70
     },
     "taxon_statuses": {
-      "accepted": 2254,
+      "accepted": 2256,
       "undescribed_morphospecies": 9,
       "unresolved_genus_placeholder": 10,
-      "accepted_species_subspecies_unresolved": 223,
+      "accepted_species_subspecies_unresolved": 237,
       "retained_color_form": 33,
       "hybrid": 1,
       "geographic_outlier": 2
@@ -243,11 +243,11 @@
       "dore_crosswalk": 5,
       "monotypic_nominotypical_drop": 7,
       "trinomial_override": 73,
-      "subspecies_typo": 18,
+      "subspecies_typo": 20,
       "orthographic_variant": 50,
       "synonym": 32
     },
-    "changed_unique_combinations": 431
+    "changed_unique_combinations": 433
   },
   "results": [
     {
@@ -9705,6 +9705,30 @@
     },
     {
       "input": {
+        "genus": "Oleria",
+        "species_epithet": "onega",
+        "subspecies": "jaranilla",
+        "scientific_name": "Oleria onega",
+        "ssp_category": "standard",
+        "ssp_cleaned": "jaranilla",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Oleria onega",
+      "scientific_name": "Oleria onega",
+      "subspecies": "janarilla",
+      "curated_name": "Oleria onega janarilla",
+      "curation_status": "spelling_corrected",
+      "curation_basis": "BoA 9-III-2024; Hewitson 1863; Butterflies of America",
+      "taxon_status": "accepted",
+      "changed": true,
+      "mapping_type": "subspecies_typo",
+      "name_correction": {
+        "recorded_as": "Oleria onega jaranilla",
+        "reference": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
+      }
+    },
+    {
+      "input": {
         "genus": "Eresia",
         "species_epithet": "pelonia",
         "subspecies": "f. pelonia",
@@ -11063,19 +11087,19 @@
       "input": {
         "genus": "Heliconius",
         "species_epithet": "clysonymus",
-        "subspecies": "clysonymus",
+        "subspecies": "clysonimus",
         "scientific_name": "Heliconius clysonymus",
         "ssp_category": "standard",
-        "ssp_cleaned": "clysonymus",
-        "is_nominotypical": true
+        "ssp_cleaned": "clysonimus",
+        "is_nominotypical": false
       },
       "original_scientific_name": "Heliconius clysonymus",
       "scientific_name": "Heliconius clysonymus",
-      "subspecies": "clysonymus",
-      "curated_name": "Heliconius clysonymus clysonymus",
-      "curation_status": "verified_nominotypical",
-      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_c_clysonymus_a.htm)",
-      "taxon_status": "accepted",
+      "subspecies": "clysonimus",
+      "curated_name": "Heliconius clysonymus clysonimus",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_clysonymus_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -11919,6 +11943,27 @@
       "curation_status": "verified",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Stalachtis_calliope_voltumna_a.htm)",
       "taxon_status": "accepted",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Brevioleria",
+        "species_epithet": "arzalia",
+        "subspecies": "lorenia",
+        "scientific_name": "Brevioleria arzalia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "lorenia",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Brevioleria arzalia",
+      "scientific_name": "Brevioleria arzalia",
+      "subspecies": "lorenia",
+      "curated_name": "Brevioleria arzalia lorenia",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Brevioleria_arzalia_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -12791,19 +12836,19 @@
       "input": {
         "genus": "Eutresis",
         "species_epithet": "hypereia",
-        "subspecies": "banosana",
+        "subspecies": "banosa",
         "scientific_name": "Eutresis hypereia",
         "ssp_category": "standard",
-        "ssp_cleaned": "banosana",
+        "ssp_cleaned": "banosa",
         "is_nominotypical": false
       },
       "original_scientific_name": "Eutresis hypereia",
       "scientific_name": "Eutresis hypereia",
-      "subspecies": "banosana",
-      "curated_name": "Eutresis hypereia banosana",
-      "curation_status": "verified",
-      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eutresis_hypereia_banosana_a.htm)",
-      "taxon_status": "accepted",
+      "subspecies": "banosa",
+      "curated_name": "Eutresis hypereia banosa",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eutresis_hypereia_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -13076,6 +13121,27 @@
       "curated_name": "Mechanitis messenoides ?",
       "curation_status": "subspecies_unresolved",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_messenoides_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Ithomia",
+        "species_epithet": "agnosia",
+        "subspecies": "angosia",
+        "scientific_name": "Ithomia agnosia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "angosia",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Ithomia agnosia",
+      "scientific_name": "Ithomia agnosia",
+      "subspecies": "angosia",
+      "curated_name": "Ithomia agnosia angosia",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_agnosia_a.htm)",
       "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
@@ -14295,6 +14361,27 @@
       "curation_status": "verified",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ancyluris_inca_huascar_a.htm)",
       "taxon_status": "accepted",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Callithomia",
+        "species_epithet": "hezia",
+        "subspecies": "berolla",
+        "scientific_name": "Callithomia hezia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "berolla",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Callithomia hezia",
+      "scientific_name": "Callithomia hezia",
+      "subspecies": "berolla",
+      "curated_name": "Callithomia hezia berolla",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_hezia_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -19236,6 +19323,27 @@
     },
     {
       "input": {
+        "genus": "Callithomia",
+        "species_epithet": "lenea",
+        "subspecies": "zelic",
+        "scientific_name": "Callithomia lenea",
+        "ssp_category": "standard",
+        "ssp_cleaned": "zelic",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Callithomia lenea",
+      "scientific_name": "Callithomia lenea",
+      "subspecies": "zelic",
+      "curated_name": "Callithomia lenea zelic",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_lenea_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
         "genus": "Hypna",
         "species_epithet": "clytemnestra",
         "subspecies": null,
@@ -22169,19 +22277,19 @@
       "input": {
         "genus": "Callithomia",
         "species_epithet": "lenea",
-        "subspecies": "methonella",
+        "subspecies": "metonella",
         "scientific_name": "Callithomia lenea",
         "ssp_category": "standard",
-        "ssp_cleaned": "methonella",
+        "ssp_cleaned": "metonella",
         "is_nominotypical": false
       },
       "original_scientific_name": "Callithomia lenea",
       "scientific_name": "Callithomia lenea",
-      "subspecies": "methonella",
-      "curated_name": "Callithomia lenea methonella",
-      "curation_status": "verified",
-      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_lenea_methonella_a.htm)",
-      "taxon_status": "accepted",
+      "subspecies": "metonella",
+      "curated_name": "Callithomia lenea metonella",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_lenea_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -22541,6 +22649,27 @@
       "curated_name": "Episcada striposis",
       "curation_status": "verified",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Episcada_striposis_a.htm)",
+      "taxon_status": "accepted",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Callithomia",
+        "species_epithet": "lenea",
+        "subspecies": "methonella",
+        "scientific_name": "Callithomia lenea",
+        "ssp_category": "standard",
+        "ssp_cleaned": "methonella",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Callithomia lenea",
+      "scientific_name": "Callithomia lenea",
+      "subspecies": "methonella",
+      "curated_name": "Callithomia lenea methonella",
+      "curation_status": "verified",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Callithomia_lenea_methonella_a.htm)",
       "taxon_status": "accepted",
       "changed": false,
       "mapping_type": "",
@@ -23577,6 +23706,30 @@
     },
     {
       "input": {
+        "genus": "Scada",
+        "species_epithet": "zibia",
+        "subspecies": "xantina",
+        "scientific_name": "Scada zibia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "xantina",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Scada zibia",
+      "scientific_name": "Scada zibia",
+      "subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "curation_status": "spelling_corrected",
+      "curation_basis": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA",
+      "taxon_status": "accepted",
+      "changed": true,
+      "mapping_type": "subspecies_typo",
+      "name_correction": {
+        "recorded_as": "Scada zibia xantina",
+        "reference": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+      }
+    },
+    {
+      "input": {
         "genus": "Hypothyris",
         "species_epithet": "lycaste",
         "subspecies": "Panamanian segregate",
@@ -24369,6 +24522,27 @@
       "curation_status": "verified_nominotypical",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_i_idae_a.htm)",
       "taxon_status": "accepted",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Mechanitis",
+        "species_epithet": "messenoides",
+        "subspecies": "messnoides",
+        "scientific_name": "Mechanitis messenoides",
+        "ssp_category": "standard",
+        "ssp_cleaned": "messnoides",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Mechanitis messenoides",
+      "scientific_name": "Mechanitis messenoides",
+      "subspecies": "messnoides",
+      "curated_name": "Mechanitis messenoides messnoides",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_messenoides_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -25683,6 +25857,27 @@
     },
     {
       "input": {
+        "genus": "Lycorea",
+        "species_epithet": "halia",
+        "subspecies": "atergalis",
+        "scientific_name": "Lycorea halia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "atergalis",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Lycorea halia",
+      "scientific_name": "Lycorea halia",
+      "subspecies": "atergalis",
+      "curated_name": "Lycorea halia atergalis",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Lycorea_halia_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
         "genus": "Heliconius",
         "species_epithet": "doris",
         "subspecies": "doris f. azul",
@@ -25851,6 +26046,27 @@
     },
     {
       "input": {
+        "genus": "Mechanitis",
+        "species_epithet": "polymnia",
+        "subspecies": "euridice",
+        "scientific_name": "Mechanitis polymnia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "euridice",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Mechanitis polymnia",
+      "scientific_name": "Mechanitis polymnia",
+      "subspecies": "euridice",
+      "curated_name": "Mechanitis polymnia euridice",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_polymnia_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
         "genus": "Oleria",
         "species_epithet": "onega",
         "subspecies": "ssp. 3",
@@ -25907,6 +26123,27 @@
       "curated_name": "Oleria onega ssp. n. 3",
       "curation_status": "subspecies_unresolved",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Oleria_onega_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Mechanitis",
+        "species_epithet": "polymnia",
+        "subspecies": "proceriformes",
+        "scientific_name": "Mechanitis polymnia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "proceriformes",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Mechanitis polymnia",
+      "scientific_name": "Mechanitis polymnia",
+      "subspecies": "proceriformes",
+      "curated_name": "Mechanitis polymnia proceriformes",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Mechanitis_polymnia_a.htm)",
       "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
@@ -26345,19 +26582,19 @@
       "input": {
         "genus": "Ithomia",
         "species_epithet": "lichyi",
-        "subspecies": "dalmeidai",
+        "subspecies": "dalmedai",
         "scientific_name": "Ithomia lichyi",
         "ssp_category": "standard",
-        "ssp_cleaned": "dalmeidai",
+        "ssp_cleaned": "dalmedai",
         "is_nominotypical": false
       },
       "original_scientific_name": "Ithomia lichyi",
       "scientific_name": "Ithomia lichyi",
-      "subspecies": "dalmeidai",
-      "curated_name": "Ithomia lichyi dalmeidai",
-      "curation_status": "verified",
-      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_lichyi_dalmeidai_a.htm)",
-      "taxon_status": "accepted",
+      "subspecies": "dalmedai",
+      "curated_name": "Ithomia lichyi dalmedai",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_lichyi_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -26621,19 +26858,19 @@
       "input": {
         "genus": "Melinaea",
         "species_epithet": "menophilus",
-        "subspecies": "hicetas",
+        "subspecies": "hicatas",
         "scientific_name": "Melinaea menophilus",
         "ssp_category": "standard",
-        "ssp_cleaned": "hicetas",
+        "ssp_cleaned": "hicatas",
         "is_nominotypical": false
       },
       "original_scientific_name": "Melinaea menophilus",
       "scientific_name": "Melinaea menophilus",
-      "subspecies": "hicetas",
-      "curated_name": "Melinaea menophilus hicetas",
-      "curation_status": "verified",
-      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_menophilus_hicetas_a.htm)",
-      "taxon_status": "accepted",
+      "subspecies": "hicatas",
+      "curated_name": "Melinaea menophilus hicatas",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_menophilus_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -26705,19 +26942,40 @@
       "input": {
         "genus": "Hypoleria",
         "species_epithet": "lavinia",
-        "subspecies": "chrysodonia",
+        "subspecies": "chysodonia",
         "scientific_name": "Hypoleria lavinia",
         "ssp_category": "standard",
-        "ssp_cleaned": "chrysodonia",
+        "ssp_cleaned": "chysodonia",
         "is_nominotypical": false
       },
       "original_scientific_name": "Hypoleria lavinia",
       "scientific_name": "Hypoleria lavinia",
-      "subspecies": "chrysodonia",
-      "curated_name": "Hypoleria lavinia chrysodonia",
+      "subspecies": "chysodonia",
+      "curated_name": "Hypoleria lavinia chysodonia",
       "curation_status": "subspecies_unresolved",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_lavinia_a.htm)",
       "taxon_status": "accepted_species_subspecies_unresolved",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Melinaea",
+        "species_epithet": "menophilus",
+        "subspecies": "hicetas",
+        "scientific_name": "Melinaea menophilus",
+        "ssp_category": "standard",
+        "ssp_cleaned": "hicetas",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Melinaea menophilus",
+      "scientific_name": "Melinaea menophilus",
+      "subspecies": "hicetas",
+      "curated_name": "Melinaea menophilus hicetas",
+      "curation_status": "verified",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Melinaea_menophilus_hicetas_a.htm)",
+      "taxon_status": "accepted",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -26886,6 +27144,27 @@
       "curation_status": "verified",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_leucadia_a.htm)",
       "taxon_status": "accepted",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Hypoleria",
+        "species_epithet": "lavinia",
+        "subspecies": "chrysodonia",
+        "scientific_name": "Hypoleria lavinia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "chrysodonia",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Hypoleria lavinia",
+      "scientific_name": "Hypoleria lavinia",
+      "subspecies": "chrysodonia",
+      "curated_name": "Hypoleria lavinia chrysodonia",
+      "curation_status": "subspecies_unresolved",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Hypoleria_lavinia_a.htm)",
+      "taxon_status": "accepted_species_subspecies_unresolved",
       "changed": false,
       "mapping_type": "",
       "name_correction": null
@@ -30689,6 +30968,27 @@
       "curated_name": "Pteronymia veia",
       "curation_status": "verified",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Pteronymia_veia_a.htm)",
+      "taxon_status": "accepted",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Heliconius",
+        "species_epithet": "clysonymus",
+        "subspecies": "clysonymus",
+        "scientific_name": "Heliconius clysonymus",
+        "ssp_category": "standard",
+        "ssp_cleaned": "clysonymus",
+        "is_nominotypical": true
+      },
+      "original_scientific_name": "Heliconius clysonymus",
+      "scientific_name": "Heliconius clysonymus",
+      "subspecies": "clysonymus",
+      "curated_name": "Heliconius clysonymus clysonymus",
+      "curation_status": "verified_nominotypical",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Heliconius_c_clysonymus_a.htm)",
       "taxon_status": "accepted",
       "changed": false,
       "mapping_type": "",
@@ -48402,6 +48702,27 @@
     },
     {
       "input": {
+        "genus": "Eutresis",
+        "species_epithet": "hypereia",
+        "subspecies": "banosana",
+        "scientific_name": "Eutresis hypereia",
+        "ssp_category": "standard",
+        "ssp_cleaned": "banosana",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Eutresis hypereia",
+      "scientific_name": "Eutresis hypereia",
+      "subspecies": "banosana",
+      "curated_name": "Eutresis hypereia banosana",
+      "curation_status": "verified",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Eutresis_hypereia_banosana_a.htm)",
+      "taxon_status": "accepted",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
         "genus": "Eueides",
         "species_epithet": "libitina",
         "subspecies": null,
@@ -50876,6 +51197,27 @@
       "curated_name": "Napeogenes lycora attali",
       "curation_status": "verified",
       "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/All.htm)",
+      "taxon_status": "accepted",
+      "changed": false,
+      "mapping_type": "",
+      "name_correction": null
+    },
+    {
+      "input": {
+        "genus": "Ithomia",
+        "species_epithet": "lichyi",
+        "subspecies": "dalmeidai",
+        "scientific_name": "Ithomia lichyi",
+        "ssp_category": "standard",
+        "ssp_cleaned": "dalmeidai",
+        "is_nominotypical": false
+      },
+      "original_scientific_name": "Ithomia lichyi",
+      "scientific_name": "Ithomia lichyi",
+      "subspecies": "dalmeidai",
+      "curated_name": "Ithomia lichyi dalmeidai",
+      "curation_status": "verified",
+      "curation_basis": "BoA 9-III-2024 (https://www.butterfliesofamerica.com/L/t/Ithomia_lichyi_dalmeidai_a.htm)",
       "taxon_status": "accepted",
       "changed": false,
       "mapping_type": "",

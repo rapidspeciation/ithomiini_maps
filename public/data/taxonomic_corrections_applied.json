@@ -1,16 +1,16 @@
 {
-  "applied_at": "2026-12-24 02:16:27 UTC",
-  "total_records": 286622,
+  "applied_at": "2026-12-28 15:51:20 UTC",
+  "total_records": 286623,
   "stats": {
-    "verified": 242177,
-    "corrected": 17024,
+    "verified": 242153,
+    "corrected": 17039,
     "provisional": 60,
-    "verified_nominotypical": 17974,
-    "subspecies_unresolved": 1951,
+    "verified_nominotypical": 17971,
+    "subspecies_unresolved": 1964,
     "not_curated": 7086,
     "retained_color_form": 350
   },
-  "total_corrections": 17024,
+  "total_corrections": 17039,
   "corrections": [
     {
       "type": "obsolete_genus",
@@ -7753,6 +7753,24 @@
       "source": "BoA 9-III-2024"
     },
     {
+      "type": "subspecies_typo",
+      "original": "Oleria onega",
+      "original_subspecies": "jaranilla",
+      "corrected": "Oleria onega",
+      "corrected_subspecies": "janarilla",
+      "curated_name": "Oleria onega janarilla",
+      "source": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Oleria onega",
+      "original_subspecies": "jaranilla",
+      "corrected": "Oleria onega",
+      "corrected_subspecies": "janarilla",
+      "curated_name": "Oleria onega janarilla",
+      "source": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
+    },
+    {
       "type": "monotypic_nominotypical_drop",
       "original": "Godyris dircenna",
       "original_subspecies": "dircenna",
@@ -7913,6 +7931,24 @@
       "corrected_subspecies": "",
       "curated_name": "Ceratinia poecila",
       "source": "BoA 9-III-2024; Lamas 2004; Dor\u00e9 2021 (historical subspecies of C. tutia accepted as species Ceratinia poecila)"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Oleria onega",
+      "original_subspecies": "jaranilla",
+      "corrected": "Oleria onega",
+      "corrected_subspecies": "janarilla",
+      "curated_name": "Oleria onega janarilla",
+      "source": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Oleria onega",
+      "original_subspecies": "jaranilla",
+      "corrected": "Oleria onega",
+      "corrected_subspecies": "janarilla",
+      "curated_name": "Oleria onega janarilla",
+      "source": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
     },
     {
       "type": "monotypic_nominotypical_drop",
@@ -8066,6 +8102,15 @@
       "corrected_subspecies": "mamercus",
       "curated_name": "Hypothyris mamercus mamercus",
       "source": "BoA 9-III-2024; Dor\u00e9 et al. 2022"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Oleria onega",
+      "original_subspecies": "jaranilla",
+      "corrected": "Oleria onega",
+      "corrected_subspecies": "janarilla",
+      "curated_name": "Oleria onega janarilla",
+      "source": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
     },
     {
       "type": "trinomial_override",
@@ -8518,6 +8563,24 @@
       "source": "BoA 9-III-2024"
     },
     {
+      "type": "subspecies_typo",
+      "original": "Oleria onega",
+      "original_subspecies": "jaranilla",
+      "corrected": "Oleria onega",
+      "corrected_subspecies": "janarilla",
+      "curated_name": "Oleria onega janarilla",
+      "source": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Oleria onega",
+      "original_subspecies": "jaranilla",
+      "corrected": "Oleria onega",
+      "corrected_subspecies": "janarilla",
+      "curated_name": "Oleria onega janarilla",
+      "source": "BoA 9-III-2024; Hewitson 1863; Butterflies of America"
+    },
+    {
       "type": "trinomial_override",
       "original": "Hypothyris ninonia",
       "original_subspecies": "mamercus",
@@ -8966,6 +9029,78 @@
       "corrected_subspecies": "",
       "curated_name": "Pagyris euryanassa",
       "source": "BoA 9-III-2024"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Scada zibia",
+      "original_subspecies": "xantina",
+      "corrected": "Scada zibia",
+      "corrected_subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "source": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Scada zibia",
+      "original_subspecies": "xantina",
+      "corrected": "Scada zibia",
+      "corrected_subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "source": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Scada zibia",
+      "original_subspecies": "xantina",
+      "corrected": "Scada zibia",
+      "corrected_subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "source": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Scada zibia",
+      "original_subspecies": "xantina",
+      "corrected": "Scada zibia",
+      "corrected_subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "source": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Scada zibia",
+      "original_subspecies": "xantina",
+      "corrected": "Scada zibia",
+      "corrected_subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "source": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Scada zibia",
+      "original_subspecies": "xantina",
+      "corrected": "Scada zibia",
+      "corrected_subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "source": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Scada zibia",
+      "original_subspecies": "xantina",
+      "corrected": "Scada zibia",
+      "corrected_subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "source": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
+    },
+    {
+      "type": "subspecies_typo",
+      "original": "Scada zibia",
+      "original_subspecies": "xantina",
+      "corrected": "Scada zibia",
+      "corrected_subspecies": "xanthina",
+      "curated_name": "Scada zibia xanthina",
+      "source": "BoA 9-III-2024; H. Bates 1866; Butterflies of America; BAMONA"
     },
     {
       "type": "subspecies_typo",
